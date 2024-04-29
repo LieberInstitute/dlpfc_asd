@@ -1,0 +1,7 @@
+02_spaceranger/*
+images/*
+*.tif
+*.rda
+*.Rdata
+*.rds
+*.csv
