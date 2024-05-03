@@ -1,10 +1,10 @@
 **** Job starts ****
-Fri May  3 11:37:18 AM EDT 2024
+Fri May  3 11:48:59 AM EDT 2024
 **** JHPCE info ****
 User: neagles
-Job id: 5232073
+Job id: 5232478
 Job name: 01_compare_metrics
-Node name: compute-093
+Node name: compute-097
 Task id: 
 Unloading conda_R/4.3.x
 Loading conda_R/4.3.x
@@ -15,7 +15,24 @@ Currently Loaded Modules:
 
  
 
-─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
+── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.4     ✔ readr     2.1.5
+✔ forcats   1.0.0     ✔ stringr   1.5.1
+✔ ggplot2   3.5.0     ✔ tibble    3.2.1
+✔ lubridate 1.9.3     ✔ tidyr     1.3.1
+✔ purrr     1.0.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
+Colnames only in spatialDLPFC:
+Q30 Bases in RNA Read, Reads Mapped to Genome, Reads Mapped Confidently to Genome, Reads Mapped Confidently to Intergenic Regions, Reads Mapped Confidently to Intronic Regions, Reads Mapped Confidently to Exonic Regions, Reads Mapped Confidently to Transcriptome, Reads Mapped Antisense to Gene, Total Genes Detected
+Colnames only in this data:
+Q30 Bases in Probe Read, Reads Mapped to Probe Set, Reads Mapped Confidently to Probe Set, Genes Detected, Reads Mapped Confidently to the Filtered Probe Set, Number of Genes, Number of Genes >= 10 UMIs, Reads Half-Mapped to Probe Set, Reads Split-Mapped to Probe Set, Estimated UMIs from Genomic DNA, Estimated UMIs from Genomic DNA per Unspliced Probe
+Shared colnames:
+Sample ID, Number of Spots Under Tissue, Number of Reads, Mean Reads per Spot, Mean Reads Under Tissue per Spot, Fraction of Spots Under Tissue, Valid Barcodes, Valid UMIs, Sequencing Saturation, Q30 Bases in Barcode, Q30 Bases in UMI, Fraction Reads in Spots Under Tissue, Median Genes per Spot, Median UMI Counts per Spot, sample_id
+─ Session info ───────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.3.2 Patched (2024-02-08 r85876)
  os       Rocky Linux 9.2 (Blue Onyx)
@@ -28,15 +45,54 @@ Currently Loaded Modules:
  date     2024-05-03
  pandoc   3.1.3 @ /jhpce/shared/community/core/conda_R/4.3.x/bin/pandoc
 
-─ Packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+─ Packages ───────────────────────────────────────────────────────────────────
  package     * version date (UTC) lib source
+ bit           4.0.5   2022-11-15 [2] CRAN (R 4.3.2)
+ bit64         4.0.5   2020-08-30 [2] CRAN (R 4.3.2)
  cli           3.6.2   2023-12-11 [2] CRAN (R 4.3.2)
- sessioninfo   1.2.2   2021-12-06 [2] CRAN (R 4.3.2)
+ colorspace    2.1-0   2023-01-23 [2] CRAN (R 4.3.2)
+ crayon        1.5.2   2022-09-29 [2] CRAN (R 4.3.2)
+ dplyr       * 1.1.4   2023-11-17 [2] CRAN (R 4.3.2)
+ fansi         1.0.6   2023-12-08 [2] CRAN (R 4.3.2)
+ farver        2.1.1   2022-07-06 [2] CRAN (R 4.3.2)
+ forcats     * 1.0.0   2023-01-29 [2] CRAN (R 4.3.2)
+ generics      0.1.3   2022-07-05 [2] CRAN (R 4.3.2)
+ ggplot2     * 3.5.0   2024-02-23 [1] CRAN (R 4.3.2)
+ glue          1.7.0   2024-01-09 [2] CRAN (R 4.3.2)
+ gtable        0.3.4   2023-08-21 [2] CRAN (R 4.3.2)
+ here        * 1.0.1   2020-12-13 [2] CRAN (R 4.3.2)
+ hms           1.1.3   2023-03-21 [2] CRAN (R 4.3.2)
+ labeling      0.4.3   2023-08-29 [2] CRAN (R 4.3.2)
+ lifecycle     1.0.4   2023-11-07 [2] CRAN (R 4.3.2)
+ lubridate   * 1.9.3   2023-09-27 [2] CRAN (R 4.3.2)
+ magrittr      2.0.3   2022-03-30 [2] CRAN (R 4.3.2)
+ munsell       0.5.0   2018-06-12 [2] CRAN (R 4.3.2)
+ pillar        1.9.0   2023-03-22 [2] CRAN (R 4.3.2)
+ pkgconfig     2.0.3   2019-09-22 [2] CRAN (R 4.3.2)
+ purrr       * 1.0.2   2023-08-10 [2] CRAN (R 4.3.2)
+ R6            2.5.1   2021-08-19 [2] CRAN (R 4.3.2)
+ readr       * 2.1.5   2024-01-10 [2] CRAN (R 4.3.2)
+ rlang         1.1.3   2024-01-10 [2] CRAN (R 4.3.2)
+ rprojroot     2.0.4   2023-11-05 [2] CRAN (R 4.3.2)
+ scales        1.3.0   2023-11-28 [2] CRAN (R 4.3.2)
+ sessioninfo * 1.2.2   2021-12-06 [2] CRAN (R 4.3.2)
+ stringi       1.8.3   2023-12-11 [2] CRAN (R 4.3.2)
+ stringr     * 1.5.1   2023-11-14 [2] CRAN (R 4.3.2)
+ tibble      * 3.2.1   2023-03-20 [2] CRAN (R 4.3.2)
+ tidyr       * 1.3.1   2024-01-24 [2] CRAN (R 4.3.2)
+ tidyselect    1.2.0   2022-10-10 [2] CRAN (R 4.3.2)
+ tidyverse   * 2.0.0   2023-02-22 [2] CRAN (R 4.3.2)
+ timechange    0.3.0   2024-01-18 [2] CRAN (R 4.3.2)
+ tzdb          0.4.0   2023-05-12 [2] CRAN (R 4.3.2)
+ utf8          1.2.4   2023-10-22 [2] CRAN (R 4.3.2)
+ vctrs         0.6.5   2023-12-01 [2] CRAN (R 4.3.2)
+ vroom         1.6.5   2023-12-05 [2] CRAN (R 4.3.2)
+ withr         3.0.0   2024-01-16 [2] CRAN (R 4.3.2)
 
  [1] /users/neagles/R/4.3.x
  [2] /jhpce/shared/community/core/conda_R/4.3.x/R/lib64/R/site-library
  [3] /jhpce/shared/community/core/conda_R/4.3.x/R/lib64/R/library
 
-──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+──────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Fri May  3 11:37:24 AM EDT 2024
+Fri May  3 11:49:09 AM EDT 2024

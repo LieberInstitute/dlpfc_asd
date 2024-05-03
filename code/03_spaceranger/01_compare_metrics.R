@@ -39,6 +39,29 @@ for (metrics_path in spatial_dlpfc_metrics_paths) {
 }
 spatial_dlpfc_metrics = do.call(rbind, spatial_dlpfc_metrics_list)
 
+#   Explore how metrics overlap
+message("Colnames only in spatialDLPFC:")
+message(
+    paste(
+        setdiff(colnames(spatial_dlpfc_metrics), colnames(these_metrics)),
+        collapse = ", "
+    )
+)
+message("Colnames only in this data:")
+message(
+    paste(
+        setdiff(colnames(these_metrics), colnames(spatial_dlpfc_metrics)),
+        collapse = ", "
+    )
+)
+message("Shared colnames:")
+message(
+    paste(
+        intersect(colnames(these_metrics), colnames(spatial_dlpfc_metrics)),
+        collapse = ", "
+    )
+)
+
 #   Subset to columns that are shared
 these_metrics_merged = these_metrics[
     , colnames(these_metrics)[colnames(these_metrics) %in% colnames(spatial_dlpfc_metrics)]
@@ -59,7 +82,8 @@ metrics_to_check = c(
 for (metric_name in metrics_to_check) {
     p = ggplot(metrics, mapping = aes(x = data_source, y = get(metric_name))) +
         geom_boxplot(outlier.shape = NA) +
-        geom_jitter()
+        geom_jitter() +
+        labs(y = metric_name)
     
     pdf(
         file.path(
