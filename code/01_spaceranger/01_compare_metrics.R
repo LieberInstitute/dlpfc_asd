@@ -1,10 +1,21 @@
+
 library(tidyverse)
 library(here)
 library(sessioninfo)
 
-these_metrics_path = here("processed-data", "02_spaceranger")
+
+################################################################################
+##                       1. Explore spaceranger outputs
+################################################################################
+
+#-------------------------------------------------------------------------------
+#             1.1 Compare probe vs 3' Visium spaceranger outputs
+#-------------------------------------------------------------------------------
+
+these_metrics_path = here("processed-data", "01_spaceranger")
+## Metrics from spatialDLPFC project to compare
 spatial_dlpfc_metrics_path = "/dcs04/lieber/lcolladotor/spatialDLPFC_LIBD4035/spatialDLPFC/processed-data/rerun_spaceranger"
-plot_dir = here("plots", "02_spaceranger", "metric_plots")
+plot_dir = here("plots", "01_spaceranger", "compare_metric_plots")
 
 dir.create(plot_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -84,7 +95,7 @@ for (metric_name in metrics_to_check) {
         geom_boxplot(outlier.shape = NA) +
         geom_jitter() +
         labs(y = metric_name)
-    
+
     pdf(
         file.path(
             plot_dir,
