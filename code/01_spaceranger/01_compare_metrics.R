@@ -6,11 +6,11 @@ library(sessioninfo)
 
 
 ################################################################################
-##                       1. Explore SpaceRanger outputs
+##                       01. Explore SpaceRanger outputs
 ################################################################################
 
 #-------------------------------------------------------------------------------
-#           1.1 Compare probe-based vs 3' Visium spaceranger outputs
+#           1.1 Compare probe-based vs 3' Visium SpaceRanger outputs
 #-------------------------------------------------------------------------------
 
 these_metrics_path = here("processed-data", "01_spaceranger")
