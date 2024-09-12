@@ -3,9 +3,8 @@
 #SBATCH -n 8
 #SBATCH --job-name=asd-dlpfc-spaceranger
 #SBATCH -o logs/asd-dlpfc-spaceranger-240910_%a.o.txt
-#SBATCH --array=1-2
+#SBATCH --array=1-9
 
-#modified script based upon script by Michael Totty
 echo "**** Job starts ****"
 date
 
@@ -48,8 +47,8 @@ spaceranger count \
     --probe-set=/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/raw-data/sample_info/Visium_Human_Transcriptome_Probe_Set_v2.0_GRCh38-2020-A.csv \
     --slide=${SLIDE} \
     --area=${CAPTUREAREA} \
-    --cytaimage=/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/raw-data/images/${IMGCYT} \
-    --image=/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/raw-data/images/${SAMPLE}_40x.tif \
+    --cytaimage=/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/raw-data/images/${IMGCYT}.tif \
+    --image=/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/raw-data/images/${SAMPLE}.tif \
     --create-bam=false \
     --localcores=8 \
     --localmem=64 
