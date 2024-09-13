@@ -2,8 +2,10 @@
 #SBATCH --mem=80G
 #SBATCH -n 8
 #SBATCH --job-name=asd-dlpfc-spaceranger
-#SBATCH -o logs/asd-dlpfc-spaceranger-240910_%a.o.txt
-#SBATCH --array=1-9
+#SBATCH -o logs/asd-dlpfc-spaceranger-240913_%a.o.txt
+#SBATCH --array=1-7
+
+# -9
 
 echo "**** Job starts ****"
 date
@@ -22,8 +24,8 @@ module load spaceranger/3.0.0
 module list
 
 ## Locate file
-SAMPLE=$(awk 'BEGIN {FS="\t"} {print $1}' 03_24-09_samples-list.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
-IMGCYT=$(awk 'BEGIN {FS="\t"} {print $2}' 03_24-09_samples-list.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
+SAMPLE=$(awk 'BEGIN {FS="\t"} {print $1}' 04_re-samples-list.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
+IMGCYT=$(awk 'BEGIN {FS="\t"} {print $2}' 04_re-samples-list.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
 # SAMPLE=$(awk "NR==${SLURM_ARRAY_TASK_ID}" 03_24-09_samples-list.txt)
 echo "Processing sample ${SAMPLE}"
 date
@@ -49,6 +51,7 @@ spaceranger count \
     --area=${CAPTUREAREA} \
     --cytaimage=/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/raw-data/images/${IMGCYT}.tif \
     --image=/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/raw-data/images/${SAMPLE}.tif \
+    --loupe-alignment=/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/images/loupe/${SAM}.json \
     --create-bam=false \
     --localcores=8 \
     --localmem=64 
