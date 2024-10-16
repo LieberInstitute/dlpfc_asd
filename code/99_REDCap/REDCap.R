@@ -27,22 +27,15 @@ REDCap_AUT <- REDCap_AUT[order(REDCap_AUT$brain), ]
 
 Brain_nums <- gsub("Hs_", "", gsub("Br","",unique(REDCap_AUT$brain))) 
 Brain_nums
-write.table(Brain_nums, file = ("ALLbrains.txt"), row.names = FALSE, col.names = FALSE)
-#write.table(Samples, file = (here::here("raw-data", "sample_info", "ALLbrains.txt")), row.names = FALSE, col.names = FALSE)
+
+write.table(Samples, file = (here::here("raw-data", "sample_info", "ALLbrains.txt")), row.names = FALSE, col.names = FALSE)
 #typeof(Brain_nums)
 
 Samples <- unique(paste0(REDCap_AUT$slide, "_", REDCap_AUT$array))
-write.table(Samples, file = ("ALLsamples.txt"), row.names = FALSE, col.names = FALSE)
-#write.table(Samples, file = (here::here("raw-data", "sample_info", "ALLsamples.txt")), row.names = FALSE, col.names = FALSE)
+
+write.table(Samples, file = (here::here("raw-data", "sample_info", "ALLsamples.txt")), row.names = FALSE, col.names = FALSE)
 #typeof(Samples)
 
-save(REDCap_AUT, file = "REDCap_AUT.rda")
-#save(REDCap_AUT, file = ("code", "REDCap", "REDCap_AUT.rda")
 
-
-
-# a <- data.frame(Brain_nums=Brain_nums,   Samples=Samples)
-# a
-# library("pander")
-# pander(a)
+save(REDCap_AUT, file = (here::here("code", "REDCap", "REDCap_AUT.rda")))
 
