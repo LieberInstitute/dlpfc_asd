@@ -1,0 +1,17 @@
+#,BrNum,Dx,Ancestry,Sex,Age,PMI,MoD,RNAseq,DNAm/450k,DNAm/WGBS,WGS
+1,Br1204,Control,CAUC,M,27.48,19.5,Accident,10,0,1,0
+2,Br2371,Control,CAUC,M,23.22,18.5,Natural,6,0,0,0
+3,Br5558,Control,CAUC,M,24.21,24,Accident,11,0,6,0
+4,Br6197,Control,CAUC,M,28.56,42,Natural,7,0,6,0
+5,Br8218,Control,CAUC,M,29.21,34.5,Natural,6,0,0,0
+6,Br5572,Control,CAUC,M,24.68,19.5,Accident,11,0,6,1
+7,Br2701,Control,CAUC,M,30.64,32.5,Natural,9,0,6,0
+8,Br6279,Control,CAUC,M,37.15,45,Natural,2,0,0,0
+9,Br8469,Autism,CAUC,M,23.11,35.5,Accident,0,0,0,0
+10,Br2239,Autism,CAUC,M,26.65,19,Suicide,0,0,0,0
+11,Br2708,Autism,CAUC,M,25.2,28,Suicide,0,0,0,0
+12,Br5311,Autism,CAUC,M,21.69,15.5,Natural,0,0,0,0
+13,Br5586,Autism,CAUC,M,29.21,34.5,Natural,0,0,0,0
+14,Br8007,Autism,CAUC,M,23.91,26.5,Accident,0,0,0,0
+15,Br8545,Autism,CAUC,M,33.54,38,Accident,,,,
+16,Br8580,Autism,CAUC,M,22.24,27,Suicide,,,,
