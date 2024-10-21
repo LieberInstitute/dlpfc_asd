@@ -33,7 +33,7 @@ cat("Initial number of spots:", dim(spe)[2], "\n")
 
 ## Set some initials for managing spot size in the plots
 var_height <- 24 # 24/3=8
-var_width <- 26 # 36/4=9
+var_width <- 36 # 36/4=9
 var_point_size <- 2.5
 
 set.seed(20241014)
@@ -77,7 +77,7 @@ map2(as.vector(names(lst_out_counts)), as.vector(lst_out_counts), ~ vis_grid_gen
     height = var_height, 
     width = var_width, 
     point_size = 1.5,
-    #auto_crop = FALSE,
+   #auto_crop = FALSE,
     pdf = here(dir_plots, .y),
     assayname = "counts"
 ))
