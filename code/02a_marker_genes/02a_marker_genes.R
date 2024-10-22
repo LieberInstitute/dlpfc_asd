@@ -71,6 +71,20 @@ human_markers <-
         "RORB"
     )
 
+excitatory_neuron <- c("SLC17A6", "SLC17A7")
+
+inhibitory_neuron <- c("GAD1", "GAD2")
+
+asd_markers <- 
+  c(
+    "GRIN2B",#autosomal recessive, synapse regulation
+    "SYNGAP1",#autosomal recessive, synapse regulation
+    "ANK2",#autosomal recessive, actin regulation
+    "TBR1", #autosomal recessive, transcription regulators
+    "NLGN3" #X-linked, cell adhesion molecules
+)
+
+
 ## Locate the marker genes
 human_markers_search <-
     rowData(spe)$gene_search[match(human_markers, rowData(spe)$gene_name)]
@@ -81,9 +95,59 @@ human_markers_search <-
 #  [9] "HPCAL1; ENSG00000115756" "NR4A2; ENSG00000153234" 
 # [11] "RORB; ENSG00000198963"  
 
+excitatory_neuron_search <-
+    rowData(spe)$gene_search[match(excitatory_neuron, rowData(spe)$gene_name)]
+#[1] "SLC17A6; ENSG00000091664" "SLC17A7; ENSG00000104888"
+
+inhibitory_neuron_search <-
+    rowData(spe)$gene_search[match(inhibitory_neuron, rowData(spe)$gene_name)]
+#[1] "GAD1; ENSG00000128683" "GAD2; ENSG00000136750"
+
+
+asd_markers_search <- 
+    rowData(spe)$gene_search[match(asd_markers, rowData(spe)$gene_name)]
+# [1] "GRIN2B; ENSG00000273079"  "SYNGAP1; ENSG00000197283"
+# [3] "ANK2; ENSG00000145362"    "TBR1; ENSG00000136535"   
+# [5] "NLGN3; ENSG00000196338" 
+
+
 spe$sample_id
 ## Make a grid plot for each marker
 for (i in human_markers_search) {
+    message(Sys.time(), " processing gene ", i)
+    vis_grid_gene(
+        spe = spe,
+        assayname = "counts",
+        geneid = i,
+        pdf = here::here("plots", "02a_marker_genes", paste0(gsub("; ", "_", i), ".pdf")),
+        cont_colors = viridisLite::plasma(21)
+    )
+}
+
+for (i in excitatory_neuron_search) {
+    message(Sys.time(), " processing gene ", i)
+    vis_grid_gene(
+        spe = spe,
+        assayname = "counts",
+        geneid = i,
+        pdf = here::here("plots", "02a_marker_genes", paste0(gsub("; ", "_", i), ".pdf")),
+        cont_colors = viridisLite::plasma(21)
+    )
+}
+
+
+for (i in inhibitory_neuron_search) {
+    message(Sys.time(), " processing gene ", i)
+    vis_grid_gene(
+        spe = spe,
+        assayname = "counts",
+        geneid = i,
+        pdf = here::here("plots", "02a_marker_genes", paste0(gsub("; ", "_", i), ".pdf")),
+        cont_colors = viridisLite::plasma(21)
+    )
+}
+
+for (i in asd_markers_search) {
     message(Sys.time(), " processing gene ", i)
     vis_grid_gene(
         spe = spe,
