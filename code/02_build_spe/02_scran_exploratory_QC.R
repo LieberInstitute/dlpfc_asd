@@ -34,7 +34,7 @@ cat("Initial number of spots:", dim(spe)[2], "\n")
 ## Set some initials for managing spot size in the plots
 var_height <- 24 # 24/3=8
 var_width <- 36 # 36/4=9
-var_point_size <- 2.5
+var_point_size <- 3.5 #2.5
 
 set.seed(20241014)
 # original code copied from https://github.com/LieberInstitute/spatialDLPFC/blob/14a1f253a92e43c01fec3cc3077a9b2cf9ce9fc0/code/analysis/01_build_spe/01_build_spe.R#L216-L221
@@ -54,7 +54,7 @@ vis_grid_clus(
     clustervar = "in_tissue",
     height = var_height, 
     width = var_width, 
-    point_size = 1.5, #var_point_size
+    point_size = var_point_size, # 1.5
     pdf = here(dir_plots, "all_in_tissue_grid.pdf"),
     sort_clust = FALSE,
     colors = c("TRUE" = "grey90", "FALSE" = "orange")
@@ -76,7 +76,7 @@ map2(as.vector(names(lst_out_counts)), as.vector(lst_out_counts), ~ vis_grid_gen
     geneid = .x,
     height = var_height, 
     width = var_width, 
-    point_size = 1.5,
+    point_size = var_point_size, # 1.5
    #auto_crop = FALSE,
     pdf = here(dir_plots, .y),
     assayname = "counts"
@@ -161,7 +161,7 @@ map2(as.vector(names(lst_in_counts)), as.vector(lst_in_counts), ~ vis_grid_gene(
     geneid = .x,
     height = var_height, # 8
     width = var_width, # 9
-    point_size = 1.5,
+    point_size = var_point_size, #1.5
     # return_plots = TRUE,
     pdf = here(dir_plots, .y),
     assayname = "counts"
@@ -200,7 +200,7 @@ map2(as.vector(names(lst_all_counts)), as.vector(lst_all_counts), ~ vis_grid_gen
     geneid = .x,
     height = var_height, # 8
     width = var_width, # 9
-    point_size = 1.5,
+    point_size = var_point_size, #1.5
     # return_plots = TRUE,
     pdf = here(dir_plots, .y),
     assayname = "counts"
@@ -365,7 +365,7 @@ vis_grid_gene(
     geneid = "edge_distance",
     height = var_height,
     width = var_width,
-    point_size = 1.5,
+    point_size = var_point_size, #1.5
     # return_plots = TRUE,
     pdf = here(dir_plots, "in_tissue_egde_distance.pdf"),
     spatial = FALSE,
