@@ -19,7 +19,7 @@ if (!dir.exists(dir_rdata)) {
 
 ## Read demographics file
 demo_info <- read.csv(file.path(here::here("raw-data", "sample_info", "demo-info.csv")), header = TRUE, stringsAsFactors = FALSE)
-demo_info <- subset(demo_info, select = c("BrNum", "Dx", "Ancestry", "Sex", "Age", "PMI", "MoD"))
+demo_info <- subset(demo_info, select = c("BrNum", "Dx", "Ancestry", "Sex", "Age", "PMI"))
 demo_info <- data.frame(demo_info) 
 demo_info <- demo_info[order(demo_info$BrNum), ]
 
@@ -37,7 +37,7 @@ sample_info$race <- as.factor(demo_info$Ancestry)
 sample_info$sex <- as.factor(demo_info$Sex)
 sample_info$age <- as.factor(demo_info$Age)
 sample_info$pmi <- as.factor(demo_info$PMI)
-sample_info$mod <- as.factor(demo_info$MoD)
+
 
 sample_info$sample_id <- paste(sample_info$slide, sample_info$array, sample_info$brain_id, sep = "_")
 #  "1204" "2239" "2371" "2701" "2708" "5311" "5558" "5572" "5586" "6197" "6279" "8007" "8218" "8469" "8545" "8580"
