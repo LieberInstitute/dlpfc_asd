@@ -34,7 +34,7 @@ cat("Initial number of spots:", dim(spe)[2], "\n")
 ## Set some initials for managing spot size in the plots
 var_height <- 24 # 24/3=8
 var_width <- 36 # 36/4=9
-var_point_size <- 3.5 #2.5
+var_point_size <- 2.2 #3 #2.75 #2.5 starts overlapping #2 #1.5
 
 set.seed(20241014)
 # original code copied from https://github.com/LieberInstitute/spatialDLPFC/blob/14a1f253a92e43c01fec3cc3077a9b2cf9ce9fc0/code/analysis/01_build_spe/01_build_spe.R#L216-L221
