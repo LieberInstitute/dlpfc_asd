@@ -8,6 +8,7 @@ library("lobstr")
 library("sessioninfo")
 library("rtracklayer")
 library("tidyverse")
+library("dplyr")
 # })
 
 ## Create output directories
@@ -31,26 +32,28 @@ sample_info <- data.frame(slide = as.factor(REDCap_AUT$slide))
 sample_info$array <- as.factor(REDCap_AUT$array)
 
 ## Combine sample and demo info
-sample_info$brain_id <- gsub("Br", "", as.factor(demo_info$BrNum))
-sample_info$diagnosis <- as.factor(demo_info$Dx)
-sample_info$race <- as.factor(demo_info$Ancestry)
-sample_info$sex <- as.factor(demo_info$Sex)
-sample_info$age <- as.factor(demo_info$Age)
-sample_info$pmi <- as.factor(demo_info$PMI)
+sample_info$brain_id <- as.character(demo_info$BrNum) #gsub("Br", "", as.factor(demo_info$BrNum))
+sample_info$diagnosis <- as.character(demo_info$Dx)
+sample_info$race <- as.character(demo_info$Ancestry)
+sample_info$sex <- as.character(demo_info$Sex)
+sample_info$age <- as.character(demo_info$Age)
+sample_info$pmi <- as.character(demo_info$PMI)
 
 
-sample_info$sample_id <- paste(sample_info$slide, sample_info$array, sample_info$brain_id, sep = "_")
-#  "1204" "2239" "2371" "2701" "2708" "5311" "5558" "5572" "5586" "6197" "6279" "8007" "8218" "8469" "8545" "8580"
+as.character(sample_info$sample_id <- paste(sample_info$slide, sample_info$array, gsub("Br", "", as.factor(demo_info$BrNum)), sep = "_"))
 
-sample_info$brain_id
-a <- c("V43T01-088_D1_2239", "V43T01-075_A1_2371", "V43T01-088_A1_2701", "V43T01-075_D1_5311", "V44M27-336_A1_5558", "V43T01-059_D1_5572", "V44A03-395_D1_5586", "V44A03-395_A1_6197", "V43T01-063_D1_8218", "V44M27-336_D1_8545", "V43T01-063_A1_8580")
-a
-subset_sample_info <- subset(sample_info, sample_id %in% a)
+as.data.frame(sample_info)
+
+subset_sample_info <- data.frame(sample_id = as.character(c("V43T01-088_D1_2239", "V43T01-075_A1_2371", "V43T01-088_A1_2701", "V43T01-075_D1_5311", "V44M27-336_A1_5558", "V43T01-059_D1_5572", "V44A03-395_D1_5586", "V44A03-395_A1_6197", "V43T01-063_D1_8218", "V44M27-336_D1_8545", "V43T01-063_A1_8580")))
+
+
+subset_df <-inner_join(subset_sample_info, sample_info, by = "sample_id")
+
 
 subset_sample_info$sample_id
 
   
-subset_sample_info$sample_path <- file.path(here::here("processed-data", "01_spaceranger"), subset_sample_info$sample_id, "outs")
+subset_df$sample_path <- file.path(here::here("processed-data", "01_spaceranger"), subset_df$sample_id, "outs")
 
 # stopifnot(all(file.exists(subset_sample_info$sample_path)))  
 # as of 10/04/2024, spaceranger results for 5 samples awaited and there is an extra folder with duplicate folders for 2 samples and they are empty. Needs to be removed
@@ -59,14 +62,13 @@ subset_sample_info$sample_path <- file.path(here::here("processed-data", "01_spa
 ## Build basic SPE
 message(Sys.time(), "- Starting read10xVisiumWrapper")
 spe <- read10xVisiumWrapper(
-  samples = subset_sample_info$sample_path,
-  sample_id = subset_sample_info$sample_id,
+  samples = subset_df$sample_path,
+  sample_id = subset_df$brain_id,  #since BrNums are unique, setting sample_id to brain_id for better readability in plots
   type = "sparse",
   data = "raw",
   images = c("lowres", "hires", "detected", "aligned"),
   reference_gtf = "/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2020-A/genes/genes.gtf",
   load = TRUE)
-  
   
 
 ## reference_gtf = "/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2020-A/genes/genes.gtf",
@@ -98,6 +100,10 @@ head(spe)
 # altExpNames(0):
 # spatialCoords names(2) : pxl_col_in_fullres pxl_row_in_fullres
 # imgData names(4): sample_id image_id data scaleFactor
+
+
+unique(spe$sample_id)
+#[1] "Br2239" "Br2371" "Br2701" "Br5311" "Br5558" "Br5572" "Br5586" "Br6197" "Br8218" "Br8545" "Br8580"
 
 ## Size 
 message("Size of spe:")
@@ -169,9 +175,14 @@ rowRanges(spe)
 #   seqinfo: 40 sequences from an unspecified genome; no seqlengths
 
 
+#adjusting column names for better readability 
+colnames(subset_df)[1] <- "spaceranger_id"
+colnames(subset_df)[4] <-"sample_id"
+
+
 # Add the study design info
 add_design <- function(spe) {
-    new_col <- merge(colData(spe), subset_sample_info)
+    new_col <- merge(colData(spe), subset_df)
     ## Fix order
     new_col <- new_col[match(spe$key, new_col$key), ]
     stopifnot(identical(new_col$key, spe$key))
@@ -229,7 +240,7 @@ spe_raw <- spe
 
 ## Size in Gb
 lobstr::obj_size(spe_raw)
-# 1.96 GB
+# 3.87 GB
 
 saveRDS(spe_raw, file.path(dir_rdata, "spe_raw.rds"))
 
@@ -251,7 +262,7 @@ if (any(colSums(counts(spe)) == 0)) {
 dim(spe)
 # [1] 18514 49415
 lobstr::obj_size(spe)
-# 1.96 GB
+# 3.82 GB
 
 saveRDS(spe, file.path(dir_rdata, "spe.rds"))
 
