@@ -10,7 +10,7 @@ library("sessioninfo")
 # code adapted from https://github.com/LieberInstitute/Habenula_Visium/blob/devel/code/02_build_spe/02_scran_exploratory_QCs.R
 
 ## Create directory plots
-dir_plots <- here::here("plots", "02_build_spe")
+dir_plots <- here::here("plots", "02_build_spe", "02_scran_exploratory_QC")
 if (!dir.exists(dir_plots)) {
     dir.create(dir_plots, showWarnings = FALSE, recursive = TRUE)
 }
