@@ -9,7 +9,7 @@ suppressPackageStartupMessages({
 
 ## Read demographics file
 demo_info <- read.csv(file.path(here::here("raw-data", "sample_info", "demo-info.csv")), header = TRUE, stringsAsFactors = FALSE)
-demo_info <- subset(demo_info, select = c("BrNum", "Dx", "Ancestry", "Sex", "Age", "PMI", "MoD"))
+demo_info <- subset(demo_info, select = c("BrNum", "Dx", "Ancestry", "Sex", "Age", "PMI"))
 demo_info <- data.frame(demo_info) 
 demo_info <- demo_info[order(demo_info$BrNum), ]
 
@@ -27,7 +27,7 @@ sample_info$race <- as.factor(demo_info$Ancestry)
 sample_info$sex <- as.factor(demo_info$Sex)
 sample_info$age <- as.factor(demo_info$Age)
 sample_info$pmi <- as.factor(demo_info$PMI)
-sample_info$mod <- as.factor(demo_info$MoD)
+
 
 sample_info$sample_id <- paste(sample_info$slide, sample_info$array, sample_info$brain_id, sep = "_")
 
@@ -38,7 +38,7 @@ a <- c("V43T01-088_D1_2239", "V43T01-075_A1_2371", "V43T01-088_A1_2701", "V43T01
 
 subset_sample_info <- subset(sample_info, sample_id %in% a)
 
-subset_sample_info$sample_id. # 11 samples as of 10/16/2024
+subset_sample_info$sample_id # 11 samples as of 10/16/2024
   
 subset_sample_info$sample_path <- file.path(here::here("processed-data", "01_spaceranger"), subset_sample_info$sample_id, "outs")
 
