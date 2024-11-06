@@ -6,7 +6,7 @@ library("tidyverse")
 library("here")
 library("lobstr")
 library("sessioninfo")
-
+library("scater")
 # code adapted from https://github.com/LieberInstitute/Habenula_Visium/blob/devel/code/02_build_spe/02_scran_exploratory_QCs.R
 
 ## Create directory plots
@@ -208,7 +208,9 @@ map2(as.vector(names(lst_all_counts)), as.vector(lst_all_counts), ~ vis_grid_gen
 
 print("Plots done!")
 
-## -----------------------------
+
+## =============================================================================
+
 ## Add additional QC metrics, followed by filtering data on edge spots
 
 ## Adapting code from https://github.com/LieberInstitute/Habenula_Visium/blob/0e020dd1a580b2bcea130057a2d7c01e5f928001/code/04_harmony_BayesSpace/01-filter_normalize.R#L29C1-L150C1
@@ -341,6 +343,31 @@ lobstr::obj_size(spe)
 
 ## Save object with metrics_qc()
 saveRDS(spe, file.path(dir_rdata, "spe_qc.rds"))
+spe<- readRDS(here(dir_rdata, "spe_qc.rds"))
+
+# ==============================================================================
+
+##Outliers - Violin plot
+
+message(Sys.time(), "- Scran Outlier Violin Plots")
+
+pdf(here(dir_plots, "spe_QC_outliers_violin_plots.pdf"), width = 21)
+
+plotColData(spe[,spe$in_tissue], x = "sample_id", y = "sum_umi", colour_by = "scran_low_lib_size") +
+    ggtitle("sum_umi") +
+    facet_wrap(~ spe$in_tissue, scales = "free_x", nrow = 1)
+
+plotColData(spe[,spe$in_tissue], x = "sample_id", y = "sum_gene", colour_by = "scran_low_n_features") +
+    ggtitle("sum_gene") +
+    facet_wrap(~ spe$in_tissue, scales = "free_x", nrow = 1)
+
+plotColData(spe[,spe$in_tissue], x = "sample_id", y = "expr_chrM_ratio", colour_by = "scran_high_subsets_Mito_percent") +
+    ggtitle("expr_chrM_ratio") +
+    facet_wrap(~ spe$in_tissue, scales = "free_x", nrow = 1)
+
+dev.off()
+
+# ==============================================================================
 
 ## Locate low library size spots on the edge
 addmargins(table("Low_libsize_edge" = spe$scran_low_lib_size_edge))
