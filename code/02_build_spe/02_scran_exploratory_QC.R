@@ -354,15 +354,15 @@ message(Sys.time(), "- Scran Outlier Violin Plots")
 pdf(here(dir_plots, "spe_QC_outliers_violin_plots.pdf"), width = 21)
 
 plotColData(spe[,spe$in_tissue], x = "sample_id", y = "sum_umi", colour_by = "scran_low_lib_size") +
-    ggtitle("sum_umi") +
+    ggtitle("sum_umi") + theme(text = element_text(size = 14), axis.text=element_text(size=12), axis.text.x = element_text(vjust = 0.5, hjust = 0.5))+
     facet_wrap(~ spe$in_tissue, scales = "free_x", nrow = 1)
 
 plotColData(spe[,spe$in_tissue], x = "sample_id", y = "sum_gene", colour_by = "scran_low_n_features") +
-    ggtitle("sum_gene") +
+    ggtitle("sum_gene") + theme(text = element_text(size = 14), axis.text=element_text(size=12), axis.text.x = element_text(vjust = 0.5, hjust = 0.5))+
     facet_wrap(~ spe$in_tissue, scales = "free_x", nrow = 1)
 
 plotColData(spe[,spe$in_tissue], x = "sample_id", y = "expr_chrM_ratio", colour_by = "scran_high_subsets_Mito_percent") +
-    ggtitle("expr_chrM_ratio") +
+    ggtitle("expr_chrM_ratio") + theme(text = element_text(size = 14), axis.text=element_text(size=12), axis.text.x = element_text(vjust = 0.5, hjust = 0.5))+
     facet_wrap(~ spe$in_tissue, scales = "free_x", nrow = 1)
 
 dev.off()
