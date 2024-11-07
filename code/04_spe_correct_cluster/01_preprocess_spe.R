@@ -205,7 +205,7 @@ reducedDim(spe, "PCA") <- NULL
 message(Sys.time(), " - Saving HDF5 SPE")
 saveHDF5SummarizedExperiment(
     spe,
-    dir = here("processed-data", "spe_objects", "spe_postQC"),
+    dir = here("processed-data", "04_spe_correct_cluster", "spe_postQC"),
     replace = TRUE
 )
 
