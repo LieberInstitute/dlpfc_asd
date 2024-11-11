@@ -1,0 +1,312 @@
+library("spatialLIBD")
+library("tidyverse")
+library("scran") 
+library("scater")
+library("here")
+library("sessioninfo")
+library("patchwork")
+library("ggridges")
+
+## https://github.com/LieberInstitute/LFF_spatial_ERC/blob/ad7546fddf48d4047bbc95ab7c980961ac0a3549/code/02_build_spe/05_QC_spe.R
+
+
+#### set up dirs, load spe ####
+plot_dir <- here("plots", "02_build_spe", "04_QC_spe")
+if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+
+data_dir <- here("processed-data", "02_build_spe", "04_QC_spe")
+if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+
+## load spe
+spe <- readRDS(here("processed-data", "02_build_spe", "spe_raw.rds"))
+colnames(colData(spe))
+
+spe_qc <- readRDS(here("processed-data", "02_build_spe", "spe_qc.rds"))
+
+## Remove spots without counts
+if (any(colSums(counts(spe)) == 0)) {
+    message("Removing spots without counts for spe")
+    spe <- spe[, -which(colSums(counts(spe)) == 0)]
+    dim(spe)
+}
+
+pd <- as.data.frame(colData(spe))
+pd2 <- as.data.frame(colData(spe_qc))
+pd3 <- pd2 |> left_join(pd2) # to drop out-of-tissue NA's for further analysis or just use pd2
+
+sample_order = sort(unique(spe$sample_id))
+
+#### ggridge plots ####
+qc_ggridge_sum_umi <- pd |>
+    ggplot(aes(x = sum_umi, y= sample_id, fill = in_tissue, color = in_tissue)) +
+    geom_density_ridges(quantile_lines = TRUE,
+                        alpha = .5)  +
+    scale_fill_manual(values = c(`TRUE` = "grey20", `FALSE` = "darkorange")) +
+    scale_color_manual(values = c(`TRUE` = "grey20", `FALSE` = "darkorange"))+
+    theme(legend.position = "bottom")
+
+ggsave(qc_ggridge_sum_umi, filename = here(plot_dir, "spe_asd_ggridge-sum_umi.png"), height = 12)
+
+qc_ggridge_sum_gene <- pd |>
+    ggplot(aes(x = sum_gene, y= sample_id, fill = in_tissue, color = in_tissue)) +
+    geom_density_ridges(quantile_lines = TRUE,
+                        alpha = .5)  +
+    scale_fill_manual(values = c(`TRUE` = "grey20", `FALSE` = "darkorange")) +
+    scale_color_manual(values = c(`TRUE` = "grey20", `FALSE` = "darkorange"))+
+    theme(legend.position = "bottom")
+
+ggsave(qc_ggridge_sum_gene, filename = here(plot_dir, "spe_asd_ggridge-sum_gene.png"), height = 12)
+
+qc_ggridge_expr_chrM_ratio <- pd |>
+    ggplot(aes(x = expr_chrM_ratio, y= sample_id, fill = in_tissue, color = in_tissue)) +
+    geom_density_ridges(quantile_lines = TRUE,
+                        alpha = .5)  +
+    scale_fill_manual(values = c(`TRUE` = "grey20", `FALSE` = "darkorange")) +
+    scale_color_manual(values = c(`TRUE` = "grey20", `FALSE` = "darkorange")) +
+    theme(legend.position = "bottom")
+
+ggsave(qc_ggridge_expr_chrM_ratio, filename = here(plot_dir, "spe_asd_ggridge-expr_chrM_ratio.png"), height = 12)
+
+
+ggsave(qc_ggridge_sum_umi + theme(legend.position = "None")+ 
+           qc_ggridge_sum_gene + theme(axis.title.y=element_blank(),axis.text.y=element_blank(), legend.position = "bottom") +
+           qc_ggridge_expr_chrM_ratio  + theme(axis.title.y=element_blank(),axis.text.y=element_blank(), legend.position = "None"), 
+       filename = here(plot_dir, "spe_asd_ggridge.png"), 
+       height = 12, width = 12)
+
+## in tissue
+qc_ggridge_sum_umi_in <- pd |>
+    filter(in_tissue) |>
+    ggplot(aes(x = sum_umi, y= sample_id)) +
+    geom_density_ridges(quantile_lines = TRUE,
+                        alpha = .5)  
+
+ggsave(qc_ggridge_sum_umi_in, filename = here(plot_dir, "spe_asd_ggridge_in-sum_umi.png"), height = 12)
+
+qc_ggridge_sum_gene_in <- pd |>
+    filter(in_tissue) |>
+    ggplot(aes(x = sum_gene, y= sample_id)) +
+    geom_density_ridges(quantile_lines = TRUE,
+                        alpha = .5)  
+
+ggsave(qc_ggridge_sum_gene_in, filename = here(plot_dir, "spe_asd_ggridge_in-sum_gene.png"), height = 12)
+
+qc_ggridge_expr_chrM_ratio_in <- pd |>
+    filter(in_tissue) |>
+    ggplot(aes(x = expr_chrM_ratio, y= sample_id)) +
+    geom_density_ridges(quantile_lines = TRUE,
+                        alpha = .5)  
+
+ggsave(qc_ggridge_expr_chrM_ratio_in, filename = here(plot_dir, "spe_asd_ggridge_in-expr_chrM_ratio_umi.png"), height = 12)
+
+ggsave(qc_ggridge_sum_umi_in +
+           qc_ggridge_sum_gene_in + 
+           qc_ggridge_expr_chrM_ratio_in,
+       filename = here(plot_dir, "spe_asd_ggridge_in.png"), 
+       height = 12, width = 12)
+
+#### Spot Sweeper Data ####
+message(Sys.time(), "- Add Spot Sweeper Data")
+
+spotsweeper_data <- read.csv(here("processed-data", "02_build_spe", "03_SpotSweeper", "SpotSweeper_data.csv"), row.names = 1)
+
+head(spotsweeper_data)
+
+pd3 <- pd2|> left_join(spotsweeper_data)
+dim(pd3)
+
+pd3 |> 
+    filter(in_tissue) |> 
+    count(scran_discard, local_outliers) |>
+    mutate(percent = 100*n/sum(n))
+
+#   scran_discard local_outliers     n    percent
+# 1          TRUE          FALSE  4412  8.9284630
+# 2          TRUE           TRUE    80  0.1618942
+# 3         FALSE          FALSE 44847 90.7558434
+# 4         FALSE           TRUE    76  0.1537995
+
+
+
+scran_qc_anno = factor(ifelse(as.logical(pd3$scran_discard), "scran-discard", "scran-None"))
+summary(scran_qc_anno)
+# scran-discard    scran-None          
+#          4492         44923         
+         
+ss_qc_anno = factor(ifelse(pd3$local_outliers, "ss-outliers", "ss-None"))
+summary(ss_qc_anno)
+    # ss-None ss-outliers        NA's 
+    #   49259         156        5496 
+
+
+pd3 <- pd3 %>%
+  mutate(qc_anno_all = case_when(
+    as.logical(local_outliers) ~ "ss-outliers",
+    as.logical(scran_low_lib_size_edge) ~ "scran-edge",
+    #as.logical(scran_discard) ~ "scran-discard",
+    as.logical(scran_low_lib_size) ~ "scran-low-lib-size",
+    as.logical(scran_low_n_features) ~ "scran-low-n-features",
+    as.logical(scran_high_subsets_Mito_percent) ~ "scran-high-mito",
+    TRUE ~ "none"  # Label spots with no annotations as "none"
+  ))
+
+unique(pd3$qc_anno_all)
+
+drop = pd3$local_outliers 
+summary(drop)
+
+
+pd3 |> 
+    filter(in_tissue) |>
+    count(drop) |>
+    mutate(percent = 100*n/sum(spe$in_tissue))
+#    drop     n    percent
+# 1 FALSE 49259 99.6843064
+# 2  TRUE   156  0.3156936
+
+
+
+
+pd3 <- pd3|>mutate(scran_qc_anno,ss_qc_anno, drop)
+pd3|> count(in_tissue, qc_anno_all)
+#   in_tissue          qc_anno_all     n
+# 1      TRUE                 none 44847
+# 2      TRUE           scran-edge   640
+# 3      TRUE      scran-high-mito  1106
+# 4      TRUE   scran-low-lib-size  1727
+# 5      TRUE scran-low-n-features   939
+# 6      TRUE          ss-outliers   156
+
+pd3 |> count(in_tissue, scran_qc_anno, ss_qc_anno, drop)
+
+spe$local_outliers <- pd3$local_outliers
+#spe$qc_anno <- pd3$qc_anno
+spe$scran_qc_anno <- pd3$scran_qc_anno
+spe$ss_qc_anno <- pd3$ss_qc_anno
+spe_qc$qc_anno_all <- pd3$qc_anno_all
+
+qc_colors <- c(`ss-out_edge` = "#06F8EC",
+               `scran-out_edge` = "#87BBFF",
+               out_edge = "#097FE0",
+               `ss-fold` = "#91FA11",
+               `scran-fold` = "#05F8A3",
+               fold = "#4BA402",
+               `ss-out_tissue` ="#FFCAD4",
+               `scran-out_tissue` ="#FB9D88",
+               out_tissue ="#F24018",
+               `ss-tail` = "#FFF899",
+               `scran-tail` = "#EDDD00",
+               tail = "#FE7215",
+               `ss-vessel` ="#FD6092",
+               `scran-vessel` ="#FA73E6",
+               vessel ="#BB1EF4",
+               `scran-edge` = "brown",
+               `ss-None` = "white",
+               `scran-None` = "black",
+               None = "grey50")
+
+short_qc_colors<- c(
+    "ss-outliers" = "#FF69B4",
+    "scran-edge" = "#1E90FF",
+    "scran-discard" = "#32CD32",
+    "scran-low-lib-size" = "#FFD700",
+    "scran-low-n-features" = "#FF8C00",
+    "scran-high-mito" = "#8A2BE2",
+    "none" = "grey70")
+
+pdf(here(plot_dir, "spe_erc_QC_annotations2.pdf"))
+map(sample_order, 
+    ~vis_clus(
+        spe = spe_qc,
+        sampleid = .x,
+        point_size = 1.5,
+        clustervar = "qc_anno_all",
+        colors = short_qc_colors
+    ))
+dev.off()
+
+median_qc_metrics <- pd3 |> 
+    filter(in_tissue) |>
+    select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
+    pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
+    group_by(sample_id, metric) |>
+    summarise(median = median(value))
+
+median_qc_metrics$metric <- as.factor(median_qc_metrics$metric)
+
+median_qc_metrics_boxplot <- median_qc_metrics |>
+    ggplot(aes(x="", y = median)) +
+    geom_boxplot(outlier.shape = NULL) +
+    geom_point() +
+    facet_wrap(~metric, scales = "free_y")+ 
+    theme(axis.text.x = element_blank())+
+    labs(x="Metric", y="Median")
+    
+ggsave(median_qc_metrics_boxplot, filename = here(plot_dir, "median_qc_metrics_boxplot.png"), height = 5)
+
+pd_qc <- pd3 |> 
+    filter(in_tissue, !drop)
+
+table(pd_qc$sample_id)
+# Br2239 Br2371 Br2701 Br5311 Br5558 Br5572 Br5586 Br6197 Br8218 Br8545 Br8580 
+#   4037   4844   3937   4237   4266   4728   4777   4464   4443   4645   4881 
+
+
+median_PostQC_metrics <- pd_qc |> 
+    select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
+    pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
+    group_by(sample_id, metric) |>
+    summarise(median_postQC = median(value)) |>
+    left_join(median_qc_metrics |> rename(median_preQC = median))
+
+median_PostQC_metrics |>
+    mutate(diff = median_postQC - median_preQC) |>
+    group_by(metric) |>
+    summarise(mean(diff))
+# 
+# # A tibble: 3 × 2
+#   metric          `mean(diff)`
+#   <chr>                  <dbl>
+# 1 expr_chrM_ratio   -0.0000419
+# 2 sum_gene           4.41     
+# 3 sum_umi           16.7  
+
+
+median_PostQC_metrics_boxplot <- median_PostQC_metrics |>
+    pivot_longer(!c(sample_id, metric), names_to = "QC", values_to = "median", names_prefix = "median_") |>
+    mutate(QC = factor(QC, levels = c("preQC", "postQC"))) |>
+    ggplot(aes(x = QC, y = median)) +
+    geom_boxplot(outlier.shape = NULL) +
+    geom_point() +
+    geom_line(aes(group = sample_id), color = "skyblue") +
+    facet_wrap(~metric, scales = "free_y")
+
+ggsave(median_PostQC_metrics_boxplot, filename = here(plot_dir, "median_PostQC_metrics_boxplot.png"), height = 7, width = 9)
+
+
+
+spe <- spe[,pd_qc$key]
+
+message("QCed total spots: ", ncol(spe))
+
+message("QCed spot summary: ")
+sample_in_tissue <- table(spe$sample_id[spe$in_tissue])
+sort(sample_in_tissue)
+
+summary(as.integer(sample_in_tissue))
+
+message(Sys.time(), "- Save QCed SPE")
+saveRDS(spe, file = here("processed-data", "02_build_spe", "04_QC_spe.rds"))
+
+# slurmjobs::job_single('05_QC_spe', create_shell = TRUE, memory = '25G', command = "Rscript 05_QC_spe.R")
+
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
+
+
+
+
