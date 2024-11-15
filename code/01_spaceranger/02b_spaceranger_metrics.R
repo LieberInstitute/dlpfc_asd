@@ -34,6 +34,111 @@ spatial_dlpfc_metrics = do.call(rbind, lapply(l2, function(x) read.csv(here(spat
 spatial_dlpfc_metrics
 
 
+human_pilot_metrics_path = "/dcs04/lieber/lcolladotor/with10x_LIBD001/HumanPilot/10X/"
+l3 = list.files(human_pilot_metrics_path, "15*")
+l3 = l3[file.exists(here(human_pilot_metrics_path, l3, "metrics_summary_csv.csv"))]
+human_pilot_metrics = do.call(rbind, lapply(l3, function(x) read.csv(here(human_pilot_metrics_path,x,"metrics_summary_csv.csv")))) 
+human_pilot_metrics
+
+
+# Custom function to handle percentage strings and numeric columns
+convert_to_numeric <- function(col) {
+  if (is.character(col)) {
+    # Remove commas
+    col <- gsub(",", "", col)
+    
+    # Check for percentage strings
+    if (all(grepl("%$", col, perl = TRUE))) {
+      # Remove % symbol, convert to numeric, and divide by 100
+      return(as.numeric(sub("%", "", col)) / 100)
+    } else {
+      # Convert to numeric if it's not a percentage
+      return(as.numeric(col))
+    }
+  } else if (is.numeric(col)) {
+    # Convert numeric columns to double
+    return(as.double(col))
+  } else {
+    # Leave other columns (like character names) as they are
+    return(col)
+  }
+}
+
+# Sample dataframes with commas and percentages
+df3 <- data.frame(human_pilot_metrics)
+df2 <- data.frame(spatial_dlpfc_metrics)
+df1 <- data.frame(dlpfc_asd_metrics)
+
+
+df3 <- lapply(df3, convert_to_numeric)
+df3<-as.data.frame(df3)
+
+
+# Subset columns to those shared among all three dataframes
+common_columns <- intersect(intersect(colnames(df1), colnames(df2)), colnames(df3))
+common_columns
+# [1] "Number.of.Reads"            "Mean.Reads.per.Spot"       
+# [3] "Valid.Barcodes"             "Sequencing.Saturation"     
+# [5] "Q30.Bases.in.Barcode"       "Q30.Bases.in.UMI"          
+# [7] "Median.Genes.per.Spot"      "Median.UMI.Counts.per.Spot"
+
+dlpfc_asd_metrics_merged <- dlpfc_asd_metrics[, common_columns]
+spatial_dlpfc_metrics_merged <- spatial_dlpfc_metrics[, common_columns]
+human_pilot_metrics_merged <- df3[, common_columns]
+
+metrics <- rbind(
+  dlpfc_asd_metrics_merged |> mutate(data_source = "DLPFC_ASD"),
+  spatial_dlpfc_metrics_merged |> mutate(data_source = "spatialDLPFC"),
+  human_pilot_metrics_merged |> mutate(data_source = "Human_pilot")
+)
+
+
+
+
+
+pdf(
+    here("plots","01_spaceranger","spaceranger_metrics_plots-MB", "metrics_by_sequencing_saturation.pdf"),
+    useDingbats = FALSE,
+    width = 10
+)
+ggplot(
+    metrics,
+    aes(x = Median.Genes.per.Spot, y = Sequencing.Saturation)
+) +
+    geom_point() +
+    geom_smooth(method = "lm") +
+    theme_bw(base_size = 20) +
+    facet_grid(~
+        data_source)
+
+ggplot(
+    metrics,
+    aes(x = Mean.Reads.per.Spot/1e03, y = Sequencing.Saturation, color = data_source)
+) +
+    geom_point() +
+    geom_smooth(method = "lm") +
+    theme_bw(base_size = 20)
+ggplot(
+    metrics,
+    aes(x = Number.of.Reads/1e06, y = Sequencing.Saturation, color = data_source)
+) +
+    geom_point() +
+    geom_smooth(method = "lm") +
+    theme_bw(base_size = 20)
+ggplot(
+    metrics,
+    aes(x = Mean.Reads.per.Spot/1e03, y = Median.Genes.per.Spot, color = data_source)
+) +
+    geom_point() +
+    geom_smooth(method = "lm") +
+    theme_bw(base_size = 20)
+
+dev.off()
+
+
+###========================================================================###
+###     below code only for 2 studies- DLPFC_ASD and spatialDLPFC
+
 ## Explore how metrics overlap
 message("Colnames only in spatialDLPFC:")
 message(
@@ -75,8 +180,8 @@ spatial_dlpfc_metrics_merged = spatial_dlpfc_metrics[
 
 ## Merge into a single tibble and add a dataset data_source
 metrics = rbind(
-    dlpfc_asd_metrics_merged |> mutate(data_source = "Probe-based"),
-    spatial_dlpfc_metrics_merged |> mutate(data_source = "spatialDLPFC 3\'")
+    dlpfc_asd_metrics_merged |> mutate(data_source = "DLPFC_ASD"),
+    spatial_dlpfc_metrics_merged |> mutate(data_source = "spatialDLPFC")
 )
 
 colnames(metrics)
