@@ -32,7 +32,7 @@ if (any(colSums(counts(spe)) == 0)) {
 
 pd <- as.data.frame(colData(spe))
 pd2 <- as.data.frame(colData(spe_qc))
-pd3 <- pd2 |> left_join(pd2) # to drop out-of-tissue NA's for further analysis or just use pd2
+pd3 <- pd |> left_join(pd2) # to drop out-of-tissue NA's for further analysis or just use pd2
 
 sample_order = sort(unique(spe$sample_id))
 
@@ -112,7 +112,7 @@ spotsweeper_data <- read.csv(here("processed-data", "02_build_spe", "03_SpotSwee
 
 head(spotsweeper_data)
 
-pd3 <- pd2|> left_join(spotsweeper_data)
+pd3 <- pd3|> left_join(spotsweeper_data)
 dim(pd3)
 
 pd3 |> 
@@ -126,12 +126,18 @@ pd3 |>
 # 3         FALSE          FALSE 44847 90.7558434
 # 4         FALSE           TRUE    76  0.1537995
 
-
+# with out-of-tissue spots
+#   scran_discard local_outliers     n      percent
+# 1          TRUE          FALSE  4412  8.928282338
+# 2          TRUE           TRUE    80  0.161890886
+# 3         FALSE          FALSE 44847 90.754006799
+# 4         FALSE           TRUE    76  0.153796341
+# 5          <NA>             NA     1  0.002023636
 
 scran_qc_anno = factor(ifelse(as.logical(pd3$scran_discard), "scran-discard", "scran-None"))
 summary(scran_qc_anno)
-# scran-discard    scran-None          
-#          4492         44923         
+# scran-discard    scran-None    NA's       
+#          4492         44923    5497      
          
 ss_qc_anno = factor(ifelse(pd3$local_outliers, "ss-outliers", "ss-None"))
 summary(ss_qc_anno)
@@ -143,7 +149,7 @@ pd3 <- pd3 %>%
   mutate(qc_anno_all = case_when(
     as.logical(local_outliers) ~ "ss-outliers",
     as.logical(scran_low_lib_size_edge) ~ "scran-edge",
-    #as.logical(scran_discard) ~ "scran-discard",
+    as.logical(scran_discard) ~ "scran-discard",
     as.logical(scran_low_lib_size) ~ "scran-low-lib-size",
     as.logical(scran_low_n_features) ~ "scran-low-n-features",
     as.logical(scran_high_subsets_Mito_percent) ~ "scran-high-mito",
@@ -154,7 +160,11 @@ unique(pd3$qc_anno_all)
 
 drop = pd3$local_outliers 
 summary(drop)
+#    Mode   FALSE    TRUE    NA's 
+# logical   49259     156    5497 
 
+
+pd3 <- pd3|>mutate(scran_qc_anno,ss_qc_anno, drop)
 
 pd3 |> 
     filter(in_tissue) |>
@@ -164,10 +174,12 @@ pd3 |>
 # 1 FALSE 49259 99.6843064
 # 2  TRUE   156  0.3156936
 
+#    drop     n      percent
+# 1 FALSE 49259 99.682289137
+# 2  TRUE   156  0.315687227
+# 3    NA     1  0.002023636
 
 
-
-pd3 <- pd3|>mutate(scran_qc_anno,ss_qc_anno, drop)
 pd3|> count(in_tissue, qc_anno_all)
 #   in_tissue          qc_anno_all     n
 # 1      TRUE                 none 44847
@@ -177,13 +189,23 @@ pd3|> count(in_tissue, qc_anno_all)
 # 5      TRUE scran-low-n-features   939
 # 6      TRUE          ss-outliers   156
 
+
+# with the out-of-tissue spots and scran discard
+#   in_tissue   qc_anno_all     n
+# 1     FALSE          none  5496
+# 2      TRUE          none 44848
+# 3      TRUE scran-discard  3772
+# 4      TRUE    scran-edge   640
+# 5      TRUE   ss-outliers   156
+
+
 pd3 |> count(in_tissue, scran_qc_anno, ss_qc_anno, drop)
 
 spe$local_outliers <- pd3$local_outliers
 #spe$qc_anno <- pd3$qc_anno
 spe$scran_qc_anno <- pd3$scran_qc_anno
 spe$ss_qc_anno <- pd3$ss_qc_anno
-spe_qc$qc_anno_all <- pd3$qc_anno_all
+spe$qc_anno_all <- pd3$qc_anno_all
 
 qc_colors <- c(`ss-out_edge` = "#06F8EC",
                `scran-out_edge` = "#87BBFF",
@@ -292,8 +314,12 @@ message("QCed total spots: ", ncol(spe))
 message("QCed spot summary: ")
 sample_in_tissue <- table(spe$sample_id[spe$in_tissue])
 sort(sample_in_tissue)
+in_tissue_spots <- map(unique(spe$sample_id), ~ summary(spe$in_tissue[spe$sample_id == .x] == TRUE))
+in_tissue_spots_F <- sum(as.numeric(sapply(in_tissue_spots, "[[", 2)))
+in_tissue_spots_T <- sum(as.numeric(sapply(in_tissue_spots, "[[", 3)))
 
 summary(as.integer(sample_in_tissue))
+
 
 message(Sys.time(), "- Save QCed SPE")
 saveRDS(spe, file = here("processed-data", "02_build_spe", "04_QC_spe.rds"))
