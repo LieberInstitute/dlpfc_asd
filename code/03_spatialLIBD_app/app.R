@@ -36,9 +36,11 @@ spatialLIBD::run_app(
     spe_discrete_vars = c(
         "ManualAnnotation",
         "overlaps_tissue",
-        vars[grep("^10x_", vars)] # ,
-        # vars[grep("^scran_", vars)],
-        # "edge_spots"
+        vars[grep("^10x_", vars)],
+        vars[grep("^scran_", vars)],
+        #"edge_spots",
+        vars[grep("^ss_", vars)],
+        vars[grep("^qc_", vars)]
         # vars[grep("^SNN_k10", vars)],
         # vars[grep("^BayesSpace_harmony_", vars)]
     ),
@@ -52,6 +54,7 @@ spatialLIBD::run_app(
     default_cluster = "10x_graphclust",
     docs_path = "www"
 )
+
 
 
 ## Note. If fails to read the rds object, go to Session Menu -> Set Working Directory -> To source File location
