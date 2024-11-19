@@ -224,6 +224,7 @@ spe <- spe[
     (colSums(assays(spe)$counts) > 0) & spe$in_tissue
 ]
 
+
 cat("Number of spots after preliminary QC:", dim(spe)[2], "\n")
 # Number of spots after preliminary QC: 49415 
 
@@ -338,11 +339,23 @@ metrics_qc <- function(spe) {
 
 spe <- metrics_qc(spe)
 
+
+# Compute metrics_qc for spe and directly merge with spe_raw
+spe_raw_qc <- spe_raw
+
+# Extract colData from metrics_qc(spe) and merge it with spe_raw directly
+colData(spe_raw_qc) <- left_join(
+  as.data.frame(colData(spe_raw_qc)), 
+  as.data.frame(colData(metrics_qc(spe)))
+) |> 
+  DataFrame()
+
+
 lobstr::obj_size(spe)
 
 
 ## Save object with metrics_qc()
-saveRDS(spe, file.path(dir_rdata, "spe_qc.rds"))
+saveRDS(spe_raw_qc, file.path(dir_rdata, "02_spe_raw_qc.rds"))
 spe<- readRDS(here(dir_rdata, "spe_qc.rds"))
 
 # ==============================================================================
