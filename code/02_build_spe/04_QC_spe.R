@@ -137,34 +137,88 @@ pd3 |>
 scran_qc_anno = factor(ifelse(as.logical(pd3$scran_discard), "scran-discard", "scran-None"))
 summary(scran_qc_anno)
 # scran-discard    scran-None    NA's       
-#          4492         44923    5497      
+#          4492         44923    5496      
          
 ss_qc_anno = factor(ifelse(pd3$local_outliers, "ss-outliers", "ss-None"))
 summary(ss_qc_anno)
     # ss-None ss-outliers        NA's 
     #   49259         156        5496 
 
+drop = pd3$local_outliers 
+summary(drop)
+#    Mode   FALSE    TRUE    NA's 
+# logical   49259     156    5496 
 
+
+pd3 <- pd3|>mutate(scran_qc_anno,ss_qc_anno, drop)
+colnames(pd3)
+
+
+#### Read Manual Annotations ####
+message(Sys.time(), "- Add Manual Discard Annotation")
+
+# Read the manual annotations CSV
+manual_annotations <- list.files(here("processed-data","02_build_spe", "04_QC_spe"), full.names = TRUE, pattern = "^spatialLIBD_.*\\.csv$") |> 
+  map_dfr(read.csv) |> 
+  filter(!is.na(ManualAnnotation)) |>  # Exclude NA annotations
+  mutate(ManualAnnotation = case_when(
+    grepl("discard", ManualAnnotation, ignore.case = TRUE) ~ "Manual Discard",
+    TRUE ~ ManualAnnotation  # Preserve other annotations if applicable
+  )) |>
+  select(sample_id,spot_name, ManualAnnotation) |>
+  as.data.frame()
+
+as.character(manual_annotations$key <- paste(manual_annotations$spot_name, manual_annotations$sample_id, sep = "_"))
+
+
+# # Perform similar join operation as in qc_anno_clean to include data from pd
+# manual_annotations_clean <- manual_annotations |>
+#   group_by(sample_id, spot_name) |>
+#   #arrange(desc(file)) |>
+#   slice(1) |> ## select most recent annotations if there are more than one for a spot
+#   select(sample_id, spot_name, key, ManualAnnotation) |>
+#   left_join(pd3 |> 
+#               select(sample_id, key = key, in_tissue, scran_low_lib_size_edge, scran_discard)) |>
+#   filter(in_tissue) |>
+#   as.data.frame()
+
+# Merge manual annotations into pd3
+pd3 <- pd3 |> 
+  left_join(manual_annotations, by = c("key" = "key"))
+
+
+#update the 'ManualAnnotation' column in pd3 directly with values from the cleaned manual annotations
+pd3 <- pd3 |>
+  mutate(ManualAnnotation = coalesce(ManualAnnotation.y, ManualAnnotation.x, "None"))
+
+# Clean up unnecessary columns (e.g., .x, .y) after the join
+pd3 <- pd3 |>
+  select(-ManualAnnotation.x, -ManualAnnotation.y)
+
+# Ensure NA values where there was no manual annotation
+pd3$ManualAnnotation <- ifelse(is.na(pd3$ManualAnnotation), "None", pd3$ManualAnnotation)
+unique(pd3$ManualAnnotation)
+
+# Update qc_anno_all to include manual annotations
 pd3 <- pd3 %>%
   mutate(qc_anno_all = case_when(
+    !is.na(ManualAnnotation) & ManualAnnotation == "Manual Discard" ~ "manual-discard",  # Prioritize manual discard
+    is.na(ManualAnnotation) & in_tissue ~ "None",  # Handle NA values for ManualAnnotation, set to "None" if in_tissue is TRUE
     as.logical(local_outliers) ~ "ss-outliers",
     as.logical(scran_low_lib_size_edge) ~ "scran-edge",
     as.logical(scran_discard) ~ "scran-discard",
     as.logical(scran_low_lib_size) ~ "scran-low-lib-size",
     as.logical(scran_low_n_features) ~ "scran-low-n-features",
     as.logical(scran_high_subsets_Mito_percent) ~ "scran-high-mito",
-    TRUE ~ "none"  # Label spots with no annotations as "none"
+    TRUE ~ "None"  # Label spots with no annotations as "none"
   ))
 
+# Check unique values in qc_anno_all
 unique(pd3$qc_anno_all)
-
-drop = pd3$local_outliers 
-summary(drop)
-#    Mode   FALSE    TRUE    NA's 
-# logical   49259     156    5497 
+# [1] "None"           "scran-discard"  "scran-edge"     "ss-outliers"   
+# [5] "manual-discard"
 
 
-pd3 <- pd3|>mutate(scran_qc_anno,ss_qc_anno, drop)
 
 pd3 |> 
     filter(in_tissue) |>
@@ -198,14 +252,31 @@ pd3|> count(in_tissue, qc_anno_all)
 # 4      TRUE    scran-edge   640
 # 5      TRUE   ss-outliers   156
 
+###after adding manual annotations####
+#   in_tissue    qc_anno_all     n
+# 1     FALSE           None  5496
+# 2      TRUE           None 44847
+# 3      TRUE manual-discard  1723
+# 4      TRUE  scran-discard  2505
+# 5      TRUE     scran-edge   211
+# 6      TRUE    ss-outliers   129
 
-pd3 |> count(in_tissue, scran_qc_anno, ss_qc_anno, drop)
+pd3 |> count(in_tissue, ManualAnnotation, scran_qc_anno, ss_qc_anno, drop)
+#   in_tissue ManualAnnotation scran_qc_anno  ss_qc_anno  drop     n
+# 1     FALSE               NA          <NA>        <NA>    NA  5496
+# 2      TRUE   Manual Discard scran-discard     ss-None FALSE  1696
+# 3      TRUE   Manual Discard scran-discard ss-outliers  TRUE    27
+# 4      TRUE               NA scran-discard     ss-None FALSE  2716
+# 5      TRUE               NA scran-discard ss-outliers  TRUE    53
+# 6      TRUE               NA    scran-None     ss-None FALSE 44847
+# 7      TRUE               NA    scran-None ss-outliers  TRUE    76
+
 
 spe$local_outliers <- pd3$local_outliers
-#spe$qc_anno <- pd3$qc_anno
 spe$scran_qc_anno <- pd3$scran_qc_anno
 spe$ss_qc_anno <- pd3$ss_qc_anno
 spe$qc_anno_all <- pd3$qc_anno_all
+spe$ManualAnnotation <- pd3$ManualAnnotation
 
 qc_colors <- c(`ss-out_edge` = "#06F8EC",
                `scran-out_edge` = "#87BBFF",
@@ -234,12 +305,13 @@ short_qc_colors<- c(
     "scran-low-lib-size" = "#FFD700",
     "scran-low-n-features" = "#FF8C00",
     "scran-high-mito" = "#8A2BE2",
-    "none" = "grey70")
+    "manual-discard" = "brown",
+    "None" = "grey70")
 
-pdf(here(plot_dir, "spe_erc_QC_annotations2.pdf"))
+pdf(here(plot_dir, "spe_erc_QC_annotations3.pdf"))
 map(sample_order, 
     ~vis_clus(
-        spe = spe_qc,
+        spe = spe,
         sampleid = .x,
         point_size = 1.5,
         clustervar = "qc_anno_all",
@@ -266,13 +338,18 @@ median_qc_metrics_boxplot <- median_qc_metrics |>
     
 ggsave(median_qc_metrics_boxplot, filename = here(plot_dir, "median_qc_metrics_boxplot.png"), height = 5)
 
-pd_qc <- pd3 |> 
-    filter(in_tissue, !drop)
+pd_qc <- pd3 %>%
+  filter(in_tissue, ManualAnnotation != "Manual Discard" & !drop)
 
-table(pd_qc$sample_id)
+
+table(pd_qc$sample_id.x)
+##just !drop
 # Br2239 Br2371 Br2701 Br5311 Br5558 Br5572 Br5586 Br6197 Br8218 Br8545 Br8580 
 #   4037   4844   3937   4237   4266   4728   4777   4464   4443   4645   4881 
 
+# also remove manual discard
+# Br2239 Br2371 Br2701 Br5311 Br5558 Br5572 Br5586 Br6197 Br8218 Br8545 Br8580 
+#   4037   4372   3937   4237   4164   4728   4777   4464   3582   4645   4620 
 
 median_PostQC_metrics <- pd_qc |> 
     select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
@@ -305,7 +382,7 @@ median_PostQC_metrics_boxplot <- median_PostQC_metrics |>
 
 ggsave(median_PostQC_metrics_boxplot, filename = here(plot_dir, "median_PostQC_metrics_boxplot.png"), height = 7, width = 9)
 
-
+#saveRDS(spe, file = here("processed-data", "02_build_spe", "QC_spe_raw_app1.rds"))
 
 spe <- spe[,pd_qc$key]
 
@@ -323,7 +400,7 @@ summary(as.integer(sample_in_tissue))
 
 message(Sys.time(), "- Save QCed SPE")
 saveRDS(spe, file = here("processed-data", "02_build_spe", "04_QC_spe.rds"))
-
+ 
 # slurmjobs::job_single('05_QC_spe', create_shell = TRUE, memory = '25G', command = "Rscript 05_QC_spe.R")
 
 ## Reproducibility information
@@ -332,6 +409,7 @@ Sys.time()
 proc.time()
 options(width = 120)
 session_info()
+
 
 
 
