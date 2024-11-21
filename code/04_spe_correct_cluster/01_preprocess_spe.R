@@ -19,8 +19,9 @@ if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 data_dir <- here("processed-data", "02_build_spe")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-spe <- readRDS(here("processed-data", "02_build_spe", "spe_qc.rds"))
+spe <- readRDS(here("processed-data", "02_build_spe", "04_QC_spe.rds"))
 dim(spe)
+#[1] 18514 47563
 
 class(counts(spe))
 # [1] "dgCMatrix"
@@ -71,7 +72,10 @@ spe <- logNormCounts(spe)
 #### HVGs ####
 message(Sys.time(), " - Running modelGeneVar()")
 # fit mean-variance relationship
-dec <- modelGeneVar(spe)
+dec <- modelGeneVar(spe,
+    block = spe$sample_id,
+    BPPARAM = MulticoreParam(4)
+)
 # DataFrame with 18514 rows and 6 columns
 #                       mean      total       tech         bio      p.value
 #                  <numeric>  <numeric>  <numeric>   <numeric>    <numeric>
@@ -108,11 +112,31 @@ fit <- metadata(dec)
 ## save
 save(dec, file = here(data_dir, "modelGeneVar_data.Rdata"))
 
-pdf(here(plot_dir, "spe_mean_var_curve.pdf"))
-plot(fit$mean, fit$var, 
-     xlab = "mean of log-expression", ylab = "variance of log-expression")
-curve(fit$trend(x), col = "dodgerblue", add = TRUE, lwd = 2)
+# pdf(here(plot_dir, "spe_mean_var_curve.pdf"))
+# plot(fit$mean, fit$var, 
+#      xlab = "mean of log-expression", ylab = "variance of log-expression")
+# curve(fit$trend(x), col = "dodgerblue", add = TRUE, lwd = 2)
+# dev.off()
+
+pdf(
+    file.path(plot_dir, "spe_modelGeneVar.pdf"),
+    useDingbats = FALSE
+)
+mapply(function(block, blockname) {
+    plot(
+        block$mean,
+        block$total,
+        xlab = "Mean log-expression",
+        ylab = "Variance",
+        main = blockname
+    )
+    curve(metadata(block)$trend(x),
+        col = "blue",
+        add = TRUE
+    )
+}, dec$per.block, names(dec$per.block))
 dev.off()
+
 
 ## Select top 10% and 20% HVGs
 top.hvgs <- map(c(p1 = 0.1, p2 = 0.2), ~getTopHVGs(dec, prop = .x))
