@@ -356,7 +356,12 @@ lobstr::obj_size(spe)
 
 ## Save object with metrics_qc()
 saveRDS(spe_raw_qc, file.path(dir_rdata, "02_spe_raw_qc.rds"))
-spe<- readRDS(here(dir_rdata, "spe_qc.rds"))
+message("Dimension of spe_raw_qc")
+dim(spe_raw_qc)
+
+message("colnames spe_raw_qc: ")
+colnames(colData(spe_raw_qc))
+#spe<- readRDS(here(dir_rdata, "spe_qc.rds"))
 
 # ==============================================================================
 
@@ -410,7 +415,8 @@ vis_grid_gene(
     pdf = here(dir_plots, "in_tissue_egde_distance.pdf"),
     spatial = FALSE,
     minCount = -1,
-    cont_colors = viridisLite::viridis(21, direction = -1)
+    cont_colors = viridisLite::viridis(21, direction = -1),
+    assayname = "counts"
 )
 
 
