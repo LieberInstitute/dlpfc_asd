@@ -353,6 +353,9 @@ colData(spe_raw_qc) <- left_join(
 
 lobstr::obj_size(spe)
 
+#to keep the colnames() and maintain the rownames()
+original_rownames <- rownames(colData(spe_raw))
+rownames(colData(spe_raw_qc)) <- original_rownames
 
 ## Save object with metrics_qc()
 saveRDS(spe_raw_qc, file.path(dir_rdata, "02_spe_raw_qc.rds"))
@@ -361,7 +364,9 @@ dim(spe_raw_qc)
 
 message("colnames spe_raw_qc: ")
 colnames(colData(spe_raw_qc))
-#spe<- readRDS(here(dir_rdata, "spe_qc.rds"))
+# spe_raw<- readRDS(here("processed-data", "02_build_spe", "spe_raw.rds"))
+# spe_raw_qc<- readRDS(here("processed-data", "02_build_spe", "02_spe_raw_qc.rds"))
+
 
 # ==============================================================================
 
