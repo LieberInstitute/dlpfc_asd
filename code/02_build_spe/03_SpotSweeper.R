@@ -16,14 +16,22 @@ if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 
 set.seed(20241105)
-spe <- readRDS(here("processed-data", "02_build_spe", "spe.rds")) #in this spe object, out-of-tissue spots are dropped and removed spots without counts 
+spe <- readRDS(here("processed-data", "02_build_spe", "spe_raw.rds")) 
+
+# drop out-of-tissue spots
+table(spe$in_tissue)
+# FALSE  TRUE 
+#  5423 49489 
+
+spe <- spe[, spe$in_tissue]
+
 colnames(colData(spe))
 
 dim(spe)
-#[1] 18514 49415
+#[1] 18514 49489
 
 cat("Spots in tissue:", dim(spe)[2], "\n")
-#Spots in tissue: 49415 
+#Spots in tissue: 49489 
 
 lobstr::obj_size(spe)
 # 3.82 GB
@@ -38,7 +46,7 @@ spe <- localOutliers(spe,
 )
 table(spe$sum_umi_outliers)
 # FALSE  TRUE 
-# 49358    57 
+# 49433    56 
 
 # unique genes
 message(Sys.time(), "Local Outliers - sum_gene")
@@ -49,7 +57,7 @@ spe <- localOutliers(spe,
 )
 table(spe$sum_gene_outliers)
 # FALSE  TRUE 
-# 49341    74 
+# 49415    74 
 
 # mitochondrial percent
 message(Sys.time(), "Local Outliers - expr_chrM_ratio")
@@ -60,7 +68,7 @@ spe <- localOutliers(spe,
 )
 table(spe$expr_chrM_ratio_outliers)
 # FALSE  TRUE 
-# 49336    79 
+# 49411    78
 
 # combine all outliers into "local_outliers" column
 spe$local_outliers <- as.logical(spe$sum_umi_outliers) |
@@ -70,12 +78,12 @@ spe$local_outliers <- as.logical(spe$sum_umi_outliers) |
 message("Local Outliers")
 table(spe$local_outliers)
 # FALSE  TRUE 
-# 49259   156 
+# 49334   155 
 
-message("Local Outliers on edge")
-table(spe$local_outliers, spe$edge_spot)
+#message("Local Outliers on edge")
 # spe$edge_spot
 # NULL
+#table(spe$local_outliers, spe$edge_spot)
 
 #### find artifacts using SpotSweeper ####
 ## Only works one sample at a time
