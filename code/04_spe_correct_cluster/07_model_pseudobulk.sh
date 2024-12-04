@@ -6,7 +6,7 @@
 #SBATCH -o /dev/null
 #SBATCH -e /dev/null
 #SBATCH --mail-type=ALL
-#SBATCH --array=9,16,27,28%10
+#SBATCH --array=2-28%10
 
 ## Explicitly pipe script output to a log
 log_path=logs/07_model_pseudobulk_k${SLURM_ARRAY_TASK_ID}.txt
