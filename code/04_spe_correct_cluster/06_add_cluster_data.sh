@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH -p shared
-#SBATCH --mem=10G
+#SBATCH --mem=20G
 #SBATCH --job-name=06_add_cluster_data
 #SBATCH -c 1
 #SBATCH -o logs/06_add_cluster_data.txt
