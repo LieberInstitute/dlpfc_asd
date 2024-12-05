@@ -1,4 +1,4 @@
-## Adapted from https://github.com/LieberInstitute/LFF_spatial_ERC/blob/c17ff195385ea2c2959d4354e2ed8aa582a92bdd/code/05_spe_correct_cluster/10_spatial_registration_DLPFC.R - Louise Huuki-Myers, September 2024
+## Adapted from https://github.com/LieberInstitute/LFF_spatial_asd/blob/c17ff195385ea2c2959d4354e2ed8aa582a92bdd/code/05_spe_correct_cluster/10_spatial_registration_DLPFC.R - Louise Huuki-Myers, September 2024
 ## Compare ERC spatial Domains to DLPFC layers
 
 library("spatialLIBD")
@@ -19,14 +19,9 @@ if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 layer_modeling_results <- map(c(HumanPilot = "modeling_results", spatialDLPFC = "spatialDLPFC_Visium_modeling_results"), fetch_data)
 
 #### load data ####
-modeling_fn <- c(
-    list.files(here("processed-data", "04_spe_correct_cluster", "07_model_pseudobulk", "BayesSpace_PCA_Harmony"),
-           pattern = "modeling_results",
-           full.names = TRUE),
-    list.files(here("processed-data", "04_spe_correct_cluster", "07_model_pseudobulk", "BayesSpace_Markers"),
+modeling_fn <- list.files(here("processed-data", "04_spe_correct_cluster", "07_model_pseudobulk", "BayesSpace_PCA_Harmony"),
            pattern = "modeling_results",
            full.names = TRUE)
-    )
 
 names(modeling_fn) <- gsub("modeling_results-|.rds", "", basename(modeling_fn))
 
@@ -38,6 +33,8 @@ dlpfc_anno <- read.csv("/dcs04/lieber/lcolladotor/spatialDLPFC_LIBD4035/spatialD
     dplyr::filter(bayesSpace == "k09") |>
     mutate(layer_combo2 = gsub(" ", "~", layer_combo2))
 
+dlpfc_anno
+
 dlpfc_colnames <- colnames(layer_modeling_results$spatialDLPFC$enrichment)
 pwalk(dlpfc_anno, function(...) dlpfc_colnames <<- gsub(..5, ..3, dlpfc_colnames))
 colnames(layer_modeling_results$spatialDLPFC$enrichment) <- dlpfc_colnames
@@ -48,10 +45,10 @@ cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name){
     
     message(Sys.time()," - ", name)
     
-    erc_modeling_results <- readRDS(fn)
+    asd_modeling_results <- readRDS(fn)
     
     ## extract t-statics and rename
-    registration_t_stats <- erc_modeling_results$enrichment[, grep("^t_stat", colnames(erc_modeling_results$enrichment))]
+    registration_t_stats <- asd_modeling_results$enrichment[, grep("^t_stat", colnames(asd_modeling_results$enrichment))]
     colnames(registration_t_stats) <- gsub("^t_stat_", "", colnames(registration_t_stats))
     
     
@@ -65,7 +62,7 @@ cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name){
         cor_layer <- cor_layer[,order(colnames(cor_layer))]
         
         ## plot
-        # pdf(here(plot_dir, sprintf("layer_stat_cor-%s_vs_ERC-%s.pdf", dataset, name)))
+        # pdf(here(plot_dir, sprintf("layer_stat_cor-%s_vs_asd-%s.pdf", dataset, name)))
         # layer_stat_cor_plot(cor_layer, max = max(cor_layer))
         # dev.off()
         
@@ -83,22 +80,23 @@ cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name){
 })
 
 ## save data
-save(cor_anno, file = here(data_dir, "spatial_registration_erc_v_DLPFC_cor_anno.Rdata"))
+save(cor_anno, file = here(data_dir, "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"))
 
 
-cor_anno$BayesSpace_SVGm_k09$cor$spatialDLPFC
+cor_anno$BayesSpace_PCA_Harmony_k09$cor$spatialDLPFC
 
-cor_anno$BayesSpace_SVGm_k09$layer_anno$spatialDLPFC
-# cluster layer_confidence                                 layer_label
-# 1 Sp09D06             good                                  WM Sp09D06
-# 2 Sp09D07             good                       WM Sp09D06/WM Sp09D09
-# 3 Sp09D05             good                                  L1 Sp09D02
-# 4 Sp09D08             good                                  L1 Sp09D01
-# 5 Sp09D04             good                                  L6 Sp09D07
-# 6 Sp09D03             good L5 Sp09D04/L4 Sp09D08/L3 Sp09D05/L6 Sp09D07
-# 7 Sp09D02             good                       L3 Sp09D05/L2 Sp09D03
-# 8 Sp09D01             good                       L3 Sp09D05/L2 Sp09D03
-# 9 Sp09D09             good L4 Sp09D08/L3 Sp09D05/L5 Sp09D04/L2 Sp09D03
+cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno$spatialDLPFC
+#   cluster layer_confidence           layer_label
+# 1 Sp09D01             good WM~Sp09D09/WM~Sp09D06
+# 2 Sp09D08             good WM~Sp09D06/WM~Sp09D09
+# 3 Sp09D06             good            L1~Sp09D02
+# 4 Sp09D07             good            L1~Sp09D01
+# 5 Sp09D03             good            L6~Sp09D07
+# 6 Sp09D04             good            L5~Sp09D04
+# 7 Sp09D02             good            L2~Sp09D03
+# 8 Sp09D05             good L2~Sp09D03/L3~Sp09D05
+# 9 Sp09D09             good L4~Sp09D08/L3~Sp09D05
+
 
 # layer_anno_k9 <- cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno$spatialDLPFC |>
 #     rename(SD_layer_confidence = layer_confidence, 
@@ -107,7 +105,7 @@ cor_anno$BayesSpace_SVGm_k09$layer_anno$spatialDLPFC
 #            SD_layer = gsub("Sp09D0[0-9] ~ ", "",SD_layer_label)) |>
 #     left_join(cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno$HumanPilot |>
 #                   rename(HP_layer_confidence = layer_confidence, HP_layer_label = layer_label)) |>
-#     mutate(maf_label = gsub("Sp09D0", "ERC_D", cluster))
+#     mutate(maf_label = gsub("Sp09D0", "asd_D", cluster))
 # 
 # 
 # layer_order <- layer_anno_k9 |> arrange(HP_layer_label) |> pull(maf_label)
@@ -124,15 +122,15 @@ cor_anno$BayesSpace_SVGm_k09$layer_anno$spatialDLPFC
 #                    Sp09D08 = "#B00068", #Vivid_Purplish_Red
 #                    Sp09D09 = "#1CFFCE") #Brilliant_Green
 # 
-# erc_colors <- c(ERC_D1 = "#F6222E", #Vivid_Red
-#                 ERC_D2 = "#FE00FA", #Vivid_Purple
-#                 ERC_D3 = "#16FF32", #Vivid_Yellowish_Green
-#                 ERC_D4 = "#3283FE", #Strong_Purplish_Blue 
-#                 ERC_D5 = "#FEAF16", #Vivid_Orange_Yellow
-#                 ERC_D6 = "#E4E1E3", #Purplish_White
-#                 ERC_D7 = "#5A5156", #Dark_Purplish_Gray
-#                 ERC_D8 = "#B00068", #Vivid_Purplish_Red
-#                 ERC_D9 = "#1CFFCE") #Brilliant_Green
+# erc_colors <- c(asd_D1 = "#F6222E", #Vivid_Red
+#                 asd_D2 = "#FE00FA", #Vivid_Purple
+#                 asd_D3 = "#16FF32", #Vivid_Yellowish_Green
+#                 asd_D4 = "#3283FE", #Strong_Purplish_Blue 
+#                 asd_D5 = "#FEAF16", #Vivid_Orange_Yellow
+#                 asd_D6 = "#E4E1E3", #Purplish_White
+#                 asd_D7 = "#5A5156", #Dark_Purplish_Gray
+#                 asd_D8 = "#B00068", #Vivid_Purplish_Red
+#                 asd_D9 = "#1CFFCE") #Brilliant_Green
 
 
 walk2(cor_anno, names(cor_anno), function(cor, name){
@@ -141,7 +139,7 @@ walk2(cor_anno, names(cor_anno), function(cor, name){
     
     #get numeric k
     k <- readr::parse_number(name)
-    knice <- gsub("BayesSpace_SVGm_", "", name)
+    knice <- gsub("BayesSpace_PCA_Harmony_", "", name)
     
     message(Sys.time(), " - ", knice)
     
@@ -170,7 +168,7 @@ walk2(cor_anno, names(cor_anno), function(cor, name){
         )
         
         # Create heatmap
-        pdf(here(plot_dir, sprintf("spatial_registration_heatmap_erc_%s_v_%s.pdf", knice, dataset)), height = 5, width = 5)
+        pdf(here(plot_dir, sprintf("spatial_registration_heatmap_asd_%s_v_%s.pdf", knice, dataset)), height = 5, width = 5)
         print(ComplexHeatmap::Heatmap(cor_matrix,
                                       name = "Cor",
                                       col = my.col,
