@@ -25,16 +25,16 @@ raw_in_path <- here("processed-data", "02_build_spe", "spe_raw.rds")
 ## load Datasets
 spe_raw <- readRDS(raw_in_path)
 cat("Initial number of spots:", dim(spe_raw)[2], "\n")
-# Initial number of spots: 54912 
+# Initial number of spots: 79872
 
 spe <- readRDS(spe_in_path)
 cat("Initial number of spots:", dim(spe)[2], "\n")
-# Initial number of spots: 49415
+# Initial number of spots: 73016
 
 ## Set some initials for managing spot size in the plots
 var_height <- 24 # 24/3=8
 var_width <- 36 # 36/4=9
-var_point_size <- 2.2 #3 #2.75 #2.5 starts overlapping #2 #1.5
+var_point_size <- 2.1 #3 #2.75 #2.5 starts overlapping #2 #1.5
 
 set.seed(20241014)
 # original code copied from https://github.com/LieberInstitute/spatialDLPFC/blob/14a1f253a92e43c01fec3cc3077a9b2cf9ce9fc0/code/analysis/01_build_spe/01_build_spe.R#L216-L221
@@ -47,7 +47,7 @@ in_tissue_spots_F <- sum(as.numeric(sapply(in_tissue_spots, "[[", 2)))
 in_tissue_spots_T <- sum(as.numeric(sapply(in_tissue_spots, "[[", 3)))
 
 print(paste0("Spots in tissue FALSE: ", in_tissue_spots_F, " TRUE: ", in_tissue_spots_T))
-#[1] "Spots in tissue FALSE: 5496 TRUE: 49416"
+
 
 vis_grid_clus(
     spe = spe_raw,
@@ -97,49 +97,6 @@ summary(spe_raw$expr_chrM_ratio[which(!colData(spe_raw)$in_tissue)])
 # 0.00000 0.06322 0.08984 0.10344 0.12864 0.66667 
 
 map(unique(spe_raw$sample_id), ~ summary(spe_raw$expr_chrM_ratio[spe_raw$sample_id == .x]))
-# [[1]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.01575 0.05813 0.06974 0.07501 0.08474 0.26781 
-# 
-# [[2]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.05882 0.29321 0.34343 0.35504 0.40541 0.75000 
-# 
-# [[3]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.00000 0.09674 0.11291 0.11406 0.12908 0.33333 
-# 
-# [[4]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.00000 0.01974 0.03131 0.04231 0.05627 0.50000 
-# 
-# [[5]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.00000 0.05507 0.06831 0.07522 0.08696 0.23347 
-# 
-# [[6]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.01361 0.04743 0.06179 0.06477 0.07805 0.20462 
-# 
-# [[7]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.00000 0.06498 0.08043 0.08975 0.10237 0.28625 
-# 
-# [[8]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.00000 0.07655 0.09726 0.10541 0.12794 0.24795 
-# 
-# [[9]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
-#  0.0000  0.1120  0.1488  0.1534  0.1867  0.7143       1 
-# 
-# [[10]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.00000 0.03316 0.05093 0.05210 0.06745 0.20000 
-# 
-# [[11]]
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.00000 0.07045 0.08062 0.08538 0.09437 0.26923 
 
 head(table(spe_raw$sum_umi[which(!colData(spe_raw)$in_tissue)]))
  # 2  3  4  5  6  7 
@@ -505,8 +462,7 @@ cat("Number of spots after preliminary QC:", dim(spe)[2], "\n")
 
 
 # Note: save the object here to use in the app
-
-saveRDS(spe, file.path(dir_rdata, "spe_qc_low_lib_edge.rds"))
+## saveRDS(spe, file.path(dir_rdata, "spe_qc_low_lib_edge.rds"))
 
 
 # ==============================================================================
@@ -522,7 +478,7 @@ cat(
 
 
 ## Save object with metrics_qc()
-saveRDS(spe, file.path(dir_rdata, "spe_qc_low_lib_edge_HighM.rds"))
+## saveRDS(spe, file.path(dir_rdata, "spe_qc_low_lib_edge_HighM.rds"))
 
 
 # ==============================================================================
