@@ -1,10 +1,10 @@
 **** Job starts ****
-Mon Nov 25 04:34:04 PM EST 2024
+Mon Dec  9 02:24:49 PM EST 2024
 **** JHPCE info ****
 User: mbarse
-Job id: 10911027
+Job id: 11039574
 Job name: 01_build_spe
-Node name: compute-163
+Node name: compute-168
 Task id: 
 Unloading conda_R/4.4
 Loading conda_R/4.4.x
@@ -102,7 +102,7 @@ here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 ✔ dplyr     1.1.4     ✔ readr     2.1.5
 ✔ forcats   1.0.0     ✔ stringr   1.5.1
 ✔ ggplot2   3.5.1     ✔ tibble    3.2.1
-✔ lubridate 1.9.3     ✔ tidyr     1.3.1
+✔ lubridate 1.9.4     ✔ tidyr     1.3.1
 ✔ purrr     1.0.2     
 ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
 ✖ lubridate::%within%() masks IRanges::%within%()
@@ -144,28 +144,24 @@ here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 14 V43T07-379    A1   Br8469    Autism CAUC   M 23.11 35.5 V43T07-379_A1_8469
 15 V44M27-336    D1   Br8545    Autism CAUC   M 33.54   38 V44M27-336_D1_8545
 16 V43T01-063    A1   Br8580    Autism CAUC   M 22.24   27 V43T01-063_A1_8580
- [1] "V43T01-088_D1_2239" "V43T01-075_A1_2371" "V43T01-088_A1_2701"
- [4] "V43T01-075_D1_5311" "V44M27-336_A1_5558" "V43T01-059_D1_5572"
- [7] "V44A03-395_D1_5586" "V44A03-395_A1_6197" "V43T01-063_D1_8218"
-[10] "V44M27-336_D1_8545" "V43T01-063_A1_8580"
-2024-11-25 16:34:16.375839- Starting read10xVisiumWrapper
-2024-11-25 16:34:16.395924 SpatialExperiment::read10xVisium: reading basic data from SpaceRanger
-2024-11-25 16:35:50.131566 read10xVisiumAnalysis: reading analysis output from SpaceRanger
-2024-11-25 16:36:01.688666 add10xVisiumAnalysis: adding analysis output from SpaceRanger
-2024-11-25 16:36:02.581384 rtracklayer::import: reading the reference GTF file
-2024-11-25 16:36:23.982304 adding gene information to the SPE object
-2024-11-25 16:36:24.992043 adding information used by spatialLIBD
+2024-12-09 14:25:01.94346- Starting read10xVisiumWrapper
+2024-12-09 14:25:01.948809 SpatialExperiment::read10xVisium: reading basic data from SpaceRanger
+2024-12-09 14:27:52.841224 read10xVisiumAnalysis: reading analysis output from SpaceRanger
+2024-12-09 14:28:07.985953 add10xVisiumAnalysis: adding analysis output from SpaceRanger
+2024-12-09 14:28:10.278205 rtracklayer::import: reading the reference GTF file
+2024-12-09 14:28:35.698202 adding gene information to the SPE object
+2024-12-09 14:28:37.173829 adding information used by spatialLIBD
 Warning message:
 Dropping 481 out of 37082 genes for which we don't have information on the reference GTF file. This typically happens when you are not using the same GTF file as the one that was used by SpaceRanger. 
-2024-11-25 16:36:29.532477- Done read10xVisiumWrapper
+2024-12-09 14:28:43.147143- Done read10xVisiumWrapper
 class: SpatialExperiment 
-dim: 6 54912 
+dim: 6 79872 
 metadata(0):
 assays(1): counts
 rownames(6): ENSG00000243485 ENSG00000237613 ... ENSG00000239945
   ENSG00000239906
 rowData names(7): source type ... gene_type gene_search
-colnames(54912): AACACCTACTATCGAA-1 AACACGTGCATCGCAC-1 ...
+colnames(79872): AACACCTACTATCGAA-1 AACACGTGCATCGCAC-1 ...
   TGTTGGCCAGACCTAC-1 TGTTGGCCTACACGTG-1
 colData names(20): sample_id in_tissue ... expr_chrM_ratio
   ManualAnnotation
@@ -174,11 +170,11 @@ mainExpName: NULL
 altExpNames(0):
 spatialCoords names(2) : pxl_col_in_fullres pxl_row_in_fullres
 imgData names(4): sample_id image_id data scaleFactor
- [1] "Br2239" "Br2371" "Br2701" "Br5311" "Br5558" "Br5572" "Br5586" "Br6197"
- [9] "Br8218" "Br8545" "Br8580"
+ [1] "Br1204" "Br2239" "Br2371" "Br2701" "Br2708" "Br5311" "Br5558" "Br5572"
+ [9] "Br5586" "Br6197" "Br6279" "Br8007" "Br8218" "Br8469" "Br8545" "Br8580"
 Size of spe:
-3.87 GB
-2024-11-25 16:36:59.081788- Saving
+6.02 GB
+2024-12-09 14:29:31.681227- Saving
 [1] "SpatialExperiment"
 attr(,"package")
 [1] "SpatialExperiment"
@@ -233,10 +229,10 @@ GRanges object with 36601 ranges and 7 metadata columns:
 [10] "10x_kmeans_5_clusters"  "10x_kmeans_6_clusters"  "10x_kmeans_7_clusters" 
 [13] "10x_kmeans_8_clusters"  "10x_kmeans_9_clusters"  "key"                   
 [16] "sum_umi"                "sum_gene"               "expr_chrM"             
-[19] "expr_chrM_ratio"        "ManualAnnotation"       "spaceranger_id"        
-[22] "slide"                  "array"                  "diagnosis"             
-[25] "race"                   "sex"                    "age"                   
-[28] "pmi"                   
+[19] "expr_chrM_ratio"        "ManualAnnotation"       "slide"                 
+[22] "array"                  "diagnosis"              "race"                  
+[25] "sex"                    "age"                    "pmi"                   
+[28] "spaceranger_id"        
 [1] "source"       "type"         "gene_id"      "gene_version" "gene_name"   
 [6] "gene_type"    "gene_search" 
 6 x 10 sparse Matrix of class "dgCMatrix"
@@ -248,21 +244,21 @@ ENSG00000186092 . . . . . . . . . .
 ENSG00000238009 . . . . . . . . . .
 ENSG00000239945 . . . . . . . . . .
 ENSG00000239906 . . . . . . . . . .
-Initial number of spots: 54912 
-Number of genes with counts: 18514Number of genes with no counts: 18087% genes with counts: 50.58332% genes with no counts: 49.416683.87 GB
-[1] 18514 49489
-Spots in tissue: 49489 
+Initial number of spots: 79872 
+Number of genes with counts: 18515Number of genes with no counts: 18086% genes with counts: 50.58605% genes with no counts: 49.413956.02 GB
+[1] 18515 73017
+Spots in tissue: 73017 
 Removing spots without counts for spe
-[1] 18514 49488
-[1] 18514 49488
-3.82 GB
+[1] 18515 73016
+[1] 18515 73016
+5.96 GB
 [1] "Reproducibility information:"
-[1] "2024-11-25 16:45:38 EST"
-   user  system elapsed 
-661.065   9.140 692.439 
+[1] "2024-12-09 14:45:45 EST"
+    user   system  elapsed 
+1209.427   16.323 1255.739 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.2 Patched (2024-11-25 r87375)
+ version  R version 4.4.2 Patched (2024-12-07 r87428)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -270,7 +266,7 @@ Removing spots without counts for spe
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2024-11-25
+ date     2024-12-09
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
 
 ─ Packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -288,12 +284,12 @@ Removing spots without counts for spe
  BiocGenerics         * 0.52.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  BiocIO                 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  BiocManager            1.30.25   2024-08-28 [2] CRAN (R 4.4.1)
- BiocNeighbors          2.0.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ BiocNeighbors          2.0.1     2024-11-28 [2] Bioconductor 3.20 (R 4.4.2)
  BiocParallel           1.40.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  BiocSingular           1.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  BiocVersion            3.20.0    2024-05-01 [2] Bioconductor 3.20 (R 4.4.0)
  Biostrings             2.74.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- bit                    4.5.0     2024-09-20 [2] CRAN (R 4.4.1)
+ bit                    4.5.0.1   2024-12-03 [2] CRAN (R 4.4.2)
  bit64                  4.5.2     2024-09-22 [2] CRAN (R 4.4.1)
  bitops                 1.0-9     2024-10-03 [2] CRAN (R 4.4.1)
  blob                   1.2.4     2023-03-17 [2] CRAN (R 4.4.0)
@@ -306,7 +302,7 @@ Removing spots without counts for spe
  cowplot                1.1.3     2024-01-22 [2] CRAN (R 4.4.0)
  crayon                 1.5.3     2024-06-20 [2] CRAN (R 4.4.1)
  curl                   6.0.1     2024-11-14 [2] CRAN (R 4.4.2)
- data.table             1.16.2    2024-10-10 [2] CRAN (R 4.4.1)
+ data.table             1.16.4    2024-12-06 [2] CRAN (R 4.4.2)
  DBI                    1.2.3     2024-06-02 [2] CRAN (R 4.4.0)
  dbplyr                 2.5.0     2024-03-19 [2] CRAN (R 4.4.0)
  DelayedArray           0.32.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -318,7 +314,7 @@ Removing spots without counts for spe
  dqrng                  0.4.1     2024-05-28 [2] CRAN (R 4.4.0)
  DropletUtils           1.26.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  DT                     0.33      2024-04-04 [2] CRAN (R 4.4.0)
- edgeR                  4.4.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ edgeR                  4.4.1     2024-12-02 [2] Bioconductor 3.20 (R 4.4.2)
  ExperimentHub          2.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  fansi                  1.0.6     2023-12-08 [2] CRAN (R 4.4.0)
  fastmap                1.2.0     2024-05-15 [2] CRAN (R 4.4.0)
@@ -327,7 +323,7 @@ Removing spots without counts for spe
  forcats              * 1.0.0     2023-01-29 [2] CRAN (R 4.4.0)
  foreach                1.5.2     2022-02-02 [2] CRAN (R 4.4.0)
  generics               0.1.3     2022-07-05 [2] CRAN (R 4.4.0)
- GenomeInfoDb         * 1.42.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ GenomeInfoDb         * 1.42.1    2024-11-28 [2] Bioconductor 3.20 (R 4.4.2)
  GenomeInfoDbData       1.2.13    2024-10-01 [2] Bioconductor
  GenomicAlignments      1.42.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  GenomicRanges        * 1.58.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -351,14 +347,14 @@ Removing spots without counts for spe
  jquerylib              0.1.4     2021-04-26 [2] CRAN (R 4.4.0)
  jsonlite               1.8.9     2024-09-20 [2] CRAN (R 4.4.1)
  KEGGREST               1.46.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- later                  1.3.2     2023-12-06 [2] CRAN (R 4.4.0)
+ later                  1.4.1     2024-11-27 [2] CRAN (R 4.4.2)
  lattice                0.22-6    2024-03-20 [3] CRAN (R 4.4.2)
  lazyeval               0.2.2     2019-03-15 [2] CRAN (R 4.4.0)
  lifecycle              1.0.4     2023-11-07 [2] CRAN (R 4.4.0)
  limma                  3.62.1    2024-11-03 [2] Bioconductor 3.20 (R 4.4.2)
  lobstr               * 1.1.2     2022-06-22 [2] CRAN (R 4.4.0)
  locfit                 1.5-9.10  2024-06-24 [2] CRAN (R 4.4.1)
- lubridate            * 1.9.3     2023-09-27 [2] CRAN (R 4.4.0)
+ lubridate            * 1.9.4     2024-12-08 [2] CRAN (R 4.4.2)
  magick                 2.8.5     2024-09-20 [2] CRAN (R 4.4.1)
  magrittr               2.0.3     2022-03-30 [2] CRAN (R 4.4.0)
  maps                   3.4.2.1   2024-11-10 [2] CRAN (R 4.4.2)
@@ -374,7 +370,7 @@ Removing spots without counts for spe
  plotly                 4.10.4    2024-01-13 [2] CRAN (R 4.4.0)
  png                    0.1-8     2022-11-29 [2] CRAN (R 4.4.0)
  prettyunits            1.2.0     2023-09-24 [2] CRAN (R 4.4.0)
- promises               1.3.0     2024-04-05 [2] CRAN (R 4.4.0)
+ promises               1.3.2     2024-11-28 [2] CRAN (R 4.4.2)
  purrr                * 1.0.2     2023-08-10 [2] CRAN (R 4.4.0)
  R.methodsS3            1.8.2     2022-06-13 [2] CRAN (R 4.4.0)
  R.oo                   1.27.0    2024-11-01 [2] CRAN (R 4.4.2)
@@ -394,7 +390,7 @@ Removing spots without counts for spe
  rlang                  1.1.4     2024-06-04 [2] CRAN (R 4.4.1)
  rprojroot              2.0.4     2023-11-05 [2] CRAN (R 4.4.0)
  Rsamtools              2.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- RSQLite                2.3.8     2024-11-17 [2] CRAN (R 4.4.2)
+ RSQLite                2.3.9     2024-12-03 [2] CRAN (R 4.4.2)
  rsvd                   1.0.5     2021-04-16 [2] CRAN (R 4.4.0)
  rtracklayer          * 1.66.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  S4Arrays               1.6.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -442,4 +438,4 @@ Removing spots without counts for spe
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Mon Nov 25 04:45:38 PM EST 2024
+Mon Dec  9 02:45:46 PM EST 2024
