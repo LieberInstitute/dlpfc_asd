@@ -44,16 +44,13 @@ as.character(sample_info$sample_id <- paste(sample_info$slide, sample_info$array
 
 as.data.frame(sample_info)
 
-subset_sample_info <- data.frame(sample_id = as.character(c("V43T01-088_D1_2239", "V43T01-075_A1_2371", "V43T01-088_A1_2701", "V43T01-075_D1_5311", "V44M27-336_A1_5558", "V43T01-059_D1_5572", "V44A03-395_D1_5586", "V44A03-395_A1_6197", "V43T01-063_D1_8218", "V44M27-336_D1_8545", "V43T01-063_A1_8580")))
-
-
-subset_df <-inner_join(subset_sample_info, sample_info, by = "sample_id")
-
-
-subset_sample_info$sample_id
+# subset_sample_info <- data.frame(sample_id = as.character(c("V43T01-088_D1_2239", "V43T01-075_A1_2371", "V43T01-088_A1_2701", "V43T01-075_D1_5311", "V44M27-336_A1_5558", "V43T01-059_D1_5572", "V44A03-395_D1_5586", "V44A03-395_A1_6197", "V43T01-063_D1_8218", "V44M27-336_D1_8545", "V43T01-063_A1_8580")))
+# subset_df <-inner_join(subset_sample_info, sample_info, by = "sample_id")
+# 
+# subset_sample_info$sample_id
 
   
-subset_df$sample_path <- file.path(here::here("processed-data", "01_spaceranger"), subset_df$sample_id, "outs")
+sample_info$sample_path <- file.path(here::here("processed-data", "01_spaceranger"), sample_info$sample_id, "outs")
 
 # stopifnot(all(file.exists(subset_sample_info$sample_path)))  
 # as of 10/04/2024, spaceranger results for 5 samples awaited and there is an extra folder with duplicate folders for 2 samples and they are empty. Needs to be removed
@@ -62,8 +59,8 @@ subset_df$sample_path <- file.path(here::here("processed-data", "01_spaceranger"
 ## Build basic SPE
 message(Sys.time(), "- Starting read10xVisiumWrapper")
 spe <- read10xVisiumWrapper(
-  samples = subset_df$sample_path,
-  sample_id = subset_df$brain_id,  #since BrNums are unique, setting sample_id to brain_id for better readability in plots
+  samples = sample_info$sample_path,
+  sample_id = sample_info$brain_id,  #since BrNums are unique, setting sample_id to brain_id for better readability in plots
   type = "sparse",
   data = "raw",
   images = c("lowres", "hires", "detected", "aligned"),
@@ -71,30 +68,29 @@ spe <- read10xVisiumWrapper(
   load = TRUE)
   
 
-## reference_gtf = "/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2020-A/genes/genes.gtf",
-
-# 2024-10-09 15:25:31.401831 SpatialExperiment::read10xVisium: reading basic data from SpaceRanger
-# 2024-10-09 15:27:15.415561 read10xVisiumAnalysis: reading analysis output from SpaceRanger
-# 2024-10-09 15:27:28.570745 add10xVisiumAnalysis: adding analysis output from SpaceRanger
-# 2024-10-09 15:27:30.305885 rtracklayer::import: reading the reference GTF file
-# 2024-10-09 15:27:53.298115 adding gene information to the SPE object
-# 2024-10-09 15:27:54.601909 adding information used by spatialLIBD
+# 2024-12-09 12:49:53.959191 SpatialExperiment::read10xVisium: reading basic data from SpaceRanger
+# 2024-12-09 12:52:11.744701 read10xVisiumAnalysis: reading analysis output from SpaceRanger
+# 2024-12-09 12:52:26.530674 add10xVisiumAnalysis: adding analysis output from SpaceRanger
+# 2024-12-09 12:52:28.202556 rtracklayer::import: reading the reference GTF file
+# 2024-12-09 12:52:46.610054 adding gene information to the SPE object
+# 2024-12-09 12:52:47.836782 adding information used by spatialLIBD
 # Warning message:
 # Dropping 481 out of 37082 genes for which we don't have information on the reference GTF file. This typically happens when you are not using the same GTF file as the one that was used by SpaceRanger. 
-
-## check reference gtf: Ryan -> /dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2020-A
 
 message(Sys.time(), "- Done read10xVisiumWrapper")
 
 head(spe)
 # class: SpatialExperiment 
-# dim: 6 54912 
+# dim: 6 79872 
 # metadata(0):
 # assays(1): counts
-# rownames(6): ENSG00000243485 ENSG00000237613 ... ENSG00000239945 ENSG00000239906
+# rownames(6): ENSG00000243485 ENSG00000237613 ... ENSG00000239945
+#   ENSG00000239906
 # rowData names(7): source type ... gene_type gene_search
-# colnames(54912): AACACCTACTATCGAA-1 AACACGTGCATCGCAC-1 ... TGTTGGCCAGACCTAC-1 TGTTGGCCTACACGTG-1
-# colData names(20): sample_id in_tissue ... expr_chrM_ratio ManualAnnotation
+# colnames(79872): AACACCTACTATCGAA-1 AACACGTGCATCGCAC-1 ...
+#   TGTTGGCCAGACCTAC-1 TGTTGGCCTACACGTG-1
+# colData names(20): sample_id in_tissue ... expr_chrM_ratio
+#   ManualAnnotation
 # reducedDimNames(3): 10x_pca 10x_tsne 10x_umap
 # mainExpName: NULL
 # altExpNames(0):
@@ -103,7 +99,8 @@ head(spe)
 
 
 unique(spe$sample_id)
-#[1] "Br2239" "Br2371" "Br2701" "Br5311" "Br5558" "Br5572" "Br5586" "Br6197" "Br8218" "Br8545" "Br8580"
+ # [1] "Br1204" "Br2239" "Br2371" "Br2701" "Br2708" "Br5311" "Br5558" "Br5572"
+ # [9] "Br5586" "Br6197" "Br6279" "Br8007" "Br8218" "Br8469" "Br8545" "Br8580"
 
 ## Size 
 message("Size of spe:")
@@ -176,13 +173,13 @@ rowRanges(spe)
 
 
 #adjusting column names for better readability 
-colnames(subset_df)[1] <- "spaceranger_id"
-colnames(subset_df)[4] <-"sample_id"
+colnames(sample_info)[9] <- "spaceranger_id"
+colnames(sample_info)[3] <-"sample_id"
 
 
 # Add the study design info
 add_design <- function(spe) {
-    new_col <- merge(colData(spe), subset_df)
+    new_col <- merge(colData(spe), sample_info)
     ## Fix order
     new_col <- new_col[match(spe$key, new_col$key), ]
     stopifnot(identical(new_col$key, spe$key))
@@ -203,9 +200,9 @@ colnames(colData(spe))
 # [13] "10x_kmeans_8_clusters"  "10x_kmeans_9_clusters"  "key"                   
 # [16] "sum_umi"                "sum_gene"               "expr_chrM"             
 # [19] "expr_chrM_ratio"        "ManualAnnotation"       "slide"                 
-# [22] "array"                  "brain_id"               "diagnosis"             
-# [25] "race"                   "sex"                    "age"                   
-# [28] "pmi"                    "mod"    
+# [22] "array"                  "diagnosis"              "race"                  
+# [25] "sex"                    "age"                    "pmi"                   
+# [28] "spaceranger_id"   
 
 # head(colData(spe))
 # names(colData(spe))
@@ -214,21 +211,31 @@ names(rowData(spe))
 # "source"  "type" "gene_id"  "gene_version"  "gene_name"  "gene_type"  "gene_search" 
 
 head(assays(spe)$counts[, 1:10]) # colnames=samples; rownames=genes (6x10 matrix of tupe "integer")
+# 6 x 10 sparse Matrix of class "dgCMatrix"
+#   [[ suppressing 10 column names ‘AACACCTACTATCGAA-1’, ‘AACACGTGCATCGCAC-1’, ‘AACACTTGGCAAGGAA-1’ ... ]]
+#                                    
+# ENSG00000243485 . . . . . . . . . .
+# ENSG00000237613 . . . . . . . . . .
+# ENSG00000186092 . . . . . . . . . .
+# ENSG00000238009 . . . . . . . . . .
+# ENSG00000239945 . . . . . . . . . .
+# ENSG00000239906 . . . . . . . . . .
+
 
 cat("Initial number of spots:", dim(spe)[2], "\n")
-# 54912
+# 79872
 
 ## We want to remove genes with no data
 expr <- which(rowSums(counts(spe)) > 0)
 cat("Number of genes with counts:", length(expr))
-# 18514
+# 18515
 
 no_expr <- which(rowSums(counts(spe)) == 0)
 cat("Number of genes with no counts:", length(no_expr))
-# 18087
+# 18086
 
-cat("% genes with counts:", (length(expr) / nrow(spe)) * 100) # 50.58332 
-cat("% genes with no counts:", (length(no_expr) / nrow(spe)) * 100) # 49.41668
+cat("% genes with counts:", (length(expr) / nrow(spe)) * 100) # 50.58605 
+cat("% genes with no counts:", (length(no_expr) / nrow(spe)) * 100) # 49.41395
 
 spe <- spe[-no_expr, ]
 
@@ -240,29 +247,29 @@ spe_raw <- spe
 
 ## Size in Gb
 lobstr::obj_size(spe_raw)
-# 3.87 GB
+# 6.02 GB
 
 saveRDS(spe_raw, file.path(dir_rdata, "spe_raw.rds"))
 
 ## Now drop the spots outside the tissue
 spe <- spe_raw[, spe_raw$in_tissue]
 dim(spe)
-# [1] 18514 49416
+# [1] 18515 73017
 
 cat("Spots in tissue:", dim(spe)[2], "\n")
-# Spots in tissue: 49416 
+# Spots in tissue: 73017 
 
 ## Remove spots without counts
 if (any(colSums(counts(spe)) == 0)) {
     message("Removing spots without counts for spe")
     spe <- spe[, -which(colSums(counts(spe)) == 0)]
-    dim(spe)
+    dim(spe). # [1] 18515 73016
 }
 
 dim(spe)
-# [1] 18514 49415
+# [1] 18515 73016
 lobstr::obj_size(spe)
-# 3.82 GB
+# 5.96 GB
 
 saveRDS(spe, file.path(dir_rdata, "spe.rds"))
 
