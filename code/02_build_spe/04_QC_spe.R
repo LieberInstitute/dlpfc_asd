@@ -21,8 +21,7 @@ if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 spe <- readRDS(here("processed-data", "02_build_spe", "02_spe_raw_qc.rds"))
 colnames(colData(spe))
 dim(spe)
-#
-#[1] 18514 54912
+
 
 #spe_qc <- readRDS(here("processed-data", "02_build_spe", "spe_qc.rds"))
 
@@ -33,7 +32,7 @@ if (any(colSums(counts(spe)) == 0)) {
     dim(spe)
 }
 #Removing spots without counts for spe
-#[1] 18514 54911
+#[1] 18515 73016
 
 
 pd <- as.data.frame(colData(spe))
@@ -114,11 +113,12 @@ ggsave(qc_ggridge_sum_umi_in +
 #### Spot Sweeper Data ####
 message(Sys.time(), "- Add Spot Sweeper Data")
 
-spotsweeper_data <- read.csv(here("processed-data", "02_build_spe", "03_SpotSweeper", "SpotSweeper_data_Nov26.csv"), row.names = 1)
+spotsweeper_data <- read.csv(here("processed-data", "02_build_spe", "03_SpotSweeper", "SpotSweeper_data_all.csv"), row.names = 1)
 
 head(spotsweeper_data)
 
 pd <- pd|> left_join(spotsweeper_data)
+message("dimensions of pd after adding SpotSweeper data")
 dim(pd)
 #[1] 54911    43
 
@@ -294,24 +294,24 @@ map(sample_order,
     ))
 dev.off()
 
-median_qc_metrics <- pd |> 
-    filter(in_tissue) |>
-    select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
-    pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
-    group_by(sample_id, metric) |>
-    summarise(median = median(value))
-
-median_qc_metrics$metric <- as.factor(median_qc_metrics$metric)
-
-median_qc_metrics_boxplot <- median_qc_metrics |>
-    ggplot(aes(x="", y = median)) +
-    geom_boxplot(outlier.shape = NULL) +
-    geom_point() +
-    facet_wrap(~metric, scales = "free_y")+ 
-    theme(axis.text.x = element_blank())+
-    labs(x="Metric", y="Median")
-    
-ggsave(median_qc_metrics_boxplot, filename = here(plot_dir, "median_qc_metrics_boxplot.png"), height = 5)
+# median_qc_metrics <- pd |> 
+#     filter(in_tissue) |>
+#     select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
+#     pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
+#     group_by(sample_id, metric) |>
+#     summarise(median = median(value, na.rm = TRUE), .groups = "drop") # Handle NAs
+# 
+# median_qc_metrics$metric <- as.factor(median_qc_metrics$metric)
+# 
+# median_qc_metrics_boxplot <- median_qc_metrics |>
+#     ggplot(aes(x="", y = median)) +
+#     geom_boxplot(outlier.shape = NULL) +
+#     geom_point() +
+#     facet_wrap(~metric, scales = "free_y")+ 
+#     theme(axis.text.x = element_blank())+
+#     labs(x="Metric", y="Median")
+#     
+# ggsave(median_qc_metrics_boxplot, filename = here(plot_dir, "median_qc_metrics_boxplot.png"), height = 5)
 
 pd_qc <- pd %>%
   filter(in_tissue, ManualAnnotation != "Manual Discard" & !drop)
@@ -326,36 +326,36 @@ table(pd_qc$sample_id.x)
 # Br2239 Br2371 Br2701 Br5311 Br5558 Br5572 Br5586 Br6197 Br8218 Br8545 Br8580 
 #   4037   4372   3937   4237   4164   4728   4777   4464   3582   4645   4620 
 
-median_PostQC_metrics <- pd_qc |> 
-    select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
-    pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
-    group_by(sample_id, metric) |>
-    summarise(median_postQC = median(value)) |>
-    left_join(median_qc_metrics |> rename(median_preQC = median))
-
-median_PostQC_metrics |>
-    mutate(diff = median_postQC - median_preQC) |>
-    group_by(metric) |>
-    summarise(mean(diff))
+# median_PostQC_metrics <- pd_qc |> 
+#     select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
+#     pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
+#     group_by(sample_id, metric) |>
+#     summarise(median_postQC = median(value)) |>
+#     left_join(median_qc_metrics |> rename(median_preQC = median))
 # 
-# # A tibble: 3 × 2
-#   metric          `mean(diff)`
-#   <chr>                  <dbl>
-# 1 expr_chrM_ratio   -0.0000419
-# 2 sum_gene           4.41     
-# 3 sum_umi           16.7  
-
-
-median_PostQC_metrics_boxplot <- median_PostQC_metrics |>
-    pivot_longer(!c(sample_id, metric), names_to = "QC", values_to = "median", names_prefix = "median_") |>
-    mutate(QC = factor(QC, levels = c("preQC", "postQC"))) |>
-    ggplot(aes(x = QC, y = median)) +
-    geom_boxplot(outlier.shape = NULL) +
-    geom_point() +
-    geom_line(aes(group = sample_id), color = "skyblue") +
-    facet_wrap(~metric, scales = "free_y")
-
-ggsave(median_PostQC_metrics_boxplot, filename = here(plot_dir, "median_PostQC_metrics_boxplot.png"), height = 7, width = 9)
+# median_PostQC_metrics |>
+#     mutate(diff = median_postQC - median_preQC) |>
+#     group_by(metric) |>
+#     summarise(mean(diff))
+# # 
+# # # A tibble: 3 × 2
+# #   metric          `mean(diff)`
+# #   <chr>                  <dbl>
+# # 1 expr_chrM_ratio   -0.0000419
+# # 2 sum_gene           4.41     
+# # 3 sum_umi           16.7  
+# 
+# 
+# median_PostQC_metrics_boxplot <- median_PostQC_metrics |>
+#     pivot_longer(!c(sample_id, metric), names_to = "QC", values_to = "median", names_prefix = "median_") |>
+#     mutate(QC = factor(QC, levels = c("preQC", "postQC"))) |>
+#     ggplot(aes(x = QC, y = median)) +
+#     geom_boxplot(outlier.shape = NULL) +
+#     geom_point() +
+#     geom_line(aes(group = sample_id), color = "skyblue") +
+#     facet_wrap(~metric, scales = "free_y")
+# 
+# ggsave(median_PostQC_metrics_boxplot, filename = here(plot_dir, "median_PostQC_metrics_boxplot.png"), height = 7, width = 9)
 
 #saveRDS(spe, file = here("processed-data", "02_build_spe", "QC_spe_raw_app1.rds"))
 
@@ -396,14 +396,15 @@ message("QCed total spots: ", ncol(spe))
 message(Sys.time(), "- Save QCed SPE")
 saveRDS(spe_filtered, file = here("processed-data", "02_build_spe", "04_QC_spe.rds"))
 
-message(Sys.time(), "- Save Raw SPE with QC for ")
-saveRDS(spe, file = here("processed-data", "02_build_spe", "QC_spe_raw_app.rds"))
+
+#saveRDS(spe, file = here("processed-data", "02_build_spe", "QC_spe_raw_app.rds"))
 
 #spe_qc_app<- readRDS(here("processed-data", "02_build_spe", "QC_spe_raw_app.rds"))
 ## Drop images we don't really use in the app
 imgData(spe) <- imgData(spe)[
     !imgData(spe)$image_id %in% c("hires", "detected", "aligned"),]
 
+message(Sys.time(), "- Save Raw SPE with QC for spatialLIBD app:")
 saveRDS(spe, file = here("processed-data", "02_build_spe", "QC_spe_raw_app.rds"))
 unique(spe$ManualAnnotation)
  
