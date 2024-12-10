@@ -18,23 +18,31 @@ if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 set.seed(20241105)
 spe <- readRDS(here("processed-data", "02_build_spe", "spe_raw.rds")) 
 
+## Remove spots without counts
+if (any(colSums(counts(spe)) == 0)) {
+    message("Removing spots without counts for spe")
+    spe <- spe[, -which(colSums(counts(spe)) == 0)]
+    dim(spe)
+}
+
 # drop out-of-tissue spots
 table(spe$in_tissue)
 # FALSE  TRUE 
-#  5423 49489 
+# 6855 73016  
 
+#select the in tissue spots
 spe <- spe[, spe$in_tissue]
 
 colnames(colData(spe))
 
 dim(spe)
-#[1] 18514 49489
+#[1] 18515 73016
 
 cat("Spots in tissue:", dim(spe)[2], "\n")
-#Spots in tissue: 49489 
+#Spots in tissue: 73016
 
 lobstr::obj_size(spe)
-# 3.82 GB
+# 5.96 GB
 
 #### Spot sweeper ####
 # library size
@@ -46,7 +54,7 @@ spe <- localOutliers(spe,
 )
 table(spe$sum_umi_outliers)
 # FALSE  TRUE 
-# 49433    56 
+# 72941    76 
 
 # unique genes
 message(Sys.time(), "Local Outliers - sum_gene")
@@ -57,7 +65,7 @@ spe <- localOutliers(spe,
 )
 table(spe$sum_gene_outliers)
 # FALSE  TRUE 
-# 49415    74 
+# 72910   107  
 
 # mitochondrial percent
 message(Sys.time(), "Local Outliers - expr_chrM_ratio")
@@ -68,7 +76,7 @@ spe <- localOutliers(spe,
 )
 table(spe$expr_chrM_ratio_outliers)
 # FALSE  TRUE 
-# 49411    78
+# 72901   116
 
 # combine all outliers into "local_outliers" column
 spe$local_outliers <- as.logical(spe$sum_umi_outliers) |
@@ -78,7 +86,7 @@ spe$local_outliers <- as.logical(spe$sum_umi_outliers) |
 message("Local Outliers")
 table(spe$local_outliers)
 # FALSE  TRUE 
-# 49334   155 
+# 72794   223  
 
 #message("Local Outliers on edge")
 # spe$edge_spot
@@ -116,7 +124,7 @@ spe$artifact <- artifact_df$artifact
 #### save spot sweeper data ####
 spotsweeper_data <- as.data.frame(colData(spe)[,c("sample_id", "key", "array_row", "array_col", "sum_umi_outliers", "sum_gene_outliers", "expr_chrM_ratio_outliers", "local_outliers", "artifact")])
 head(spotsweeper_data)
-write.csv(spotsweeper_data, file = here(data_dir, "SpotSweeper_data.csv"))
+write.csv(spotsweeper_data, file = here(data_dir, "SpotSweeper_data_all.csv"))
 
 point_size = 1.1
 #### plotting ####
@@ -157,7 +165,7 @@ plot_all_spot_sweep <- function(spe, sample = unique(spe$sample_id)[1]){
                  metric = "sum_umi_log",
                  outliers = "artifact", point_size = point_size, stroke = 0.75
     ) +
-        ggtitle("Artifact")
+         ggtitle("Artifact")
     
     # plot
     plot_list <- list(p1, p2, p3, p4, p5)
@@ -169,7 +177,7 @@ plot_all_spot_sweep <- function(spe, sample = unique(spe$sample_id)[1]){
 } 
 
 message(Sys.time(), " - Plot SpotSweeper QC for all samples")
-pdf(here(plot_dir, "SpotSweeper_ASD.pdf"), width = 12, height = 10)
+pdf(here(plot_dir, "SpotSweeper_ASD_all.pdf"), width = 12, height = 10)
 purrr::map(sort(unique(spe$sample_id)), ~plot_all_spot_sweep(spe = spe, sample = .x))
 dev.off()
 
