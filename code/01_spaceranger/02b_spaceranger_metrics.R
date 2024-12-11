@@ -18,7 +18,9 @@ dlpfc_asd_metrics_path = here("processed-data", "01_spaceranger")
 
 
 l1 = list.files(here(dlpfc_asd_metrics_path))
+l1 <- l1[!grepl("-[12]$", l1)]
 l1 = l1[file.exists(here(dlpfc_asd_metrics_path,l1,"outs","metrics_summary.csv"))]
+length(l1)
 dlpfc_asd_metrics = do.call(rbind, lapply(l1, function(x) read.csv(here("processed-data","01_spaceranger",x,"outs","metrics_summary.csv"))))
 dlpfc_asd_metrics
 
@@ -89,15 +91,17 @@ human_pilot_metrics_merged <- df3[, common_columns]
 metrics <- rbind(
   dlpfc_asd_metrics_merged |> mutate(data_source = "DLPFC_ASD"),
   spatial_dlpfc_metrics_merged |> mutate(data_source = "spatialDLPFC"),
-  human_pilot_metrics_merged |> mutate(data_source = "Human_pilot")
+  human_pilot_metrics_merged |> mutate(data_source = "Human_Pilot")
 )
 
+# metrics$data_source
+# metrics$Sample.ID
+## Plots
 
-
-
+plot_dir = here("plots","01_spaceranger","spaceranger_metrics_plots-MB", "3study_metrics")
 
 pdf(
-    here("plots","01_spaceranger","spaceranger_metrics_plots-MB", "metrics_by_sequencing_saturation.pdf"),
+    file = file.path(plot_dir, "metrics_by_sequencing_saturation.pdf"),
     useDingbats = FALSE,
     width = 10
 )
@@ -134,6 +138,95 @@ ggplot(
     theme_bw(base_size = 20)
 
 dev.off()
+
+
+
+pdf(
+    file = file.path(plot_dir,"spaceranger_metrics_by_number_of_reads.pdf"),
+    useDingbats = FALSE,
+    width = 10
+)
+ggplot(
+    metrics,
+    aes(x = Mean.Reads.per.Spot / 1e3, y = Number.of.Reads / 1e6)
+) +
+    geom_point() +
+    geom_smooth(method = "lm") +
+    theme_bw(base_size = 20) +
+    facet_grid(~
+        data_source)
+
+ggplot(
+    metrics,
+    aes(x = Median.Genes.per.Spot, y = Number.of.Reads / 1e6, color = data_source)
+) +
+    geom_point() +
+    geom_smooth(method = "lm") +
+    theme_bw(base_size = 20)
+
+ggplot(
+    metrics,
+    aes(x = Median.UMI.Counts.per.Spot, y = Number.of.Reads / 1e6, color = data_source)
+) +
+    geom_point() +
+    geom_smooth(method = "lm") +
+    theme_bw(base_size = 20)
+
+dev.off()
+
+
+
+## Label our samples
+metrics$label <- ifelse(metrics$data_source == "DLPFC_ASD", dlpfc_asd_metrics$Sample.ID, NA)
+
+metrics$data_source
+metrics$label
+
+
+#metrics_to_check
+metrics_to_check = colnames(metrics)[-c(9,10)]
+
+for (i in seq_along(metrics_to_check)) {
+    pos <- position_jitter(width = 0.2, seed = 2)  # Define jitter position
+
+    # Create the plot
+    plot <- ggplot(metrics, 
+                   mapping = aes(
+                       x = data_source, 
+                       y = get(metrics_to_check[i]),
+                       color = data_source
+                   )) +
+        geom_boxplot(size = 0.2, outlier.shape = NA, color = 'black') +
+        geom_jitter(size = 1.5, position = pos) +
+        scale_color_manual(values = c(
+            "DLPFC_ASD" = "mediumorchid1", 
+            "spatialDLPFC" = "lightsteelblue3", 
+            "Human_Pilot" = "darkolivegreen4"
+        )) +
+        geom_text_repel(
+            aes(label = ifelse(data_source == "DLPFC_ASD", label, NA)),
+            size = 1, 
+            color = 'black',
+            max.overlaps = Inf,
+            min.segment.length = 0,
+            box.padding = unit(0.55, "lines"),
+            position = pos,
+            point.padding = unit(0.0, "lines"),
+            force_pull = 5,
+            show.legend = FALSE
+        ) +
+        theme_bw() +
+        guides(color = 'none') +
+        labs(y = metrics_to_check[i])
+
+    # Save the plot
+    ggsave(
+        file.path(plot_dir, paste0(gsub(' ', '_', metrics_to_check[i]), '.pdf')),
+        plot = plot,
+        height = 4, width = 4
+    )
+}
+
 
 
 ###========================================================================###
@@ -199,98 +292,7 @@ colnames(metrics)
 # [12] "Fraction.Reads.in.Spots.Under.Tissue"
 # [13] "Median.Genes.per.Spot"               
 # [14] "Median.UMI.Counts.per.Spot"          
-# [15] "data_source"                       
-
-
-# metrics$data_source
-# metrics$Sample.ID
-
-pdf(
-    here("plots","01_spaceranger","spaceranger_metrics_plots-MB", "spaceranger_metrics_by_number_of_reads.pdf"),
-    useDingbats = FALSE,
-    width = 10
-)
-ggplot(
-    metrics,
-    aes(x = Mean.Reads.per.Spot, y = Number.of.Reads / 1e6)
-) +
-    geom_point() +
-    geom_smooth(method = "lm") +
-    theme_bw(base_size = 20) +
-    facet_grid(~
-        data_source)
-
-ggplot(
-    metrics,
-    aes(x = Median.Genes.per.Spot, y = Number.of.Reads / 1e6, color = data_source)
-) +
-    geom_point() +
-    geom_smooth(method = "lm") +
-    theme_bw(base_size = 20)
-ggplot(
-    metrics,
-    aes(x = Mean.Reads.Under.Tissue.per.Spot, y = Number.of.Reads / 1e6, color = data_source)
-) +
-    geom_point() +
-    geom_smooth(method = "lm") +
-    theme_bw(base_size = 20)
-ggplot(
-    metrics,
-    aes(x = Median.UMI.Counts.per.Spot, y = Number.of.Reads / 1e6, color = data_source)
-) +
-    geom_point() +
-    geom_smooth(method = "lm") +
-    theme_bw(base_size = 20)
-
-dev.off()
-
-
-
-################################################################################
-##              Compare probe based vs 3' Visium SpaceRanger outputs
-################################################################################
-
-
-
-## Label our samples
-metrics$label <- apply(metrics, 1, function(x){if(x['data_source'] == "Probe-based"){x['Sample.ID']} else{NA}})
-
-metrics$data_source
-metrics$Sample.ID
-## Check all metrics in common
-
-metrics_to_check = colnames(metrics)[-c(1,15,16)]
-#metrics_to_check
-
-## Plots
-
-plot_dir = here("plots","01_spaceranger","spaceranger_metrics_plots-MB")
-
-
-for (i in 1:length(metrics_to_check)) {
-    pos <- position_jitter(width = 0.2, seed = 2)
-    ggplot(metrics, mapping = aes(x = data_source, y = get(metrics_to_check[i]),
-                                        color=data_source, data_source=data_source)) +
-                    geom_boxplot(size = 0.2, outlier.shape = NA, color='black') +
-                    geom_jitter(size = 1.5, position = pos) +
-                    scale_color_manual(values = c("Probe-based"="mediumorchid1", "spatialDLPFC 3'"="lightsteelblue3")) +
-                    geom_text_repel(size=1, color='black',
-                               max.overlaps = Inf,
-                               min.segment.length = 0,
-                               box.padding = unit(0.55, "lines"),
-                               position = pos,
-                               point.padding = unit(0.0, "lines"),
-                               force_pull = 1,
-                               show.legend=FALSE) +
-                    theme_bw() +
-                    guides(color='none') +
-                    labs(y = metrics_to_check[i])
-    ggsave(file.path(plot_dir, paste0(gsub(' ', '_', metrics_to_check[i]), '_3_vs_Probe_metrics.pdf')),
-           height = 4, width = 4)
-}
-
-
-
+# [15] "data_source"    
 
 print("Reproducibility information:")
 Sys.time()
