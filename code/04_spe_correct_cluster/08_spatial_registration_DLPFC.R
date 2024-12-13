@@ -42,40 +42,29 @@ head(layer_modeling_results$spatialDLPFC$enrichment)
 
 
 cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name){
-    
+
     message(Sys.time()," - ", name)
-    
+
     asd_modeling_results <- readRDS(fn)
-    
-    ## extract t-statics and rename
-    registration_t_stats <- asd_modeling_results$enrichment[, grep("^t_stat", colnames(asd_modeling_results$enrichment))]
-    colnames(registration_t_stats) <- gsub("^t_stat_", "", colnames(registration_t_stats))
-    
-    
+
     cor_layer <- map2(layer_modeling_results, names(layer_modeling_results), function(layer_mod, dataset){
-        
-        cor_layer <- layer_stat_cor(stats = registration_t_stats,
+
+        cor_layer <- layer_stat_cor(stats = asd_modeling_results$enrichment,
                                     modeling_results = layer_mod,
                                     model_type = "enrichment",
                                     top_n = 100)
-        
+
         cor_layer <- cor_layer[,order(colnames(cor_layer))]
-        
-        ## plot
-        # pdf(here(plot_dir, sprintf("layer_stat_cor-%s_vs_asd-%s.pdf", dataset, name)))
-        # layer_stat_cor_plot(cor_layer, max = max(cor_layer))
-        # dev.off()
-        
         return(cor_layer)
-        
+
     })
-    
+
     anno <- map(cor_layer, ~annotate_registered_clusters(
         cor_stats_layer = .x,
         confidence_threshold = 0.25,
         cutoff_merge_ratio = 0.25
     ))
-    
+
     return(list(cor_layer = cor_layer, layer_anno = anno))
 })
 
@@ -83,7 +72,7 @@ cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name){
 save(cor_anno, file = here(data_dir, "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"))
 
 
-cor_anno$BayesSpace_PCA_Harmony_k09$cor$spatialDLPFC
+cor_anno$BayesSpace_PCA_Harmony_k09$cor_layer$spatialDLPFC
 
 cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno$spatialDLPFC
 #   cluster layer_confidence           layer_label
@@ -98,87 +87,43 @@ cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno$spatialDLPFC
 # 9 Sp09D09             good L4~Sp09D08/L3~Sp09D05
 
 
-# layer_anno_k9 <- cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno$spatialDLPFC |>
-#     rename(SD_layer_confidence = layer_confidence, 
-#            SD_layer_label = layer_label) |>
-#     mutate(SD_domains = gsub(" ~ L[0-9]| ~ WM", "",SD_layer_label),
-#            SD_layer = gsub("Sp09D0[0-9] ~ ", "",SD_layer_label)) |>
-#     left_join(cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno$HumanPilot |>
-#                   rename(HP_layer_confidence = layer_confidence, HP_layer_label = layer_label)) |>
-#     mutate(maf_label = gsub("Sp09D0", "asd_D", cluster))
-# 
-# 
-# layer_order <- layer_anno_k9 |> arrange(HP_layer_label) |> pull(maf_label)
 
-#### complex heatmap ####
-# 
-# erc_colors <- c(Sp09D01 = "#F6222E", #Vivid_Red
-#                    Sp09D02 = "#FE00FA", #Vivid_Purple
-#                    Sp09D03 = "#16FF32", #Vivid_Yellowish_Green
-#                    Sp09D04 = "#3283FE", #Strong_Purplish_Blue
-#                    Sp09D05 = "#FEAF16", #Vivid_Orange_Yellow
-#                    Sp09D06 = "#E4E1E3", #Purplish_White
-#                    Sp09D07 = "#5A5156", #Dark_Purplish_Gray
-#                    Sp09D08 = "#B00068", #Vivid_Purplish_Red
-#                    Sp09D09 = "#1CFFCE") #Brilliant_Green
-# 
-# erc_colors <- c(asd_D1 = "#F6222E", #Vivid_Red
-#                 asd_D2 = "#FE00FA", #Vivid_Purple
-#                 asd_D3 = "#16FF32", #Vivid_Yellowish_Green
-#                 asd_D4 = "#3283FE", #Strong_Purplish_Blue 
-#                 asd_D5 = "#FEAF16", #Vivid_Orange_Yellow
-#                 asd_D6 = "#E4E1E3", #Purplish_White
-#                 asd_D7 = "#5A5156", #Dark_Purplish_Gray
-#                 asd_D8 = "#B00068", #Vivid_Purplish_Red
-#                 asd_D9 = "#1CFFCE") #Brilliant_Green
+walk2(cor_anno, names(cor_anno), function(ca, name){
 
-
-walk2(cor_anno, names(cor_anno), function(cor, name){
-    
-    cor <- cor$cor
-    
     #get numeric k
     k <- readr::parse_number(name)
     knice <- gsub("BayesSpace_PCA_Harmony_", "", name)
-    
-    message(Sys.time(), " - ", knice)
-    
+        message(Sys.time(), " - ", knice)
+
     ## create color pallet
     erc_colors <- Polychrome::palette36.colors(k)
     if(k ==2) erc_colors <- erc_colors[seq(2)] ## fix return 3 colors bug
-    
-    names(erc_colors) <- sort(rownames(cor[[1]]))
-    
-    walk2(cor, names(cor), function(cor_matrix, dataset){
-        
-        ## maf naming
-        
-        ## green-purple color scale
-        theSeq <- seq(min(cor_matrix), max(cor_matrix), by = 0.01)
-        my.col <-
-            grDevices::colorRampPalette(RColorBrewer::brewer.pal(7, "PRGn"))(length(theSeq))
-        
+
+    names(erc_colors) <- sort(rownames(ca$cor_layer[[1]]))
+
+    pwalk(list(cor_matrix = ca$cor_layer,
+               dataset=names(ca$cor_layer),
+               anno= ca$layer_anno),
+          function(cor_matrix, dataset, anno){
+
         ## spatial domain color bar
         erc_colors <- erc_colors[rownames(cor_matrix)]
-        
-        erc_color_bar <- rowAnnotation(
-            " " = names(erc_colors),
-            col = list(" " = erc_colors),
-            show_legend = FALSE
-        )
-        
+
+        if(dataset == "HumanPilot"){
+            ref_color <- spatialLIBD::libd_layer_colors
+            } else ref_color <- NULL
+
         # Create heatmap
         pdf(here(plot_dir, sprintf("spatial_registration_heatmap_asd_%s_v_%s.pdf", knice, dataset)), height = 5, width = 5)
-        print(ComplexHeatmap::Heatmap(cor_matrix,
-                                      name = "Cor",
-                                      col = my.col,
-                                      cluster_rows = TRUE,
-                                      cluster_columns = FALSE,
-                                      # ,
-                                      # bottom_annotation = lc_color_bar,
-                                      right_annotation = erc_color_bar
+        print(layer_stat_cor_plot(
+            cor_stats_layer = cor_matrix,
+            query_colors = erc_colors,
+            reference_colors = ref_color,
+            annotation = anno,
+            cluster_columns = FALSE
+
         ))
         dev.off()
     })
-    
+
 })
