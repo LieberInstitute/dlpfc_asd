@@ -52,8 +52,8 @@ print(paste0("Spots in tissue FALSE: ", in_tissue_spots_F, " TRUE: ", in_tissue_
 vis_grid_clus(
     spe = spe_raw,
     clustervar = "in_tissue",
-    height = var_height, 
-    width = var_width, 
+    height = var_height,
+    width = var_width,
     point_size = var_point_size, # 1.5
     pdf = here(dir_plots, "all_in_tissue_grid.pdf"),
     sort_clust = FALSE,
@@ -74,8 +74,8 @@ print("Ploting out-tissues metrics")
 map2(as.vector(names(lst_out_counts)), as.vector(lst_out_counts), ~ vis_grid_gene(
     spe = spe_raw[, which(!colData(spe_raw)$in_tissue)],
     geneid = .x,
-    height = var_height, 
-    width = var_width, 
+    height = var_height,
+    width = var_width,
     point_size = var_point_size, # 1.5
    #auto_crop = FALSE,
     pdf = here(dir_plots, .y),
@@ -85,22 +85,22 @@ map2(as.vector(names(lst_out_counts)), as.vector(lst_out_counts), ~ vis_grid_gen
 print("Plots done!")
 
 summary(spe_raw$sum_umi[which(!colData(spe_raw)$in_tissue)])
-   # Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   # Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
    #    2      70     243    1393    1076   58245
 
 summary(spe_raw$sum_gene[which(!colData(spe_raw)$in_tissue)])
-   # Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-   #  2.0    65.0   213.5   754.7   835.2 10054.0 
+   # Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
+   #  2.0    65.0   213.5   754.7   835.2 10054.0
 
 summary(spe_raw$expr_chrM_ratio[which(!colData(spe_raw)$in_tissue)])
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.00000 0.06322 0.08984 0.10344 0.12864 0.66667 
+#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
+# 0.00000 0.06322 0.08984 0.10344 0.12864 0.66667
 
 map(unique(spe_raw$sample_id), ~ summary(spe_raw$expr_chrM_ratio[spe_raw$sample_id == .x]))
 
 head(table(spe_raw$sum_umi[which(!colData(spe_raw)$in_tissue)]))
- # 2  3  4  5  6  7 
- # 3  4  8 12 13 13 
+ # 2  3  4  5  6  7
+ # 3  4  8 12 13 13
 
 ## -----------------------------
 ## in-tissue metrics
@@ -127,18 +127,15 @@ map2(as.vector(names(lst_in_counts)), as.vector(lst_in_counts), ~ vis_grid_gene(
 print("Plots done!")
 
 summary(spe$sum_umi)
-   # Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-   #    1    1870    5527    7766   10772  143025 
+
 map(unique(spe$sample_id), ~ summary(spe$sum_umi[spe$sample_id == .x]))
 
 summary(spe$sum_gene)
-   # Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-   #    1    1261    2992    3139    4633   11839 
+
 map(unique(spe$sample_id), ~ summary(spe$sum_gene[spe$sample_id == .x]))
 
 summary(spe$expr_chrM_ratio)
-#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-# 0.00000 0.05838 0.08078 0.11098 0.12098 0.75000 
+
 map(unique(spe$sample_id), ~ summary(spe$expr_chrM_ratio[spe$sample_id == .x]))
 
 ## -----------------------------
@@ -173,7 +170,7 @@ print("Plots done!")
 ## Adapting code from https://github.com/LieberInstitute/Habenula_Visium/blob/0e020dd1a580b2bcea130057a2d7c01e5f928001/code/04_harmony_BayesSpace/01-filter_normalize.R#L29C1-L150C1
 
 cat("Initial number of spots:", dim(spe)[2], "\n")
-# Initial number of spots: 49415 
+# Initial number of spots: 73016
 
 # Preliminary QC
 spe <- spe[
@@ -183,7 +180,7 @@ spe <- spe[
 
 
 cat("Number of spots after preliminary QC:", dim(spe)[2], "\n")
-# Number of spots after preliminary QC: 49415 
+# Number of spots after preliminary QC: 73016
 
 
 ## Metrics QC
@@ -195,24 +192,31 @@ metrics_qc <- function(spe) {
         sample_id = spe$sample_id
     )
     head(qc_df)
-    
-    
+
+
     qcfilter <- DataFrame(
         low_lib_size = isOutlier(
             qc_df$log2sum,
             type = "lower",
-            log = TRUE,
+            log = FALSE,
             batch = qc_df$sample_id
         ),
         low_n_features = isOutlier(
             qc_df$log2detected,
             type = "lower",
-            log = TRUE,
+            log = FALSE,
             batch = qc_df$sample_id
         ),
         high_subsets_Mito_percent = isOutlier(
             qc_df$subsets_Mito_percent,
             type = "higher",
+            batch = qc_df$sample_id
+        ),
+        high_lib_size = isOutlier(
+            qc_df$log2sum,
+            #nmads = 2.5,
+            type = "higher",
+            log = FALSE,
             batch = qc_df$sample_id
         )
     )
@@ -220,6 +224,8 @@ metrics_qc <- function(spe) {
         (qcfilter$low_lib_size |
             qcfilter$low_n_features) | qcfilter$high_subsets_Mito_percent
 
+    print("table high lib size:")
+    table(qcfilter$high_lib_size)
 
     spe$scran_low_lib_size_low_mito <-
         factor(
@@ -257,15 +263,16 @@ metrics_qc <- function(spe) {
 
     spots <-
         left_join(spots, edge_spots_row) %>% left_join(edge_spots_col)
+
     spots$edge_spots <-
         with(
             spots,
             row == min_row | row == max_row | col == min_col | col == max_col
         )
 
-    head(spots, n = 3)
-    
-    
+    print(head(spots, n = 3))
+
+
     spots$row_distance <-
         with(spots, pmin(abs(row - min_row), abs(row - max_row)))
     spots$col_distance <-
@@ -278,10 +285,13 @@ metrics_qc <- function(spe) {
     spots$edge_distance <-
         with(spots, pmin(row_distance, col_distance))
 
-
     spe$edge_spots <-
         factor(spots$edge_spots, levels = c("TRUE", "FALSE"))
+
     spe$edge_distance <- spots$edge_distance
+
+    message("summary edge distance:")
+    summary(spots$edge_distance)
 
 
     spe$scran_low_lib_size_edge <-
@@ -291,6 +301,12 @@ metrics_qc <- function(spe) {
             levels = c("TRUE", "FALSE")
         )
 
+    spe$scran_high_lib_size_edge <-
+        factor(
+            qcfilter$high_lib_size &
+                spots$edge_distance < 1,
+            levels = c("TRUE", "FALSE")
+        )
     return(spe)
 }
 
@@ -302,9 +318,9 @@ spe_raw_qc <- spe_raw
 
 # Extract colData from metrics_qc(spe) and merge it with spe_raw directly
 colData(spe_raw_qc) <- left_join(
-  as.data.frame(colData(spe_raw_qc)), 
+  as.data.frame(colData(spe_raw_qc)),
   as.data.frame(colData(metrics_qc(spe)))
-) |> 
+) |>
   DataFrame()
 
 
@@ -352,6 +368,8 @@ dev.off()
 ## Locate low library size spots on the edge
 addmargins(table("Low_libsize_edge" = spe$scran_low_lib_size_edge))
 
+## Locate high library size spots on the edge
+addmargins(table("High_libsize_edge" = spe$scran_high_lib_size_edge))
 
 # ==============================================================================
 ## plot low library size spots in-tissues & in the edge
@@ -388,9 +406,10 @@ print("Ploting in tissue scran metrics")
 lst_in_scran_counts <- c(
     scran_low_lib_size = "in_tissue_scran_low_lib_size.pdf",
     scran_low_lib_size_edge = "in_tissue_scran_low_lib_size_edge.pdf",
-    scran_high_subsets_Mito_percent = "in_tissue_scran_high_Mito_percent.pdf"
+    scran_high_subsets_Mito_percent = "in_tissue_scran_high_Mito_percent.pdf",
+    scran_high_lib_size_edge = "in_tissue_scran_high_lib_size_edge.pdf"
 )
-lst_size_spot <- c((var_point_size + 1), (var_point_size + 1.5), (var_point_size + 1))
+lst_size_spot <- c((var_point_size + 1), (var_point_size + 1.5), (var_point_size + 1), (var_point_size + 1.5))
 lst_scran_vars <- list((names(lst_in_scran_counts)), (lst_in_scran_counts), lst_size_spot)
 
 plt_scran_func <- function(idvar, pdf_name, spot_s) {
@@ -409,7 +428,7 @@ plt_scran_func <- function(idvar, pdf_name, spot_s) {
 pmap(lst_scran_vars, plt_scran_func)
 
 
-## low library size and chrM ratios
+## low library size, high library size and chrM ratios
 
 low_library <- map(unique(spe$sample_id), ~ summary(spe$scran_low_lib_size[spe$sample_id == .x]))
 low_library_T <- sum(as.numeric(sapply(low_library, "[[", 1)))
@@ -420,6 +439,16 @@ low_library_edge_T <- sum(as.numeric(sapply(low_library_edge, "[[", 1)))
 low_library_edge_F <- sum(as.numeric(sapply(low_library_edge, "[[", 2)))
 
 print(paste0("Low library edge FALSE: ", low_library_edge_F, " TRUE: ", low_library_edge_T))
+
+high_library <- map(unique(spe$sample_id), ~ summary(spe$scran_high_lib_size[spe$sample_id == .x]))
+high_library_T <- sum(as.numeric(sapply(high_library, "[[", 1)))
+high_library_T
+
+high_library_edge <- map(unique(spe$sample_id), ~ summary(spe$scran_high_lib_size_edge[spe$sample_id == .x]))
+high_library_edge_T <- sum(as.numeric(sapply(high_library_edge, "[[", 1)))
+high_library_edge_F <- sum(as.numeric(sapply(high_library_edge, "[[", 2)))
+
+print(paste0("High library edge FALSE: ", high_library_edge_F, " TRUE: ", high_library_edge_T))
 
 ## Get summary for chrM ratio versus high_subsets_Mito_percent detected by scran for reference
 
