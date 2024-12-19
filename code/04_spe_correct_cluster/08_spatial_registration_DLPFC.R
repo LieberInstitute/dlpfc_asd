@@ -59,32 +59,39 @@ cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name){
 
     })
 
-    anno <- map(cor_layer, ~annotate_registered_clusters(
+    anno_25 <- map(cor_layer, ~annotate_registered_clusters(
         cor_stats_layer = .x,
         confidence_threshold = 0.25,
         cutoff_merge_ratio = 0.25
     ))
 
-    return(list(cor_layer = cor_layer, layer_anno = anno))
+    anno_1 <- map(cor_layer, ~annotate_registered_clusters(
+        cor_stats_layer = .x,
+        confidence_threshold = 0.25,
+        cutoff_merge_ratio = 0.1
+    ))
+
+    return(list(cor_layer = cor_layer, layer_anno_25 = anno_25, layer_anno_1 = anno_1))
 })
 
 ## save data
 save(cor_anno, file = here(data_dir, "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"))
 
 
-cor_anno$BayesSpace_PCA_Harmony_k09$cor_layer$spatialDLPFC
+cor_anno$BayesSpace_PCA_Harmony_k10$cor_layer$spatialDLPFC
 
-cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno$spatialDLPFC
-#   cluster layer_confidence           layer_label
-# 1 Sp09D01             good WM~Sp09D09/WM~Sp09D06
-# 2 Sp09D08             good WM~Sp09D06/WM~Sp09D09
-# 3 Sp09D06             good            L1~Sp09D02
-# 4 Sp09D07             good            L1~Sp09D01
-# 5 Sp09D03             good            L6~Sp09D07
-# 6 Sp09D04             good            L5~Sp09D04
-# 7 Sp09D02             good            L2~Sp09D03
-# 8 Sp09D05             good L2~Sp09D03/L3~Sp09D05
-# 9 Sp09D09             good L4~Sp09D08/L3~Sp09D05
+cor_anno$BayesSpace_PCA_Harmony_k10$layer_anno_1$spatialDLPFC
+#    cluster layer_confidence           layer_label
+# 1  Sp10D01             good            WM~Sp09D09
+# 2  Sp10D08             good WM~Sp09D06/WM~Sp09D09
+# 3  Sp10D06             good            L1~Sp09D02
+# 4  Sp10D07             good            L1~Sp09D01
+# 5  Sp10D03             good            L6~Sp09D07
+# 6  Sp10D04             good            L5~Sp09D04
+# 7  Sp10D09             good            L4~Sp09D08
+# 8  Sp10D10             good            L3~Sp09D05
+# 9  Sp10D02             good            L2~Sp09D03
+# 10 Sp10D05             good            L2~Sp09D03
 
 
 
