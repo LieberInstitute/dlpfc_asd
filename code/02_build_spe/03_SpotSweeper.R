@@ -16,7 +16,7 @@ if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 
 set.seed(20241105)
-spe <- readRDS(here("processed-data", "02_build_spe", "spe_raw.rds")) 
+spe <- readRDS(here("processed-data", "02_build_spe", "spe_raw.rds"))
 
 ## Remove spots without counts
 if (any(colSums(counts(spe)) == 0)) {
@@ -27,8 +27,8 @@ if (any(colSums(counts(spe)) == 0)) {
 
 # drop out-of-tissue spots
 table(spe$in_tissue)
-# FALSE  TRUE 
-# 6855 73016  
+# FALSE  TRUE
+# 6855 73016
 
 #select the in tissue spots
 spe <- spe[, spe$in_tissue]
@@ -46,15 +46,57 @@ lobstr::obj_size(spe)
 
 #### Spot sweeper ####
 # library size
-message(Sys.time(), "Local Outliers - sum_umi")
+## =========for low sum_umi outliers=====================================
+# message(Sys.time(), "Local Outliers - sum_umi")
+# spe <- localOutliers(spe,
+#                      metric = "sum_umi",
+#                      direction = "lower",
+#                      log = TRUE
+# )
+# table(spe$sum_umi_outliers)
+# FALSE  TRUE
+# 72941    76
+
+
+## =========for high sum_umi outliers=====================================
+# message(Sys.time(), "Local Outliers - high sum_umi")
+# spe <- localOutliers(spe,
+#                      metric = "sum_umi",
+#                      direction = "higher",
+#                      log = TRUE
+# )
+# table(spe$sum_umi_outliers)
+# FALSE  TRUE
+# 79816    55
+# samples <- unique(colData(spe)$sample_id)
+# pdf(here(plot_dir, "high_sum_umi_outlier.pdf"), width = 10, height = 8)
+# for (sample in samples) {
+#     # Generate the plot for the each sample
+#     plot <- plotQC(
+#         spe = spe,
+#         sample_id = "sample_id",
+#         sample = sample,
+#         metric = "sum_umi",
+#         outliers = "sum_umi_outliers",
+#         stroke = 0.75
+#     )
+#
+#   # Print the plot to the PDF
+#     print(plot)
+# }
+# dev.off()
+
+## =========for both high and low sum_umi outliers=====================================
+# message(Sys.time(), "Local Outliers - high and low sum_umi")
 spe <- localOutliers(spe,
                      metric = "sum_umi",
-                     direction = "lower",
+                     direction = "both",
                      log = TRUE
 )
 table(spe$sum_umi_outliers)
-# FALSE  TRUE 
-# 72941    76 
+# FALSE  TRUE
+# 79750   121
+
 
 # unique genes
 message(Sys.time(), "Local Outliers - sum_gene")
@@ -64,8 +106,8 @@ spe <- localOutliers(spe,
                      log = TRUE
 )
 table(spe$sum_gene_outliers)
-# FALSE  TRUE 
-# 72910   107  
+# FALSE  TRUE
+# 72910   107
 
 # mitochondrial percent
 message(Sys.time(), "Local Outliers - expr_chrM_ratio")
@@ -75,7 +117,7 @@ spe <- localOutliers(spe,
                      log = FALSE
 )
 table(spe$expr_chrM_ratio_outliers)
-# FALSE  TRUE 
+# FALSE  TRUE
 # 72901   116
 
 # combine all outliers into "local_outliers" column
@@ -85,8 +127,8 @@ spe$local_outliers <- as.logical(spe$sum_umi_outliers) |
 
 message("Local Outliers")
 table(spe$local_outliers)
-# FALSE  TRUE 
-# 72794   223  
+# FALSE  TRUE
+# 72794   223
 
 #message("Local Outliers on edge")
 # spe$edge_spot
@@ -104,14 +146,8 @@ artifact_df <- purrr::map_dfr(unique(spe$sample_id), function(samp){
                               n_rings = 5,
                               name = "artifact"
     )
-    
-    # print(plotQC(spe_temp,
-    #        metric = "expr_chrM_ratio",
-    #        outliers = "artifact", 
-    #        point_size = point_size, 
-    #        stroke = 0.75
-    # ))
-    
+
+
     return(as.data.frame(colData(spe_temp)[,c("sample_id", "key", "artifact")]))
 })
 
@@ -124,49 +160,49 @@ spe$artifact <- artifact_df$artifact
 #### save spot sweeper data ####
 spotsweeper_data <- as.data.frame(colData(spe)[,c("sample_id", "key", "array_row", "array_col", "sum_umi_outliers", "sum_gene_outliers", "expr_chrM_ratio_outliers", "local_outliers", "artifact")])
 head(spotsweeper_data)
-write.csv(spotsweeper_data, file = here(data_dir, "SpotSweeper_data_all.csv"))
+write.csv(spotsweeper_data, file = here(data_dir, "SpotSweeper_data_all_both_dir.csv"))
 
 point_size = 1.1
 #### plotting ####
 plot_all_spot_sweep <- function(spe, sample = unique(spe$sample_id)[1]){
-    
+
     spe <- spe[,spe$sample_id == sample]
-    
+
     # library size
     p1 <- plotQC(spe,
                  metric = "sum_umi_log",
                  outliers = "sum_umi_outliers", point_size = point_size
     ) +
         ggtitle(paste(sample, "Sum UMI"))
-    
+
     # unique genes
     p2 <- plotQC(spe,
                  metric = "sum_gene_log",
                  outliers = "sum_gene_outliers", point_size = point_size
     ) +
         ggtitle("Sum Genes")
-    
+
     # mitochondrial percent
     p3 <- plotQC(spe,
                  metric = "expr_chrM_ratio",
                  outliers = "expr_chrM_ratio_outliers", point_size = point_size
     ) +
         ggtitle("ChrM Ratio")
-    
+
     # all local outliers
     p4 <- plotQC(spe,
                  metric = "sum_umi_log",
                  outliers = "local_outliers", point_size = point_size, stroke = 0.75
     ) +
         ggtitle("All Local Outliers")
-    
+
     ## artifact
     p5 <- plotQC(spe,
                  metric = "sum_umi_log",
                  outliers = "artifact", point_size = point_size, stroke = 0.75
     ) +
          ggtitle("Artifact")
-    
+
     # plot
     plot_list <- list(p1, p2, p3, p4, p5)
     ggarrange(
@@ -174,10 +210,10 @@ plot_all_spot_sweep <- function(spe, sample = unique(spe$sample_id)[1]){
         ncol = 3, nrow = 2,
         common.legend = FALSE
     )
-} 
+}
 
 message(Sys.time(), " - Plot SpotSweeper QC for all samples")
-pdf(here(plot_dir, "SpotSweeper_ASD_all.pdf"), width = 12, height = 10)
+pdf(here(plot_dir, "SpotSweeper_ASD_all_both_dir.pdf"), width = 12, height = 10)
 purrr::map(sort(unique(spe$sample_id)), ~plot_all_spot_sweep(spe = spe, sample = .x))
 dev.off()
 
@@ -202,7 +238,7 @@ session_info()
 #  tz       US/Eastern
 #  date     2024-11-05
 #  pandoc   3.1.13 @ /jhpce/shared/community/core/conda_R/4.4/bin/pandoc
-# 
+#
 # ─ Packages ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 #  package              * version   date (UTC) lib source
 #  abind                  1.4-5     2016-07-21 [2] CRAN (R 4.4.0)
