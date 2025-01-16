@@ -1,6 +1,6 @@
 library("spatialLIBD")
 library("tidyverse")
-library("scran") 
+library("scran")
 library("scater")
 library("here")
 library("sessioninfo")
@@ -37,7 +37,7 @@ if (any(colSums(counts(spe)) == 0)) {
 
 pd <- as.data.frame(colData(spe))
 #pd2 <- as.data.frame(colData(spe_qc))
-#pd3 <- pd |> left_join(pd2) 
+#pd3 <- pd |> left_join(pd2)
 
 sample_order = sort(unique(spe$sample_id))
 
@@ -73,10 +73,10 @@ qc_ggridge_expr_chrM_ratio <- pd |>
 ggsave(qc_ggridge_expr_chrM_ratio, filename = here(plot_dir, "spe_asd_ggridge-expr_chrM_ratio.png"), height = 12)
 
 
-ggsave(qc_ggridge_sum_umi + theme(legend.position = "None")+ 
+ggsave(qc_ggridge_sum_umi + theme(legend.position = "None")+
            qc_ggridge_sum_gene + theme(axis.title.y=element_blank(),axis.text.y=element_blank(), legend.position = "bottom") +
-           qc_ggridge_expr_chrM_ratio  + theme(axis.title.y=element_blank(),axis.text.y=element_blank(), legend.position = "None"), 
-       filename = here(plot_dir, "spe_asd_ggridge.png"), 
+           qc_ggridge_expr_chrM_ratio  + theme(axis.title.y=element_blank(),axis.text.y=element_blank(), legend.position = "None"),
+       filename = here(plot_dir, "spe_asd_ggridge.png"),
        height = 12, width = 12)
 
 ## in tissue
@@ -84,7 +84,7 @@ qc_ggridge_sum_umi_in <- pd |>
     filter(in_tissue) |>
     ggplot(aes(x = sum_umi, y= sample_id)) +
     geom_density_ridges(quantile_lines = TRUE,
-                        alpha = .5)  
+                        alpha = .5)
 
 ggsave(qc_ggridge_sum_umi_in, filename = here(plot_dir, "spe_asd_ggridge_in-sum_umi.png"), height = 12)
 
@@ -92,7 +92,7 @@ qc_ggridge_sum_gene_in <- pd |>
     filter(in_tissue) |>
     ggplot(aes(x = sum_gene, y= sample_id)) +
     geom_density_ridges(quantile_lines = TRUE,
-                        alpha = .5)  
+                        alpha = .5)
 
 ggsave(qc_ggridge_sum_gene_in, filename = here(plot_dir, "spe_asd_ggridge_in-sum_gene.png"), height = 12)
 
@@ -100,14 +100,14 @@ qc_ggridge_expr_chrM_ratio_in <- pd |>
     filter(in_tissue) |>
     ggplot(aes(x = expr_chrM_ratio, y= sample_id)) +
     geom_density_ridges(quantile_lines = TRUE,
-                        alpha = .5)  
+                        alpha = .5)
 
 ggsave(qc_ggridge_expr_chrM_ratio_in, filename = here(plot_dir, "spe_asd_ggridge_in-expr_chrM_ratio_umi.png"), height = 12)
 
 ggsave(qc_ggridge_sum_umi_in +
-           qc_ggridge_sum_gene_in + 
+           qc_ggridge_sum_gene_in +
            qc_ggridge_expr_chrM_ratio_in,
-       filename = here(plot_dir, "spe_asd_ggridge_in.png"), 
+       filename = here(plot_dir, "spe_asd_ggridge_in.png"),
        height = 12, width = 12)
 
 #### Spot Sweeper Data ####
@@ -123,8 +123,8 @@ dim(pd)
 #[1] 54911    43
 
 
-pd |> 
-    filter(in_tissue) |> 
+pd |>
+    filter(in_tissue) |>
     count(scran_discard, local_outliers) |>
     mutate(percent = 100*n/sum(n))
 #   scran_discard local_outliers     n    percent
@@ -135,8 +135,8 @@ pd |>
 
 pd <- pd |>
     mutate(scran_qc_anno = factor(ifelse(as.logical(pd$scran_discard), "scran-discard", "scran-None")),
-        ss_qc_anno = factor(ifelse(pd$local_outliers, "ss-outliers", "ss-None")), 
-        drop = pd$local_outliers )
+        ss_qc_anno = factor(ifelse(pd$local_outliers, "ss-outliers", "ss-None")),
+        drop = pd$local_outliers)
 
 colnames(pd)
 
@@ -151,8 +151,8 @@ pd$ManualAnnotation <- NULL
 message(Sys.time(), "- Add Manual Discard Annotation")
 
 # Read the manual annotations CSV
-manual_annotations <- list.files(here("processed-data","02_build_spe", "04_QC_spe"), full.names = TRUE, pattern = "^spatialLIBD_.*\\.csv$") |> 
-  map_dfr(read.csv) |> 
+manual_annotations <- list.files(here("processed-data","02_build_spe", "04_QC_spe"), full.names = TRUE, pattern = "^spatialLIBD_.*\\.csv$") |>
+  map_dfr(read.csv) |>
   filter(!is.na(ManualAnnotation)) |>  # Exclude NA annotations
   mutate(ManualAnnotation = case_when(
     grepl("discard", ManualAnnotation, ignore.case = TRUE) ~ "Manual Discard",
@@ -178,13 +178,13 @@ manual_annotations$key <- paste(manual_annotations$spot_name, manual_annotations
 #   #arrange(desc(file)) |>
 #   slice(1) |> ## select most recent annotations if there are more than one for a spot
 #   select(sample_id, spot_name, key, ManualAnnotation) |>
-#   left_join(pd |> 
+#   left_join(pd |>
 #               select(sample_id, key = key, in_tissue, scran_low_lib_size_edge, scran_discard)) |>
 #   filter(in_tissue) |>
 #   as.data.frame()
 
 # Merge manual annotations into pd
-pd <- pd |> 
+pd <- pd |>
   left_join(manual_annotations)
 
 
@@ -196,7 +196,8 @@ pd <- pd %>%
     !is.na(ManualAnnotation) & ManualAnnotation == "Manual Discard" ~ "manual-discard",  # Prioritize manual discard
     #is.na(ManualAnnotation) & in_tissue ~ "None",  # Handle NA values for ManualAnnotation, set to "None" if in_tissue is TRUE
     as.logical(local_outliers) ~ "ss-outliers",
-    as.logical(scran_low_lib_size_edge) ~ "scran-edge",
+    as.logical(scran_high_lib_size_edge) ~ "scran-edge-high",
+    as.logical(scran_low_lib_size_edge) ~ "scran-edge-low",
     as.logical(scran_discard) ~ "scran-discard",
     #as.logical(scran_low_lib_size) ~ "scran-low-lib-size",
     #as.logical(scran_low_n_features) ~ "scran-low-n-features",
@@ -207,12 +208,12 @@ pd <- pd %>%
 
 # Check unique values in qc_anno_all
 unique(pd$qc_anno_all)
-# [1] NA               "None"           "scran-discard"  "scran-edge"    
+# [1] NA               "None"           "scran-discard"  "scran-edge"
 # [5] "ss-outliers"    "manual-discard"
 
 pd |> count(qc_anno_all, in_tissue)
 
-pd |> 
+pd |>
     filter(in_tissue) |>
     count(drop) |>
     mutate(percent = 100*n/sum(spe$in_tissue))
@@ -274,7 +275,8 @@ qc_colors <- c(`ss-out_edge` = "#06F8EC",
 
 short_qc_colors<- c(
     "ss-outliers" = "#FF69B4",
-    "scran-edge" = "#1E90FF",
+    "scran-edge-low" = "#1E90FF",
+    "scran-edge-high" = "#06F8EC",
     "scran-discard" = "#32CD32",
     "scran-low-lib-size" = "#FFD700",
     "scran-low-n-features" = "#FF8C00",
@@ -283,8 +285,8 @@ short_qc_colors<- c(
     "out_tissue" ="black",
     "None" = "grey70")
 
-pdf(here(plot_dir, "spe_asd_QC_annotations3.pdf"))
-map(sample_order, 
+pdf(here(plot_dir, "spe_asd_QC_annotations_all.pdf"))
+map(sample_order,
     ~vis_clus(
         spe = spe,
         sampleid = .x,
@@ -294,23 +296,23 @@ map(sample_order,
     ))
 dev.off()
 
-# median_qc_metrics <- pd |> 
+# median_qc_metrics <- pd |>
 #     filter(in_tissue) |>
 #     select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
 #     pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
 #     group_by(sample_id, metric) |>
 #     summarise(median = median(value, na.rm = TRUE), .groups = "drop") # Handle NAs
-# 
+#
 # median_qc_metrics$metric <- as.factor(median_qc_metrics$metric)
-# 
+#
 # median_qc_metrics_boxplot <- median_qc_metrics |>
 #     ggplot(aes(x="", y = median)) +
 #     geom_boxplot(outlier.shape = NULL) +
 #     geom_point() +
-#     facet_wrap(~metric, scales = "free_y")+ 
+#     facet_wrap(~metric, scales = "free_y")+
 #     theme(axis.text.x = element_blank())+
 #     labs(x="Metric", y="Median")
-#     
+#
 # ggsave(median_qc_metrics_boxplot, filename = here(plot_dir, "median_qc_metrics_boxplot.png"), height = 5)
 
 pd_qc <- pd %>%
@@ -319,33 +321,33 @@ pd_qc <- pd %>%
 
 table(pd_qc$sample_id.x)
 ##just !drop
-# Br2239 Br2371 Br2701 Br5311 Br5558 Br5572 Br5586 Br6197 Br8218 Br8545 Br8580 
-#   4037   4844   3937   4237   4266   4728   4777   4464   4443   4645   4881 
+# Br2239 Br2371 Br2701 Br5311 Br5558 Br5572 Br5586 Br6197 Br8218 Br8545 Br8580
+#   4037   4844   3937   4237   4266   4728   4777   4464   4443   4645   4881
 
 # also remove manual discard
-# Br2239 Br2371 Br2701 Br5311 Br5558 Br5572 Br5586 Br6197 Br8218 Br8545 Br8580 
-#   4037   4372   3937   4237   4164   4728   4777   4464   3582   4645   4620 
+# Br2239 Br2371 Br2701 Br5311 Br5558 Br5572 Br5586 Br6197 Br8218 Br8545 Br8580
+#   4037   4372   3937   4237   4164   4728   4777   4464   3582   4645   4620
 
-# median_PostQC_metrics <- pd_qc |> 
+# median_PostQC_metrics <- pd_qc |>
 #     select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
 #     pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
 #     group_by(sample_id, metric) |>
 #     summarise(median_postQC = median(value)) |>
 #     left_join(median_qc_metrics |> rename(median_preQC = median))
-# 
+#
 # median_PostQC_metrics |>
 #     mutate(diff = median_postQC - median_preQC) |>
 #     group_by(metric) |>
 #     summarise(mean(diff))
-# # 
+# #
 # # # A tibble: 3 × 2
 # #   metric          `mean(diff)`
 # #   <chr>                  <dbl>
 # # 1 expr_chrM_ratio   -0.0000419
-# # 2 sum_gene           4.41     
-# # 3 sum_umi           16.7  
-# 
-# 
+# # 2 sum_gene           4.41
+# # 3 sum_umi           16.7
+#
+#
 # median_PostQC_metrics_boxplot <- median_PostQC_metrics |>
 #     pivot_longer(!c(sample_id, metric), names_to = "QC", values_to = "median", names_prefix = "median_") |>
 #     mutate(QC = factor(QC, levels = c("preQC", "postQC"))) |>
@@ -354,7 +356,7 @@ table(pd_qc$sample_id.x)
 #     geom_point() +
 #     geom_line(aes(group = sample_id), color = "skyblue") +
 #     facet_wrap(~metric, scales = "free_y")
-# 
+#
 # ggsave(median_PostQC_metrics_boxplot, filename = here(plot_dir, "median_PostQC_metrics_boxplot.png"), height = 7, width = 9)
 
 #saveRDS(spe, file = here("processed-data", "02_build_spe", "QC_spe_raw_app1.rds"))
@@ -378,10 +380,9 @@ summary(as.integer(sample_in_tissue))
 col_data <- colData(spe)
 
 # Apply the filter using base R indexing
-filtered_indices <- with(col_data, 
-                          in_tissue & 
-                          (ManualAnnotation != "Manual Discard" | is.na(ManualAnnotation)) & 
-                          !drop)
+filtered_indices <- with(col_data,
+                          in_tissue &
+                          (ManualAnnotation != "Manual Discard" | is.na(ManualAnnotation)) & !drop & !is.na((scran_high_lib_size_edge)))
 
 # Subset the spe object using the filtered indices
 spe_filtered <- spe[, filtered_indices]
@@ -407,7 +408,7 @@ imgData(spe) <- imgData(spe)[
 message(Sys.time(), "- Save Raw SPE with QC for spatialLIBD app:")
 saveRDS(spe, file = here("processed-data", "02_build_spe", "QC_spe_raw_app.rds"))
 unique(spe$ManualAnnotation)
- 
+
 # slurmjobs::job_single('05_QC_spe', create_shell = TRUE, memory = '25G', command = "Rscript 05_QC_spe.R")
 
 ## Reproducibility information
@@ -429,7 +430,7 @@ session_info()
 #  tz       US/Eastern
 #  date     2024-11-26
 #  pandoc   3.1.13 @ /jhpce/shared/community/core/conda_R/4.4/bin/pandoc
-# 
+#
 # ─ Packages ─────────────────────────────────────────────────────────────────────────────────────────────
 #  package              * version   date (UTC) lib source
 #  abind                  1.4-8     2024-09-12 [1] CRAN (R 4.4.0)
@@ -603,11 +604,11 @@ session_info()
 #  XVector                0.46.0    2024-10-29 [1] Bioconductor 3.20 (R 4.4.0)
 #  yaml                   2.3.10    2024-07-26 [2] CRAN (R 4.4.0)
 #  zlibbioc               1.52.0    2024-10-29 [1] Bioconductor 3.20 (R 4.4.0)
-# 
+#
 #  [1] /users/mbarse/R/4.4
 #  [2] /jhpce/shared/community/core/conda_R/4.4/R/lib64/R/site-library
 #  [3] /jhpce/shared/community/core/conda_R/4.4/R/lib64/R/library
-# 
+#
 # ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
