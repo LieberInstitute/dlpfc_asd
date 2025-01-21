@@ -49,7 +49,7 @@ modeling_results <-registration_wrapper(
     sce = spe,
     var_registration = cluster_var,
     var_sample_id = "sample_id",
-    covars = "age", 
+    covars = c("age", "diagnosis"),
     ## cannot apply covars to sex and race it has only 1 level run into contrast matrix error
     gene_ensembl = "gene_id",
     gene_name = "gene_name",
