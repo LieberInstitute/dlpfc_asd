@@ -214,7 +214,7 @@ metrics_qc <- function(spe) {
         ),
         high_lib_size = isOutlier(
             qc_df$log2sum,
-            nmads = 2,
+            nmads = 0.5,
             type = "higher",
             log = FALSE,
             batch = qc_df$sample_id
