@@ -110,7 +110,7 @@ walk2(cor_anno, names(cor_anno), function(ca, name){
 
     pwalk(list(cor_matrix = ca$cor_layer,
                dataset=names(ca$cor_layer),
-               anno= ca$layer_anno),
+               anno= ca$layer_anno_1),
           function(cor_matrix, dataset, anno){
 
         ## spatial domain color bar
