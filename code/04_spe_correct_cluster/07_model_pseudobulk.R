@@ -12,8 +12,9 @@ library("getopt")
 
 # Import command-line parameters
 spec <- matrix(
-    c(  "cluster", "i", "1", "character", "Name of cluster"),
-    ncol = 5, byrow = TRUE
+    c("cluster", "i", "1", "character", "Name of cluster"),
+    ncol = 5,
+    byrow = TRUE
 )
 opt <- getopt(spec)
 #opt = list(cluster= "BayesSpace_Markers")
@@ -21,16 +22,20 @@ opt <- getopt(spec)
 # cluster_type <- "BayesSpace_SVGm"
 cluster_type <- opt$cluster
 
-data_dir <- here("processed-data", "04_spe_correct_cluster", "07_model_pseudobulk", cluster_type)
-if(!dir.exists(data_dir)) dir.create(data_dir, showWarnings = FALSE, recursive = TRUE)
+data_dir <- here("processed-data",
+    "04_spe_correct_cluster",
+    "07_model_pseudobulk",
+    cluster_type)
+if (!dir.exists(data_dir))
+    dir.create(data_dir, showWarnings = FALSE, recursive = TRUE)
 
 
 ## Choose k
-k <- as.numeric(
-    #   Only one of these environment variables will be defined, so grab the
-    #   defined one (handle SGE or SLURM)
-    paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
-)
+k <- as.numeric(# Only one of these environment variables will be defined, so grab the defined one (handle SGE or SLURM)
+    paste0(
+        Sys.getenv("SLURM_ARRAY_TASK_ID"),
+        Sys.getenv("SGE_TASK_ID")
+    ))
 k_nice <- sprintf("%02d", k)
 
 message("k:", k_nice)
@@ -45,7 +50,7 @@ cluster_var <- sprintf("%s_k%02d", cluster_type, k)
 message(Sys.time(), " - Running Spatial Registration on: ", cluster_var)
 stopifnot(cluster_var %in% colnames(colData(spe)))
 
-modeling_results <-registration_wrapper(
+modeling_results <- registration_wrapper(
     sce = spe,
     var_registration = cluster_var,
     var_sample_id = "sample_id",
@@ -61,9 +66,9 @@ modeling_results <-registration_wrapper(
 message(Sys.time(), " - Saving Data")
 saveRDS(modeling_results, file = here(data_dir, sprintf("modeling_results-%s.rds", cluster_var)))
 
-# slurmjobs::job_single('08_model_pseudobulk', create_shell = TRUE, memory = '100G', command = "Rscript 08_model_pseudobulk.R")
+# slurmjobs::job_single('07_model_pseudobulk', create_shell = TRUE, memory = '25G', command = "Rscript 07_model_pseudobulk.R")
 
-# slurmjobs::array_submit(name = "08_model_pseudobulk", task_ids = c(2), submit = TRUE)
+# slurmjobs::array_submit(name = "07_model_pseudobulk", task_ids = c(2), submit = TRUE)
 
 ## Reproducibility information
 print("Reproducibility information:")
