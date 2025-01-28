@@ -134,3 +134,12 @@ walk2(cor_anno, names(cor_anno), function(ca, name){
     })
 
 })
+
+# slurmjobs::job_single('08_spatial_registration_DLPFC.R', create_shell = TRUE, memory = '25G', command = "Rscript 08_spatial_registration_DLPFC.R")
+
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
