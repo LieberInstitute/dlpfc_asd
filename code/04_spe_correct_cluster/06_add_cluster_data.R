@@ -1,5 +1,5 @@
 ## September 2024, Louise Huuki-Myers (Update Nov w/ SVGm data)
-## Add clustering data to spe object 
+## Add clustering data to spe object
 
 
 ## Required libraries
@@ -15,13 +15,19 @@ message(Sys.time(), " - Load HDF5 SPE")
 spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_postQC"))
 
 #### Add any missing colData ###
-# colData(spe)$APOE_carrier = ifelse(grepl("E2", spe$APOE), "E2+", "E4+")
-# table(spe$APOE_carrier)
 
 #### Load BayesSpace clustering data ####
-bayes_cluster_fn <- list.files(here("processed-data", "04_spe_correct_cluster", "05_BayesSpace", "clusters_BayesSpace-PCA_Harmony", "clusters_BayesSpace"),
-           recursive = TRUE,
-           full.names = TRUE)
+bayes_cluster_fn <- list.files(
+    here(
+        "processed-data",
+        "04_spe_correct_cluster",
+        "05_BayesSpace",
+        "clusters_BayesSpace-PCA_Harmony",
+        "clusters_BayesSpace"
+    ),
+    recursive = TRUE,
+    full.names = TRUE
+)
 
 ### For desired values of k ###
 #k_values <- c("k07", "k09", "k16", "k28")
@@ -29,10 +35,10 @@ bayes_cluster_fn <- list.files(here("processed-data", "04_spe_correct_cluster", 
 #filtered_bayes_cluster_fn <- bayes_cluster_fn[grepl(paste(k_values, collapse = "|"), bayes_cluster_fn)]
 #bayes_clusters <- map2(filtered_bayes_cluster_fn, map(str_split(filtered_bayes_cluster_fn, "/"), 12), function(file, name) {
 
-bayes_clusters <- map2(bayes_cluster_fn, map(str_split(bayes_cluster_fn, "/"), 12), function(file, name){
-    sp = sprintf("Sp%02d",parse_number(name))
+bayes_clusters <- map2(bayes_cluster_fn, map(str_split(bayes_cluster_fn, "/"), 12), function(file, name) {
+    sp = sprintf("Sp%02d", parse_number(name))
     clus <- read.csv(file) |>
-        mutate(cluster = factor(paste0(sp, "D", str_pad(cluster, 2,  pad = "0"))))
+        mutate(cluster = factor(paste0(sp, "D", str_pad(cluster, 2, pad = "0"))))
     
     colnames(clus)[2] <- name
     return(clus)
@@ -46,20 +52,12 @@ head(bayes_clusters_tab)
 ## bayes_clusters_tab$key <- gsub("(^.*?_Br[0-9]+)_Br[0-9+]+$", "\\1", bayes_clusters_tab$key)
 
 identical(colnames(spe), bayes_clusters_tab$key) ##FALSE
-bayes_clusters_tab$key <- NULL ## to avoid duplication with spe later 
+bayes_clusters_tab$key <- NULL ## to avoid duplication with spe later
 
-bayes_clusters_tab[1:5,1:5]
-
-
-#### PRECAST DATA ####
-# precast_tab <-read.csv(file = here("processed-data", "05_spe_correct_cluster", "06_PRECAST", "PRECAST_bayes_clusters.csv"), row.names = 1)
-# identical(rownames(precast_tab), colnames(spe))
-# 
-# precast_tab[1:5, 1:5]
+bayes_clusters_tab[1:5, 1:5]
 
 ## only add BayesSpace data for now
 all_clusters <- cbind(bayes_clusters_tab)
-# all_clusters <- cbind(bayes_clusters_tab, precast_tab)
 
 dim(all_clusters)
 #[1] 47637    27
@@ -78,7 +76,7 @@ saveHDF5SummarizedExperiment(
     replace = TRUE
 )
 
-# slurmjobs::job_single('07_add_cluster_data', create_shell = TRUE, memory = '10G', command = "Rscript 07_add_cluster_data.R")
+# slurmjobs::job_single('06_add_cluster_data', create_shell = TRUE, memory = '20G', command = "Rscript 06_add_cluster_data.R")
 
 ## Reproducibility information
 print("Reproducibility information:")
