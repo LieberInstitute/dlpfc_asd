@@ -275,6 +275,9 @@ saveRDS(spe, file.path(dir_rdata, "spe.rds"))
 
 # ====================================================================
 
+# slurmjobs::job_single('01_build_spe', create_shell = TRUE, memory = '25G', command = "Rscript 01_build_spe.R")
+
+
 ## Reproducibility information
 print("Reproducibility information:")
 Sys.time()

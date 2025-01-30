@@ -245,6 +245,9 @@ metrics_qc <- function(spe) {
             levels = c("TRUE", "FALSE")
         )
 
+    spe$scran_high_lib_size <-
+        factor(qcfilter$high_lib_size, levels = c("TRUE", "FALSE"))
+
     ## Find edge spots
     spots <- data.frame(
         row = spe$array_row,
@@ -474,10 +477,7 @@ cat(
     "\n"
 )
 
-
 lobstr::obj_size(spe)
-
-
 
 ## Second round to remove any remaining empty spots and/or genes with zero counts
 
@@ -505,12 +505,12 @@ cat(
     "\n"
 )
 
-
 ## Save object with metrics_qc()
 ## saveRDS(spe, file.path(dir_rdata, "spe_qc_low_lib_edge_HighM.rds"))
 
-
 # ==============================================================================
+
+# slurmjobs::job_single('02_scran_exploratory_QC', create_shell = TRUE, memory = '25G', command = "Rscript 02_scran_exploratory_QC.R")
 
 ## Reproducibility information
 print("Reproducibility information:")
