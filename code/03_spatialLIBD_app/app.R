@@ -18,11 +18,11 @@ options(repos = BiocManager::repositories())
 
 ## I added a symbolic link to point the spe.rds object to wrap.
 
-if(file.exists("/r_data/lcollado/dlpfc_asd/processed-data/02_build_spe/spe_raw.rds")) {
+if(file.exists("/r_data/lcollado/dlpfc_asd/processed-data/02_build_spe/QC_spe_raw_app.rds")) {
     ## Location for the https://conn1.libd.org/ server
-    spe <- readRDS("/r_data/lcollado/dlpfc_asd/processed-data/02_build_spe/spe_raw.rds")
+    spe <- readRDS("/r_data/lcollado/dlpfc_asd/processed-data/02_build_spe/QC_spe_raw_app.rds")
 } else {
-    spe <- readRDS("spe_raw.rds")
+    spe <- readRDS("QC_spe_raw_app.rds")
 }
 message("Finished loading spe data")
 #spe
