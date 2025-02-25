@@ -1,0 +1,10 @@
+name: DLPFC_asd_raw
+title:
+username: lcollado
+account: lcollado
+server: conn1.libd.org
+hostUrl: https://conn1.libd.org/__api__
+appId: 8
+bundleId: 15
+url: https://conn1.libd.org/DLPFC_asd_raw/
+version: 1
