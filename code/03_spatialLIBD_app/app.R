@@ -18,7 +18,7 @@ options(repos = BiocManager::repositories())
 
 ## I added a symbolic link to point the spe.rds object to wrap.
 
-spe <- readRDS("spe_raw.rds")
+spe <- readRDS("QC_spe_raw_app.rds")
 message("Finished loading spe data")
 #spe
 ## Quickly explore the data
@@ -34,13 +34,14 @@ spatialLIBD::run_app(
     modeling_results = NULL,
     sig_genes = NULL,
     spe_discrete_vars = c(
-        "ManualAnnotation",
+        #"ManualAnnotation",
+        vars[grep("^Manual", vars)],
         "overlaps_tissue",
         vars[grep("^10x_", vars)],
-        vars[grep("^scran_", vars)],
-        #"edge_spots",
+        vars[grep("^scran_q", vars)],
         vars[grep("^ss_", vars)],
-        vars[grep("^qc_", vars)]
+        vars[grep("^qc_", vars)],
+        vars[grep("^scran_high_lib", vars)]
         # vars[grep("^SNN_k10", vars)],
         # vars[grep("^BayesSpace_harmony_", vars)]
     ),
@@ -48,13 +49,14 @@ spatialLIBD::run_app(
         "sum_umi",
         "sum_gene",
         "expr_chrM",
-        "expr_chrM_ratio" # ,
-        # "edge_distance"
+        "expr_chrM_ratio",
+        "edge_distance",
+        "scran_low_lib_size",
+        "scran_low_n_features"
     ),
     default_cluster = "10x_graphclust",
     docs_path = "www"
 )
-
 
 
 ## Note. If fails to read the rds object, go to Session Menu -> Set Working Directory -> To source File location
