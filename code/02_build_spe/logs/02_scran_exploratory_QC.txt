@@ -1,17 +1,13 @@
 **** Job starts ****
-Mon Dec  9 04:31:49 PM EST 2024
+Fri Feb 21 06:26:06 PM EST 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 11058888
+Job id: 14139489
 Job name: 02_scran_exploratory_QC
-Node name: compute-168
+Node name: compute-120
 Task id: 
-Unloading conda_R/4.4
+Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
-
-The following have been reloaded with a version change:
-  1) conda_R/4.4 => conda_R/4.4.x
-
 
 Currently Loaded Modules:
   1) JHPCE_ROCKY9_DEFAULT_ENV   4) git-lfs/3.4.0   7) conda/3-24.3.0
@@ -20,7 +16,7 @@ Currently Loaded Modules:
 
  
 
-To install colorout use: remotes::install_github("jalvesaq/colorout")
+Loading required package: colorout
 Loading required package: SpatialExperiment
 Loading required package: SingleCellExperiment
 Loading required package: SummarizedExperiment
@@ -104,7 +100,7 @@ Loading required package: scuttle
 ✔ forcats   1.0.0     ✔ stringr   1.5.1
 ✔ ggplot2   3.5.1     ✔ tibble    3.2.1
 ✔ lubridate 1.9.4     ✔ tidyr     1.3.1
-✔ purrr     1.0.2     
+✔ purrr     1.0.4     
 ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
 ✖ lubridate::%within%() masks IRanges::%within%()
 ✖ dplyr::collapse()     masks IRanges::collapse()
@@ -124,8 +120,8 @@ Loading required package: scuttle
 ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 Initial number of spots: 79872 
-Initial number of spots: 73016 
-[1] "Spots in tissue FALSE: 6855 TRUE: 73017"
+Initial number of spots: 73143 
+[1] "Spots in tissue FALSE: 6728 TRUE: 73144"
 [1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/all_in_tissue_grid.pdf"
 [1] "Ploting out-tissues metrics"
 [[1]]
@@ -139,11 +135,11 @@ Initial number of spots: 73016
 
 [1] "Plots done!"
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1      65     243    1233    1042   77697 
+      1      60     224    1228    1003   77697 
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    1.0    61.0   213.0   692.5   810.0 10411.0 
+    1.0    58.0   197.0   684.1   769.0 10411.0 
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.06522 0.09443 0.10550 0.13241 0.66667 
+0.00000 0.06522 0.09351 0.10055 0.12890 0.50000 
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
 0.00000 0.05841 0.08554 0.08781 0.10933 0.43750 
@@ -154,7 +150,7 @@ Initial number of spots: 73016
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.05882 0.29321 0.34343 0.35504 0.40541 0.75000 
+0.01538 0.06326 0.07460 0.08194 0.09265 0.25258 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -166,7 +162,7 @@ Initial number of spots: 73016
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.01974 0.03131 0.04231 0.05627 0.50000 
+0.00000 0.04755 0.06104 0.06628 0.07989 0.37500 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -210,7 +206,7 @@ Initial number of spots: 73016
 
 
  1  2  3  4  5  6 
- 1  8 15 18 19 22 
+ 1  8 15 16 19 19 
 [1] "Ploting in-tissues plots"
 [[1]]
 [1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_sum_umi.pdf"
@@ -223,7 +219,7 @@ Initial number of spots: 73016
 
 [1] "Plots done!"
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1    2726    6900    9482   13048  233093 
+      1    3273    7083    9693   13039  233093 
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
      32    6130   10378   12606   16949   87751 
@@ -234,7 +230,7 @@ Initial number of spots: 73016
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    3.0   317.5   579.0   601.6   811.0  3327.0 
+     24    1560    3819    4557    6707   30092 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -246,7 +242,7 @@ Initial number of spots: 73016
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     18    1106    1752    2793    2962   34738 
+      1     969    1917    2082    2854   14136 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -289,7 +285,7 @@ Initial number of spots: 73016
       8    5529   10048   11011   15074   50360 
 
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1    1721    3470    3559    5155   12587 
+      1    2018    3543    3682    5155   12587 
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
      32    3180    4544    4619    5961   10720 
@@ -300,7 +296,7 @@ Initial number of spots: 73016
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    3.0   203.0   367.0   376.2   515.0  1723.0 
+     22    1097    2354    2420    3529    7566 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -312,7 +308,7 @@ Initial number of spots: 73016
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     18     819    1204    1574    1856    8278 
+      1     750    1391    1396    1920    5504 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -355,7 +351,7 @@ Initial number of spots: 73016
       8    3070    4474    4295    5594    9075 
 
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.06183 0.08432 0.10651 0.11889 0.75000 
+0.00000 0.06207 0.08108 0.08996 0.10846 0.71429 
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
 0.02088 0.05568 0.08304 0.08407 0.10527 0.21587 
@@ -366,7 +362,7 @@ Initial number of spots: 73016
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.05882 0.29290 0.34272 0.35442 0.40486 0.75000 
+0.01538 0.06315 0.07429 0.08168 0.09223 0.25258 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -378,7 +374,7 @@ Initial number of spots: 73016
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.01911 0.02908 0.03766 0.04632 0.24574 
+0.00000 0.04796 0.06060 0.06536 0.07792 0.23529 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -431,12 +427,24 @@ Initial number of spots: 73016
 [1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/all_expr_chrM_ratio.pdf"
 
 [1] "Plots done!"
-Initial number of spots: 73016 
-Number of spots after preliminary QC: 73016 
+Initial number of spots: 73143 
+Number of spots after preliminary QC: 73143 
+[1] "table high lib size:"
 Joining with `by = join_by(row, col, sample_id)`
 Joining with `by = join_by(row, col, sample_id)`
+  row col sample_id min_col max_col min_row max_row edge_spots
+1  76  22    Br1204      10     126       2      76       TRUE
+2  47  71    Br1204       9     127       5      77      FALSE
+3  49  43    Br1204      11     127       1      77      FALSE
+summary edge distance:
+[1] "table high lib size:"
 Joining with `by = join_by(row, col, sample_id)`
 Joining with `by = join_by(row, col, sample_id)`
+  row col sample_id min_col max_col min_row max_row edge_spots
+1  76  22    Br1204      10     126       2      76       TRUE
+2  47  71    Br1204       9     127       5      77      FALSE
+3  49  43    Br1204      11     127       1      77      FALSE
+summary edge distance:
 Joining with `by = join_by(sample_id, in_tissue, array_row, array_col,
 X10x_graphclust, X10x_kmeans_10_clusters, X10x_kmeans_2_clusters,
 X10x_kmeans_3_clusters, X10x_kmeans_4_clusters, X10x_kmeans_5_clusters,
@@ -444,9 +452,9 @@ X10x_kmeans_6_clusters, X10x_kmeans_7_clusters, X10x_kmeans_8_clusters,
 X10x_kmeans_9_clusters, key, sum_umi, sum_gene, expr_chrM, expr_chrM_ratio,
 ManualAnnotation, slide, array, diagnosis, race, sex, age, pmi, spaceranger_id,
 overlaps_tissue)`
-5.96 GB
+6.08 GB
 Dimension of spe_raw_qc
-[1] 18515 79872
+[1] 18022 79872
 colnames spe_raw_qc: 
  [1] "sample_id"                       "in_tissue"                      
  [3] "array_row"                       "array_col"                      
@@ -465,14 +473,18 @@ colnames spe_raw_qc:
 [29] "overlaps_tissue"                 "scran_low_lib_size_low_mito"    
 [31] "scran_discard"                   "scran_low_lib_size"             
 [33] "scran_low_n_features"            "scran_high_subsets_Mito_percent"
-[35] "edge_spots"                      "edge_distance"                  
-[37] "scran_low_lib_size_edge"        
-2024-12-09 16:42:43.208239- Scran Outlier Violin Plots
+[35] "scran_high_lib_size"             "edge_spots"                     
+[37] "edge_distance"                   "scran_low_lib_size_edge"        
+[39] "scran_high_lib_size_edge"       
+2025-02-21 18:38:25.123506- Scran Outlier Violin Plots
 null device 
           1 
 Low_libsize_edge
  TRUE FALSE   Sum 
- 1014 72002 73016 
+  732 72411 73143 
+High_libsize_edge
+ TRUE FALSE   Sum 
+ 1737 71406 73143 
 [1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_egde_distance.pdf"
 [1] "Ploting in tissue scran metrics"
 [[1]]
@@ -484,8 +496,13 @@ Low_libsize_edge
 [[3]]
 [1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_scran_high_Mito_percent.pdf"
 
-[1] 3981
-[1] "Low library edge FALSE: 72002 TRUE: 1014"
+[[4]]
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_scran_high_lib_size_edge.pdf"
+
+[1] 2960
+[1] "Low library edge FALSE: 72411 TRUE: 732"
+[1] 20512
+[1] "High library edge FALSE: 71406 TRUE: 1737"
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
     3.0   361.0   972.5  1087.9  1605.0  6742.0 
@@ -496,7 +513,7 @@ Low_libsize_edge
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    1.0   108.5   193.0   209.5   282.0  1222.0 
+    3.0   127.0   326.0   332.4   486.0  1718.0 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -508,7 +525,7 @@ Low_libsize_edge
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    0.0    28.0    53.0   118.3    90.0  2028.0 
+    0.0    52.0   126.0   124.5   175.0  1151.0 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -557,7 +574,7 @@ Low_libsize_edge
 [1] 5280005
 
 [[3]]
-[1] 1017212
+[1] 1633834
 
 [[4]]
 [1] 2988561
@@ -566,7 +583,7 @@ Low_libsize_edge
 [1] 4127675
 
 [[6]]
-[1] 503335
+[1] 537860
 
 [[7]]
 [1] 3825528
@@ -608,7 +625,7 @@ Low_libsize_edge
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  5.882  29.290  34.272  35.442  40.486  75.000 
+  1.538   6.315   7.429   8.168   9.223  25.258 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -620,7 +637,7 @@ Low_libsize_edge
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  0.000   1.911   2.908   3.766   4.632  24.574 
+  0.000   4.796   6.060   6.536   7.792  23.529 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -672,7 +689,7 @@ Low_libsize_edge
 
 [[3]]
  TRUE FALSE 
-   77  4778 
+  292  4624 
 
 [[4]]
  TRUE FALSE 
@@ -684,7 +701,7 @@ Low_libsize_edge
 
 [[6]]
  TRUE FALSE 
-  357  3896 
+  133  4186 
 
 [[7]]
  TRUE FALSE 
@@ -790,18 +807,18 @@ Levels: TRUE FALSE
 [1] FALSE TRUE  FALSE FALSE FALSE FALSE
 Levels: TRUE FALSE
 
-Initial number of spots: 73016 
-Number of spots after removed low library size spots on the tissue edge: 72002 
-5.95 GB
-Number of spots after preliminary QC: 72002 
-Number of spots after removed low library size spots on the tissue edge: 70122 
+Initial number of spots: 73143 
+Number of spots after removed low library size spots on the tissue edge: 72411 
+6.07 GB
+Number of spots after preliminary QC: 72411 
+Number of spots after removed low library size spots on the tissue edge: 70499 
 [1] "Reproducibility information:"
-[1] "2024-12-09 16:44:44 EST"
+[1] "2025-02-21 18:40:45 EST"
    user  system elapsed 
-754.014  15.386 774.695 
+853.267  15.862 877.921 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.2 Patched (2024-12-07 r87428)
+ version  R version 4.4.3 RC (2025-02-20 r87778)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -809,8 +826,9 @@ Number of spots after removed low library size spots on the tissue edge: 70122
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2024-12-09
+ date     2025-02-21
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
+ quarto   NA
 
 ─ Packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────
  package              * version   date (UTC) lib source
@@ -831,22 +849,26 @@ Number of spots after removed low library size spots on the tissue edge: 70122
  BiocParallel           1.40.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  BiocSingular           1.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  BiocVersion            3.20.0    2024-05-01 [2] Bioconductor 3.20 (R 4.4.0)
- Biostrings             2.74.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ Biostrings             2.74.1    2024-12-16 [2] Bioconductor 3.20 (R 4.4.2)
  bit                    4.5.0.1   2024-12-03 [2] CRAN (R 4.4.2)
- bit64                  4.5.2     2024-09-22 [2] CRAN (R 4.4.1)
+ bit64                  4.6.0-1   2025-01-16 [2] CRAN (R 4.4.2)
  bitops                 1.0-9     2024-10-03 [2] CRAN (R 4.4.1)
  blob                   1.2.4     2023-03-17 [2] CRAN (R 4.4.0)
  bluster                1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- bslib                  0.8.0     2024-07-29 [2] CRAN (R 4.4.1)
+ bslib                  0.9.0     2025-01-30 [2] CRAN (R 4.4.2)
  cachem                 1.1.0     2024-05-16 [2] CRAN (R 4.4.0)
- cli                    3.6.3     2024-06-21 [2] CRAN (R 4.4.1)
- cluster                2.1.6     2023-12-01 [3] CRAN (R 4.4.2)
- codetools              0.2-20    2024-03-31 [3] CRAN (R 4.4.2)
+ circlize               0.4.16    2024-02-20 [2] CRAN (R 4.4.0)
+ cli                    3.6.4     2025-02-13 [2] CRAN (R 4.4.2)
+ clue                   0.3-66    2024-11-13 [2] CRAN (R 4.4.2)
+ cluster                2.1.8     2024-12-11 [3] CRAN (R 4.4.3)
+ codetools              0.2-20    2024-03-31 [3] CRAN (R 4.4.3)
+ colorout             * 1.3-2     2024-12-10 [1] Github (jalvesaq/colorout@2a5f214)
  colorspace             2.1-1     2024-07-26 [2] CRAN (R 4.4.1)
+ ComplexHeatmap         2.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  config                 0.3.2     2023-08-30 [2] CRAN (R 4.4.0)
  cowplot                1.1.3     2024-01-22 [2] CRAN (R 4.4.0)
  crayon                 1.5.3     2024-06-20 [2] CRAN (R 4.4.1)
- curl                   6.0.1     2024-11-14 [2] CRAN (R 4.4.2)
+ curl                   6.2.1     2025-02-19 [2] CRAN (R 4.4.3)
  data.table             1.16.4    2024-12-06 [2] CRAN (R 4.4.2)
  DBI                    1.2.3     2024-06-02 [2] CRAN (R 4.4.0)
  dbplyr                 2.5.0     2024-03-19 [2] CRAN (R 4.4.0)
@@ -857,9 +879,8 @@ Number of spots after removed low library size spots on the tissue edge: 70122
  dplyr                * 1.1.4     2023-11-17 [2] CRAN (R 4.4.0)
  dqrng                  0.4.1     2024-05-28 [2] CRAN (R 4.4.0)
  DT                     0.33      2024-04-04 [2] CRAN (R 4.4.0)
- edgeR                  4.4.1     2024-12-02 [2] Bioconductor 3.20 (R 4.4.2)
+ edgeR                  4.4.2     2025-01-27 [2] Bioconductor 3.20 (R 4.4.2)
  ExperimentHub          2.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- fansi                  1.0.6     2023-12-08 [2] CRAN (R 4.4.0)
  farver                 2.1.2     2024-05-13 [2] CRAN (R 4.4.0)
  fastmap                1.2.0     2024-05-15 [2] CRAN (R 4.4.0)
  fields                 16.3      2024-09-30 [2] CRAN (R 4.4.1)
@@ -867,13 +888,15 @@ Number of spots after removed low library size spots on the tissue edge: 70122
  forcats              * 1.0.0     2023-01-29 [2] CRAN (R 4.4.0)
  foreach                1.5.2     2022-02-02 [2] CRAN (R 4.4.0)
  generics               0.1.3     2022-07-05 [2] CRAN (R 4.4.0)
- GenomeInfoDb         * 1.42.1    2024-11-28 [2] Bioconductor 3.20 (R 4.4.2)
+ GenomeInfoDb         * 1.42.3    2025-01-27 [2] Bioconductor 3.20 (R 4.4.2)
  GenomeInfoDbData       1.2.13    2024-10-01 [2] Bioconductor
  GenomicAlignments      1.42.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  GenomicRanges        * 1.58.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ GetoptLong             1.0.5     2020-12-15 [2] CRAN (R 4.4.0)
  ggbeeswarm             0.7.2     2023-04-29 [2] CRAN (R 4.4.0)
  ggplot2              * 3.5.1     2024-04-23 [2] CRAN (R 4.4.0)
  ggrepel                0.9.6     2024-09-07 [2] CRAN (R 4.4.1)
+ GlobalOptions          0.1.2     2020-06-10 [2] CRAN (R 4.4.0)
  glue                   1.8.0     2024-09-30 [2] CRAN (R 4.4.1)
  golem                  0.5.1     2024-08-27 [2] CRAN (R 4.4.1)
  gridExtra              2.3       2017-09-09 [2] CRAN (R 4.4.0)
@@ -884,50 +907,50 @@ Number of spots after removed low library size spots on the tissue edge: 70122
  htmlwidgets            1.6.4     2023-12-06 [2] CRAN (R 4.4.0)
  httpuv                 1.6.15    2024-03-26 [2] CRAN (R 4.4.0)
  httr                   1.4.7     2023-08-15 [2] CRAN (R 4.4.0)
- igraph                 2.1.2     2024-12-07 [2] CRAN (R 4.4.2)
- IRanges              * 2.40.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ igraph                 2.1.4     2025-01-23 [2] CRAN (R 4.4.2)
+ IRanges              * 2.40.1    2024-12-05 [2] Bioconductor 3.20 (R 4.4.2)
  irlba                  2.3.5.1   2022-10-03 [2] CRAN (R 4.4.0)
  iterators              1.0.14    2022-02-05 [2] CRAN (R 4.4.0)
  jquerylib              0.1.4     2021-04-26 [2] CRAN (R 4.4.0)
- jsonlite               1.8.9     2024-09-20 [2] CRAN (R 4.4.1)
+ jsonlite               1.9.0     2025-02-19 [2] CRAN (R 4.4.3)
  KEGGREST               1.46.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  labeling               0.4.3     2023-08-29 [2] CRAN (R 4.4.0)
  later                  1.4.1     2024-11-27 [2] CRAN (R 4.4.2)
- lattice                0.22-6    2024-03-20 [3] CRAN (R 4.4.2)
+ lattice                0.22-6    2024-03-20 [3] CRAN (R 4.4.3)
  lazyeval               0.2.2     2019-03-15 [2] CRAN (R 4.4.0)
  lifecycle              1.0.4     2023-11-07 [2] CRAN (R 4.4.0)
- limma                  3.62.1    2024-11-03 [2] Bioconductor 3.20 (R 4.4.2)
+ limma                  3.62.2    2025-01-09 [2] Bioconductor 3.20 (R 4.4.2)
  lobstr               * 1.1.2     2022-06-22 [2] CRAN (R 4.4.0)
- locfit                 1.5-9.10  2024-06-24 [2] CRAN (R 4.4.1)
+ locfit                 1.5-9.11  2025-02-03 [2] CRAN (R 4.4.2)
  lubridate            * 1.9.4     2024-12-08 [2] CRAN (R 4.4.2)
  magick                 2.8.5     2024-09-20 [2] CRAN (R 4.4.1)
  magrittr               2.0.3     2022-03-30 [2] CRAN (R 4.4.0)
  maps                   3.4.2.1   2024-11-10 [2] CRAN (R 4.4.2)
- Matrix                 1.7-1     2024-10-18 [3] CRAN (R 4.4.2)
- MatrixGenerics       * 1.18.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- matrixStats          * 1.4.1     2024-09-08 [2] CRAN (R 4.4.1)
+ Matrix                 1.7-2     2025-01-23 [3] CRAN (R 4.4.3)
+ MatrixGenerics       * 1.18.1    2025-01-09 [2] Bioconductor 3.20 (R 4.4.2)
+ matrixStats          * 1.5.0     2025-01-07 [2] CRAN (R 4.4.2)
  memoise                2.0.1     2021-11-26 [2] CRAN (R 4.4.0)
  metapod                1.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  mime                   0.12      2021-09-28 [2] CRAN (R 4.4.0)
  munsell                0.5.1     2024-04-01 [2] CRAN (R 4.4.0)
  paletteer              1.6.0     2024-01-21 [2] CRAN (R 4.4.0)
- pillar                 1.9.0     2023-03-22 [2] CRAN (R 4.4.0)
+ pillar                 1.10.1    2025-01-07 [2] CRAN (R 4.4.2)
  pkgconfig              2.0.3     2019-09-22 [2] CRAN (R 4.4.0)
  plotly                 4.10.4    2024-01-13 [2] CRAN (R 4.4.0)
  png                    0.1-8     2022-11-29 [2] CRAN (R 4.4.0)
  prettyunits            1.2.0     2023-09-24 [2] CRAN (R 4.4.0)
  promises               1.3.2     2024-11-28 [2] CRAN (R 4.4.2)
- purrr                * 1.0.2     2023-08-10 [2] CRAN (R 4.4.0)
- R6                     2.5.1     2021-08-19 [2] CRAN (R 4.4.0)
+ purrr                * 1.0.4     2025-02-05 [2] CRAN (R 4.4.2)
+ R6                     2.6.1     2025-02-15 [2] CRAN (R 4.4.2)
  rappdirs               0.3.3     2021-01-31 [2] CRAN (R 4.4.0)
  RColorBrewer           1.1-3     2022-04-03 [2] CRAN (R 4.4.0)
- Rcpp                   1.0.13-1  2024-11-02 [2] CRAN (R 4.4.2)
+ Rcpp                   1.0.14    2025-01-12 [2] CRAN (R 4.4.2)
  RCurl                  1.98-1.16 2024-07-11 [2] CRAN (R 4.4.1)
  readr                * 2.1.5     2024-01-10 [2] CRAN (R 4.4.0)
  rematch2               2.1.2     2020-05-01 [2] CRAN (R 4.4.0)
  restfulr               0.0.15    2022-06-16 [2] CRAN (R 4.4.0)
  rjson                  0.2.23    2024-09-16 [2] CRAN (R 4.4.1)
- rlang                  1.1.4     2024-06-04 [2] CRAN (R 4.4.1)
+ rlang                  1.1.5     2025-01-17 [2] CRAN (R 4.4.2)
  rprojroot              2.0.4     2023-11-05 [2] CRAN (R 4.4.0)
  Rsamtools              2.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  RSQLite                2.3.9     2024-12-03 [2] CRAN (R 4.4.2)
@@ -941,14 +964,15 @@ Number of spots after removed low library size spots on the tissue edge: 70122
  scater               * 1.34.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  scran                * 1.34.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  scuttle              * 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- sessioninfo          * 1.2.2     2021-12-06 [2] CRAN (R 4.4.0)
- shiny                  1.9.1     2024-08-01 [2] CRAN (R 4.4.1)
+ sessioninfo          * 1.2.3     2025-02-05 [2] CRAN (R 4.4.2)
+ shape                  1.4.6.1   2024-02-23 [2] CRAN (R 4.4.0)
+ shiny                  1.10.0    2024-12-14 [2] CRAN (R 4.4.2)
  shinyWidgets           0.8.7     2024-09-23 [2] CRAN (R 4.4.1)
  SingleCellExperiment * 1.28.1    2024-11-10 [2] Bioconductor 3.20 (R 4.4.2)
- spam                   2.11-0    2024-10-03 [2] CRAN (R 4.4.1)
- SparseArray            1.6.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ spam                   2.11-1    2025-01-20 [2] CRAN (R 4.4.2)
+ SparseArray            1.6.1     2025-01-19 [2] Bioconductor 3.20 (R 4.4.2)
  SpatialExperiment    * 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- spatialLIBD          * 1.18.0    2024-11-07 [2] Bioconductor 3.20 (R 4.4.2)
+ spatialLIBD          * 1.19.0    2024-12-12 [1] Github (LieberInstitute/spatialLIBD@c0e7756)
  statmod                1.5.0     2023-01-06 [2] CRAN (R 4.4.0)
  stringi                1.8.4     2024-05-06 [2] CRAN (R 4.4.0)
  stringr              * 1.5.1     2023-11-14 [2] CRAN (R 4.4.0)
@@ -960,13 +984,12 @@ Number of spots after removed low library size spots on the tissue edge: 70122
  timechange             0.3.0     2024-01-18 [2] CRAN (R 4.4.0)
  tzdb                   0.4.0     2023-05-12 [2] CRAN (R 4.4.0)
  UCSC.utils             1.2.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- utf8                   1.2.4     2023-10-22 [2] CRAN (R 4.4.0)
  vctrs                  0.6.5     2023-12-01 [2] CRAN (R 4.4.0)
  vipor                  0.4.7     2023-12-18 [2] CRAN (R 4.4.0)
  viridis                0.6.5     2024-01-29 [2] CRAN (R 4.4.0)
  viridisLite            0.4.2     2023-05-02 [2] CRAN (R 4.4.0)
  withr                  3.0.2     2024-10-28 [2] CRAN (R 4.4.2)
- XML                    3.99-0.17 2024-06-25 [2] CRAN (R 4.4.1)
+ XML                    3.99-0.18 2025-01-01 [2] CRAN (R 4.4.2)
  xtable                 1.8-4     2019-04-21 [2] CRAN (R 4.4.0)
  XVector                0.46.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  yaml                   2.3.10    2024-07-26 [2] CRAN (R 4.4.1)
@@ -975,7 +998,8 @@ Number of spots after removed low library size spots on the tissue edge: 70122
  [1] /users/mbarse/R/4.4.x
  [2] /jhpce/shared/community/core/conda_R/4.4.x/R/lib64/R/site-library
  [3] /jhpce/shared/community/core/conda_R/4.4.x/R/lib64/R/library
+ * ── Packages attached to the search path.
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Mon Dec  9 04:44:45 PM EST 2024
+Fri Feb 21 06:40:47 PM EST 2025
