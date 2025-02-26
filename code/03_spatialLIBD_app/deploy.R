@@ -26,3 +26,16 @@ rsconnect::deployApp(
     account = "libd",
     server = "shinyapps.io"
 )
+
+## To deploy to https://conn1.libd.org/
+
+rsconnect::deployApp(
+    appDir = here("code", "03_spatialLIBD_app"),
+    appFiles = c(
+        "app.R",
+        withr::with_dir(here("code", "03_spatialLIBD_app"), dir("www", full.names = TRUE))
+    ),
+    appName = "DLPFC_asd_raw",
+    account = "lcollado",
+    server = "conn1.libd.org"
+)

@@ -18,7 +18,12 @@ options(repos = BiocManager::repositories())
 
 ## I added a symbolic link to point the spe.rds object to wrap.
 
-spe <- readRDS("QC_spe_raw_app.rds")
+if(file.exists("/r_data/lcollado/dlpfc_asd/processed-data/02_build_spe/QC_spe_raw_app.rds")) {
+    ## Location for the https://conn1.libd.org/ server
+    spe <- readRDS("/r_data/lcollado/dlpfc_asd/processed-data/02_build_spe/QC_spe_raw_app.rds")
+} else {
+    spe <- readRDS("QC_spe_raw_app.rds")
+}
 message("Finished loading spe data")
 #spe
 ## Quickly explore the data
@@ -34,14 +39,13 @@ spatialLIBD::run_app(
     modeling_results = NULL,
     sig_genes = NULL,
     spe_discrete_vars = c(
-        #"ManualAnnotation",
-        vars[grep("^Manual", vars)],
+        "ManualAnnotation",
         "overlaps_tissue",
         vars[grep("^10x_", vars)],
-        vars[grep("^scran_q", vars)],
+        vars[grep("^scran_", vars)],
+        #"edge_spots",
         vars[grep("^ss_", vars)],
-        vars[grep("^qc_", vars)],
-        vars[grep("^scran_high_lib", vars)]
+        vars[grep("^qc_", vars)]
         # vars[grep("^SNN_k10", vars)],
         # vars[grep("^BayesSpace_harmony_", vars)]
     ),
@@ -49,14 +53,13 @@ spatialLIBD::run_app(
         "sum_umi",
         "sum_gene",
         "expr_chrM",
-        "expr_chrM_ratio",
-        "edge_distance",
-        "scran_low_lib_size",
-        "scran_low_n_features"
+        "expr_chrM_ratio" # ,
+        # "edge_distance"
     ),
     default_cluster = "10x_graphclust",
     docs_path = "www"
 )
+
 
 
 ## Note. If fails to read the rds object, go to Session Menu -> Set Working Directory -> To source File location
