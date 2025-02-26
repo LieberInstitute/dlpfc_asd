@@ -1,10 +1,10 @@
 **** Job starts ****
-Mon Feb 10 01:44:09 PM EST 2025
+Tue Feb 25 04:45:07 PM EST 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 13581619
+Job id: 14185906
 Job name: 10_fasthplus
-Node name: compute-120
+Node name: compute-168
 Task id: 6
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -109,32 +109,32 @@ $drop_WM
 [1] TRUE
 
 Runnign fast h+ on: BayesSpace_PCA_Harmony_k06
-2025-02-10 13:44:26.672785 - Load HDF5 SPE
-[1] 60390    50
+2025-02-25 16:45:20.42869 - Load HDF5 SPE
+[1] 67823    50
 Dropping WM
-2025-02-10 13:44:35.892839 - Reduced dimensions after dropping WM spots
-[1] 55450    50
-2025-02-10 13:44:36.055528 - Setup fasthplus
-Initial t: 554
+2025-02-25 16:46:40.611858 - Reduced dimensions after dropping WM spots
+[1] 61968    50
+2025-02-25 16:46:40.830019 - Setup fasthplus
+Initial t: 619
 cluster proportions:
 
    Sp06D01    Sp06D02    Sp06D03    Sp06D04    Sp06D05    Sp06D06 
-0.18414788 0.21971145 0.25532913 0.17662759 0.11619477 0.04798918 
+0.17286341 0.17793054 0.12866318 0.24854764 0.21675704 0.05523819 
 Testing for clusters < 0.00166666666666667
 No small clusters
-2025-02-10 13:44:36.066962 - Run fasthplus
-2025-02-10 13:55:04.090053 - Done
-Results: BayesSpace_PCA_Harmony_k06H+ :0.202005689536279
+2025-02-25 16:46:40.842177 - Run fasthplus
+2025-02-25 16:57:43.424372 - Done
+Results: BayesSpace_PCA_Harmony_k06H+ :0.208846239014244
 Warning message:
 In write.table(results, file = output_file, append = TRUE) :
   appending column names to file
 [1] "Reproducibility information:"
-[1] "2025-02-10 13:55:04 EST"
+[1] "2025-02-25 16:57:43 EST"
    user  system elapsed 
-591.282  54.589 653.343 
+689.463  62.001 755.233 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.2 Patched (2025-02-07 r87709)
+ version  R version 4.4.3 RC (2025-02-20 r87817)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -142,7 +142,7 @@ In write.table(results, file = output_file, append = TRUE) :
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-02-10
+ date     2025-02-25
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -173,18 +173,18 @@ In write.table(results, file = output_file, append = TRUE) :
  bslib                  0.9.0     2025-01-30 [2] CRAN (R 4.4.2)
  cachem                 1.1.0     2024-05-16 [2] CRAN (R 4.4.0)
  circlize               0.4.16    2024-02-20 [2] CRAN (R 4.4.0)
- cli                    3.6.3     2024-06-21 [2] CRAN (R 4.4.1)
+ cli                    3.6.4     2025-02-13 [2] CRAN (R 4.4.2)
  clue                   0.3-66    2024-11-13 [2] CRAN (R 4.4.2)
- cluster                2.1.8     2024-12-11 [3] CRAN (R 4.4.2)
- codetools              0.2-20    2024-03-31 [3] CRAN (R 4.4.2)
+ cluster                2.1.8     2024-12-11 [3] CRAN (R 4.4.3)
+ codetools              0.2-20    2024-03-31 [3] CRAN (R 4.4.3)
  colorout             * 1.3-2     2024-12-10 [1] Github (jalvesaq/colorout@2a5f214)
  colorspace             2.1-1     2024-07-26 [2] CRAN (R 4.4.1)
  ComplexHeatmap         2.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  config                 0.3.2     2023-08-30 [2] CRAN (R 4.4.0)
  cowplot                1.1.3     2024-01-22 [2] CRAN (R 4.4.0)
  crayon                 1.5.3     2024-06-20 [2] CRAN (R 4.4.1)
- curl                   6.2.0     2025-01-23 [2] CRAN (R 4.4.2)
- data.table             1.16.4    2024-12-06 [2] CRAN (R 4.4.2)
+ curl                   6.2.1     2025-02-19 [2] CRAN (R 4.4.3)
+ data.table             1.17.0    2025-02-22 [2] CRAN (R 4.4.3)
  DBI                    1.2.3     2024-06-02 [2] CRAN (R 4.4.0)
  dbplyr                 2.5.0     2024-03-19 [2] CRAN (R 4.4.0)
  DelayedArray           0.32.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -225,10 +225,10 @@ In write.table(results, file = output_file, append = TRUE) :
  irlba                  2.3.5.1   2022-10-03 [2] CRAN (R 4.4.0)
  iterators              1.0.14    2022-02-05 [2] CRAN (R 4.4.0)
  jquerylib              0.1.4     2021-04-26 [2] CRAN (R 4.4.0)
- jsonlite               1.8.9     2024-09-20 [2] CRAN (R 4.4.1)
+ jsonlite               1.9.0     2025-02-19 [2] CRAN (R 4.4.3)
  KEGGREST               1.46.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  later                  1.4.1     2024-11-27 [2] CRAN (R 4.4.2)
- lattice                0.22-6    2024-03-20 [3] CRAN (R 4.4.2)
+ lattice                0.22-6    2024-03-20 [3] CRAN (R 4.4.3)
  lazyeval               0.2.2     2019-03-15 [2] CRAN (R 4.4.0)
  lifecycle              1.0.4     2023-11-07 [2] CRAN (R 4.4.0)
  limma                  3.62.2    2025-01-09 [2] Bioconductor 3.20 (R 4.4.2)
@@ -236,7 +236,7 @@ In write.table(results, file = output_file, append = TRUE) :
  magick                 2.8.5     2024-09-20 [2] CRAN (R 4.4.1)
  magrittr               2.0.3     2022-03-30 [2] CRAN (R 4.4.0)
  maps                   3.4.2.1   2024-11-10 [2] CRAN (R 4.4.2)
- Matrix                 1.7-2     2025-01-23 [3] CRAN (R 4.4.2)
+ Matrix                 1.7-2     2025-01-23 [3] CRAN (R 4.4.3)
  MatrixGenerics       * 1.18.1    2025-01-09 [2] Bioconductor 3.20 (R 4.4.2)
  matrixStats          * 1.5.0     2025-01-07 [2] CRAN (R 4.4.2)
  memoise                2.0.1     2021-11-26 [2] CRAN (R 4.4.0)
@@ -249,7 +249,7 @@ In write.table(results, file = output_file, append = TRUE) :
  png                    0.1-8     2022-11-29 [2] CRAN (R 4.4.0)
  promises               1.3.2     2024-11-28 [2] CRAN (R 4.4.2)
  purrr                  1.0.4     2025-02-05 [2] CRAN (R 4.4.2)
- R6                     2.5.1     2021-08-19 [2] CRAN (R 4.4.0)
+ R6                     2.6.1     2025-02-15 [2] CRAN (R 4.4.2)
  rappdirs               0.3.3     2021-01-31 [2] CRAN (R 4.4.0)
  RColorBrewer           1.1-3     2022-04-03 [2] CRAN (R 4.4.0)
  Rcpp                   1.0.14    2025-01-12 [2] CRAN (R 4.4.2)
@@ -276,10 +276,10 @@ In write.table(results, file = output_file, append = TRUE) :
  sessioninfo          * 1.2.3     2025-02-05 [2] CRAN (R 4.4.2)
  shape                  1.4.6.1   2024-02-23 [2] CRAN (R 4.4.0)
  shiny                  1.10.0    2024-12-14 [2] CRAN (R 4.4.2)
- shinyWidgets           0.8.7     2024-09-23 [2] CRAN (R 4.4.1)
+ shinyWidgets           0.9.0     2025-02-21 [2] CRAN (R 4.4.3)
  SingleCellExperiment * 1.28.1    2024-11-10 [2] Bioconductor 3.20 (R 4.4.2)
  spam                   2.11-1    2025-01-20 [2] CRAN (R 4.4.2)
- SparseArray            1.6.1     2025-01-19 [2] Bioconductor 3.20 (R 4.4.2)
+ SparseArray            1.6.2     2025-02-20 [2] Bioconductor 3.20 (R 4.4.3)
  SpatialExperiment    * 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  spatialLIBD          * 1.19.0    2024-12-12 [1] Github (LieberInstitute/spatialLIBD@c0e7756)
  statmod                1.5.0     2023-01-06 [2] CRAN (R 4.4.0)
@@ -305,4 +305,4 @@ In write.table(results, file = output_file, append = TRUE) :
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Mon Feb 10 01:55:04 PM EST 2025
+Tue Feb 25 04:57:43 PM EST 2025
