@@ -33,13 +33,16 @@ summed_k09 <- aggregateAcrossCells(
     )
 )
 
+colData(summed_k09)$nspots <- colData(summed_k09)$ncells
+colData(summed_k09)$ncells <- NULL  # remove the old column 
+
 colnames(colData(summed_k09))
 
-# Prepare data for exploring ncells as covariate
-min_ncells = 10
-sum(summed_k09$ncells) #60390
-sum(summed_k09$ncells < min_ncells) #0
-summary(summed_k09$ncells)
+# Prepare data for exploring nspots as covariate
+min_nspots = 10
+sum(summed_k09$nspots) #60390
+sum(summed_k09$nspots < min_nspots) #0
+summary(summed_k09$nspots)
 # Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
 # 27.0   274.5   499.0   479.3   683.2   980.0 
 
@@ -77,13 +80,13 @@ summed_k09$pmi <- as.numeric(summed_k09$pmi)
 summed_k09$BayesSpace <- as.factor(as.numeric(summed_k09$BayesSpace))
 
 plot_data <- as.data.frame(colData(summed_k09)) %>%
-    select(sample_id, age, diagnosis, BayesSpace, ncells, sum_umi, expr_chrM_ratio, pmi)
+    select(sample_id, age, diagnosis, BayesSpace, nspots, sum_umi, expr_chrM_ratio, pmi)
 
 summary(plot_data$sum_umi)
 #     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
 #   102558  1351492  3983782  5333734  8052998 21564868 
 
-# > plot_data$ncells
+# > plot_data$nspots
 #   [1] 656 612 576 553 765 980 749 546 502 723 461 739 771 882 397 811 769 657
 #  [19] 595 718 886 792 757 304 661 474 626 648 440 713 611 581 574 718 642 359
 #  [37] 592 370 478 540 578 753 427 851 812 641 602 746 832 473 747 432 570 675
@@ -93,20 +96,20 @@ summary(plot_data$sum_umi)
 # [109] 192 520 464 409  27 105 126  37  63  56 129  56 266  28  80 106  68  47
 
 
-plot_name <- "ncells_by_bayesspace.pdf"
+plot_name <- "nspots_by_bayesspace.pdf"
 pdf(here(plot_dir, plot_name), width = 8, height = 6)
 # Iterate through unique BayesSpace domains and create a plot for each
 for (domain in unique(plot_data$BayesSpace)) {
-  y_max_ncells <- max(plot_data$ncells) + 20
+  y_max_nspots <- max(plot_data$nspots) + 20
   # Subset the data for the current domain
   domain_data <- plot_data %>% filter(BayesSpace == domain)
   
   # Create the box plot by BayesSpace domains and diagnosis
   plot <- ggboxplot(
-    domain_data, x = "diagnosis", y = "ncells", 
+    domain_data, x = "diagnosis", y = "nspots", 
     color = "diagnosis", palette = c("blue", "red"), 
     add = "jitter", shape = 19, 
-    xlab = "Diagnosis", ylab = "Number of Cells"
+    xlab = "Diagnosis", ylab = "Number of Spots"
   ) + 
       geom_text(
           aes(label = sample_id),
@@ -117,7 +120,7 @@ for (domain in unique(plot_data$BayesSpace)) {
     ggtitle(paste("BayesSpace Domain:", domain)) +
     theme_bw() + 
     theme(legend.position = "none")+
-    stat_compare_means(aes(group = diagnosis,label = paste0("p = ", after_stat(p.format))),label.y = y_max_ncells)
+    stat_compare_means(aes(group = diagnosis,label = paste0("p = ", after_stat(p.format))),label.y = y_max_nspots)
 
   print(plot)
 }
@@ -144,22 +147,22 @@ plot_name <- "sum_umi_boxplot.png"
 ggsave(filename = here(plot_dir, plot_name), plot = plot, width = 12, height = 8)
 
 
-## ncells boxplots with all spatial domains in 1 plot
-p_values_ncells <- compare_means(ncells ~ diagnosis, data = plot_data, group.by = "BayesSpace", method = "t.test")
-p_values_ncells$fdr <- p.adjust(p_values_ncells$p, method = "fdr")
-y_max_ncells <- max(plot_data$ncells) + 50
+## nspots boxplots with all spatial domains in 1 plot
+p_values_nspots <- compare_means(nspots ~ diagnosis, data = plot_data, group.by = "BayesSpace", method = "t.test")
+p_values_nspots$fdr <- p.adjust(p_values_nspots$p, method = "fdr")
+y_max_nspots <- max(plot_data$nspots) + 50
 plot <- ggboxplot(
-    plot_data, x = "BayesSpace", y = "ncells", 
+    plot_data, x = "BayesSpace", y = "nspots", 
     color = "diagnosis", palette = c("blue", "red"), 
     add = "jitter", shape = 19, 
-    xlab = "BayesSpace Domain", ylab = "Number of Cells"
+    xlab = "BayesSpace Domain", ylab = "Number of Spots"
 ) + 
     geom_text(aes(label = sample_id, color = diagnosis), position = position_jitter(width = 0.1, height = 0.2), size = 1.75, hjust = 0.5, vjust = 1) + 
     theme_bw() + 
     theme(legend.position = "bottom") +
-    stat_compare_means(aes(group = diagnosis,label = paste0("p = ", after_stat(p.format))),label.y = y_max_ncells, method = "t.test")+
-    geom_text(data = p_values_ncells, aes(x = BayesSpace, y = y_max_ncells - 20, label = paste0("FDR = ", signif(fdr, 3))), size = 3, color = "black")
-plot_name <- "ncells_boxplot.png"  # specify your plot name
+    stat_compare_means(aes(group = diagnosis,label = paste0("p = ", after_stat(p.format))),label.y = y_max_nspots, method = "t.test")+
+    geom_text(data = p_values_nspots, aes(x = BayesSpace, y = y_max_nspots - 20, label = paste0("FDR = ", signif(fdr, 3))), size = 3, color = "black")
+plot_name <- "full_nspots_boxplot.png"  # specify your plot name
 ggsave(filename = here(plot_dir, plot_name), plot = plot, width = 12, height = 8)
 
 
@@ -221,7 +224,7 @@ plot_data_summary <- plot_data %>%
 ## Function for creating and saving boxplots
 create_boxplot <- function(data, x, y, y_label, filename) {
   pdf(here(plot_dir, filename), width = 8, height = 6)
-  y_max <- max(data[[y]]) + 0.05
+  y_max <- max(data[[y]]) + 5 ## 0.05 for expr_chrM_ratio
   #print(y_max)
   print(ggboxplot(
     data, x = x, y = y, 
@@ -245,8 +248,8 @@ create_boxplot <- function(data, x, y, y_label, filename) {
 
 # Generate boxplots
 create_boxplot(plot_data_summary, "diagnosis", "expr_chrM_ratio", "expr_chrM_ratio", "expr_chrM_ratio_distribution.pdf") #set y_max=max(data[[y]]) +0.05
-create_boxplot(plot_data_summary, "diagnosis", "pmi", "PMI", "pmi_distribution.pdf")
-create_boxplot(plot_data_summary, "diagnosis", "age", "Age", "age_distribution_by_diagnosis.pdf")
+create_boxplot(plot_data_summary, "diagnosis", "pmi", "PMI", "full_pmi_distribution.pdf")
+create_boxplot(plot_data_summary, "diagnosis", "age", "Age", "full_age_distribution_by_diagnosis.pdf")
 
 ## Function for Violin Plots
 create_violin_plot <- function(data, x, y,x_label, y_label, filename) {
