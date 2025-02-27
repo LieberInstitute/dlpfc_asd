@@ -29,7 +29,7 @@ if (any(colSums(counts(spe)) == 0)) {
     dim(spe)
 }
 #Removing spots without counts for spe
-#[1] 18515 79871
+#[1] 18022 79871
 
 pd <- as.data.frame(colData(spe))
 
@@ -119,17 +119,19 @@ spotsweeper_data <- read.csv(
         "processed-data",
         "02_build_spe",
         "03_SpotSweeper",
-        "SpotSweeper_data_all.csv"
+        "SpotSweeper_data_all_both_dir.csv"
     ),
     row.names = 1
 )
 
 head(spotsweeper_data)
+anyNA(spotsweeper_data)
+dim(spotsweeper_data)
 
 pd <- pd|> left_join(spotsweeper_data)
 message("dimensions of pd after adding SpotSweeper data")
 dim(pd)
-#[1] 79871    43
+#[1] 79871    44
 
 
 pd |>
@@ -137,10 +139,10 @@ pd |>
     count(scran_discard, local_outliers) |>
     mutate(percent = 100*n/sum(n))
 #   scran_discard local_outliers     n    percent
-# 1          TRUE          FALSE  6103  8.3584420
-# 2          TRUE           TRUE   110  0.1506519
-# 3         FALSE          FALSE 66690 91.3361455
-# 4         FALSE           TRUE   113  0.1547606
+# 1          TRUE          FALSE  5932  8.1101404
+# 2          TRUE           TRUE   114  0.1558591
+# 3         FALSE          FALSE 66943 91.5234541
+# 4         FALSE           TRUE   154  0.2105465
 
 pd <- pd |>
     mutate(scran_qc_anno = factor(ifelse(as.logical(pd$scran_discard), "scran-discard", "scran-None")),
@@ -175,13 +177,12 @@ manual_annotations <- list.files(
 
 manual_annotations |> count(sample_id, ManualAnnotation)
 #   sample_id ManualAnnotation   n
-# 1    Br2371   Manual Discard 472
-# 2    Br2708   Manual Discard 884
-# 3    Br5558   Manual Discard 109
-# 4    Br8007   Manual Discard 741
-# 5    Br8218   Manual Discard 864
-# 6    Br8469   Manual Discard 484
-# 7    Br8580   Manual Discard 278
+# 1    Br2708   Manual Discard 901
+# 2    Br5558   Manual Discard 109
+# 3    Br8007   Manual Discard 741
+# 4    Br8218   Manual Discard 864
+# 5    Br8469   Manual Discard 484
+# 6    Br8580   Manual Discard 278
 
 manual_annotations$key <- paste(manual_annotations$spot_name, manual_annotations$sample_id, sep = "_")
 
@@ -191,6 +192,9 @@ pd <- pd |>
 
 
 pd |> count(ManualAnnotation)
+#   ManualAnnotation     n
+# 1   Manual Discard  3377
+# 2             <NA> 76494
 
 # Update qc_anno_all to include manual annotations
 pd <- pd %>%
@@ -214,39 +218,48 @@ unique(pd$qc_anno_all)
 # [5] "scran-discard"   "scran-edge-low"  "manual-discard" 
 
 pd |> count(qc_anno_all, in_tissue)
+#       qc_anno_all in_tissue     n
+# 1            None      TRUE 64613
+# 2  manual-discard      TRUE  3377
+# 3   scran-discard      TRUE  3036
+# 4 scran-edge-high      TRUE  1716
+# 5  scran-edge-low      TRUE   174
+# 6     ss-outliers      TRUE   227
+# 7            <NA>     FALSE  6728
 
 pd |>
     filter(in_tissue) |>
     count(drop) |>
     mutate(percent = 100*n/sum(spe$in_tissue))
 #    drop     n    percent
-# 1 FALSE 72793 99.6945875
-# 2  TRUE   223  0.3054125
+# 1 FALSE 72875 99.6335945
+# 2  TRUE   268  0.3664055
 
 
 
 pd|> count(in_tissue, qc_anno_all)
 ###after adding manual annotations####
 #   in_tissue     qc_anno_all     n
-# 1     FALSE            <NA>  6855
-# 2      TRUE            None 64269
-# 3      TRUE  manual-discard  3832
-# 4      TRUE   scran-discard  2809
-# 5      TRUE scran-edge-high  1789
-# 6      TRUE  scran-edge-low   132
-# 7      TRUE     ss-outliers   185
+# 1     FALSE            <NA>  6728
+# 2      TRUE            None 64613
+# 3      TRUE  manual-discard  3377
+# 4      TRUE   scran-discard  3036
+# 5      TRUE scran-edge-high  1716
+# 6      TRUE  scran-edge-low   174
+# 7      TRUE     ss-outliers   227
 
 
 pd |> count(in_tissue, ManualAnnotation, scran_qc_anno, ss_qc_anno, drop)
 #   in_tissue ManualAnnotation scran_qc_anno  ss_qc_anno  drop     n
-# 1     FALSE             <NA>          <NA>        <NA>    NA  6855
-# 2      TRUE   Manual Discard scran-discard     ss-None FALSE  3124
-# 3      TRUE   Manual Discard scran-discard ss-outliers  TRUE    38
-# 4      TRUE   Manual Discard    scran-None     ss-None FALSE   670
-# 5      TRUE             <NA> scran-discard     ss-None FALSE  2979
-# 6      TRUE             <NA> scran-discard ss-outliers  TRUE    72
-# 7      TRUE             <NA>    scran-None     ss-None FALSE 66020
-# 8      TRUE             <NA>    scran-None ss-outliers  TRUE   113
+# 1     FALSE             <NA>          <NA>        <NA>    NA  6728
+# 2      TRUE   Manual Discard scran-discard     ss-None FALSE  2706
+# 3      TRUE   Manual Discard scran-discard ss-outliers  TRUE    39
+# 4      TRUE   Manual Discard    scran-None     ss-None FALSE   630
+# 5      TRUE   Manual Discard    scran-None ss-outliers  TRUE     2
+# 6      TRUE             <NA> scran-discard     ss-None FALSE  3226
+# 7      TRUE             <NA> scran-discard ss-outliers  TRUE    75
+# 8      TRUE             <NA>    scran-None     ss-None FALSE 66313
+# 9      TRUE             <NA>    scran-None ss-outliers  TRUE   152
 
 
 spe$local_outliers <- pd$local_outliers
@@ -286,7 +299,7 @@ short_qc_colors<- c(
     "scran-high-mito" = "#8A2BE2",
     "manual-discard" = "brown",
     "out_tissue" ="black",
-    "None" = "grey70")
+    "None" = "grey50")
 
 pdf(here(plot_dir, "spe_asd_QC_annotations_all.pdf"))
 map(sample_order,
@@ -321,7 +334,7 @@ ggsave(median_qc_metrics_boxplot, filename = here(plot_dir, "median_qc_metrics_b
 pd_qc <- pd %>%
     filter(in_tissue,
         is.na(ManualAnnotation) |
-            ManualAnnotation != "Manual Discard" & !drop)
+            ManualAnnotation != "Manual Discard" & !drop & !is.na(!drop))
 
 table(pd_qc$sample_id) #.x)
 ##just !drop
@@ -389,7 +402,7 @@ spe_filtered <- spe[, filtered_indices]
 # Check the filtered columns
 colnames(colData(spe_filtered))
 dim(spe_filtered)
-#[1] 18515 67210
+#[1] 18022 67823
 
 message("QCed total spots: ", ncol(spe))
 
@@ -406,18 +419,18 @@ unique(spe$ManualAnnotation)
 
 #==============================================================
 # Poor quality samples to remove
-samples_to_remove <- c("Br2371", "Br5311")
-keep_samples <- !colData(spe)$sample_id %in% samples_to_remove
-spe <- spe[, keep_samples] #using low res images
+# samples_to_remove <- c("Br2371", "Br5311")
+# keep_samples <- !colData(spe)$sample_id %in% samples_to_remove
+# spe <- spe[, keep_samples] #using low res images
 
 # Verify that the samples have been removed
-table(colData(spe)$sample_id)
+# table(colData(spe)$sample_id)
 # Br1204 Br2239 Br2701 Br2708 Br5558 Br5572 Br5586 Br6197 Br6279 Br8007 Br8218
 #   4261   4037   3937   3886   4164   4802   4777   4464   4781   3993   3582
 # Br8469 Br8545 Br8580
 #   4441   4645   4620
 
-saveRDS(spe, file = here("processed-data", "02_build_spe", "04_QC_spe_14.rds"))
+# saveRDS(spe, file = here("processed-data", "02_build_spe", "04_QC_spe_14.rds"))
 #==============================================================
 
 
