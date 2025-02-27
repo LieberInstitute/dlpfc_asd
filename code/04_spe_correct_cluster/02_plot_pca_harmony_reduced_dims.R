@@ -34,13 +34,13 @@ reducedDimNames(spe)
 
 point_size = 0.2
 Harmony_plot <- function(dimred) {
-    # Plot 1 GLM-PCA/TSNE/UMAP, coloured by sample
+    # Plot 1 PCA/TSNE/UMAP, coloured by sample
     plot1 <- plotReducedDim(spe, dimred = dimred, colour_by = "sample_id",point_size = point_size) +
         ggtitle(paste(dimred, "- Harmony Visualization Plot")) +
         theme(plot.background = element_rect(fill = "white", color = "white"),  # White background
               panel.background = element_rect(fill = "white", color = "white"))  # White panel bg
     
-    # Plot 2 GLM-PCA/TSNE/UMAP, coloured by projection and using facet for each level of 'sample'
+    # Plot 2 PCA/TSNE/UMAP, coloured by sample_id and using facet for each level of 'sample'
     plot2 <- plotReducedDim(spe, dimred = dimred, colour_by = "sample_id",point_size = point_size) +
         facet_wrap(~ spe$sample_id) +
         theme(plot.background = element_rect(fill = "white", color = "white"),  # White background

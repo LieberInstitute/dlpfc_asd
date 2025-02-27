@@ -57,7 +57,7 @@ Harmony_plot <- function(dimred) {
         theme(plot.background = element_rect(fill = "white", color = "white"),  # White background
               panel.background = element_rect(fill = "white", color = "white"))  # White panel background
     
-    # Plot 2 GLM-PCA/TSNE/UMAP, coloured by projection and using facet for each level of 'sample'
+    # Plot 2 GLM-PCA/TSNE/UMAP, coloured by sample_id and using facet for each level of 'sample'
     plot2 <- plotReducedDim(spe, dimred = dimred, colour_by = "sample_id",point_size = point_size) +
         facet_wrap(~ spe$sample_id) +
         theme(plot.background = element_rect(fill = "white", color = "white"),  # White background
