@@ -1,0 +1,102 @@
+# Load required libraries
+library("spatialLIBD")
+library("SingleCellExperiment")
+library("scran")
+library("edgeR")
+library("limma")  
+library("BayesSpace")
+library("ggplot2")
+library("ggpubr")
+library("ggrepel")
+library("EnhancedVolcano")
+library("dplyr")
+library("here")
+library("sessioninfo")
+
+#### Set up dirs ####
+input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data")
+if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+
+data_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE")
+if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+
+plot_dir <- here("plots", "06_differential_expression", "03_pseudoBulkDGE")
+if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+
+k_nice <- "12"
+data_file <- file.path(input_dir, paste0("summed_k", k_nice, ".rds"))
+data <- readRDS(data_file)
+
+##########functions for pseudobulk, saving results and volcano plots##########
+
+## Function to perform pseudoBulkDGE and return results
+run_pseudoBulkDGE <- function(data, design, coef, method) {
+    de_results <- pseudoBulkDGE(
+        data,
+        label = data$BayesSpace,
+        design = design,
+        coef = coef,
+        condition = data$diagnosis,
+        row.data = rowData(data),
+        method = method
+    )
+}
+
+# ## Function to filter and save results based on p-value < 0.05
+# save_filtered_results <- function(results, model_name, output_dir) {
+#   filtered_list <- list()
+#   
+#   for (domain in names(results)) {
+#     filtered_genes <- as.data.frame(results[[domain]]) |>
+#       filter(!is.na(P.Value) & !is.na(logFC) & P.Value < 0.05) |>
+#       select(gene_name, P.Value, logFC, gene_id, AveExpr)
+#     
+#     filtered_list[[domain]] <- filtered_genes
+#   }
+#   
+#   combined_results <- bind_rows(filtered_list, .id = "BayesSpace_Domain")
+#   write.csv(combined_results, file = file.path(output_dir, paste0("combined_", model_name, ".csv")), row.names = FALSE)
+#   
+#   return(combined_results)
+# }
+
+## Function to create and save Enhanced Volcano plots
+create_volcano_plots <- function(results, model_name, output_dir) {
+  for (domain in names(results)) {
+    domain_results <- results[[domain]]
+    pdf_file_path <- file.path(output_dir, paste0("volcano_", domain, "_", model_name, ".pdf"))
+    
+    pdf(file = pdf_file_path, width = 8, height = 8)
+    plot(EnhancedVolcano(domain_results,
+      lab = domain_results$gene_name,
+      x = 'logFC',
+      y = 'adj.P.Val',
+      title = paste("BayesSpace cluster", domain),
+      subtitle = paste("Diagnosis Autism -", model_name)
+    ))
+    dev.off()
+  }
+}
+
+######### 1: Dx Naive Model #############
+de_results_1 <- run_pseudoBulkDGE(data, ~ diagnosis, "diagnosisAutism", "edgeR")
+saveRDS(de_results_1, file = here(data_dir, paste0("de_results_1", ".rds")))
+# results_1 <- save_filtered_results(de_results_1, "model1", here(data_dir, "model1"))
+# create_volcano_plots(de_results_1, "model1", here(plot_dir, "diagnosis"))
+
+######### 2: Model with age, ncells, PMI, sum_umi #############
+de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis + age + ncells + pmi + sum_umi, "diagnosisAutism", "edgeR")
+saveRDS(de_results_2, file = here(data_dir, paste0("de_results_2", ".rds")))
+# create_volcano_plots(de_results_2, "model2", here(plot_dir, "model2"))
+
+######### 3: Model with all covars: age, ncells, PMI, sum_umi, expr_chrM_ratio #############
+de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis + age + ncells + pmi + sum_umi + expr_chrM_ratio, "diagnosisAutism", "edgeR")
+saveRDS(de_results_3, file = here(data_dir, paste0("de_results_3", ".rds")))
+# create_volcano_plots(de_results_3, "model3", here(plot_dir, "model3"))
+
+######### 4: expr_chrM_ratio Naive Model Jacqui's suggestion ############# 
+de_results_4 <- run_pseudoBulkDGE(data, ~ expr_chrM_ratio, "diagnosisAutism", "edgeR")
+saveRDS(de_results_4, file = here(data_dir, paste0("de_results_4", ".rds")))
+# create_volcano_plots(de_results_4, "model4", here(plot_dir, "diagnosis"))
+
+
