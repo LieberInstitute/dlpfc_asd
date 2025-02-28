@@ -11,7 +11,7 @@ library(ggplot2)
 
 
 ################################################################################
-##                      Explore SpaceRanger outputs 10/16/2024
+##                      Explore SpaceRanger outputs 02/25/2025
 ################################################################################
 
 dlpfc_asd_metrics_path = here("processed-data", "01_spaceranger")
@@ -20,6 +20,8 @@ dlpfc_asd_metrics_path = here("processed-data", "01_spaceranger")
 l1 = list.files(here(dlpfc_asd_metrics_path))
 l1 <- l1[!grepl("-[12]$", l1)]
 l1 = l1[file.exists(here(dlpfc_asd_metrics_path,l1,"outs","metrics_summary.csv"))]
+l1 <- l1[!grepl("V43T01-075", l1)] # remove bad samples
+l1
 length(l1)
 dlpfc_asd_metrics = do.call(rbind, lapply(l1, function(x) read.csv(here("processed-data","01_spaceranger",x,"outs","metrics_summary.csv"))))
 dlpfc_asd_metrics
