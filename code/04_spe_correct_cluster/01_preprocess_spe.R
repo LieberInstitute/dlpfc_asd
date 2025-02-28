@@ -104,7 +104,6 @@ dec <- modelGeneVar(spe,
 # ENSG00000198786 2.44443e-271
 # ENSG00000198695  3.09653e-02
 # ENSG00000198727  6.58521e-43
-                              
 
 
 # visualize mean-variance relationship
@@ -114,7 +113,7 @@ fit <- metadata(dec)
 save(dec, file = here(data_dir, "modelGeneVar_data.Rdata"))
 
 # pdf(here(plot_dir, "spe_mean_var_curve.pdf"))
-# plot(fit$mean, fit$var, 
+# plot(fit$mean, fit$var,
 #      xlab = "mean of log-expression", ylab = "variance of log-expression")
 # curve(fit$trend(x), col = "dodgerblue", add = TRUE, lwd = 2)
 # dev.off()
@@ -141,9 +140,8 @@ dev.off()
 
 ## Select top 10% and 20% HVGs
 top.hvgs <- map(c(p1 = 0.1, p2 = 0.2), ~getTopHVGs(dec, prop = .x))
-#  lengths(top.hvgs)
-#   p1   p2 
-# 1109 2219 
+lengths(top.hvgs)
+
 
 (top.hvgs.length <- map_int(top.hvgs, length))
 save(top.hvgs, file = here(data_dir, "top_hvgs.Rdata"))
@@ -156,17 +154,17 @@ message(Sys.time(), " - Compute PCA")
 
 ## Run PCA with selected set of HVGs
 walk2(top.hvgs[1:2], names(top.hvgs[1:2]), function(hvgs, hvg_name){
-    
+
     message(Sys.time(), " - PCA ", hvg_name)
-    spe <<- runPCA(spe, 
+    spe <<- runPCA(spe,
                    subset_row = hvgs,
                    ncomponents = num_reduced_dims,
                    name = paste0("PCA_", hvg_name))
-    
+
 })
 
 reducedDimNames(spe)
-#[1] "10x_pca"  "10x_tsne" "10x_umap" "PCA_p1"   "PCA_p2"  
+#[1] "10x_pca"  "10x_tsne" "10x_umap" "PCA_p1"   "PCA_p2"
 
 message(Sys.time(), " - PCA plots")
 pca_sample <- plotReducedDim(spe, dimred = "PCA_p1",
@@ -174,9 +172,14 @@ pca_sample <- plotReducedDim(spe, dimred = "PCA_p1",
     theme_bw()
 ggsave(pca_sample, filename = here(plot_dir, "PCA_sample.png"), width = 10)
 
-precent_var <- map_dfr(names(top.hvgs), ~data.frame(hvg = .x,
-                                                         PC = seq(ncol(reducedDim(spe, paste0("PCA_", .x)))),
-                                                         precentVar = attr(reducedDim(spe, paste0("PCA_", .x)), "percentVar")))
+precent_var <- map_dfr(names(top.hvgs),
+    ~ data.frame(
+        hvg = .x,
+        PC = seq(ncol(reducedDim(
+            spe, paste0("PCA_", .x)
+        ))),
+        precentVar = attr(reducedDim(spe, paste0("PCA_", .x)), "percentVar")
+    ))
 
 ## plot PCA elbow
 pca_elbow <- ggplot(precent_var, aes(PC, precentVar, color = hvg)) +
@@ -199,7 +202,7 @@ spe <-
 Sys.time()
 
 message(Sys.time(), " - UMAP")
-spe <- runUMAP(spe, 
+spe <- runUMAP(spe,
                dimred = "PCA_p1")
 colnames(reducedDim(spe, "UMAP")) <- c("UMAP1", "UMAP2")
 Sys.time()
@@ -235,6 +238,7 @@ saveHDF5SummarizedExperiment(
 )
 
 # slurmjobs::job_single('01_preprocess_spe', create_shell = TRUE, memory = '25G', command = "Rscript 01_preprocess_spe.R")
+
 
 ## Reproducibility information
 print("Reproducibility information:")
