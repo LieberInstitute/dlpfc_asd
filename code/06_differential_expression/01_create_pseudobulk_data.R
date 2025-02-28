@@ -1,0 +1,80 @@
+library("spatialLIBD")
+library("HDF5Array")
+library("scater")
+library("here")
+library("sessioninfo")
+
+#### Set up dirs ####
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data")
+if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+
+#### Load the data ####
+message(Sys.time(), " - Load HDF5 SPE")
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
+
+colnames(colData(spe))
+
+# Define the k values to process
+k_values <- c(9, 11, 12)
+
+# Iterate over each k value and save the pseudobulk results
+for (k in k_values) {
+    k_nice <- sprintf("%02d", k)  # Format k 
+    
+    message("Processing BayesSpace k=", k_nice)
+
+    # Perform pseudobulk aggregation
+    summed_k <- aggregateAcrossCells(
+        spe,
+        DataFrame(
+            BayesSpace = spe[[paste0("BayesSpace_PCA_Harmony_k", k_nice)]],
+            reg_sample_id = spe$sample_id
+        )
+    )
+    
+    message("Aggregation completed for k=", k_nice)
+    message("Dimensions of summed data: ", paste(dim(summed_k), collapse = " x "))
+
+    # Rename ncells to nspots
+    colData(summed_k)$nspots <- colData(summed_k)$ncells
+    colData(summed_k)$ncells <- NULL  # Remove the old column
+
+    # Exploring nspots
+    min_nspots <- 10
+    message("Total nspots: ", sum(summed_k$nspots))
+    message("Number of groups with nspots < ", min_nspots, ": ", sum(summed_k$nspots < min_nspots))
+    message("Summary of nspots:")
+    print(summary(summed_k$nspots))
+
+    # Compute mitochondrial expression ratio
+    is_mito <- which(seqnames(summed_k) == "chrM")
+    summed_k$expr_chrM <- colSums(counts(summed_k)[is_mito, , drop = FALSE])
+    summed_k$sum_umi <- colSums(counts(summed_k))
+    summed_k$expr_chrM_ratio <- summed_k$expr_chrM / summed_k$sum_umi
+
+    # Convert relevant variables
+    summed_k$diagnosis <- factor(summed_k$diagnosis, levels = c("Control", "Autism"))
+    summed_k$age <- as.numeric(summed_k$age)
+
+    # Add PMI values
+    summed_k$pmi <- as.numeric(spe$pmi[match(summed_k$reg_sample_id, spe$sample_id)])
+
+    # Convert BayesSpace to factor
+    summed_k$BayesSpace <- as.factor(as.numeric(summed_k$BayesSpace))
+
+    # Save the object 
+    saveRDS(summed_k, file = here(data_dir, paste0("summed_k", k_nice, ".rds")))
+    
+    message("Saved pseudobulk data for k=", k_nice)
+    message("------------------------------------------------------------")
+   
+}
+
+# slurmjobs::job_single('01_create_pseudobulk_data', create_shell = TRUE, memory = '25G', command = "Rscript 01_create_pseudobulk_data.R")
+
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
