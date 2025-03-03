@@ -103,10 +103,10 @@ walk2(cor_anno, names(cor_anno), function(ca, name){
         message(Sys.time(), " - ", knice)
 
     ## create color pallet
-    erc_colors <- Polychrome::palette36.colors(k)
-    if(k ==2) erc_colors <- erc_colors[seq(2)] ## fix return 3 colors bug
+    asd_colors <- Polychrome::palette36.colors(k)
+    if(k ==2) asd_colors <- asd_colors[seq(2)] ## fix return 3 colors bug
 
-    names(erc_colors) <- sort(rownames(ca$cor_layer[[1]]))
+    names(asd_colors) <- sort(rownames(ca$cor_layer[[1]]))
 
     pwalk(list(cor_matrix = ca$cor_layer,
                dataset=names(ca$cor_layer),
@@ -114,7 +114,7 @@ walk2(cor_anno, names(cor_anno), function(ca, name){
           function(cor_matrix, dataset, anno){
 
         ## spatial domain color bar
-        erc_colors <- erc_colors[rownames(cor_matrix)]
+        asd_colors <- asd_colors[rownames(cor_matrix)]
 
         if(dataset == "HumanPilot"){
             ref_color <- spatialLIBD::libd_layer_colors
@@ -124,7 +124,7 @@ walk2(cor_anno, names(cor_anno), function(ca, name){
         pdf(here(plot_dir, sprintf("spatial_registration_heatmap_asd_%s_v_%s.pdf", knice, dataset)), height = 5, width = 5)
         print(layer_stat_cor_plot(
             cor_stats_layer = cor_matrix,
-            query_colors = erc_colors,
+            query_colors = asd_colors,
             reference_colors = ref_color,
             annotation = anno,
             cluster_columns = FALSE
