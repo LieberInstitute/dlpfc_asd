@@ -22,7 +22,7 @@ if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 # spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
 
 # Define k values to iterate over
-k_values <- c(9, 11, 12)
+k_values <- c(7, 9, 11, 12, 28)
 
 for (k in k_values) {
   
@@ -146,31 +146,31 @@ data_file <- file.path(data_dir, paste0("summed_k", k_nice, ".rds"))
 plot_data <- as.data.frame(colData(data)) |>
     select(sample_id, age, diagnosis, BayesSpace, nspots, sum_umi, expr_chrM_ratio, pmi)
 
-plot_data_summary <- plot_data |> 
+plot_data_summary <- plot_data |>
   select(sample_id, age, diagnosis, expr_chrM_ratio, pmi) |>
   distinct(sample_id, .keep_all = TRUE)
 
 # Function for creating and saving boxplots
 create_boxplot <- function(data, x, y, y_label, filename) {
   pdf(here(plot_dir, filename), width = 8, height = 6)
-  y_max <- max(data[[y]]) + 5 
+  y_max <- max(data[[y]]) + 5
   #print(y_max)
   print(ggboxplot(
-    data, x = x, y = y, 
-    color = x, palette = c("blue", "red"), 
-    add = "jitter", shape = 19, 
+    data, x = x, y = y,
+    color = x, palette = c("blue", "red"),
+    add = "jitter", shape = 19,
     xlab = "Diagnosis", ylab = y_label
-  ) + 
+  ) +
     geom_text_repel(
       aes(label = sample_id),
       size = 3, color = 'black',
       max.overlaps = Inf,
       force_pull = 2,
       show.legend = FALSE
-    ) + 
-    theme_bw() + 
+    ) +
+    theme_bw() +
     theme(legend.position = "bottom")+
-    stat_compare_means(aes(group = diagnosis,label = paste0("p = ", after_stat(p.format))),label.y = y_max, method = "t.test") 
+    stat_compare_means(aes(group = diagnosis,label = paste0("p = ", after_stat(p.format))),label.y = y_max, method = "t.test")
   )
   dev.off()
 }
@@ -204,20 +204,20 @@ create_violin_plot(plot_data_summary, "diagnosis", "age","Diagnosis", "AGE", "ag
 # plot_data_summary <- plot_data_summary %>%
 #   mutate(age_group = ifelse(age <="21-29", "30-38"))
 # # table(plot_data_summary$age_group)
-# # 21-29 30-38 
-# #     9     5 
-# 
+# # 21-29 30-38
+# #     9     5
+#
 # create_violin_plot(plot_data_summary, "age_group", "expr_chrM_ratio", "Age group", "Mitochondrial Expression Ratio", "age_vs_expr_chrM_violin.pdf")
 # create_violin_plot(plot_data_summary, "age_group", "pmi", "Age group", "PMI", "age_vs_pmi_violin.pdf")
 
 # Age vs. expr_chrM_ratio scatter plot
 pdf(here(plot_dir, "age_vs_expr_chrM_by_diagnosis.pdf"), width = 8, height = 6)
 ggplot(plot_data_summary, aes(x = age, y = expr_chrM_ratio, color = diagnosis)) +
-  geom_point(size = 3, alpha = 0.8) +  
-  geom_smooth(method = "lm", se = TRUE, aes(fill = diagnosis), alpha = 0.2) +  
-  geom_text_repel(aes(label = sample_id), size = 3, max.overlaps = 15) +  
+  geom_point(size = 3, alpha = 0.8) +
+  geom_smooth(method = "lm", se = TRUE, aes(fill = diagnosis), alpha = 0.2) +
+  geom_text_repel(aes(label = sample_id), size = 3, max.overlaps = 15) +
   scale_color_manual(values = c("Control" = "blue", "Autism" = "red")) +
-  scale_fill_manual(values = c("Control" = "blue", "Autism" = "red")) +  
+  scale_fill_manual(values = c("Control" = "blue", "Autism" = "red")) +
   labs(x = "Age", y = "expr_chrM_ratio", color = "Diagnosis") +
   theme_bw() +
   theme(legend.position = "bottom")

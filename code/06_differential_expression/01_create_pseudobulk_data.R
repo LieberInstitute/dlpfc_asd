@@ -15,7 +15,7 @@ spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_co
 colnames(colData(spe))
 
 # Define the k values to process
-k_values <- c(9, 11, 12)
+k_values <- c(7, 9, 11, 12, 28)
 
 # Iterate over each k value and save the pseudobulk results
 for (k in k_values) {
