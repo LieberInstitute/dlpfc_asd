@@ -1,10 +1,10 @@
 **** Job starts ****
-Fri Feb 28 03:25:21 PM EST 2025
+Mon Mar  3 12:29:20 PM EST 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 14263985
+Job id: 14707072
 Job name: 02_covariate_analysis
-Node name: compute-154
+Node name: compute-169
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -135,24 +135,13 @@ The following objects are masked from ‘package:base’:
     intersect, setdiff, setequal, union
 
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
-null device 
-          1 
-null device 
-          1 
-null device 
-          1 
-null device 
-          1 
-`geom_smooth()` using formula = 'y ~ x'
-null device 
-          1 
 [1] "Reproducibility information:"
-[1] "2025-02-28 15:28:40 EST"
+[1] "2025-03-03 12:31:47 EST"
    user  system elapsed 
-193.919   2.849 198.484 
+140.641   2.466 145.398 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 Patched (2025-02-28 r87847)
+ version  R version 4.4.3 Patched (2025-02-28 r87870)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -160,7 +149,7 @@ null device
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-02-28
+ date     2025-03-03
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -275,12 +264,10 @@ null device
  mclust                 6.1.1     2024-04-29 [2] CRAN (R 4.4.0)
  memoise                2.0.1     2021-11-26 [2] CRAN (R 4.4.0)
  metapod                1.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- mgcv                   1.9-1     2023-12-21 [3] CRAN (R 4.4.3)
  microbenchmark         1.5.0     2024-09-04 [2] CRAN (R 4.4.1)
  mime                   0.12      2021-09-28 [2] CRAN (R 4.4.0)
  miscTools              0.6-28    2023-05-03 [2] CRAN (R 4.4.0)
  munsell                0.5.1     2024-04-01 [2] CRAN (R 4.4.0)
- nlme                   3.1-167   2025-01-27 [3] CRAN (R 4.4.3)
  paletteer              1.6.0     2024-01-21 [2] CRAN (R 4.4.0)
  pillar                 1.10.1    2025-01-07 [2] CRAN (R 4.4.2)
  pkgconfig              2.0.3     2019-09-22 [2] CRAN (R 4.4.0)
@@ -353,4 +340,4 @@ null device
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Fri Feb 28 03:28:40 PM EST 2025
+Mon Mar  3 12:31:47 PM EST 2025
