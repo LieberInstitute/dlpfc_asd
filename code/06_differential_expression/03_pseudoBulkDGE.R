@@ -84,13 +84,13 @@ saveRDS(de_results_1, file = here(data_dir, paste0("de_results_1", ".rds")))
 # results_1 <- save_filtered_results(de_results_1, "model1", here(data_dir, "model1"))
 # create_volcano_plots(de_results_1, "model1", here(plot_dir, "diagnosis"))
 
-######### 2: Model with age, ncells, PMI, sum_umi #############
-de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis + age + ncells + pmi + sum_umi, "diagnosisAutism", "edgeR")
+######### 2: Model with age, nspots, PMI, sum_umi #############
+de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis + age + nspots + pmi + sum_umi, "diagnosisAutism", "edgeR")
 saveRDS(de_results_2, file = here(data_dir, paste0("de_results_2", ".rds")))
 # create_volcano_plots(de_results_2, "model2", here(plot_dir, "model2"))
 
-######### 3: Model with all covars: age, ncells, PMI, sum_umi, expr_chrM_ratio #############
-de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis + age + ncells + pmi + sum_umi + expr_chrM_ratio, "diagnosisAutism", "edgeR")
+######### 3: Model with all covars: age, nspots, PMI, sum_umi, expr_chrM_ratio #############
+de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis + age + nspots + pmi + sum_umi + expr_chrM_ratio, "diagnosisAutism", "edgeR")
 saveRDS(de_results_3, file = here(data_dir, paste0("de_results_3", ".rds")))
 # create_volcano_plots(de_results_3, "model3", here(plot_dir, "model3"))
 
