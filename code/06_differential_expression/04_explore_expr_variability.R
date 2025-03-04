@@ -1,0 +1,119 @@
+library("spatialLIBD")
+library("SingleCellExperiment")
+library("scater")
+library("edgeR")
+library("here")
+library("sessioninfo")
+
+#### Set up dirs ####
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data")
+#if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+
+plot_dir <- here("plots", "06_differential_expression", "04_pca_plots")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+
+k = 7
+k_nice <- sprintf("%02d", k)
+
+## load spe data
+spe_pseudo <-
+    readRDS(
+        file.path(
+            data_dir,
+            paste0("summed_k", k_nice, ".rds")
+        )
+    )
+## For the spatialLIBD shiny app
+rowData(sce_pseudo)$gene_search <-
+    paste0(
+        rowData(sce_pseudo)$gene_name,
+        "; ",
+        rowData(sce_pseudo)$gene_id
+    )
+
+#spe_pseudo <- logNormCounts(spe_pseudo, size.factors = NULL)
+assays(spe_pseudo)
+
+logcounts_pseudobulk <- cpm(calcNormFactors(spe_pseudo), log = TRUE, prior.count = 1)
+rownames(logcounts_pseudobulk) <- rownames(assays(spe_pseudo)$counts)
+colnames(logcounts_pseudobulk) <- colnames(assays(spe_pseudo)$counts)
+assays(spe_pseudo)$logcounts <- logcounts_pseudobulk
+
+## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/01_create_pseudobulk_data.R#L138-L156
+## Explore the resulting data
+options(width = 400)
+as.data.frame(colData(spe_pseudo))
+
+pca <- prcomp(t(assays(spe_pseudo)$logcounts))
+message(Sys.time(), " % of variance explained for the top 20 PCs:")
+metadata(spe_pseudo)
+metadata(spe_pseudo) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca)[seq_len(20)])
+metadata(spe_pseudo)
+pca_pseudo <- pca$x[, seq_len(20)]
+colnames(pca_pseudo) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_pseudo))))
+reducedDims(spe_pseudo) <- list(PCA = pca_pseudo)
+
+## Compute some reduced dims
+set.seed(20250304)
+spe_pseudo <- scater::runMDS(spe_pseudo, ncomponents = 20)
+spe_pseudo <- scater::runPCA(spe_pseudo, name = "runPCA")
+
+## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/02_explore_expr_variability.R#L60-L101
+## Define variables to use
+vars <- c(
+    "sample_id",
+    "diagnosis",
+    "BayesSpace",
+    "nspots",
+    "expr_chrM_ratio",
+    "age",
+    "pmi"
+)
+
+library(Polychrome)
+colors_bayesSpace <- Polychrome::palette36.colors(28)
+names(colors_bayesSpace) <- c(1:28)
+#spe_pseudo$BayesSpace <- as.factor(spe_pseudo$BayesSpace)
+
+## Plot PCs with different colors
+## Each point here is a sample
+pdf(file = file.path(plot_dir, paste0("spe_pseudo_pca",k_nice,".pdf")), width = 14, height = 14)
+for (var in vars) {
+    p <- plotPCA(
+        spe_pseudo,
+        colour_by = var,
+        ncomponents = 12,
+        point_size = 1,
+        label_format = c("%s %02i", " (%i%%)"),
+        percentVar = metadata(spe_pseudo)$PCA_var_explained
+    )
+    if (var == "BayesSpace") {
+        p <- p + scale_color_manual("BayesSpace", values = colors_bayesSpace)
+    }
+    print(p)
+}
+dev.off()
+
+
+## Obtain percent of variance explained at the gene level
+## using scater::getVarianceExplained()
+vars <- getVarianceExplained(spe_pseudo,
+    variables = vars
+)
+
+## Now visualize the percent of variance explained across all genes
+pdf(file = file.path(plot_dir, paste0("spe_pseudo_gene_explanatory_vars",k_nice,".pdf")))
+plotExplanatoryVariables(vars)
+dev.off()
+
+pdf(here(plot_dir, "Bayesspace_PCA_07.pdf"))
+p <- plotPCA(spe_pseudo, colour_by = "BayesSpace") +
+     scale_color_manual("BayesSpace", values = colors_bayesSpace)
+print(p)
+dev.off()
+
+
+pca_sample <- plotReducedDim(spe_pseudo, dimred = "runPCA",
+    color_by = "BayesSpace") +
+    theme_bw()
+ggsave(pca_sample, filename = here(plot_dir, "PCA_BayesSpace.png"), width = 10)
