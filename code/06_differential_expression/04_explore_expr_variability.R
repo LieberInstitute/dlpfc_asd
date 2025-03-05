@@ -9,11 +9,18 @@ library("sessioninfo")
 data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data")
 #if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "04_pca_plots")
+plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-k = 7
+## Choose k
+k <- as.numeric(
+    #   Only one of these environment variables will be defined, so grab the
+    #   defined one (handle SGE or SLURM)
+    paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
+)
+
 k_nice <- sprintf("%02d", k)
+message("k:", k_nice)
 
 ## load spe data
 spe_pseudo <-
@@ -23,13 +30,13 @@ spe_pseudo <-
             paste0("summed_k", k_nice, ".rds")
         )
     )
-## For the spatialLIBD shiny app
-rowData(sce_pseudo)$gene_search <-
-    paste0(
-        rowData(sce_pseudo)$gene_name,
-        "; ",
-        rowData(sce_pseudo)$gene_id
-    )
+# ## For the spatialLIBD shiny app
+# rowData(spe_pseudo)$gene_search <-
+#     paste0(
+#         rowData(spe_pseudo)$gene_name,
+#         "; ",
+#         rowData(spe_pseudo)$gene_id
+#     )
 
 #spe_pseudo <- logNormCounts(spe_pseudo, size.factors = NULL)
 assays(spe_pseudo)
@@ -77,7 +84,7 @@ names(colors_bayesSpace) <- c(1:28)
 
 ## Plot PCs with different colors
 ## Each point here is a sample
-pdf(file = file.path(plot_dir, paste0("spe_pseudo_pca",k_nice,".pdf")), width = 14, height = 14)
+pdf(file = file.path(plot_dir, paste0("spe_pseudo_pca_k",k_nice,".pdf")), width = 14, height = 14)
 for (var in vars) {
     p <- plotPCA(
         spe_pseudo,
@@ -102,18 +109,31 @@ vars <- getVarianceExplained(spe_pseudo,
 )
 
 ## Now visualize the percent of variance explained across all genes
-pdf(file = file.path(plot_dir, paste0("spe_pseudo_gene_explanatory_vars",k_nice,".pdf")))
+pdf(file = file.path(plot_dir, paste0("spe_pseudo_gene_explanatory_vars_k",k_nice,".pdf")))
 plotExplanatoryVariables(vars)
 dev.off()
 
-pdf(here(plot_dir, "Bayesspace_PCA_07.pdf"))
-p <- plotPCA(spe_pseudo, colour_by = "BayesSpace") +
-     scale_color_manual("BayesSpace", values = colors_bayesSpace)
-print(p)
-dev.off()
+reducedDimNames(spe_pseudo)
+
+# pdf(here(plot_dir, "Bayesspace_PCA_07.pdf"))
+# p <- plotPCA(spe_pseudo, colour_by = "BayesSpace") +
+#      scale_color_manual("BayesSpace", values = colors_bayesSpace)
+# print(p)
+# dev.off()
+
+# pca_sample <- plotReducedDim(spe_pseudo, dimred = "runPCA",
+#     color_by = "BayesSpace") +
+#     theme_bw()
+# ggsave(pca_sample, filename = here(plot_dir, paste0("PCA_BayesSpace_k", k_nice, ".png")), width = 10)
+
+# ====================================================================
+
+# slurmjobs::job_single('04_explore_expr_variability', create_shell = TRUE, memory = '25G', command = "Rscript 04_explore_expr_variability.R")
 
 
-pca_sample <- plotReducedDim(spe_pseudo, dimred = "runPCA",
-    color_by = "BayesSpace") +
-    theme_bw()
-ggsave(pca_sample, filename = here(plot_dir, "PCA_BayesSpace.png"), width = 10)
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
