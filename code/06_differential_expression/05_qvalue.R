@@ -11,14 +11,14 @@ library("tidyr")
 library("here")
 library("sessioninfo")
 
-input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data")
+input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-data_dir <- here("processed-data", "06_differential_expression", "04_qvalue")
+data_dir <- here("processed-data", "06_differential_expression", "05_qvalue")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "04_qvalue")
-if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+plot_dir <- here("plots", "06_differential_expression", "05_qvalue")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Load Molecular cascades supplementary data table 1
 df_cluster_marker <- read_excel(here(data_dir,"science.adh2602_table_s1.xlsx"), sheet =3, skip =1)
@@ -28,46 +28,46 @@ colnames(df_cluster_marker)
 
 df_cluster_marker <- df_cluster_marker %>%
   mutate(cluster = case_when(
-    # BBB (Blood-Brain Barrier)
-    grepl("^BBB", cell_type) ~ "BBB",
-
-    # ASTRO (Astrocytes)
-    grepl("^ASTRO", cell_type) ~ "ASTRO",
-    
-    # MG (Microglia)
-    grepl("^MG", cell_type) ~ "MG",
-    
-    # ODC (Oligodendrocytes)
-    grepl("^ODC", cell_type) ~ "ODC",
-    
-    # OPCS (Oligodendrocyte Progenitor Cells)
-    grepl("^OPCS", cell_type) ~ "OPCS",
-    
-    # INT (Inhibitory Neurons)
-    grepl("^INT", cell_type) ~ "INT",
-    
-    # EXT (Excitatory Neurons)
-    grepl("^EXT", cell_type) ~ "EXT"
+    grepl("^BBB", cell_type) ~ "BBB",    # (Blood-Brain Barrier)
+    grepl("^ASTRO", cell_type) ~ "ASTRO",    # (Astrocytes)
+    grepl("^MG", cell_type) ~ "MG",    # (Microglia)
+    grepl("^ODC", cell_type) ~ "ODC",    # (Oligodendrocytes)
+    grepl("^OPCS", cell_type) ~ "OPCS",     # (Oligodendrocyte Progenitor Cells)
+    grepl("^INT", cell_type) ~ "INT",     # (Inhibitory Neurons)
+    grepl("^EXT", cell_type) ~ "EXT"    # (Excitatory Neurons)
   ))
 
 ###################***q-value with SM cluster_marker data***##################
 
 cell_types <- unique(df_cluster_marker$cell_type) #36
 
-###check spatial domains in new samples
-domain_layer_info <- c(
-  "Sp09D01" = "L5", 
-  "Sp09D02" = "L2", 
-  "Sp09D03" = "L4", 
-  "Sp09D04" = "L3", 
-  "Sp09D05" = "L6", 
-  "Sp09D06" = "L1", 
-  "Sp09D07" = "WM", 
-  "Sp09D08" = "WM", 
-  "Sp09D09" = "VL1"
+# Create a mapping from numeric domain names to Sp07D0X format
+numeric_to_spatial <- c(
+  "1" = "Sp07D01",
+  "2" = "Sp07D02",
+  "3" = "Sp07D03",
+  "4" = "Sp07D04",
+  "5" = "Sp07D05",
+  "6" = "Sp07D06",
+  "7" = "Sp07D07"
 )
-names(de_results_3) <- paste(names(de_results_3), domain_layer_info[names(de_results_3)], sep="~")
-spatial_domains <- names(de_results_3) #9
+
+# Mapping spatial domains to layer names
+domain_layer_info <- c(
+  "Sp07D01" = "L6", 
+  "Sp07D02" = "L5", 
+  "Sp07D03" = "L1", 
+  "Sp07D04" = "L4", 
+  "Sp07D05" = "L6", 
+  "Sp07D06" = "L3", 
+  "Sp07D07" = "WM"
+)
+
+# Rename de_results_3
+names(de_results_3) <- paste(numeric_to_spatial[names(de_results_3)], 
+                             domain_layer_info[numeric_to_spatial[names(de_results_3)]], 
+                             sep = "~")
+spatial_domains <- names(de_results_3) #7
 
 pi_discovery_matrix <- matrix(1, nrow = length(spatial_domains), ncol = length(cell_types), 
                               dimnames = list(spatial_domains, cell_types))
