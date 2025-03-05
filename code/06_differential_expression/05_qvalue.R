@@ -44,6 +44,23 @@ df_cluster_marker <- df_cluster_marker |>
 
 cell_types <- unique(df_cluster_marker$cell_type) #36
 
+genes_per_celltype <- df_cluster_marker |>
+    group_by(cell_type) |>
+    summarise(num_genes = n_distinct(gene_name))
+
+message("Genes per celltype:")
+print(genes_per_celltype)
+
+# Find duplicated genes
+gene_counts <- df_cluster_marker |>
+    group_by(gene_name) |>
+    summarise(n_cell_types = n_distinct(cell_type))
+
+duplicated_genes <- gene_counts |> filter(n_cell_types > 1)
+num_duplicated_genes <- nrow(duplicated_genes)
+
+message("Number of duplicated genes: ",num_duplicated_genes)
+
 # Create a mapping from numeric domain names to Sp07D0X format
 numeric_to_spatial <- c(
   "1" = "Sp07D01",
@@ -140,33 +157,22 @@ for (model in models) {
 
     # Additional statistics and heatmap generation 
     message("Summary of pi_discovery_matrix:")
-    summary(pi_discovery_matrix)
+    print(summary(pi_discovery_matrix))
     message("Max values per row:")
-    apply(pi_discovery_matrix, 1, max)
+    max_values_per_row <- apply(pi_discovery_matrix, 1, max)
+    print(max_values_per_row)
     message("Which max values per row:")
-    apply(pi_discovery_matrix, 1, function(x) which.max(x))
+    which_max_per_row <- apply(pi_discovery_matrix, 1, function(x) which.max(x))
+    print(which_max_per_row)
     message("Find max for column names:")
-    colnames(pi_discovery_matrix)[apply(pi_discovery_matrix, 1, which.max)]
+    max_column_names <- colnames(pi_discovery_matrix)[apply(pi_discovery_matrix, 1, which.max)]
+    print(max_column_names)
     message("Find max for rows:")
-    apply(pi_discovery_matrix, 2, which.max)
+    max_values_per_column <- apply(pi_discovery_matrix, 2, which.max)
+    print(max_values_per_column)
     message("Which max values per column:")
-    rownames(pi_discovery_matrix)[apply(pi_discovery_matrix, 2, which.max)]
-
-    # Find duplicated genes
-    gene_counts <- df_cluster_marker |>
-        group_by(gene_name) |>
-        summarise(n_cell_types = n_distinct(cell_type))
-
-    duplicated_genes <- gene_counts |> filter(n_cell_types > 1)
-    num_duplicated_genes <- nrow(duplicated_genes)
-
-    print(num_duplicated_genes)
-
-    genes_per_celltype <- df_cluster_marker |>
-        group_by(cell_type) |>
-        summarise(num_genes = n_distinct(gene_name))
-
-    print(genes_per_celltype)
+    max_row_names <- rownames(pi_discovery_matrix)[apply(pi_discovery_matrix, 2, which.max)]
+    print(max_row_names)
 
     sorted_cell_types <- sort(cell_types)
 
@@ -213,4 +219,6 @@ for (model in models) {
     pdf(save_path, width = 10, height = 6)
     draw(heatmap_plot)
     dev.off()
+    
+    message("*****************************************************************")
 }
