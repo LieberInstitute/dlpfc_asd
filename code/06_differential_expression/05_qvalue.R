@@ -20,8 +20,17 @@ if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 plot_dir <- here("plots", "06_differential_expression", "05_qvalue")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-k = 7
+# k = 12
+# k_nice <- sprintf("%02d", k)
+## Choose k
+k <- as.numeric(
+    #   Only one of these environment variables will be defined, so grab the
+    #   defined one (handle SGE or SLURM)
+    paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
+)
+
 k_nice <- sprintf("%02d", k)
+message("k:", k_nice)
 
 # Load Molecular cascades supplementary data table 1
 df_cluster_marker <- read_excel(here(data_dir,"science.adh2602_table_s1.xlsx"), sheet =3, skip =1)
