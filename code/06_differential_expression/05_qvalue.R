@@ -20,17 +20,17 @@ if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 plot_dir <- here("plots", "06_differential_expression", "05_qvalue")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-# k = 12
-# k_nice <- sprintf("%02d", k)
-## Choose k
-k <- as.numeric(
-    #   Only one of these environment variables will be defined, so grab the
-    #   defined one (handle SGE or SLURM)
-    paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
-)
-
+k = 7
 k_nice <- sprintf("%02d", k)
-message("k:", k_nice)
+## Choose k
+# k <- as.numeric(
+#     #   Only one of these environment variables will be defined, so grab the
+#     #   defined one (handle SGE or SLURM)
+#     paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
+# )
+# 
+# k_nice <- sprintf("%02d", k)
+# message("k:", k_nice)
 
 ## Load Molecular cascades supplementary data table 1
 # df_cluster_marker <- read_excel(here(data_dir,"science.adh2602_table_s1.xlsx"), sheet =3, skip =1)
@@ -116,7 +116,60 @@ domain_layer_info <- c(
 # Define the models
 models <- 1:5
 
-# Loop through all models 1 to 5
+## Histograms p-value, q-value
+for (model in models) {
+    # Read the model-specific DE results file dynamically
+    message("Running model: ", model)
+    de_results_file <- file.path(input_dir, paste0("de_results_", model, "_k", k_nice, ".rds"))
+    de_results <- readRDS(de_results_file)
+    
+    # Rename de_results (add domain_layer_info)
+    names(de_results) <- paste(numeric_to_spatial[names(de_results)], 
+                                domain_layer_info[numeric_to_spatial[names(de_results)]], 
+                                sep = "~")
+    # Extract all p-values from DE results
+    all_pvalues <- unlist(lapply(de_results, function(df) df$PValue))
+    
+    # Remove NA and infinite values
+    all_pvalues <- all_pvalues[!is.na(all_pvalues) & is.finite(all_pvalues)]
+    
+    # Compute q-values
+    qobj <- qvalue(all_pvalues)
+    all_qvalues <- qobj$qvalues  # Extract q-values
+    
+    summary(qobj)
+
+    save_path <- file.path(plot_dir, paste0("p_histogram_k", k_nice, "_model_", model, "_edgeR.pdf"))
+    pdf(save_path, width = 10, height = 6)
+    # Plot histogram of p-values
+    hist(all_pvalues, breaks = 20, col = "gray70", main = "Histogram of P-values", xlab = "P-values", ylab = "Frequency")
+    abline(v = 0.05, col = "red", lwd = 2, lty = 2)# Add vertical line at 0.05 significance threshold
+    dev.off()
+    message("Saved p-histogram for model: ", model)
+    
+    # Plot histogram of q-values
+    save_q_path <- file.path(plot_dir, paste0("q_histogram_k", k_nice, "_model_", model, "_edgeR.pdf"))
+    pdf(save_q_path, width = 10, height = 6)
+    hist(all_qvalues, col = "gray70", main = "Histogram of Q-values", xlab = "Q-values", ylab = "Frequency")
+    abline(v = 0.05, col = "red", lwd = 2, lty = 2)# Add vertical line at 0.05 significance threshold
+    dev.off()
+    message("Saved q-histogram for model: ", model)
+    
+    plot_file <- file.path(plot_dir, paste0("qobj_plot_k", k_nice, "_model_", model, "_edgeR.png"))
+    png(plot_file, width = 1000, height = 800)
+    plot(qobj)
+    dev.off()
+    message("Saved qobj plots for model: ", model)
+    
+    # hist_plot_file <- file.path(plot_dir, paste0("hist_qobj_k", k_nice, "_model_", model, "_edgeR.pdf"))
+    # pdf(hist_plot_file, width = 10, height = 8)
+    # hist(qobj)
+    # dev.off()
+    # message("Saved qobj histogram for model: ", model)
+
+}
+
+# Loop through all models 1 to 5 for pi-discovery
 for (model in models) {
     # Read the model-specific DE results file dynamically
     message("Running model: ", model)
