@@ -27,7 +27,7 @@ spe_pseudo <-
     readRDS(
         file.path(
             data_dir,
-            paste0("summed_k", k_nice, ".rds")
+            paste0("round_test_summed_k", k_nice, ".rds")
         )
     )
 # ## For the spatialLIBD shiny app
@@ -71,6 +71,7 @@ vars <- c(
     "sample_id",
     "diagnosis",
     "BayesSpace",
+    "round",
     "nspots",
     "expr_chrM_ratio",
     "age",
@@ -84,13 +85,13 @@ names(colors_bayesSpace) <- c(1:28)
 
 ## Plot PCs with different colors
 ## Each point here is a sample
-pdf(file = file.path(plot_dir, paste0("spe_pseudo_pca_k",k_nice,".pdf")), width = 14, height = 14)
+pdf(file = file.path(plot_dir, paste0("round_spe_pseudo_pca_k",k_nice,".pdf")), width = 14, height = 14)
 for (var in vars) {
     p <- plotPCA(
         spe_pseudo,
         colour_by = var,
-        ncomponents = 12,
-        point_size = 1,
+        ncomponents = 6, #12
+        point_size = 3, #1,
         label_format = c("%s %02i", " (%i%%)"),
         percentVar = metadata(spe_pseudo)$PCA_var_explained
     )
@@ -109,7 +110,7 @@ vars <- getVarianceExplained(spe_pseudo,
 )
 
 ## Now visualize the percent of variance explained across all genes
-pdf(file = file.path(plot_dir, paste0("spe_pseudo_gene_explanatory_vars_k",k_nice,".pdf")))
+pdf(file = file.path(plot_dir, paste0("round_spe_pseudo_gene_explanatory_vars_k",k_nice,".pdf")))
 plotExplanatoryVariables(vars)
 dev.off()
 
