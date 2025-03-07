@@ -3,8 +3,8 @@
 #SBATCH --mem=25G
 #SBATCH --job-name=04_explore_expr_variability
 #SBATCH -c 1
-#SBATCH -o logs/04_explore_expr_variability.txt
-#SBATCH -e logs/04_explore_expr_variability.txt
+#SBATCH -o logs/04_explore_expr_variability_round.txt
+#SBATCH -e logs/04_explore_expr_variability_round.txt
 #SBATCH --mail-type=ALL
 #SBATCH --array=7,12,28
 
