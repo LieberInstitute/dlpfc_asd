@@ -10,12 +10,13 @@ if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
+#spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "99_round_effect_test", "spe_ASD"))
 
 colnames(colData(spe))
 
 # Define the k values to process
-k_values <- c(7, 9, 11, 12, 28)
+k_values <- c(7, 12, 28)
 
 # Iterate over each k value and save the pseudobulk results
 for (k in k_values) {
@@ -61,14 +62,26 @@ for (k in k_values) {
 
     # Convert BayesSpace to factor
     summed_k$BayesSpace <- as.factor(as.numeric(summed_k$BayesSpace))
+    
+    # convert round to factor for batch effect test
+    summed_k$round <- as.factor(summed_k$round)
 
     # Save the object 
-    saveRDS(summed_k, file = here(data_dir, paste0("summed_k", k_nice, ".rds")))
+    saveRDS(summed_k, file = here(data_dir, paste0("round_test_summed_k", k_nice, ".rds")))
     
     message("Saved pseudobulk data for k=", k_nice)
     message("------------------------------------------------------------")
    
 }
+
+################***Kristen's suggestion: DE at donor level***##################
+
+# summed_DE <- aggregateAcrossCells(
+#     spe,
+#     DataFrame(
+#         reg_sample_id = spe$sample_id
+#     )
+# )
 
 # slurmjobs::job_single('01_create_pseudobulk_data', create_shell = TRUE, memory = '25G', command = "Rscript 01_create_pseudobulk_data.R")
 
