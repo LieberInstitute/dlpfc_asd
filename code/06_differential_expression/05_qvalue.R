@@ -32,10 +32,13 @@ k <- as.numeric(
 k_nice <- sprintf("%02d", k)
 message("k:", k_nice)
 
-# Load Molecular cascades supplementary data table 1
-df_cluster_marker <- read_excel(here(data_dir,"science.adh2602_table_s1.xlsx"), sheet =3, skip =1)
-df_cluster_marker <- df_cluster_marker |> rename(gene_name = gene2)
-df_cluster_marker <- df_cluster_marker |> rename(cell_type = "cluster") 
+## Load Molecular cascades supplementary data table 1
+# df_cluster_marker <- read_excel(here(data_dir,"science.adh2602_table_s1.xlsx"), sheet =3, skip =1)
+# df_cluster_marker <- df_cluster_marker |> rename(gene_name = gene2)
+# df_cluster_marker <- df_cluster_marker |> rename(cell_type = "cluster") 
+df_cluster_marker <- read_excel(here(data_dir,"science.adh2602_table_s4.xlsx"), sheet =1, skip =1)
+df_cluster_marker <- df_cluster_marker |> rename(gene_name = "Genes (by rows for category)")
+df_cluster_marker <- df_cluster_marker |> rename(cell_type = "CELLTYPE")
 colnames(df_cluster_marker)
 
 df_cluster_marker <- df_cluster_marker |>
@@ -51,14 +54,32 @@ df_cluster_marker <- df_cluster_marker |>
 
 ###################***q-value with SM cluster_marker data***##################
 
-cell_types <- unique(df_cluster_marker$cell_type) #36
+cell_types <- unique(df_cluster_marker$cell_type) #36 #34
 
 genes_per_celltype <- df_cluster_marker |>
     group_by(cell_type) |>
-    summarise(num_genes = n_distinct(gene_name))
+    summarise(num_genes = length(gene_name))
 
 message("Genes per celltype:")
-print(genes_per_celltype)
+print(genes_per_celltype, n=36)
+total_genes <- sum(genes_per_celltype$num_genes)
+
+genes_per_direction <- df_cluster_marker |>
+    group_by(cell_type, RegulatedDirection) |>
+    summarise(num_genes = n(), .groups = "drop")
+
+# Compute total sum of genes by regulation direction
+total_genes_by_direction <- df_cluster_marker |>
+    group_by(RegulatedDirection) |>
+    summarise(total_genes = n(), .groups = "drop")
+
+# Print the results
+message("Genes per cell type and regulation direction:")
+print(genes_per_direction, n=66)
+
+message("Total number of genes by regulation direction:")
+print(total_genes_by_direction)
+
 
 # Find duplicated genes
 gene_counts <- df_cluster_marker |>
