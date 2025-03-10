@@ -12,8 +12,9 @@ if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 message(Sys.time(), " - Load HDF5 SPE")
 #spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
 spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "99_round_effect_test", "spe_ASD"))
-
+message("Column names in spe:")
 colnames(colData(spe))
+message("------------------------------------------------------------")
 
 # Define the k values to process
 k_values <- c(7, 12, 28)
@@ -47,6 +48,25 @@ for (k in k_values) {
     message("Summary of nspots:")
     print(summary(summed_k$nspots))
 
+    ## Adapted from https://github.com/LieberInstitute/spatialLIBD/blob/devel/R/registration_pseudobulk.R#L137-L154
+    ## Drop pseudo-bulked samples that had low initial contribution of raw-samples.
+    ## That is, pseudo-bulked samples that are not benefiting from the pseudo-bulking process to obtain higher counts.
+    if (!is.null(min_nspots)) {
+        message(
+            Sys.time(),
+            " dropping ",
+            sum(summed_k$nspots < min_nspots),
+            " pseudo-bulked samples that are below 'min_nspots'."
+        )
+        summed_k <- summed_k[, summed_k$nspots >= min_nspots]
+    }
+    
+    if (is.factor(summed_k$BayesSpace)) {
+        ## Drop unused var_registration levels if we had to drop some due to min_nspots:
+        ## registration_variable equivalent here: BayesSpace
+        summed_k$BayesSpace <- droplevels(summed_k$BayesSpace)
+    }
+    
     # Compute mitochondrial expression ratio
     is_mito <- which(seqnames(summed_k) == "chrM")
     summed_k$expr_chrM <- colSums(counts(summed_k)[is_mito, , drop = FALSE])
