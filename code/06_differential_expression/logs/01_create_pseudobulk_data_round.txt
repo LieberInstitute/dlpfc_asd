@@ -1,10 +1,10 @@
 **** Job starts ****
-Fri Mar  7 10:00:11 AM EST 2025
+Mon Mar 10 12:54:16 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 14927300
+Job id: 14978108
 Job name: 01_create_pseudobulk_data
-Node name: compute-168
+Node name: compute-162
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -135,7 +135,8 @@ The following object is masked from ‘package:rhdf5’:
 Loading required package: scuttle
 Loading required package: ggplot2
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
-2025-03-07 10:00:24.852479 - Load HDF5 SPE
+2025-03-10 12:54:28.084694 - Load HDF5 SPE
+Column names in spe:
  [1] "sample_id"                       "in_tissue"                      
  [3] "array_row"                       "array_col"                      
  [5] "X10x_graphclust"                 "X10x_kmeans_10_clusters"        
@@ -173,6 +174,7 @@ here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 [69] "BayesSpace_PCA_Harmony_k23"      "BayesSpace_PCA_Harmony_k24"     
 [71] "BayesSpace_PCA_Harmony_k25"      "BayesSpace_PCA_Harmony_k26"     
 [73] "BayesSpace_PCA_Harmony_k27"      "BayesSpace_PCA_Harmony_k28"     
+------------------------------------------------------------
 Processing BayesSpace k=07
 Aggregation completed for k=07
 Dimensions of summed data: 18022 x 112
@@ -181,6 +183,7 @@ Number of groups with nspots < 10: 0
 Summary of nspots:
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
   114.0   499.8   600.0   605.6   740.2  1154.0 
+2025-03-10 12:58:33.09176 dropping 0 pseudo-bulked samples that are below 'min_nspots'.
 Saved pseudobulk data for k=07
 ------------------------------------------------------------
 Processing BayesSpace k=12
@@ -191,6 +194,7 @@ Number of groups with nspots < 10: 0
 Summary of nspots:
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
    29.0   191.8   329.5   353.2   502.5   870.0 
+2025-03-10 13:03:22.118561 dropping 0 pseudo-bulked samples that are below 'min_nspots'.
 Saved pseudobulk data for k=12
 ------------------------------------------------------------
 Processing BayesSpace k=28
@@ -201,15 +205,16 @@ Number of groups with nspots < 10: 3
 Summary of nspots:
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
    1.00   90.75  148.50  151.39  200.50  421.00 
+2025-03-10 13:09:41.842865 dropping 3 pseudo-bulked samples that are below 'min_nspots'.
 Saved pseudobulk data for k=28
 ------------------------------------------------------------
 [1] "Reproducibility information:"
-[1] "2025-03-07 10:17:18 EST"
+[1] "2025-03-10 13:11:44 EDT"
     user   system  elapsed 
-1003.618    8.866 1026.010 
+1019.831    8.290 1047.623 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 Patched (2025-02-28 r87894)
+ version  R version 4.4.3 Patched (2025-02-28 r87918)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -217,7 +222,7 @@ Saved pseudobulk data for k=28
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-03-07
+ date     2025-03-10
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -271,7 +276,7 @@ Saved pseudobulk data for k=28
  edgeR                  4.4.2     2025-01-27 [2] Bioconductor 3.20 (R 4.4.2)
  ExperimentHub          2.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  fastmap                1.2.0     2024-05-15 [2] CRAN (R 4.4.0)
- fields                 16.3      2024-09-30 [2] CRAN (R 4.4.1)
+ fields                 16.3.1    2025-03-08 [2] CRAN (R 4.4.3)
  filelock               1.0.3     2023-12-11 [2] CRAN (R 4.4.0)
  foreach                1.5.2     2022-02-02 [2] CRAN (R 4.4.0)
  generics               0.1.3     2022-07-05 [2] CRAN (R 4.4.0)
@@ -379,4 +384,4 @@ Saved pseudobulk data for k=28
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Fri Mar  7 10:17:19 AM EST 2025
+Mon Mar 10 01:11:45 PM EDT 2025
