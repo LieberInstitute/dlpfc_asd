@@ -32,13 +32,12 @@ k_nice <- sprintf("%02d", k)
 # k_nice <- sprintf("%02d", k)
 # message("k:", k_nice)
 
-## Load Molecular cascades supplementary data table 1
-# df_cluster_marker <- read_excel(here(data_dir,"science.adh2602_table_s1.xlsx"), sheet =3, skip =1)
-# df_cluster_marker <- df_cluster_marker |> rename(gene_name = gene2)
-# df_cluster_marker <- df_cluster_marker |> rename(cell_type = "cluster") 
-df_cluster_marker <- read_excel(here(data_dir,"science.adh2602_table_s4.xlsx"), sheet =1, skip =1)
-df_cluster_marker <- df_cluster_marker |> rename(gene_name = "Genes (by rows for category)")
-df_cluster_marker <- df_cluster_marker |> rename(cell_type = "CELLTYPE")
+# Load the external raw DEG dataset
+# this is raw DEG data from https://datadryad.org/stash/dataset/doi:10.5061/dryad.4b8gthtkr#methods
+df_cluster_marker <- read_excel(here(data_dir,"Data_S1_CELLTYPE-SPECIFIC_RAW_DEG.xlsx"), skip =1)
+# correct column names
+df_cluster_marker <- df_cluster_marker |> rename(gene_name = gene)
+df_cluster_marker <- df_cluster_marker |> rename(cell_type = "CELL TYPE")  
 colnames(df_cluster_marker)
 
 df_cluster_marker <- df_cluster_marker |>
@@ -53,32 +52,36 @@ df_cluster_marker <- df_cluster_marker |>
   ))
 
 ###################***q-value with SM cluster_marker data***##################
-
-cell_types <- unique(df_cluster_marker$cell_type) #36 #34
+message("Unique number of cellTypes: ")
+cell_types <- unique(df_cluster_marker$cell_type) #36 
+print(length(cell_types))
 
 genes_per_celltype <- df_cluster_marker |>
     group_by(cell_type) |>
     summarise(num_genes = length(gene_name))
+print(genes_per_celltype)
 
-message("Genes per celltype:")
-print(genes_per_celltype, n=36)
+# message("Genes per celltype:")
+# print(genes_per_celltype, n=36)
+message("Total number of genes")
 total_genes <- sum(genes_per_celltype$num_genes)
+print(total_genes)
 
-genes_per_direction <- df_cluster_marker |>
-    group_by(cell_type, RegulatedDirection) |>
-    summarise(num_genes = n(), .groups = "drop")
-
-# Compute total sum of genes by regulation direction
-total_genes_by_direction <- df_cluster_marker |>
-    group_by(RegulatedDirection) |>
-    summarise(total_genes = n(), .groups = "drop")
-
-# Print the results
-message("Genes per cell type and regulation direction:")
-print(genes_per_direction, n=66)
-
-message("Total number of genes by regulation direction:")
-print(total_genes_by_direction)
+# genes_per_direction <- df_cluster_marker |>
+#     group_by(cell_type, RegulatedDirection) |>
+#     summarise(num_genes = n(), .groups = "drop")
+# 
+# # Compute total sum of genes by regulation direction
+# total_genes_by_direction <- df_cluster_marker |>
+#     group_by(RegulatedDirection) |>
+#     summarise(total_genes = n(), .groups = "drop")
+# 
+# # Print the results
+# message("Genes per cell type and regulation direction:")
+# print(genes_per_direction, n=66)
+# 
+# message("Total number of genes by regulation direction:")
+# print(total_genes_by_direction)
 
 
 # Find duplicated genes
@@ -115,59 +118,6 @@ domain_layer_info <- c(
 
 # Define the models
 models <- 1:5
-
-## Histograms p-value, q-value
-for (model in models) {
-    # Read the model-specific DE results file dynamically
-    message("Running model: ", model)
-    de_results_file <- file.path(input_dir, paste0("de_results_", model, "_k", k_nice, ".rds"))
-    de_results <- readRDS(de_results_file)
-    
-    # Rename de_results (add domain_layer_info)
-    names(de_results) <- paste(numeric_to_spatial[names(de_results)], 
-                                domain_layer_info[numeric_to_spatial[names(de_results)]], 
-                                sep = "~")
-    # Extract all p-values from DE results
-    all_pvalues <- unlist(lapply(de_results, function(df) df$PValue))
-    
-    # Remove NA and infinite values
-    all_pvalues <- all_pvalues[!is.na(all_pvalues) & is.finite(all_pvalues)]
-    
-    # Compute q-values
-    qobj <- qvalue(all_pvalues)
-    all_qvalues <- qobj$qvalues  # Extract q-values
-    
-    summary(qobj)
-
-    save_path <- file.path(plot_dir, paste0("p_histogram_k", k_nice, "_model_", model, "_edgeR.pdf"))
-    pdf(save_path, width = 10, height = 6)
-    # Plot histogram of p-values
-    hist(all_pvalues, breaks = 20, col = "gray70", main = "Histogram of P-values", xlab = "P-values", ylab = "Frequency")
-    abline(v = 0.05, col = "red", lwd = 2, lty = 2)# Add vertical line at 0.05 significance threshold
-    dev.off()
-    message("Saved p-histogram for model: ", model)
-    
-    # Plot histogram of q-values
-    save_q_path <- file.path(plot_dir, paste0("q_histogram_k", k_nice, "_model_", model, "_edgeR.pdf"))
-    pdf(save_q_path, width = 10, height = 6)
-    hist(all_qvalues, col = "gray70", main = "Histogram of Q-values", xlab = "Q-values", ylab = "Frequency")
-    abline(v = 0.05, col = "red", lwd = 2, lty = 2)# Add vertical line at 0.05 significance threshold
-    dev.off()
-    message("Saved q-histogram for model: ", model)
-    
-    plot_file <- file.path(plot_dir, paste0("qobj_plot_k", k_nice, "_model_", model, "_edgeR.png"))
-    png(plot_file, width = 1000, height = 800)
-    plot(qobj)
-    dev.off()
-    message("Saved qobj plots for model: ", model)
-    
-    # hist_plot_file <- file.path(plot_dir, paste0("hist_qobj_k", k_nice, "_model_", model, "_edgeR.pdf"))
-    # pdf(hist_plot_file, width = 10, height = 8)
-    # hist(qobj)
-    # dev.off()
-    # message("Saved qobj histogram for model: ", model)
-
-}
 
 # Loop through all models 1 to 5 for pi-discovery
 for (model in models) {
@@ -208,7 +158,9 @@ for (model in models) {
                 left_join(asd_pvalues, by = "gene_name")
             
             # Compute π-discovery values for ASD dataset
-            p <- with(df_merged, P.Value.y[p_val_adj < 0.05])
+            # https://github.com/BrieWamsley/Molecular-cascades-and-cell-type-specific-signatures-in-ASD-revealed-by-single-cell-genomics-2023/blob/9c67310ce8ec54c940b29d9521bf20ca046f81a9/Final/Pseudo_bulk_analysis.R#L253-L257
+            # adjusted pvalues renamed with FDR_
+            p <- with(df_merged, P.Value.y[FDR_pVal_ASD_vs_CTL < 0.05])
             n.de.y <- length(p)  # Count of DE genes
 
             if (n.de.y > 0) {
