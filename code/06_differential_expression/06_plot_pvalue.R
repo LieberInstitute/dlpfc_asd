@@ -13,7 +13,7 @@ input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulk
 data_dir <- here("processed-data", "06_differential_expression", "05_qvalue")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "05_qvalue")
+plot_dir <- here("plots", "06_differential_expression", "06_plot_pvalue")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 k = 7
