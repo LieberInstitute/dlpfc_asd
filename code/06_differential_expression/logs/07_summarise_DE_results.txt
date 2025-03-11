@@ -1,0 +1,1045 @@
+**** Job starts ****
+Tue Mar 11 04:20:01 PM EDT 2025
+**** JHPCE info ****
+User: mbarse
+Job id: 15053540
+Job name: 07_summarise_DE_results
+Node name: compute-155
+Task id: 
+Unloading conda_R/4.4.x
+Loading conda_R/4.4.x
+
+Currently Loaded Modules:
+  1) JHPCE_ROCKY9_DEFAULT_ENV   4) git-lfs/3.4.0   7) conda/3-24.3.0
+  2) JHPCE_tools/3.0            5) ruby/3.2.2      8) conda_R/4.4.x
+  3) git-status-size/github     6) rmate/1.5.10
+
+ 
+
+Loading required package: colorout
+Loading required package: SpatialExperiment
+Loading required package: SingleCellExperiment
+Loading required package: SummarizedExperiment
+Loading required package: MatrixGenerics
+Loading required package: matrixStats
+
+Attaching package: ‘MatrixGenerics’
+
+The following objects are masked from ‘package:matrixStats’:
+
+    colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,
+    colCounts, colCummaxs, colCummins, colCumprods, colCumsums,
+    colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,
+    colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,
+    colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,
+    colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,
+    colWeightedMeans, colWeightedMedians, colWeightedSds,
+    colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,
+    rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,
+    rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,
+    rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,
+    rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,
+    rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,
+    rowWeightedMads, rowWeightedMeans, rowWeightedMedians,
+    rowWeightedSds, rowWeightedVars
+
+Loading required package: GenomicRanges
+Loading required package: stats4
+Loading required package: BiocGenerics
+
+Attaching package: ‘BiocGenerics’
+
+The following objects are masked from ‘package:stats’:
+
+    IQR, mad, sd, var, xtabs
+
+The following objects are masked from ‘package:base’:
+
+    anyDuplicated, aperm, append, as.data.frame, basename, cbind,
+    colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
+    get, grep, grepl, intersect, is.unsorted, lapply, Map, mapply,
+    match, mget, order, paste, pmax, pmax.int, pmin, pmin.int,
+    Position, rank, rbind, Reduce, rownames, sapply, saveRDS, setdiff,
+    table, tapply, union, unique, unsplit, which.max, which.min
+
+Loading required package: S4Vectors
+
+Attaching package: ‘S4Vectors’
+
+The following object is masked from ‘package:utils’:
+
+    findMatches
+
+The following objects are masked from ‘package:base’:
+
+    expand.grid, I, unname
+
+Loading required package: IRanges
+Loading required package: GenomeInfoDb
+Loading required package: Biobase
+Welcome to Bioconductor
+
+    Vignettes contain introductory material; view with
+    'browseVignettes()'. To cite Bioconductor, see
+    'citation("Biobase")', and for packages 'citation("pkgname")'.
+
+
+Attaching package: ‘Biobase’
+
+The following object is masked from ‘package:MatrixGenerics’:
+
+    rowMedians
+
+The following objects are masked from ‘package:matrixStats’:
+
+    anyMissing, rowMedians
+
+Loading required package: SparseArray
+Loading required package: Matrix
+
+Attaching package: ‘Matrix’
+
+The following object is masked from ‘package:S4Vectors’:
+
+    expand
+
+Loading required package: S4Arrays
+Loading required package: abind
+
+Attaching package: ‘S4Arrays’
+
+The following object is masked from ‘package:abind’:
+
+    abind
+
+The following object is masked from ‘package:base’:
+
+    rowsum
+
+Loading required package: DelayedArray
+
+Attaching package: ‘DelayedArray’
+
+The following objects are masked from ‘package:base’:
+
+    apply, scale, sweep
+
+Loading required package: rhdf5
+
+Attaching package: ‘HDF5Array’
+
+The following object is masked from ‘package:rhdf5’:
+
+    h5ls
+
+Loading required package: scuttle
+Loading required package: ggplot2
+here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
+Processing k=07
+Running model: 1
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 2
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 3
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 4
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 5
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+--------------------------------------------------------------
+Processing k=12
+Running model: 1
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 2
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 3
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 4
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 5
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+--------------------------------------------------------------
+Processing k=28
+Running model: 1
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 2
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 3
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 4
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+Running model: 5
+Processing FDR threshold: 0.05
+Processing FDR threshold: 0.1
+Processing FDR threshold: 0.2
+--------------------------------------------------------------
+$k07_model1_FDR0.05
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model1_FDR0.1
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model1_FDR0.2
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model2_FDR0.05
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model2_FDR0.1
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model2_FDR0.2
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model3_FDR0.05
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model3_FDR0.1
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model3_FDR0.2
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model4_FDR0.05
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model4_FDR0.1
+      0   NA
+1 13355 4667
+2 13641 4381
+3 11327 6695
+4 13424 4598
+5 13336 4686
+6 13492 4530
+7 11890 6132
+
+$k07_model4_FDR0.2
+  -1     0   NA
+1  0 13355 4667
+2  0 13641 4381
+3  0 11327 6695
+4  1 13423 4598
+5  0 13336 4686
+6  0 13492 4530
+7  0 11890 6132
+
+$k07_model5_FDR0.05
+      0 1   NA
+1 13353 2 4667
+2 13641 0 4381
+3 11327 0 6695
+4 13424 0 4598
+5 13336 0 4686
+6 13492 0 4530
+7 11890 0 6132
+
+$k07_model5_FDR0.1
+      0  1   NA
+1 13331 24 4667
+2 13641  0 4381
+3 11327  0 6695
+4 13424  0 4598
+5 13336  0 4686
+6 13492  0 4530
+7 11890  0 6132
+
+$k07_model5_FDR0.2
+  -1     0  1   NA
+1  1 13306 48 4667
+2  0 13641  0 4381
+3  0 11327  0 6695
+4  0 13424  0 4598
+5  0 13336  0 4686
+6  0 13492  0 4530
+7  0 11890  0 6132
+
+$k12_model1_FDR0.05
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model1_FDR0.1
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model1_FDR0.2
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model2_FDR0.05
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model2_FDR0.1
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model2_FDR0.2
+   -1     0    NA
+1   0 13110  4912
+10  1 11544  6477
+11  0  3479 14543
+12  0  6596 11426
+2   0 13292  4730
+3   0  8959  9063
+4   0 12576  5446
+5   0 12976  5046
+6   0 13405  4617
+7   0 13256  4766
+8   0 10756  7266
+9   0 10789  7233
+
+$k12_model3_FDR0.05
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model3_FDR0.1
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model3_FDR0.2
+   -1     0    NA
+1   1 13109  4912
+10  0 11545  6477
+11  0  3479 14543
+12  0  6596 11426
+2   0 13292  4730
+3   0  8959  9063
+4   0 12576  5446
+5   0 12976  5046
+6   0 13405  4617
+7   0 13256  4766
+8   0 10756  7266
+9   0 10789  7233
+
+$k12_model4_FDR0.05
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model4_FDR0.1
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model4_FDR0.2
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model5_FDR0.05
+       0    NA
+1  13110  4912
+10 11545  6477
+11  3479 14543
+12  6596 11426
+2  13292  4730
+3   8959  9063
+4  12576  5446
+5  12976  5046
+6  13405  4617
+7  13256  4766
+8  10756  7266
+9  10789  7233
+
+$k12_model5_FDR0.1
+   -1     0  1    NA
+1   0 13110  0  4912
+10  0 11545  0  6477
+11  0  3479  0 14543
+12 16  6546 34 11426
+2   0 13292  0  4730
+3   0  8959  0  9063
+4   0 12576  0  5446
+5   0 12976  0  5046
+6   0 13405  0  4617
+7   0 13256  0  4766
+8   0 10756  0  7266
+9   0 10789  0  7233
+
+$k12_model5_FDR0.2
+    -1     0   1    NA
+1    0 13110   0  4912
+10   0 11545   0  6477
+11   0  3479   0 14543
+12 231  6007 358 11426
+2    0 13292   0  4730
+3    0  8959   0  9063
+4    0 12576   0  5446
+5    0 12976   0  5046
+6    0 13405   0  4617
+7    0 13256   0  4766
+8    0 10756   0  7266
+9    0 10789   0  7233
+
+$k28_model1_FDR0.05
+       0    NA
+1  12113  5909
+10  7295 10727
+11  9252  8770
+12  7522 10500
+13  8131  9891
+14 11993  6029
+15 11457  6565
+16  2358 15664
+17  4991 13031
+18  7657 10365
+19 10082  7940
+2  12413  5609
+20 10029  7993
+21 12111  5911
+22 10885  7137
+23  8206  9816
+24 11973  6049
+25  4123 13899
+26 12078  5944
+27  9032  8990
+28  1856 16166
+3   6498 11524
+4  11816  6206
+5  11358  6664
+6  11607  6415
+7  11946  6076
+8  11590  6432
+9  11731  6291
+
+$k28_model1_FDR0.1
+       0    NA
+1  12113  5909
+10  7295 10727
+11  9252  8770
+12  7522 10500
+13  8131  9891
+14 11993  6029
+15 11457  6565
+16  2358 15664
+17  4991 13031
+18  7657 10365
+19 10082  7940
+2  12413  5609
+20 10029  7993
+21 12111  5911
+22 10885  7137
+23  8206  9816
+24 11973  6049
+25  4123 13899
+26 12078  5944
+27  9032  8990
+28  1856 16166
+3   6498 11524
+4  11816  6206
+5  11358  6664
+6  11607  6415
+7  11946  6076
+8  11590  6432
+9  11731  6291
+
+$k28_model1_FDR0.2
+       0    NA
+1  12113  5909
+10  7295 10727
+11  9252  8770
+12  7522 10500
+13  8131  9891
+14 11993  6029
+15 11457  6565
+16  2358 15664
+17  4991 13031
+18  7657 10365
+19 10082  7940
+2  12413  5609
+20 10029  7993
+21 12111  5911
+22 10885  7137
+23  8206  9816
+24 11973  6049
+25  4123 13899
+26 12078  5944
+27  9032  8990
+28  1856 16166
+3   6498 11524
+4  11816  6206
+5  11358  6664
+6  11607  6415
+7  11946  6076
+8  11590  6432
+9  11731  6291
+
+$k28_model2_FDR0.05
+       0    NA
+1  12113  5909
+10  7295 10727
+11  9252  8770
+12  7522 10500
+13  8131  9891
+14 11993  6029
+15 11457  6565
+16  2358 15664
+17  4991 13031
+18  7657 10365
+19 10082  7940
+2  12413  5609
+20 10029  7993
+21 12111  5911
+22 10885  7137
+23  8206  9816
+24 11973  6049
+25  4123 13899
+26 12078  5944
+27  9032  8990
+28  1856 16166
+3   6498 11524
+4  11816  6206
+5  11358  6664
+6  11607  6415
+7  11946  6076
+8  11590  6432
+9  11731  6291
+
+$k28_model2_FDR0.1
+       0    NA
+1  12113  5909
+10  7295 10727
+11  9252  8770
+12  7522 10500
+13  8131  9891
+14 11993  6029
+15 11457  6565
+16  2358 15664
+17  4991 13031
+18  7657 10365
+19 10082  7940
+2  12413  5609
+20 10029  7993
+21 12111  5911
+22 10885  7137
+23  8206  9816
+24 11973  6049
+25  4123 13899
+26 12078  5944
+27  9032  8990
+28  1856 16166
+3   6498 11524
+4  11816  6206
+5  11358  6664
+6  11607  6415
+7  11946  6076
+8  11590  6432
+9  11731  6291
+
+$k28_model2_FDR0.2
+       0    NA
+1  12113  5909
+10  7295 10727
+11  9252  8770
+12  7522 10500
+13  8131  9891
+14 11993  6029
+15 11457  6565
+16  2358 15664
+17  4991 13031
+18  7657 10365
+19 10082  7940
+2  12413  5609
+20 10029  7993
+21 12111  5911
+22 10885  7137
+23  8206  9816
+24 11973  6049
+25  4123 13899
+26 12078  5944
+27  9032  8990
+28  1856 16166
+3   6498 11524
+4  11816  6206
+5  11358  6664
+6  11607  6415
+7  11946  6076
+8  11590  6432
+9  11731  6291
+
+$k28_model3_FDR0.05
+       0    NA
+1  12113  5909
+10  7295 10727
+11  9252  8770
+12  7522 10500
+13  8131  9891
+14 11993  6029
+15 11457  6565
+16  2358 15664
+17  4991 13031
+18  7657 10365
+19 10082  7940
+2  12413  5609
+20 10029  7993
+21 12111  5911
+22 10885  7137
+23  8206  9816
+24 11973  6049
+25  4123 13899
+26 12078  5944
+27  9032  8990
+28  1856 16166
+3   6498 11524
+4  11816  6206
+5  11358  6664
+6  11607  6415
+7  11946  6076
+8  11590  6432
+9  11731  6291
+
+$k28_model3_FDR0.1
+       0    NA
+1  12113  5909
+10  7295 10727
+11  9252  8770
+12  7522 10500
+13  8131  9891
+14 11993  6029
+15 11457  6565
+16  2358 15664
+17  4991 13031
+18  7657 10365
+19 10082  7940
+2  12413  5609
+20 10029  7993
+21 12111  5911
+22 10885  7137
+23  8206  9816
+24 11973  6049
+25  4123 13899
+26 12078  5944
+27  9032  8990
+28  1856 16166
+3   6498 11524
+4  11816  6206
+5  11358  6664
+6  11607  6415
+7  11946  6076
+8  11590  6432
+9  11731  6291
+
+$k28_model3_FDR0.2
+    -1     0   1    NA
+1   42 11959 112  5909
+10   1  7294   0 10727
+11   0  9252   0  8770
+12   0  7522   0 10500
+13   0  8131   0  9891
+14   0 11993   0  6029
+15 128 10955 374  6565
+16   0  2358   0 15664
+17   0  4991   0 13031
+18   0  7657   0 10365
+19   0 10082   0  7940
+2    0 12413   0  5609
+20   0 10029   0  7993
+21   0 12111   0  5911
+22   0 10885   0  7137
+23   0  8206   0  9816
+24   0 11973   0  6049
+25   0  4123   0 13899
+26   0 12078   0  5944
+27   0  9032   0  8990
+28   0  1855   1 16166
+3    0  6498   0 11524
+4    0 11816   0  6206
+5    0 11358   0  6664
+6    0 11607   0  6415
+7    0 11946   0  6076
+8    0 11590   0  6432
+9    0 11731   0  6291
+
+$k28_model4_FDR0.05
+       0    NA
+1  12113  5909
+10  7295 10727
+11  9252  8770
+12  7522 10500
+13  8131  9891
+14 11993  6029
+15 11457  6565
+16  2358 15664
+17  4991 13031
+18  7657 10365
+19 10082  7940
+2  12413  5609
+20 10029  7993
+21 12111  5911
+22 10885  7137
+23  8206  9816
+24 11973  6049
+25  4123 13899
+26 12078  5944
+27  9032  8990
+28  1856 16166
+3   6498 11524
+4  11816  6206
+5  11358  6664
+6  11607  6415
+7  11946  6076
+8  11590  6432
+9  11731  6291
+
+$k28_model4_FDR0.1
+       0    NA
+1  12113  5909
+10  7295 10727
+11  9252  8770
+12  7522 10500
+13  8131  9891
+14 11993  6029
+15 11457  6565
+16  2358 15664
+17  4991 13031
+18  7657 10365
+19 10082  7940
+2  12413  5609
+20 10029  7993
+21 12111  5911
+22 10885  7137
+23  8206  9816
+24 11973  6049
+25  4123 13899
+26 12078  5944
+27  9032  8990
+28  1856 16166
+3   6498 11524
+4  11816  6206
+5  11358  6664
+6  11607  6415
+7  11946  6076
+8  11590  6432
+9  11731  6291
+
+$k28_model4_FDR0.2
+   -1     0    NA
+1   0 12113  5909
+10  0  7295 10727
+11  0  9252  8770
+12  1  7521 10500
+13  0  8131  9891
+14  0 11993  6029
+15  0 11457  6565
+16  0  2358 15664
+17  0  4991 13031
+18  0  7657 10365
+19  0 10082  7940
+2   0 12413  5609
+20  0 10029  7993
+21  0 12111  5911
+22  0 10885  7137
+23  0  8206  9816
+24  0 11973  6049
+25  0  4123 13899
+26  0 12078  5944
+27  0  9032  8990
+28  0  1856 16166
+3   0  6498 11524
+4   0 11816  6206
+5   0 11358  6664
+6   0 11607  6415
+7   0 11946  6076
+8   1 11589  6432
+9   0 11731  6291
+
+$k28_model5_FDR0.05
+   -1     0    NA
+1   0 12113  5909
+10 27  7268 10727
+11  0  9252  8770
+12  0  7522 10500
+13  0  8131  9891
+14  0 11993  6029
+15  0 11457  6565
+16  0  2358 15664
+17  0  4991 13031
+18  0  7657 10365
+19  0 10082  7940
+2   0 12413  5609
+20  0 10029  7993
+21  0 12111  5911
+22  0 10885  7137
+23  0  8206  9816
+24  0 11973  6049
+25  0  4123 13899
+26  0 12078  5944
+27  0  9032  8990
+28  0  1856 16166
+3   0  6498 11524
+4   0 11816  6206
+5   0 11358  6664
+6   0 11607  6415
+7   0 11946  6076
+8   0 11590  6432
+9   0 11731  6291
+
+$k28_model5_FDR0.1
+   -1     0 1    NA
+1   0 12113 0  5909
+10 45  7250 0 10727
+11  0  9252 0  8770
+12  0  7522 0 10500
+13  0  8131 0  9891
+14  0 11993 0  6029
+15  0 11457 0  6565
+16  0  2358 0 15664
+17  0  4991 0 13031
+18  0  7657 0 10365
+19  0 10082 0  7940
+2   0 12413 0  5609
+20  0 10029 0  7993
+21  0 12111 0  5911
+22  0 10885 0  7137
+23  0  8206 0  9816
+24  0 11973 0  6049
+25  0  4123 0 13899
+26  0 12078 0  5944
+27  0  9032 0  8990
+28  3  1846 7 16166
+3   0  6498 0 11524
+4   0 11816 0  6206
+5   0 11358 0  6664
+6   0 11607 0  6415
+7   0 11946 0  6076
+8   0 11590 0  6432
+9   0 11731 0  6291
+
+$k28_model5_FDR0.2
+   -1     0  1    NA
+1   0 12113  0  5909
+10 62  7232  1 10727
+11  0  9252  0  8770
+12  0  7522  0 10500
+13  0  8131  0  9891
+14  0 11993  0  6029
+15  0 11457  0  6565
+16  0  2357  1 15664
+17  0  4991  0 13031
+18  0  7657  0 10365
+19  0 10082  0  7940
+2   0 12413  0  5609
+20  0 10029  0  7993
+21  0 12111  0  5911
+22  0 10885  0  7137
+23  0  8206  0  9816
+24  0 11973  0  6049
+25  0  4123  0 13899
+26  0 12078  0  5944
+27  0  9032  0  8990
+28  7  1827 22 16166
+3   0  6498  0 11524
+4   0 11816  0  6206
+5   0 11358  0  6664
+6   0 11607  0  6415
+7   0 11946  0  6076
+8   0 11590  0  6432
+9   0 11731  0  6291
+
+**** Job ends ****
+Tue Mar 11 04:20:52 PM EDT 2025
