@@ -3,8 +3,8 @@
 #SBATCH --mem=25G
 #SBATCH --job-name=01_create_pseudobulk_data
 #SBATCH -c 1
-#SBATCH -o logs/01_create_pseudobulk_data_round.txt
-#SBATCH -e logs/01_create_pseudobulk_data_round.txt
+#SBATCH -o logs/01_create_pseudobulk_data.txt
+#SBATCH -e logs/01_create_pseudobulk_data.txt
 #SBATCH --mail-type=ALL
 
 set -e
