@@ -21,8 +21,8 @@ k_values <- c(7, 12, 28)
 
 # Iterate over each k value and save the pseudobulk results
 for (k in k_values) {
-    k_nice <- sprintf("%02d", k)  # Format k 
-    
+    k_nice <- sprintf("%02d", k)  # Format k
+
     message("Processing BayesSpace k=", k_nice)
 
     # Perform pseudobulk aggregation
@@ -33,7 +33,7 @@ for (k in k_values) {
             reg_sample_id = spe$sample_id
         )
     )
-    
+
     message("Aggregation completed for k=", k_nice)
     message("Dimensions of summed data: ", paste(dim(summed_k), collapse = " x "))
 
@@ -60,13 +60,13 @@ for (k in k_values) {
         )
         summed_k <- summed_k[, summed_k$nspots >= min_nspots]
     }
-    
+
     if (is.factor(summed_k$BayesSpace)) {
         ## Drop unused var_registration levels if we had to drop some due to min_nspots:
         ## registration_variable equivalent here: BayesSpace
         summed_k$BayesSpace <- droplevels(summed_k$BayesSpace)
     }
-    
+
     # Compute mitochondrial expression ratio
     is_mito <- which(seqnames(summed_k) == "chrM")
     summed_k$expr_chrM <- colSums(counts(summed_k)[is_mito, , drop = FALSE])
@@ -82,26 +82,61 @@ for (k in k_values) {
 
     # Convert BayesSpace to factor
     summed_k$BayesSpace <- as.factor(as.numeric(summed_k$BayesSpace))
-    
+
     # convert round to factor for batch effect test
     summed_k$round <- as.factor(summed_k$round)
 
-    # Save the object 
+    # Save the object
     saveRDS(summed_k, file = here(data_dir, paste0("round_test_summed_k", k_nice, ".rds")))
-    
+
     message("Saved pseudobulk data for k=", k_nice)
     message("------------------------------------------------------------")
-   
+
 }
 
 ################***Kristen's suggestion: DE at donor level***##################
 
-# summed_DE <- aggregateAcrossCells(
-#     spe,
-#     DataFrame(
-#         reg_sample_id = spe$sample_id
-#     )
-# )
+summed_DE <- aggregateAcrossCells(
+    spe,
+    DataFrame(
+        reg_sample_id = spe$sample_id
+    )
+)
+summed_DE
+dim(summed_DE)
+
+# Rename ncells to nspots
+colData(summed_k)$nspots <- colData(summed_k)$ncells
+colData(summed_k)$ncells <- NULL  # Remove the old column
+
+# Define the k values to process
+k_values <- c(7, 12)
+
+# Loop over each k value and calculate the number of cells per (sample_id + BayesSpace cluster)
+for (k in k_values) {
+    k_nice <- sprintf("%02d", k)  # Format k value
+    
+    # Get BayesSpace cluster assignments for the current k
+    cluster_ids <- spe[[paste0("BayesSpace_PCA_Harmony_k", k_nice)]]
+    
+    # Create a data frame with sample_id and cluster_ids
+    df <- data.frame(sample_id = spe$sample_id, cluster_ids = cluster_ids)
+    
+    # Create a table between sample_id and cluster_ids
+    k_table <- table(df$sample_id, df$cluster_ids)
+    
+    # Add a 'Total' column to the table by summing across rows (sum of cells for each sample_id)
+    k_table <- cbind(k_table, Total = rowSums(k_table))
+    
+    # Add a ncells from summed_DE
+    k_table <- cbind(k_table, nspots = summed_DE$nspots)
+    
+    # Print the table of cell counts per sample_id and cluster
+    message("Cell counts per sample_id and cluster for k=", k_nice)
+    print(k_table)
+    message("-------------------------------------------------------------")
+}
+
 
 # slurmjobs::job_single('01_create_pseudobulk_data', create_shell = TRUE, memory = '25G', command = "Rscript 01_create_pseudobulk_data.R")
 
