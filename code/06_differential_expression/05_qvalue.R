@@ -20,7 +20,7 @@ if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 plot_dir <- here("plots", "06_differential_expression", "05_qvalue")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-k = 7
+k = 12
 k_nice <- sprintf("%02d", k)
 ## Choose k
 # k <- as.numeric(
@@ -95,25 +95,40 @@ num_duplicated_genes <- nrow(duplicated_genes)
 message("Number of duplicated genes: ",num_duplicated_genes)
 
 # Create a mapping from numeric domain names to Sp07D0X format
-numeric_to_spatial <- c(
-  "1" = "Sp07D01",
-  "2" = "Sp07D02",
-  "3" = "Sp07D03",
-  "4" = "Sp07D04",
-  "5" = "Sp07D05",
-  "6" = "Sp07D06",
-  "7" = "Sp07D07"
-)
+# numeric_to_spatial <- c(
+#   "1" = "Sp07D01",
+#   "2" = "Sp07D02",
+#   "3" = "Sp07D03",
+#   "4" = "Sp07D04",
+#   "5" = "Sp07D05",
+#   "6" = "Sp07D06",
+#   "7" = "Sp07D07"
+# )
+# 
+# # Mapping spatial domains to layer names
+# domain_layer_info <- c(
+#   "Sp07D01" = "L6", 
+#   "Sp07D02" = "L5", 
+#   "Sp07D03" = "L1", 
+#   "Sp07D04" = "L4", 
+#   "Sp07D05" = "L2", 
+#   "Sp07D06" = "L3", 
+#   "Sp07D07" = "WM"
+# )
 
-# Mapping spatial domains to layer names
 domain_layer_info <- c(
-  "Sp07D01" = "L6", 
-  "Sp07D02" = "L5", 
-  "Sp07D03" = "L1", 
-  "Sp07D04" = "L4", 
-  "Sp07D05" = "L2", 
-  "Sp07D06" = "L3", 
-  "Sp07D07" = "WM"
+  "Sp12D01" = "L6", 
+  "Sp12D02" = "L5", 
+  "Sp12D03" = "L1", 
+  "Sp12D04" = "L4/5", 
+  "Sp12D05" = "L2", 
+  "Sp12D06" = "L3", 
+  "Sp12D07" = "L4", 
+  "Sp12D08" = "L2", 
+  "Sp12D09" = "WM", 
+  "Sp12D10" = "WM", 
+  "Sp12D11" = "L1", 
+  "Sp12D12" = "L1"
 )
 
 # Define the models
@@ -127,9 +142,10 @@ for (model in models) {
     de_results <- readRDS(de_results_file)
     
     # Rename de_results (add domain_layer_info)
-    names(de_results) <- paste(numeric_to_spatial[names(de_results)], 
-                                domain_layer_info[numeric_to_spatial[names(de_results)]], 
-                                sep = "~")
+    names(de_results) <- paste(names(de_results), domain_layer_info[names(de_results)], sep="~")
+    # names(de_results) <- paste(numeric_to_spatial[names(de_results)], 
+    #                             domain_layer_info[numeric_to_spatial[names(de_results)]], 
+    #                             sep = "~")
     spatial_domains <- names(de_results)
 
     pi_discovery_matrix <- matrix(1, nrow = length(spatial_domains), ncol = length(cell_types), 
