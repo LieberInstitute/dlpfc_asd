@@ -3,6 +3,7 @@ library("HDF5Array")
 library("scater")
 library("here")
 library("sessioninfo")
+library("compositions")
 
 #### Set up dirs ####
 data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data")
@@ -106,8 +107,9 @@ summed_DE
 dim(summed_DE)
 
 # Rename ncells to nspots
-colData(summed_k)$nspots <- colData(summed_k)$ncells
-colData(summed_k)$ncells <- NULL  # Remove the old column
+colData(summed_DE)$nspots <- colData(summed_DE)$ncells
+colData(summed_DE)$ncells <- NULL  # Remove the old column
+colnames(summed_DE) <- summed_DE$sample_id
 
 # Define the k values to process
 k_values <- c(7, 12)
@@ -130,6 +132,15 @@ for (k in k_values) {
     
     # Add a ncells from summed_DE
     k_table <- cbind(k_table, nspots = summed_DE$nspots)
+    k_table_subset <- k_table[colnames(summed_DE), grepl("^Sp", colnames(k_table))]
+    
+    ## Compute ILR
+    k_table_ilr <- ilr(k_table_subset)
+    ## Note that this is basically the same as
+    ## ilr(k_table_subset / rowSums(k_table_subset))
+    colnames(k_table_ilr) <- paste0("ILR_SpD", k_nice, "_", seq_len(ncol(k_table_ilr)))
+    
+    colData(summed_DE) <- cbind(colData(summed_DE), k_table_subset, as.data.frame(k_table_ilr))
     
     # Print the table of cell counts per sample_id and cluster
     message("Cell counts per sample_id and cluster for k=", k_nice)
@@ -137,6 +148,12 @@ for (k in k_values) {
     message("-------------------------------------------------------------")
 }
 
+## For being able to still use pseudobulkDGE()
+summed_DE$fake_cluster <- "Donor"
+
+## Compute WM fraction in a k-dependent way
+summed_DE$WM_fraction_k07 <- summed_DE$Sp07D07 / summed_DE$nspots
+summed_DE$WM_fraction_k12 <- (summed_DE$Sp12D09 + summed_DE$Sp12D10) / summed_DE$nspots
 
 # slurmjobs::job_single('01_create_pseudobulk_data', create_shell = TRUE, memory = '25G', command = "Rscript 01_create_pseudobulk_data.R")
 
