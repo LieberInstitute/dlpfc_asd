@@ -232,7 +232,12 @@ for (model in models) {
     asd_de_genes_matrix <- asd_de_genes_matrix[, sorted_cell_types]
 
     # Compute DE genes per cell type
-    de_genes_per_celltype <- df_cluster_marker |>
+    # Filter for DE genes with p-value < 0.05
+    df_de_genes <- df_cluster_marker |> 
+        filter(FDR_pVal_ASD_vs_CTL < 0.05) |>
+        distinct(cell_type, gene_name, .keep_all = TRUE)  # Remove duplicates
+    
+    de_genes_per_celltype <- df_de_genes |>
         group_by(cell_type) |>
         summarise(num_genes = length(gene_name)) |>
         column_to_rownames("cell_type")
