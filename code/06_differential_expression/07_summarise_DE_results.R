@@ -57,6 +57,9 @@ for (k in k_values) {
 
 
 ## step2: visualize results
+# Define a consistent color palette for models
+model_colors <- c("1" = "#B79F00", "2" = "#00BA38", 
+                  "3" = "#C77CFF", "4" = "#F8766D", "5" = "#619CFF")
 # Create plots for each k value
 for (k in k_values) {
     k_nice <- sprintf("%02d", k)
@@ -95,6 +98,7 @@ for (k in k_values) {
         p <- ggplot(filtered_data, aes(x = Domain, y = Count, color = Model, shape = Regulation)) +
             geom_point(size = 2) +  # Smaller point size
             facet_wrap(~ FDR, ncol = 1, nrow = 3, scales = "free_y") +  # 1 column, 3 rows
+            scale_color_manual(values = model_colors) +
             theme_bw() +  # Black-and-white theme
             labs(title = paste("Differentially Expressed Genes in k =", k),
                  x = "Spatial Domains", y = "DE Gene Count") +
