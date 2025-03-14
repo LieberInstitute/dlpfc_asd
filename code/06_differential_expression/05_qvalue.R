@@ -20,7 +20,7 @@ if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 plot_dir <- here("plots", "06_differential_expression", "05_qvalue")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-k = 12
+k = 7
 k_nice <- sprintf("%02d", k)
 ## Choose k
 # k <- as.numeric(
@@ -94,29 +94,18 @@ num_duplicated_genes <- nrow(duplicated_genes)
 
 message("Number of duplicated genes: ",num_duplicated_genes)
 
-# Create a mapping from numeric domain names to Sp07D0X format
-# numeric_to_spatial <- c(
-#   "1" = "Sp07D01",
-#   "2" = "Sp07D02",
-#   "3" = "Sp07D03",
-#   "4" = "Sp07D04",
-#   "5" = "Sp07D05",
-#   "6" = "Sp07D06",
-#   "7" = "Sp07D07"
-# )
-# 
-# # Mapping spatial domains to layer names
-# domain_layer_info <- c(
-#   "Sp07D01" = "L6", 
-#   "Sp07D02" = "L5", 
-#   "Sp07D03" = "L1", 
-#   "Sp07D04" = "L4", 
-#   "Sp07D05" = "L2", 
-#   "Sp07D06" = "L3", 
-#   "Sp07D07" = "WM"
-# )
-
+# Mapping spatial domains to layer names
 domain_layer_info <- c(
+  "Sp07D01" = "L6",
+  "Sp07D02" = "L5",
+  "Sp07D03" = "L1",
+  "Sp07D04" = "L4",
+  "Sp07D05" = "L2",
+  "Sp07D06" = "L3",
+  "Sp07D07" = "WM"
+)
+
+domain_layer_info_12 <- c(
   "Sp12D01" = "L6", 
   "Sp12D02" = "L5", 
   "Sp12D03" = "L1", 
