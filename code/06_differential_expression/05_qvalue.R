@@ -1,6 +1,6 @@
 library("scran")
 library("edgeR")
-library("limma")  
+library("limma")
 library("readxl")
 library("dplyr")
 library("qvalue")
@@ -28,7 +28,7 @@ k_nice <- sprintf("%02d", k)
 #     #   defined one (handle SGE or SLURM)
 #     paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
 # )
-# 
+#
 # k_nice <- sprintf("%02d", k)
 # message("k:", k_nice)
 
@@ -37,7 +37,7 @@ k_nice <- sprintf("%02d", k)
 df_cluster_marker <- read_excel(here(data_dir,"Data_S1_CELLTYPE-SPECIFIC_RAW_DEG.xlsx"), skip =1)
 # correct column names
 df_cluster_marker <- df_cluster_marker |> rename(gene_name = gene)
-df_cluster_marker <- df_cluster_marker |> rename(cell_type = "CELL TYPE")  
+df_cluster_marker <- df_cluster_marker |> rename(cell_type = "CELL TYPE")
 colnames(df_cluster_marker)
 
 df_cluster_marker <- df_cluster_marker |>
@@ -53,7 +53,7 @@ df_cluster_marker <- df_cluster_marker |>
 
 ###################***q-value with SM cluster_marker data***##################
 message("Unique number of cellTypes: ")
-cell_types <- unique(df_cluster_marker$cell_type) #36 
+cell_types <- unique(df_cluster_marker$cell_type) #36
 print(length(cell_types))
 
 genes_per_celltype <- df_cluster_marker |>
@@ -70,16 +70,16 @@ print(total_genes)
 # genes_per_direction <- df_cluster_marker |>
 #     group_by(cell_type, RegulatedDirection) |>
 #     summarise(num_genes = n(), .groups = "drop")
-# 
+#
 # # Compute total sum of genes by regulation direction
 # total_genes_by_direction <- df_cluster_marker |>
 #     group_by(RegulatedDirection) |>
 #     summarise(total_genes = n(), .groups = "drop")
-# 
+#
 # # Print the results
 # message("Genes per cell type and regulation direction:")
 # print(genes_per_direction, n=66)
-# 
+#
 # message("Total number of genes by regulation direction:")
 # print(total_genes_by_direction)
 
@@ -106,17 +106,17 @@ domain_layer_info <- c(
 )
 
 domain_layer_info_12 <- c(
-  "Sp12D01" = "L6", 
-  "Sp12D02" = "L5", 
-  "Sp12D03" = "L1", 
-  "Sp12D04" = "L4/5", 
-  "Sp12D05" = "L2", 
-  "Sp12D06" = "L3", 
-  "Sp12D07" = "L4", 
-  "Sp12D08" = "L2", 
-  "Sp12D09" = "WM", 
-  "Sp12D10" = "WM", 
-  "Sp12D11" = "L1", 
+  "Sp12D01" = "L6",
+  "Sp12D02" = "L5",
+  "Sp12D03" = "L1",
+  "Sp12D04" = "L4/5",
+  "Sp12D05" = "L2",
+  "Sp12D06" = "L3",
+  "Sp12D07" = "L4",
+  "Sp12D08" = "L2",
+  "Sp12D09" = "WM",
+  "Sp12D10" = "WM",
+  "Sp12D11" = "L1",
   "Sp12D12" = "L1"
 )
 
@@ -129,19 +129,19 @@ for (model in models) {
     message("Running model: ", model)
     de_results_file <- file.path(input_dir, paste0("de_results_", model, "_k", k_nice, ".rds"))
     de_results <- readRDS(de_results_file)
-    
+
     # Rename de_results (add domain_layer_info)
     names(de_results) <- paste(names(de_results), domain_layer_info[names(de_results)], sep="~")
-    # names(de_results) <- paste(numeric_to_spatial[names(de_results)], 
-    #                             domain_layer_info[numeric_to_spatial[names(de_results)]], 
+    # names(de_results) <- paste(numeric_to_spatial[names(de_results)],
+    #                             domain_layer_info[numeric_to_spatial[names(de_results)]],
     #                             sep = "~")
     spatial_domains <- names(de_results)
 
-    pi_discovery_matrix <- matrix(1, nrow = length(spatial_domains), ncol = length(cell_types), 
+    pi_discovery_matrix <- matrix(1, nrow = length(spatial_domains), ncol = length(cell_types),
                                   dimnames = list(spatial_domains, cell_types))
 
     # Initialize matrix for number of DE genes per domain and cell type
-    asd_de_genes_matrix <- matrix(0, nrow = length(spatial_domains), ncol = length(cell_types), 
+    asd_de_genes_matrix <- matrix(0, nrow = length(spatial_domains), ncol = length(cell_types),
                                   dimnames = list(spatial_domains, cell_types))
 
     # Loop through each spatial domain
@@ -157,11 +157,11 @@ for (model in models) {
         for (cell_type in cell_types) {
             # Filter the marker genes for the specific cell type
             df_celltype_marker <- df_cluster_marker |> filter(cell_type == !!cell_type)
-            
+
             # Merge ASD p-values with the external dataset while considering cell type
             df_merged <- df_celltype_marker |>
                 left_join(asd_pvalues, by = "gene_name")
-            
+
             # Compute π-discovery values for ASD dataset
             # https://github.com/BrieWamsley/Molecular-cascades-and-cell-type-specific-signatures-in-ASD-revealed-by-single-cell-genomics-2023/blob/9c67310ce8ec54c940b29d9521bf20ca046f81a9/Final/Pseudo_bulk_analysis.R#L253-L257
             # adjusted pvalues renamed with FDR_
@@ -178,13 +178,13 @@ for (model in models) {
             } else {
                 pi_discovery_y <- 0
             }
-            
+
             # Store π-discovery in the matrix
             pi_discovery_matrix[domain, cell_type] <- pi_discovery_y
-            
+
             de_genes <- df_merged |>
                 filter(pi_discovery_y > 0) |>
-                distinct(gene_name) |> 
+                distinct(gene_name) |>
                 nrow()
             # Count DE genes where pi_discovery_y > 0
             asd_de_genes_matrix[domain, cell_type] <- de_genes
@@ -195,7 +195,7 @@ for (model in models) {
     print(paste("π-discovery matrix (significant discovery proportion) for model", model))
     print(pi_discovery_matrix)
 
-    # Additional statistics and heatmap generation 
+    # Additional statistics and heatmap generation
     message("Summary of pi_discovery_matrix:")
     print(summary(pi_discovery_matrix))
     message("Max values per row:")
@@ -222,10 +222,10 @@ for (model in models) {
 
     # Compute DE genes per cell type
     # Filter for DE genes with p-value < 0.05
-    df_de_genes <- df_cluster_marker |> 
-        filter(FDR_pVal_ASD_vs_CTL < 0.05) |>
+    df_de_genes <- df_cluster_marker |>
+        filter(FDR_pVal_ASD_vs_CTL < 0.05 & abs(logFC_ASD_vs_CTL) >= 0.2) |>
         distinct(cell_type, gene_name, .keep_all = TRUE)  # Remove duplicates
-    
+
     de_genes_per_celltype <- df_de_genes |>
         group_by(cell_type) |>
         summarise(num_genes = length(gene_name)) |>
@@ -235,9 +235,9 @@ for (model in models) {
 
     # Define top annotation for pi_discovery_matrix
     top_annotation <- HeatmapAnnotation(
-        "DE Genes" = anno_barplot(num_genes_vector, 
+        "DE Genes" = anno_barplot(num_genes_vector,
                                   gp = gpar(fill = "gray30"),
-                                  border = FALSE, 
+                                  border = FALSE,
                                   height = unit(2, "cm")),
         annotation_name_side = "left"
     )
@@ -247,7 +247,7 @@ for (model in models) {
 
     # Generate and save the heatmap plot
     heatmap_plot <- Heatmap(
-        pi_discovery_matrix, 
+        pi_discovery_matrix,
         name = "pi-discovery",
         col = heatmap_colors,
         top_annotation = top_annotation,
@@ -264,6 +264,6 @@ for (model in models) {
     pdf(save_path, width = 10, height = 6)
     draw(heatmap_plot)
     dev.off()
-    
+
     message("*****************************************************************")
 }
