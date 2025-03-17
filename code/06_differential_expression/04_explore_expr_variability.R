@@ -46,6 +46,10 @@ rownames(logcounts_pseudobulk) <- rownames(assays(spe_pseudo)$counts)
 colnames(logcounts_pseudobulk) <- colnames(assays(spe_pseudo)$counts)
 assays(spe_pseudo)$logcounts <- logcounts_pseudobulk
 
+problematic_samples <- c("Br2371", " Br5311", " Br6197", " Br5586", " Br5558", " Br8545")
+spe_pseudo$sample_status <- ifelse(spe_pseudo$sample_id %in% problematic_samples, "Test", "Other")
+spe_pseudo$sample_status
+
 ## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/01_create_pseudobulk_data.R#L138-L156
 ## Explore the resulting data
 options(width = 400)
@@ -67,6 +71,27 @@ spe_pseudo <- scater::runPCA(spe_pseudo, name = "runPCA")
 
 ## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/02_explore_expr_variability.R#L60-L101
 ## Define variables to use
+var_test = "sample_status"
+colors_sample_status <- c("Test" = "red", "Other" = "darkgreen")
+for (var in var_test) {
+    p <- plotPCA(
+        spe_pseudo,
+        colour_by = var,
+        ncomponents = 6, #12
+        point_size = 3, #1,
+        label_format = c("%s %02i", " (%i%%)"),
+        percentVar = metadata(spe_pseudo)$PCA_var_explained
+    )
+
+    # Apply different manual color scale
+    if (var == "sample_status") {
+        p <- p + scale_color_manual("Sample Status", values = colors_sample_status, aesthetics = "colour")
+    }
+
+    print(p)
+}
+dev.off()
+
 vars <- c(
     "sample_id",
     "diagnosis",
