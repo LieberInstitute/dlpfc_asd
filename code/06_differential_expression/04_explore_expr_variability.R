@@ -2,7 +2,9 @@ library("spatialLIBD")
 library("SingleCellExperiment")
 library("scater")
 library("edgeR")
+library("batchelor")
 library("here")
+library("purrr")
 library("sessioninfo")
 
 #### Set up dirs ####
@@ -64,6 +66,34 @@ pca_pseudo <- pca$x[, seq_len(20)]
 colnames(pca_pseudo) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_pseudo))))
 reducedDims(spe_pseudo) <- list(PCA = pca_pseudo)
 
+
+### multiBatchPCA()
+batch_labels <- spe_pseudo$Visium_Reagent
+multiBatchPCA <- multiBatchPCA(
+    spe_pseudo,
+    batch = batch_labels,
+    preserve.single = TRUE,
+    get.variance = TRUE,
+    assay.type="logcounts"
+)
+str(multiBatchPCA)
+# Access the PCA result from listData (inside the SimpleList object)
+multiBatchPCA_result <- multiBatchPCA@listData[[1]]
+dim(multiBatchPCA_result)
+
+# Extract the top 20 PCs
+multi_pca_pseudo <- multiBatchPCA_result[, seq_len(20)]
+# Set the column names for the PCs
+colnames(multi_pca_pseudo) <- paste0("PC", sprintf("%02d", seq_len(ncol(multi_pca_pseudo))))
+head(multi_pca_pseudo)
+
+var_explained <- multiBatchPCA@metadata$var.explained / sum(multiBatchPCA@metadata$var.explained) * 100
+metadata(spe_pseudo) <- list("PCA_var_explained" = var_explained[seq_len(20)])
+metadata(spe_pseudo)
+# Store the multiBatchPCA results
+reducedDims(spe_pseudo) <- list(multiBatchPCA = multi_pca_pseudo)
+
+
 ## Compute some reduced dims
 set.seed(20250304)
 spe_pseudo <- scater::runMDS(spe_pseudo, ncomponents = 20)
@@ -72,7 +102,7 @@ spe_pseudo <- scater::runPCA(spe_pseudo, name = "runPCA")
 ## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/02_explore_expr_variability.R#L60-L101
 ## Define variables to use
 var_test = "sample_status"
-colors_sample_status <- c("Test" = "red", "Other" = "darkgreen")
+colors_sample_status <- c("lot_1" = "red", "lot_2" = "darkgreen")
 pdf(file = file.path(plot_dir, paste0("round_spe_pseudo_pca_k", k_nice, "_problematic.pdf")), width = 14, height = 14)
 for (var in var_test) {
     p <- plotPCA(
@@ -95,7 +125,7 @@ dev.off()
 
 vars <- c(
     "sample_id",
-    "sample_status",
+    "Visium_Reagent",
     "slide",
     "diagnosis",
     "BayesSpace",
@@ -113,10 +143,12 @@ names(colors_bayesSpace) <- levels(spe_pseudo$BayesSpace)
 
 ## Plot PCs with different colors
 ## Each point here is a sample
-pdf(file = file.path(plot_dir, paste0("round_spe_pseudo_pca_k",k_nice,".pdf")), width = 14, height = 14)
+
+pdf(file = file.path(plot_dir, paste0("multiBatchPCA_plot_k",k_nice,".pdf")), width = 14, height = 14)
 for (var in vars) {
     p <- plotPCA(
         spe_pseudo,
+        dimred = "multiBatchPCA",
         colour_by = var,
         ncomponents = 6, #12
         point_size = 3, #1,
@@ -126,7 +158,7 @@ for (var in vars) {
     if (var == "BayesSpace") {
         p <- p + scale_color_manual("BayesSpace", values = colors_bayesSpace)
     }
-    if (var == "sample_status") {
+    if (var == "Visium_Reagent") {
         p <- p + scale_color_manual("Sample Status", values = colors_sample_status, aesthetics = "colour")
     }
 
