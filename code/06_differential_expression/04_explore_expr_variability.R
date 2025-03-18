@@ -73,6 +73,7 @@ spe_pseudo <- scater::runPCA(spe_pseudo, name = "runPCA")
 ## Define variables to use
 var_test = "sample_status"
 colors_sample_status <- c("Test" = "red", "Other" = "darkgreen")
+pdf(file = file.path(plot_dir, paste0("round_spe_pseudo_pca_k", k_nice, "_problematic.pdf")), width = 14, height = 14)
 for (var in var_test) {
     p <- plotPCA(
         spe_pseudo,
@@ -94,6 +95,8 @@ dev.off()
 
 vars <- c(
     "sample_id",
+    "sample_status",
+    "slide",
     "diagnosis",
     "BayesSpace",
     "round",
@@ -123,6 +126,10 @@ for (var in vars) {
     if (var == "BayesSpace") {
         p <- p + scale_color_manual("BayesSpace", values = colors_bayesSpace)
     }
+    if (var == "sample_status") {
+        p <- p + scale_color_manual("Sample Status", values = colors_sample_status, aesthetics = "colour")
+    }
+
     print(p)
 }
 dev.off()
