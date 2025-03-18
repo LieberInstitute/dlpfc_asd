@@ -28,33 +28,39 @@ spe
 
 reducedDimNames(spe)
 
-colour_by_vars = c("sample_id", "round")
+problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
+spe$Visium_Reagent <- ifelse(spe$sample_id %in% problematic_samples, "lot_1", "lot_2")
+#spe$group <- as.factor(spe$group)
+spe$kit
+spe$round
+
+colour_by_vars = c("sample_id", "Visium_Reagent", "round")
 point_size = 0.2
 
 Harmony_plot <- function(dimred, colour_by_vars, point_size = point_size) {
     # Open PDF file
     pdf_file <- paste0(dimred, "_PCA-ColByVars.pdf")
     pdf(file = here(plot_dir, pdf_file), width = 10, height = 10)
-    
+
     for (colour_by_var in colour_by_vars) {
         # Create Plot 1: PCA/TSNE/UMAP, coloured by `colour_by_var`
         plot1 <- plotReducedDim(spe, dimred = dimred, colour_by = colour_by_var, point_size = point_size) +
-            ggtitle(paste(dimred, "- Harmony Visualization (colored by", colour_by_var, ")")) +
+            ggtitle(paste(dimred, "- Visualization (colored by", colour_by_var, ")")) +
             theme(plot.background = element_rect(fill = "white", color = "white"),  # White background
                   panel.background = element_rect(fill = "white", color = "white"))  # White panel bg
 
         # Create Plot 2: PCA/TSNE/UMAP, coloured by `colour_by_var` and facet by `sample_id`
         plot2_facet <- plotReducedDim(spe, dimred = dimred, colour_by = colour_by_var, point_size = point_size) +
             facet_wrap(~ spe$sample_id) +
-            ggtitle(paste(dimred, "- Harmony Visualization (facet by sample_id, colored by", colour_by_var, ")")) +
+            ggtitle(paste(dimred, "- Visualization (facet by sample_id, colored by", colour_by_var, ")")) +
             theme(plot.background = element_rect(fill = "white", color = "white"),  # White background
                   panel.background = element_rect(fill = "white", color = "white"))  # White panel bg
 
         # Arrange the two plots for the current colour_by variable
-        plt_combined <- ggarrange(plot1, plot2_facet, 
-                  labels = c("A", "B"), 
+        plt_combined <- ggarrange(plot1, plot2_facet,
+                  labels = c("A", "B"),
                   ncol = 1, nrow = 2)
-        
+
         print(plt_combined)
     }
 
