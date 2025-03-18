@@ -108,7 +108,7 @@ vars <- c(
 
 library(Polychrome)
 colors_bayesSpace <- Polychrome::palette36.colors(28)
-names(colors_bayesSpace) <- c(1:28)
+names(colors_bayesSpace) <- levels(spe_pseudo$BayesSpace)
 #spe_pseudo$BayesSpace <- as.factor(spe_pseudo$BayesSpace)
 
 ## Plot PCs with different colors
