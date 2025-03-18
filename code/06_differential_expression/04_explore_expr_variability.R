@@ -32,13 +32,6 @@ spe_pseudo <-
             paste0("round_test_summed_k", k_nice, ".rds")
         )
     )
-# ## For the spatialLIBD shiny app
-# rowData(spe_pseudo)$gene_search <-
-#     paste0(
-#         rowData(spe_pseudo)$gene_name,
-#         "; ",
-#         rowData(spe_pseudo)$gene_id
-#     )
 
 #spe_pseudo <- logNormCounts(spe_pseudo, size.factors = NULL)
 assays(spe_pseudo)
@@ -100,28 +93,6 @@ spe_pseudo <- scater::runMDS(spe_pseudo, ncomponents = 20)
 spe_pseudo <- scater::runPCA(spe_pseudo, name = "runPCA")
 
 ## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/02_explore_expr_variability.R#L60-L101
-## Define variables to use
-var_test = "sample_status"
-colors_sample_status <- c("lot_1" = "red", "lot_2" = "darkgreen")
-pdf(file = file.path(plot_dir, paste0("round_spe_pseudo_pca_k", k_nice, "_problematic.pdf")), width = 14, height = 14)
-for (var in var_test) {
-    p <- plotPCA(
-        spe_pseudo,
-        colour_by = var,
-        ncomponents = 6, #12
-        point_size = 3, #1,
-        label_format = c("%s %02i", " (%i%%)"),
-        percentVar = metadata(spe_pseudo)$PCA_var_explained
-    )
-
-    # Apply different manual color scale
-    if (var == "sample_status") {
-        p <- p + scale_color_manual("Sample Status", values = colors_sample_status, aesthetics = "colour")
-    }
-
-    print(p)
-}
-dev.off()
 
 vars <- c(
     "sample_id",
@@ -139,11 +110,11 @@ vars <- c(
 library(Polychrome)
 colors_bayesSpace <- Polychrome::palette36.colors(28)
 names(colors_bayesSpace) <- levels(spe_pseudo$BayesSpace)
-#spe_pseudo$BayesSpace <- as.factor(spe_pseudo$BayesSpace)
+
+colors_visium_reagent <- c("lot_1" = "red", "lot_2" = "darkgreen")
 
 ## Plot PCs with different colors
 ## Each point here is a sample
-
 pdf(file = file.path(plot_dir, paste0("multiBatchPCA_plot_k",k_nice,".pdf")), width = 14, height = 14)
 for (var in vars) {
     p <- plotPCA(
@@ -159,7 +130,7 @@ for (var in vars) {
         p <- p + scale_color_manual("BayesSpace", values = colors_bayesSpace)
     }
     if (var == "Visium_Reagent") {
-        p <- p + scale_color_manual("Sample Status", values = colors_sample_status, aesthetics = "colour")
+        p <- p + scale_color_manual("Visium Reagent", values = colors_visium_reagent, aesthetics = "colour")
     }
 
     print(p)
@@ -180,16 +151,6 @@ dev.off()
 
 reducedDimNames(spe_pseudo)
 
-# pdf(here(plot_dir, "Bayesspace_PCA_07.pdf"))
-# p <- plotPCA(spe_pseudo, colour_by = "BayesSpace") +
-#      scale_color_manual("BayesSpace", values = colors_bayesSpace)
-# print(p)
-# dev.off()
-
-# pca_sample <- plotReducedDim(spe_pseudo, dimred = "runPCA",
-#     color_by = "BayesSpace") +
-#     theme_bw()
-# ggsave(pca_sample, filename = here(plot_dir, paste0("PCA_BayesSpace_k", k_nice, ".png")), width = 10)
 
 # ====================================================================
 
