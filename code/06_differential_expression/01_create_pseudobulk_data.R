@@ -18,8 +18,8 @@ colnames(colData(spe))
 message("------------------------------------------------------------")
 
 # Define the k values to process
-k_values <- c(7, 12, 28)
-
+k_values <- c(7, 9, 12, 16, 28)
+problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
 # Iterate over each k value and save the pseudobulk results
 for (k in k_values) {
     k_nice <- sprintf("%02d", k)  # Format k
@@ -82,10 +82,14 @@ for (k in k_values) {
     summed_k$pmi <- as.numeric(spe$pmi[match(summed_k$reg_sample_id, spe$sample_id)])
 
     # Convert BayesSpace to factor
-    summed_k$BayesSpace <- as.factor(as.numeric(summed_k$BayesSpace))
+    summed_k$BayesSpace <- as.factor(summed_k$BayesSpace)
 
     # convert round to factor for batch effect test
     summed_k$round <- as.factor(summed_k$round)
+
+    # Add group column
+    summed_k$Visium_Reagent <- ifelse(summed_k$sample_id %in% problematic_samples, "lot_2", "lot_1")
+    summed_k$Visium_Reagent <- as.factor(summed_k$Visium_Reagent)
 
     # Save the object
     saveRDS(summed_k, file = here(data_dir, paste0("round_test_summed_k", k_nice, ".rds")))
@@ -117,31 +121,31 @@ k_values <- c(7, 12)
 # Loop over each k value and calculate the number of cells per (sample_id + BayesSpace cluster)
 for (k in k_values) {
     k_nice <- sprintf("%02d", k)  # Format k value
-    
+
     # Get BayesSpace cluster assignments for the current k
     cluster_ids <- spe[[paste0("BayesSpace_PCA_Harmony_k", k_nice)]]
-    
+
     # Create a data frame with sample_id and cluster_ids
     df <- data.frame(sample_id = spe$sample_id, cluster_ids = cluster_ids)
-    
+
     # Create a table between sample_id and cluster_ids
     k_table <- table(df$sample_id, df$cluster_ids)
-    
+
     # Add a 'Total' column to the table by summing across rows (sum of cells for each sample_id)
     k_table <- cbind(k_table, Total = rowSums(k_table))
-    
+
     # Add a ncells from summed_DE
     k_table <- cbind(k_table, nspots = summed_DE$nspots)
     k_table_subset <- k_table[colnames(summed_DE), grepl("^Sp", colnames(k_table))]
-    
+
     ## Compute ILR
     k_table_ilr <- ilr(k_table_subset)
     ## Note that this is basically the same as
     ## ilr(k_table_subset / rowSums(k_table_subset))
     colnames(k_table_ilr) <- paste0("ILR_SpD", k_nice, "_", seq_len(ncol(k_table_ilr)))
-    
+
     colData(summed_DE) <- cbind(colData(summed_DE), k_table_subset, as.data.frame(k_table_ilr))
-    
+
     # Print the table of cell counts per sample_id and cluster
     message("Cell counts per sample_id and cluster for k=", k_nice)
     print(k_table)
