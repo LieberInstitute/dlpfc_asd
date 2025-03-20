@@ -120,6 +120,25 @@ for (k in k_values) {
 
 
 
+#######psuedoBulkDGE at donor level
+# Load data
+data_file <- file.path(input_dir, "donor_summed_DE.rds")
+data <- readRDS(data_file)
+run_pseudoBulkDGE <- function(data, design, coef, method) {
+    de_results <- pseudoBulkDGE(
+        data,
+        label = data$fake_cluster,
+        design = design,
+        coef = coef,
+        condition = data$diagnosis,
+        row.data = rowData(data),
+        method = method
+    )
+}
+
+donor_de_results_1 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent, "diagnosisAutism", "edgeR")
+donor_de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + L5_fraction_k07 + L23_fraction_k07 + WM_fraction_k07, "diagnosisAutism", "edgeR")
+donor_de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + L5_fraction_k07 + L23_fraction_k07 + WM_fraction_k07 + ILR_SpD07_1 + ILR_SpD07_2 + ILR_SpD07_3 + ILR_SpD07_4 + ILR_SpD07_5 + ILR_SpD07_6, "diagnosisAutism", "edgeR")
 
 
 
