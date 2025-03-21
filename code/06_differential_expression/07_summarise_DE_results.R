@@ -16,7 +16,7 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 # Define values for k, FDR thresholds, and models
 k_values <- c(7, 9, 12, 16, 28)
 fdr_thresholds <- c(0.05, 0.1, 0.2)
-models <- 1:5
+models <- 1:7
 
 # Store DE gene counts
 de_gene_counts <- list()
@@ -59,7 +59,7 @@ for (k in k_values) {
 ## step2: visualize results
 # Define a consistent color palette for models
 model_colors <- c("1" = "#B79F00", "2" = "#00BA38",
-                  "3" = "#C77CFF", "4" = "#F8766D", "5" = "#619CFF")
+                  "3" = "#C77CFF", "4" = "#F8766D", "5" = "#619CFF", "6" = "#FF0033", "7" = "#3300CC")
 # Create plots for each k value
 for (k in k_values) {
     k_nice <- sprintf("%02d", k)
@@ -110,6 +110,118 @@ for (k in k_values) {
 }
 
 
+##model 5
+de_results_file_5_k12 <- file.path(input_dir, paste0("de_results_5_k12.rds"))
+de_results_5_k12 <- readRDS(de_results_file_5_k12)
+de_results_file_5_k16 <- file.path(input_dir, paste0("de_results_5_k16.rds"))
+de_results_5_k16 <- readRDS(de_results_file_5_k16)
+
+##model 7
+de_results_file_7_k12 <- file.path(input_dir, paste0("de_results_7_k12.rds"))
+de_results_7_k12 <- readRDS(de_results_file_7_k12)
+de_results_file_7_k16 <- file.path(input_dir, paste0("de_results_7_k16.rds"))
+de_results_7_k16 <- readRDS(de_results_file_7_k16)
+
+threshold = c(0.2)#0.2
+is.de_5_k12 <- decideTestsPerLabel(de_results_5_k12, threshold = threshold)
+is.de_7_k12 <- decideTestsPerLabel(de_results_7_k12, threshold = threshold)
+is.de_5_k16 <- decideTestsPerLabel(de_results_5_k16, threshold = threshold)
+is.de_7_k16 <- decideTestsPerLabel(de_results_7_k16, threshold = threshold)
+
+
+genes_up_5_k12 <- na.omit(rownames(is.de_5_k12)[is.de_5_k12[, "Sp12D04"] == 1])
+genes_down_5_k12 <- na.omit(rownames(is.de_5_k12)[is.de_5_k12[, "Sp12D04"] == -1])
+genes_up_7_k12 <- na.omit(rownames(is.de_7_k12)[is.de_7_k12[, "Sp12D04"] == 1])
+genes_down_7_k12 <- na.omit(rownames(is.de_7_k12)[is.de_7_k12[, "Sp12D04"] == -1])
+
+# Extract gene names for the selected gene IDs from Sp12D04 column
+gene_names_up_5_k12 <- de_results_5_k12$Sp12D04[genes_up_5_k12, "gene_name"]
+gene_names_down_5_k12 <- de_results_5_k12$Sp12D04[genes_down_5_k12, "gene_name"]
+gene_names_up_7_k12 <- de_results_7_k12$Sp12D04[genes_up_7_k12, "gene_name"]
+gene_names_down_7_k12 <- de_results_7_k12$Sp12D04[genes_down_7_k12, "gene_name"]
+
+
+genes_up_5_k16 <- na.omit(rownames(is.de_5_k16)[is.de_5_k16[, "Sp16D07"] == 1])
+genes_down_5_k16 <- na.omit(rownames(is.de_5_k16)[is.de_5_k16[, "Sp16D07"] == -1])
+genes_up_7_k16 <- na.omit(rownames(is.de_7_k16)[is.de_7_k16[, "Sp16D07"] == 1])
+genes_down_7_k16 <- na.omit(rownames(is.de_7_k16)[is.de_7_k16[, "Sp16D07"] == -1])
+
+# Extract gene names for the selected gene IDs from Sp16D07 column
+gene_names_up_5_k16 <- de_results_5_k16$Sp16D07[genes_up_5_k16, "gene_name"]
+gene_names_down_5_k16 <- de_results_5_k16$Sp16D07[genes_down_5_k16, "gene_name"]
+gene_names_up_7_k16 <- de_results_7_k16$Sp16D07[genes_up_7_k16, "gene_name"]
+gene_names_down_7_k16 <- de_results_7_k16$Sp16D07[genes_down_7_k16, "gene_name"]
+
+# Combine the gene names for k12 models
+gene_names_k12 <- data.frame(
+  Model = c(rep("5_k12", length(gene_names_up_5_k12) + length(gene_names_down_5_k12)),
+            rep("7_k12", length(gene_names_up_7_k12) + length(gene_names_down_7_k12))),
+  Regulation = c(rep("Upregulated", length(gene_names_up_5_k12)),
+                 rep("Downregulated", length(gene_names_down_5_k12)),
+                 rep("Upregulated", length(gene_names_up_7_k12)),
+                 rep("Downregulated", length(gene_names_down_7_k12))),
+  GeneName = c(gene_names_up_5_k12, gene_names_down_5_k12,
+               gene_names_up_7_k12, gene_names_down_7_k12)
+)
+
+# Combine the gene names for k16 models
+gene_names_k16 <- data.frame(
+  Model = c(rep("5_k16", length(gene_names_up_5_k16) + length(gene_names_down_5_k16)),
+            rep("7_k16", length(gene_names_up_7_k16) + length(gene_names_down_7_k16))),
+  Regulation = c(rep("Upregulated", length(gene_names_up_5_k16)),
+                 rep("Downregulated", length(gene_names_down_5_k16)),
+                 rep("Upregulated", length(gene_names_up_7_k16)),
+                 rep("Downregulated", length(gene_names_down_7_k16))),
+  GeneName = c(gene_names_up_5_k16, gene_names_down_5_k16,
+               gene_names_up_7_k16, gene_names_down_7_k16)
+)
+
+# Print the k12 table
+print("Gene Names for k12 Models:")
+print(gene_names_k12)
+
+# Print the k16 table
+print("Gene Names for k16 Models:")
+print(gene_names_k16)
+
+# Separate the k12 data into upregulated and downregulated genes
+upregulated_k12 <- subset(gene_names_k12, Regulation == "Upregulated")
+downregulated_k12 <- subset(gene_names_k12, Regulation == "Downregulated")
+
+# Separate the k16 data into upregulated and downregulated genes
+upregulated_k16 <- subset(gene_names_k16, Regulation == "Upregulated")
+downregulated_k16 <- subset(gene_names_k16, Regulation == "Downregulated")
+
+# Print the separated tables for k12 and k16
+print("Upregulated Genes for k12 Models:")
+print(upregulated_k12)
+
+print("Downregulated Genes for k12 Models:")
+print(downregulated_k12)
+
+print("Upregulated Genes for k16 Models:")
+print(upregulated_k16)
+
+print("Downregulated Genes for k16 Models:")
+print(downregulated_k16)
+
+
+
+# Print the first 20 entries of the upregulated genes for k12
+print("First 20 Upregulated Genes for k12 Models:")
+print(head(upregulated_k12, 20))
+
+# Print the first 20 entries of the downregulated genes for k12
+print("First 20 Downregulated Genes for k12 Models:")
+print(head(downregulated_k12, 20))
+
+# Print the first 20 entries of the upregulated genes for k16
+print("First 20 Upregulated Genes for k16 Models:")
+print(head(upregulated_k16, 20))
+
+# Print the first 20 entries of the downregulated genes for k16
+print("First 20 Downregulated Genes for k16 Models:")
+print(head(downregulated_k16, 20))
 
 
 
