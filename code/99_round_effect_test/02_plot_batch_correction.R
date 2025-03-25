@@ -29,7 +29,7 @@ spe
 reducedDimNames(spe)
 
 problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
-spe$Visium_Reagent <- ifelse(spe$sample_id %in% problematic_samples, "lot_1", "lot_2")
+spe$Visium_Reagent <- ifelse(spe$sample_id %in% problematic_samples, "lot_2", "lot_1")
 #spe$group <- as.factor(spe$group)
 spe$kit
 spe$round
