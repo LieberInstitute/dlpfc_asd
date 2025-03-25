@@ -173,6 +173,29 @@ other_gene_ensembl_list <- other_genes_df$ensemble_ID
 ##########################################
 ### DEGs from Molecular Cascades paper ###
 ##########################################
+file_path <- here("processed-data", "06_differential_expression", "05_qvalue")
+df_cluster_marker <- read_excel(here(file_path,"Data_S1_CELLTYPE-SPECIFIC_RAW_DEG.xlsx"), skip =1)
+# correct column names
+df_cluster_marker <- df_cluster_marker |> rename(gene_name = gene)
+df_cluster_marker <- df_cluster_marker |> rename(cell_type = "CELL TYPE")
+df_de_genes <- df_cluster_marker |>
+    filter(FDR_pVal_ASD_vs_CTL < 0.05 & abs(logFC_ASD_vs_CTL) >= 0.2) |>
+    distinct(gene_name, .keep_all = TRUE)
+
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "99_round_effect_test", "spe_ASD"))
+
+rowdata_df <- as.data.frame(rowData(spe))
+
+# Match gene names and get corresponding gene IDs
+df_de_genes_matched <- df_de_genes |>
+    left_join(rowdata_df[, c("gene_name", "gene_id")], by = "gene_name")
+
+# df_de_genes <- df_de_genes |>
+#     filter(!grepl("^[0-9/]+$", gene_name)) # Remove invalid gene names (dates, numbers)
+# remove isoforms
+# df_de_genes$gene_name <- gsub("\\..*", "", df_de_genes$gene_name)
+# df_de_genes <- df_de_genes |>
+#     distinct(gene_name, .keep_all = TRUE)
 
 
 ####################################
@@ -191,8 +214,8 @@ get_de_genes <- function(de_results, threshold, label) {
 }
 
 # Get genes for both models
-genes_model5_k12 <- get_de_genes(de_results_5_k12, 0.2, "Sp12D04")
-genes_model7_k12 <- get_de_genes(de_results_7_k12, 0.2, "Sp12D04")
+genes_model5_k12 <- get_de_genes(de_results_5_k12, 0.2, "Sp12D04") #281
+genes_model7_k12 <- get_de_genes(de_results_7_k12, 0.2, "Sp12D04") #461
 
 # Function to remove NA values from each list
 # remove_na <- function(gene_list) {
@@ -209,6 +232,7 @@ gene_sets <- list(
     "DLPFC_ASD DEGs Model 7 k12" = genes_model7_k12,
     "Gene_Satterstrom_all" = all_Satterstrom_genes,
     "Gene_SFARI_all" = na.omit(all_SFARI_genes),
+    "Molecular Cascades paper" = na.omit(df_de_genes_matched$gene_id),
     "Excluded Genes" = excluded_gene_ensembl_list,
     "Other Genes With Excluded Probes" = other_gene_ensembl_list
 )
