@@ -2,11 +2,13 @@
 ## Also checking with exluded  genes and  other genes with excluded probes from 10X
 
 library("spatialLIBD")
+library("HDF5Array")
 library("readxl")
 library("UpSetR")
 library("ggplot2")
 library("grid")
 library("dplyr")
+library("scran")
 library("here")
 library("sessioninfo")
 
@@ -37,12 +39,27 @@ sig_genes <- sig_genes_extract(
 )
 
 
-## spatialDLPFC ##
+## spatialDLPFC k=09 ##
 modeling_results_spatialDLPFC <- fetch_data(type = "spatialDLPFC_Visium_modeling_results")
 sig_genes_spatialDLPFC <- sig_genes_extract(
     n = 100,
     modeling_results = modeling_results_spatialDLPFC,
     model_type = names(modeling_results)[2],
+    reverse = FALSE,
+    sce_layer = fetch_data(type = "sce_layer")
+)
+
+## spatialDLPFC k=16 ##
+file_path <- "/dcs04/lieber/lcolladotor/spatialDLPFC_LIBD4035/spatialDLPFC/processed-data/rdata/spe/07_layer_differential_expression/"
+load(here(file_path,"modeling_results_BayesSpace_k16.Rdata"))
+modeling_results_spatialDLPFC_k16 <- modeling_results
+# modeling_results_asd
+names(modeling_results_spatialDLPFC_k16)
+
+sig_genes_spatialDLPFC_k16 <- sig_genes_extract(
+    n = 100,
+    modeling_results = modeling_results_spatialDLPFC_k16,
+    model_type = names(modeling_results_spatialDLPFC_k16)[2],
     reverse = FALSE,
     sce_layer = fetch_data(type = "sce_layer")
 )
@@ -104,6 +121,12 @@ names(asd_exome_geneList) <- paste0(
     names(asd_exome_geneList)
 )
 
+# Combine all gene lists into one
+all_Satterstrom_genes <- unique(unlist(asd_exome_geneList))
+
+# Check the number of unique genes
+length(all_Satterstrom_genes)
+
 ###############
 ### SFARI #####
 ###############
@@ -123,6 +146,13 @@ asd_sfari_geneList <- list(
     Gene_SFARI_syndromic = asd_sfari$ensembl.id[asd_sfari$syndromic == 1]
 )
 
+# Combine all gene lists into one
+all_SFARI_genes <- unique(unlist(asd_sfari_geneList))
+
+# Check the number of unique genes
+length(all_SFARI_genes)
+
+
 ###############################
 ### files from 10x Genomics ###
 ###############################
@@ -140,25 +170,45 @@ colnames(other_genes_df) <- c("ensemble_ID", "gene_name")
 other_gene_ensembl_list <- other_genes_df$ensemble_ID
 
 
-# Function to remove NA values from each list
-remove_na <- function(gene_list) {
-  return(na.omit(gene_list))  # Removes NA values
+##########################################
+### DEGs from Molecular Cascades paper ###
+##########################################
+
+
+####################################
+### DEGs from ASD k=12, FDR =0.2 ###
+####################################
+input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE")
+de_results_5_k12 <- readRDS(file.path(input_dir, "de_results_5_k12.rds"))
+de_results_7_k12 <- readRDS(file.path(input_dir, "de_results_7_k12.rds"))
+
+# Function to extract differentially expressed genes
+get_de_genes <- function(de_results, threshold, label) {
+    is_de <- decideTestsPerLabel(de_results, threshold = threshold)
+    genes_up <- na.omit(rownames(is_de)[is_de[, label] == 1])
+    genes_down <- na.omit(rownames(is_de)[is_de[, label] == -1])
+    c(de_results[[label]][genes_up, "gene_id"], de_results[[label]][genes_down, "gene_id"])
 }
+
+# Get genes for both models
+genes_model5_k12 <- get_de_genes(de_results_5_k12, 0.2, "Sp12D04")
+genes_model7_k12 <- get_de_genes(de_results_7_k12, 0.2, "Sp12D04")
+
+# Function to remove NA values from each list
+# remove_na <- function(gene_list) {
+#   return(na.omit(gene_list))  # Removes NA values
+# }
 
 # Convert all lists into a named list for UpSetR
 gene_sets <- list(
-    "Significant Genes HumanPliot" = sig_genes$ensembl,
-    "Significant Genes spatialDLPFC" = sig_genes_spatialDLPFC$ensembl,
+    "Significant Genes HumanPilot" = sig_genes$ensembl,
+    "Significant Genes spatialDLPFC k09" = sig_genes_spatialDLPFC$ensembl,
+    "Significant Genes spatialDLPFC k16" = sig_genes_spatialDLPFC_k16$ensembl,
     "Significant Genes DLPFC_ASD k16" = sig_genes_asd_k16$ensembl,
-    "Gene_Satterstrom_ASC33.2014" = asd_exome_geneList$Gene_Satterstrom_ASC33.2014,
-    "Gene_Satterstrom_SSC27.2014" = asd_exome_geneList$Gene_Satterstrom_SSC27.2014,
-    "Gene_Satterstrom_ASC65.2015" = asd_exome_geneList$Gene_Satterstrom_ASC65.2015,
-    "Gene_Satterstrom_ASC102.2018" = asd_exome_geneList$Gene_Satterstrom_ASC102.2018,
-    "Gene_Satterstrom_ASD53" = asd_exome_geneList$Gene_Satterstrom_ASD53,
-    "Gene_Satterstrom_DDID49" = asd_exome_geneList$Gene_Satterstrom_DDID49,
-    "Gene_SFARI_all" = asd_sfari_geneList$Gene_SFARI_all,
-    "Gene_SFARI_high" = remove_na(asd_sfari_geneList$Gene_SFARI_high),
-    "Gene_SFARI_syndromic" = asd_sfari_geneList$Gene_SFARI_syndromic,
+    "DLPFC_ASD DEGs Model 5 k12" = genes_model5_k12,
+    "DLPFC_ASD DEGs Model 7 k12" = genes_model7_k12,
+    "Gene_Satterstrom_all" = all_Satterstrom_genes,
+    "Gene_SFARI_all" = na.omit(all_SFARI_genes),
     "Excluded Genes" = excluded_gene_ensembl_list,
     "Other Genes With Excluded Probes" = other_gene_ensembl_list
 )
