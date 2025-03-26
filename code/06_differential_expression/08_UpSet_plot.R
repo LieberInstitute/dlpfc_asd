@@ -226,6 +226,9 @@ genes_model7_k12 <- get_de_genes(de_results_7_k12, 0.2, "Sp12D04") #461
 
 # Convert all lists into a named list for UpSetR
 gene_sets <- list(
+    "Other Genes With Excluded Probes" = other_gene_ensembl_list,
+    "Excluded Genes" = excluded_gene_ensembl_list,
+    "Molecular Cascades paper" = na.omit(df_de_genes_matched$gene_id),
     "Significant Genes HumanPilot" = sig_genes$ensembl,
     "Significant Genes spatialDLPFC k09" = sig_genes_spatialDLPFC$ensembl,
     "Significant Genes spatialDLPFC k16" = sig_genes_spatialDLPFC_k16$ensembl,
@@ -233,16 +236,14 @@ gene_sets <- list(
     "DLPFC_ASD DEGs Model 5 k12" = genes_model5_k12,
     "DLPFC_ASD DEGs Model 7 k12" = genes_model7_k12,
     "Gene_Satterstrom_all" = all_Satterstrom_genes,
-    "Gene_SFARI_all" = na.omit(all_SFARI_genes),
-    "Molecular Cascades paper" = na.omit(df_de_genes_matched$gene_id),
-    "Excluded Genes" = excluded_gene_ensembl_list,
-    "Other Genes With Excluded Probes" = other_gene_ensembl_list
+    "Gene_SFARI_all" = na.omit(all_SFARI_genes)
+
 )
 
 # Create a binary presence-absence matrix
 upset_data <- fromList(gene_sets)
 
-p <- file.path(plot_dir, "UpSet_Plot.pdf")
+p <- file.path(plot_dir, "UpSet_Plot_rearranged_sets.pdf")
 
 # Open the PDF device
 pdf(p, width = 15, height = 10)
@@ -250,7 +251,7 @@ pdf(p, width = 15, height = 10)
 # Create the UpSet plot
 upset(upset_data,
       sets = names(gene_sets),
-      order.by = "freq",
+      keep.order = T,
       sets.bar.color = "steelblue",
       text.scale = 1.2)
 
@@ -384,6 +385,6 @@ p <- ggplot(plot_df_filtered, aes(x = set, y = prop, color = set)) +
     facet_wrap(~badness, labeller = as_labeller(c("prop_bad" = "Bad Genes", "prop_very_bad" = "Very Bad Genes")))
 
 # Save the plot
-ggsave(file.path(plot_dir, "gene_set_bad_probes-try.pdf"), p, width = 12, height = 6)
+ggsave(file.path(plot_dir, "gene_set_bad_probes.pdf"), p, width = 12, height = 6)
 
 
