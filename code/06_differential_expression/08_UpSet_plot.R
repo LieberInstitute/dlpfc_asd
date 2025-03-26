@@ -8,6 +8,8 @@ library("UpSetR")
 library("ggplot2")
 library("grid")
 library("dplyr")
+library("tidyr")
+library("tibble")
 library("scran")
 library("here")
 library("sessioninfo")
@@ -254,5 +256,134 @@ upset(upset_data,
 
 # Close the PDF device
 dev.off()
+
+
+
+### Box Plot ###
+# Adapted from https://github.com/LieberInstitute/Habenula_Visium/blob/aad1dfdc3720dac1873aeb96a5468cf8d1c1b982/code/09_HD_cell_level/registration_banksy/04_bad_probes.R#L90-L141
+# Calculate the proportion of bad genes in each gene set
+# Correct mapping of gene sets
+bad_genes <- gene_sets[["Other Genes With Excluded Probes"]]
+very_bad_genes <- gene_sets[["Excluded Genes"]]
+
+# Remove "Excluded Genes" and "Other Genes With Excluded Probes" from gene_sets
+gene_sets <- gene_sets[setdiff(names(gene_sets), c("Excluded Genes", "Other Genes With Excluded Probes"))]
+
+#prepare data for boxplots
+sig_genes_grouped <- sig_genes |> group_by(test) |> summarise(genes = list(ensembl))
+sig_genes_spatialDLPFC_grouped <- sig_genes_spatialDLPFC |> group_by(test) |> summarise(genes = list(ensembl))
+sig_genes_spatialDLPFC_k16_grouped <- sig_genes_spatialDLPFC_k16 |> group_by(test) |> summarise(genes = list(ensembl))
+sig_genes_asd_k16_grouped <- sig_genes_asd_k16 |> group_by(test) |> summarise(genes = list(ensembl))
+
+# Grouping Molecular Cascades by cell type
+mol_cascades_grouped <- df_de_genes_matched |>
+    na.omit() |>
+    group_by(test=cell_type) |>
+    summarise(genes = list(gene_id))
+
+asd_exome_geneList_grouped <- bind_rows(lapply(names(asd_exome_geneList), function(group_name) {
+  tibble(
+    test = group_name,
+    genes = list(asd_exome_geneList[[group_name]])
+  )
+}))
+asd_sfari_geneList_grouped <- bind_rows(lapply(names(asd_sfari_geneList), function(group_name) {
+  tibble(
+    test = group_name,
+    genes = list(asd_sfari_geneList[[group_name]])
+  )
+}))
+
+# Define structured gene set list
+gene_set_list <- list(
+    "Significant Genes HumanPilot" = sig_genes_grouped,
+    "Significant Genes spatialDLPFC k09" = sig_genes_spatialDLPFC_grouped,
+    "Significant Genes spatialDLPFC k16" = sig_genes_spatialDLPFC_k16_grouped,
+    "Significant Genes DLPFC_ASD k16" = sig_genes_asd_k16_grouped,
+    "Gene_Satterstrom" = asd_exome_geneList_grouped,
+    "Gene_SFARI" = asd_sfari_geneList_grouped,
+    "Molecular Cascades" = mol_cascades_grouped
+)
+
+# Expected proportions at random
+int_df <- tibble(
+    badness = c("prop_bad", "prop_very_bad"),
+    prop = c(length(bad_genes) / nrow(spe), length(very_bad_genes) / nrow(spe))
+)
+
+
+plot_df <- bind_rows(
+    lapply(names(gene_set_list), function(set_name) {
+        # Extract the current gene set grouped by 'test'
+        group_data <- gene_set_list[[set_name]]
+
+        # Check if 'genes' column is empty or has no entries
+        if (nrow(group_data) == 0 || all(sapply(group_data$genes, length) == 0)) {
+            # If no genes are present, return an empty tibble
+            return(tibble(set = set_name, group = NA, badness = NA, prop = NA))
+        }
+
+        # Calculate proportions for each group within the gene set
+        group_proportions <- bind_rows(
+            lapply(1:nrow(group_data), function(i) {
+                group_name <- group_data$test[i]
+                genes <- group_data$genes[[i]]
+
+                # Only calculate if genes exist in the list for the group
+                if (length(genes) > 0) {
+                    # Calculate proportions of bad and very bad genes in the group
+                    prop_bad <- length(which(genes %in% bad_genes)) / length(genes)
+                    prop_very_bad <- length(which(genes %in% very_bad_genes)) / length(genes)
+
+                    # Create a tibble for this group and its proportions
+                    tibble(
+                        set = set_name,
+                        group = group_name,
+                        prop_bad = prop_bad,
+                        prop_very_bad = prop_very_bad
+                    )
+                } else {
+                    # If no genes, return an empty tibble for this group
+                    tibble(
+                        set = set_name,
+                        group = group_name,
+                        prop_bad = NA,
+                        prop_very_bad = NA
+                    )
+                }
+            })
+        )
+
+        # Pivot data to long format for plotting (badness as a separate column)
+        group_proportions_long <- group_proportions %>%
+            pivot_longer(
+                cols = c("prop_bad", "prop_very_bad"),
+                names_to = "badness",
+                values_to = "prop"
+            )
+
+        return(group_proportions_long)
+    })
+)
+
+# View the structure of the final plot_df
+str(plot_df)
+
+plot_df_filtered <- plot_df %>% filter(!is.na(badness))
+
+# Plot the proportions using ggplot2
+p <- ggplot(plot_df_filtered, aes(x = set, y = prop, color = set)) +
+    geom_boxplot(outlier.shape = NA) +  # Boxplot without outliers
+    geom_jitter(width = 0.2, alpha = 0.7) +  # Add jitter for individual points
+    geom_hline(data = int_df, aes(yintercept = prop), linetype = "dashed", color = "black") +  # Horizontal line across both facets
+    coord_cartesian(ylim = c(0, max(plot_df_filtered$prop, na.rm = TRUE))) +  # Limit the y-axis for better readability
+    guides(color = "none") +  # Remove color legend
+    theme_bw(base_size = 12) +  # Set a clean theme
+    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +  # Rotate x-axis labels
+    labs(x = "Gene Set", y = "Prop. Genes w/ Bad Probes") +
+    facet_wrap(~badness, labeller = as_labeller(c("prop_bad" = "Bad Genes", "prop_very_bad" = "Very Bad Genes")))
+
+# Save the plot
+ggsave(file.path(plot_dir, "gene_set_bad_probes-try.pdf"), p, width = 12, height = 6)
 
 
