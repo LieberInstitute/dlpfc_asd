@@ -390,6 +390,27 @@ ggsave(file.path(plot_dir, "gene_set_bad_probes.pdf"), p, width = 12, height = 6
 
 
 ### Venn Diagram ###
+# Function to get DEGs for all domains
+get_all_de_genes <- function(de_results, threshold) {
+    all_genes <- data.frame(test = character(), genes = character(), stringsAsFactors = FALSE)
+
+    for (label in names(de_results)) {
+        is_de <- decideTestsPerLabel(de_results, threshold = threshold)
+        genes_up <- na.omit(rownames(is_de)[is_de[, label] == 1])
+        genes_down <- na.omit(rownames(is_de)[is_de[, label] == -1])
+        genes <- c(de_results[[label]][genes_up, "gene_id"], de_results[[label]][genes_down, "gene_id"])
+
+        if (length(genes) > 0) {
+            all_genes <- rbind(all_genes, data.frame(test = label, genes = genes, stringsAsFactors = FALSE))
+        }
+    }
+
+    return(all_genes)
+}
+
+# Get DEGs for both models across all 12 domains
+genes_model5_k12 <- get_all_de_genes(de_results_5_k12, 0.2)
+genes_model7_k12 <- get_all_de_genes(de_results_7_k12, 0.2)
 
 set_domain_genes <- unique(unlist(
     c(
