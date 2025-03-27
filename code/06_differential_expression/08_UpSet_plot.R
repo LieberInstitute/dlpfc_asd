@@ -11,6 +11,7 @@ library("dplyr")
 library("tidyr")
 library("tibble")
 library("scran")
+library("VennDiagram")
 library("here")
 library("sessioninfo")
 
@@ -387,4 +388,42 @@ p <- ggplot(plot_df_filtered, aes(x = set, y = prop, color = set)) +
 # Save the plot
 ggsave(file.path(plot_dir, "gene_set_bad_probes.pdf"), p, width = 12, height = 6)
 
+
+### Venn Diagram ###
+
+set_domain_genes <- unique(unlist(
+    c(
+        sig_genes_grouped$genes,
+        sig_genes_spatialDLPFC_grouped$genes,
+        sig_genes_spatialDLPFC_k16_grouped$genes,
+        sig_genes_asd_k16_grouped$genes
+    )
+))
+
+set_cases_vs_controls <- unique(na.omit(unlist(
+    c(
+        asd_sfari_geneList_grouped$genes,
+        asd_exome_geneList_grouped$genes,
+        mol_cascades_grouped$genes,
+        genes_model5_k12$genes,
+        genes_model7_k12$genes
+    )
+)))
+
+generate_venn <- function(set1, set2, name1, name2, color, filename, plot_dir) {
+  venn.diagram(
+    x = list(set1, set2),
+    category.names = c(name1, name2),
+    filename = filename,
+    fill = color,  # Custom fill colors
+    cat.fontface = "bold",
+    cat.default.pos = 'text'
+  )
+}
+
+# Generate the four Venn diagrams
+generate_venn(bad_genes, set_domain_genes, "Other Genes\n", "Domain Genes\n", c("orange", "darkgreen"), "V1_bad_vs_domain.png", plot_dir)
+generate_venn(bad_genes, set_cases_vs_controls, "Other Genes\n", "ASD Cases vs Controls\n", c("orange", "blue"), "V2_bad_vs_cases.png", plot_dir)
+generate_venn(very_bad_genes, set_domain_genes, "Excluded\n", "Domain Genes\n", c("red", "darkgreen"), "V3_very_bad_vs_domain.png", plot_dir)
+generate_venn(very_bad_genes, set_cases_vs_controls, "Excluded\n", "ASD Cases vs Controls\n", c('red', "blue"), "V4_very_bad_vs_cases.png", plot_dir)
 
