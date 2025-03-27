@@ -431,30 +431,21 @@ set_cases_vs_controls <- unique(na.omit(unlist(
     )
 )))
 
-generate_venn <- function(set1, set2, name1, name2, color, filename, plot_dir) {
+generate_venn <- function(set1, set2, name1, name2, color, filename, plot_dir, inverted = FALSE) {
   venn.diagram(
     x = list(set1, set2),
     category.names = c(name1, name2),
     filename = filename,
     fill = color,  # Custom fill colors
     cat.fontface = "bold",
-    cat.default.pos = 'text'
+    cat.default.pos = 'text',
+    inverted = inverted
   )
 }
 
 # Generate the four Venn diagrams
-#generate_venn(bad_genes, set_domain_genes, "Other Genes\n", "Domain Genes\n", c("orange", "darkgreen"), "V1_bad_vs_domain.png", plot_dir)
+generate_venn(bad_genes, set_domain_genes, "Other Genes\n", "Domain Genes\n", c("orange", "darkgreen"), "V1_bad_vs_domain.png", plot_dir, inverted = TRUE)
 generate_venn(bad_genes, set_cases_vs_controls, "Other Genes\n", "ASD Cases vs Controls\n", c("orange", "blue"), "V2_bad_vs_cases.png", plot_dir)
 generate_venn(very_bad_genes, set_domain_genes, "Excluded\n", "Domain Genes\n", c("red", "darkgreen"), "V3_very_bad_vs_domain.png", plot_dir)
 generate_venn(very_bad_genes, set_cases_vs_controls, "Excluded\n", "ASD Cases vs Controls\n", c('red', "blue"), "V4_very_bad_vs_cases.png", plot_dir)
-
-venn.diagram(
-    x = list(bad_genes, set_domain_genes),
-    category.names = c("Other Genes\n", "Domain Genes\n"),
-    filename = "V1_bad_vs_domain.png",
-    fill = c("orange", "darkgreen"),  # Custom fill colors
-    cat.fontface = "bold",
-    cat.default.pos = 'text',
-    inverted = TRUE
-  )
 
