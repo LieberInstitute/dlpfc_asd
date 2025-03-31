@@ -6,6 +6,14 @@ library(sessioninfo)
 
 v1_spe_dir = '/dcs04/lieber/marmaypag/spatialDLPFC_mdd_bpd_LIBD4100/spatialDLPFC_mdd_bpd/processed-data/04_feature_selection'
 v2_spe_dir = here("processed-data", "99_round_effect_test", "spe_ASD")
+other_genes_path = here(
+    "processed-data", "06_differential_expression", "08_UpSet",
+    "Other Genes With Excluded Probes.txt"
+)
+excluded_genes_path = here(
+    "processed-data", "06_differential_expression", "08_UpSet",
+    "Excluded Genes.txt"
+)
 plot_dir = here("plots", "07_probe_issues")
 lot1_donors = c("Br1204", "Br2701", "Br5572", "Br6279", "Br8218")
 lot2_donors = c("Br2371", "Br6197", "Br5558")
@@ -73,6 +81,21 @@ rm(v1_spe, v2_spe)
 gc()
 
 ################################################################################
+#   Read in sets of problematic genes from 10X
+################################################################################
+
+#   Read in vector of genes with at least one bad probe and all bad probes,
+#   respectively
+other_genes = read_delim(
+        other_genes_path, col_names = c('ensembl', 'symbol'), delim = "|"
+    ) |>
+    pull(ensembl)
+excluded_genes = read_delim(
+        excluded_genes_path, col_names = c('ensembl', 'symbol'), delim = "|"
+    ) |>
+    pull(ensembl)
+
+################################################################################
 #   Plots
 ################################################################################
 
@@ -90,3 +113,57 @@ p = ggplot(
 pdf(file.path(plot_dir, "UMI.pdf"))
 print(p)
 dev.off()
+
+exp_df_list = list()
+for (this_lot in unique(spe$lot)) {
+    small_spe = spe[, spe$lot == this_lot]
+
+    exp_df_list[[this_lot]] = tibble(
+        gene = rownames(small_spe),
+        v1_median = rowMedians(
+            assays(small_spe)$logcounts[, small_spe$visium_version == "v1"]
+        ),
+        v2_median = rowMedians(
+            assays(small_spe)$logcounts[, small_spe$visium_version == "v2"]
+        ),
+        lot = this_lot
+    )
+}
+
+exp_df = do.call(rbind, exp_df_list) |>
+    mutate(
+        lot = factor(lot),
+        gene_group = case_when(
+            gene %in% other_genes ~ "Other Genes",
+            gene %in% excluded_genes ~ "Excluded Genes",
+            TRUE ~ "Remaining Genes"
+        )
+    )
+
+#   Scatterplot comparing v1 and v2 median expression (all genes together)
+p = ggplot(
+        exp_df,
+        aes(x = v1_median, y = v2_median, color = gene_group)
+    ) +
+    geom_point() +
+    facet_wrap(~ lot, nrow = 1) +
+    theme_bw(base_size = 20) +
+    labs(
+        x = "v1 Median Expression", y = "v2 Median Expression",
+        color = "Gene Group"
+    )
+pdf(file.path(plot_dir, "scatter_together.pdf"), width = 10, height = 5)
+print(p)
+dev.off()
+
+#   Scatterplot comparing v1 and v2 median expression (faceted by gene group)
+p = ggplot(exp_df, aes(x = v1_median, y = v2_median)) +
+    geom_point() +
+    facet_grid(rows = vars(lot), cols = vars(gene_group)) +
+    theme_bw(base_size = 20) +
+    labs(x = "v1 Median Expression", y = "v2 Median Expression")
+pdf(file.path(plot_dir, "scatter_apart.pdf"), width = 10, height = 5)
+print(p)
+dev.off()
+
+session_info()
