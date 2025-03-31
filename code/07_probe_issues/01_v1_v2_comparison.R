@@ -17,6 +17,11 @@ excluded_genes_path = here(
 plot_dir = here("plots", "07_probe_issues")
 lot1_donors = c("Br1204", "Br2701", "Br5572", "Br6279", "Br8218")
 lot2_donors = c("Br2371", "Br6197", "Br5558")
+gene_colors = c(
+    "Other Genes" = "#D98324",
+    "Excluded Genes" = "#A40606",
+    "Remaining Genes" = "#0E98E3"
+)
 
 dir.create(plot_dir, showWarnings = FALSE)
 
@@ -132,11 +137,14 @@ for (this_lot in unique(spe$lot)) {
 
 exp_df = do.call(rbind, exp_df_list) |>
     mutate(
-        lot = factor(lot),
-        gene_group = case_when(
-            gene %in% other_genes ~ "Other Genes",
-            gene %in% excluded_genes ~ "Excluded Genes",
-            TRUE ~ "Remaining Genes"
+        lot = factor(paste('Lot', lot), levels = c('Lot 1', 'Lot 2')),
+        gene_group = factor(
+            case_when(
+                gene %in% other_genes ~ "Other Genes",
+                gene %in% excluded_genes ~ "Excluded Genes",
+                TRUE ~ "Remaining Genes"
+            ),
+            levels = c("Other Genes", "Excluded Genes", "Remaining Genes")
         )
     )
 
@@ -147,6 +155,7 @@ p = ggplot(
     ) +
     geom_point() +
     facet_wrap(~ lot, nrow = 1) +
+    scale_color_manual(values = gene_colors) +
     theme_bw(base_size = 20) +
     labs(
         x = "v1 Median Expression", y = "v2 Median Expression",
@@ -157,12 +166,14 @@ print(p)
 dev.off()
 
 #   Scatterplot comparing v1 and v2 median expression (faceted by gene group)
-p = ggplot(exp_df, aes(x = v1_median, y = v2_median)) +
+p = ggplot(exp_df, aes(x = v1_median, y = v2_median, color = gene_group)) +
     geom_point() +
     facet_grid(rows = vars(lot), cols = vars(gene_group)) +
+    scale_color_manual(values = gene_colors) +
+    guides(color = "none") +
     theme_bw(base_size = 20) +
     labs(x = "v1 Median Expression", y = "v2 Median Expression")
-pdf(file.path(plot_dir, "scatter_apart.pdf"), width = 10, height = 5)
+pdf(file.path(plot_dir, "scatter_apart.pdf"), width = 9, height = 6)
 print(p)
 dev.off()
 
