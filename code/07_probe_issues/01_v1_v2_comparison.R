@@ -153,7 +153,8 @@ exp_df = do.call(rbind, exp_df_list) |>
             ),
             levels = c("Other Genes", "Excluded Genes", "Remaining Genes")
         )
-    )
+    ) |>
+    filter((v1_median > 0), (v2_median > 0))
 
 #-------------------------------------------------------------------------------
 #   Scatterplot comparing v1 and v2 median expression (all genes together)
