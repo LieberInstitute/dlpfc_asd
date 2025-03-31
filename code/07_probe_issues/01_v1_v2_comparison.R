@@ -104,7 +104,10 @@ excluded_genes = read_delim(
 #   Plots
 ################################################################################
 
+#-------------------------------------------------------------------------------
 #   Total UMI by lot and visium version
+#-------------------------------------------------------------------------------
+
 p = ggplot(
         as_tibble(colData(spe)),
         aes(x = factor(lot), y = sum_umi, color = factor(lot))
@@ -118,6 +121,10 @@ p = ggplot(
 pdf(file.path(plot_dir, "UMI.pdf"))
 print(p)
 dev.off()
+
+#-------------------------------------------------------------------------------
+#   Find median expresion for each gene in each lot and visium version
+#-------------------------------------------------------------------------------
 
 exp_df_list = list()
 for (this_lot in unique(spe$lot)) {
@@ -148,13 +155,26 @@ exp_df = do.call(rbind, exp_df_list) |>
         )
     )
 
+#-------------------------------------------------------------------------------
 #   Scatterplot comparing v1 and v2 median expression (all genes together)
-p = ggplot(
-        exp_df,
-        aes(x = v1_median, y = v2_median, color = gene_group)
-    ) +
-    geom_point() +
+#-------------------------------------------------------------------------------
+
+cor_df = exp_df |>
+    group_by(lot) |>
+    summarize(
+        cor_label = sprintf(
+            'Cor: %.2f \n', cor(v1_median, v2_median, method = "spearman")
+        )
+    )
+
+p = ggplot(exp_df) +
+    geom_point(aes(x = v1_median, y = v2_median, color = gene_group)) +
     facet_wrap(~ lot, nrow = 1) +
+    geom_text(
+        data = cor_df,
+        aes(label = cor_label),
+        x = Inf, y = -Inf, hjust = 1, vjust = 0, size = 6
+    ) +
     scale_color_manual(values = gene_colors) +
     theme_bw(base_size = 20) +
     labs(
@@ -165,10 +185,26 @@ pdf(file.path(plot_dir, "scatter_together.pdf"), width = 10, height = 5)
 print(p)
 dev.off()
 
+#-------------------------------------------------------------------------------
 #   Scatterplot comparing v1 and v2 median expression (faceted by gene group)
-p = ggplot(exp_df, aes(x = v1_median, y = v2_median, color = gene_group)) +
-    geom_point() +
+#-------------------------------------------------------------------------------
+
+cor_df = exp_df |>
+    group_by(lot, gene_group) |>
+    summarize(
+        cor_label = sprintf(
+            'Cor: %.2f \n', cor(v1_median, v2_median, method = "spearman")
+        )
+    )
+
+p = ggplot(exp_df) +
+    geom_point(aes(x = v1_median, y = v2_median, color = gene_group)) +
     facet_grid(rows = vars(lot), cols = vars(gene_group)) +
+    geom_text(
+        data = cor_df,
+        aes(label = cor_label),
+        x = Inf, y = -Inf, hjust = 1, vjust = 0, size = 6
+    ) +
     scale_color_manual(values = gene_colors) +
     guides(color = "none") +
     theme_bw(base_size = 20) +
