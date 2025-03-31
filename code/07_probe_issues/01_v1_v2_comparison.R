@@ -6,8 +6,11 @@ library(sessioninfo)
 
 v1_spe_dir = '/dcs04/lieber/marmaypag/spatialDLPFC_mdd_bpd_LIBD4100/spatialDLPFC_mdd_bpd/processed-data/04_feature_selection'
 v2_spe_dir = here("processed-data", "99_round_effect_test", "spe_ASD")
+plot_dir = here("plots", "07_probe_issues")
 lot1_donors = c("Br1204", "Br2701", "Br5572", "Br6279", "Br8218")
 lot2_donors = c("Br2371", "Br6197", "Br5558")
+
+dir.create(plot_dir, showWarnings = FALSE)
 
 ################################################################################
 #   Load and preprocess v1 SPE
@@ -22,9 +25,12 @@ v1_spe = v1_spe[, v1_spe$brnum %in% c(lot1_donors, lot2_donors)]
 v1_spe$donor = v1_spe$brnum
 v1_spe$sample_id = paste0('v1_', v1_spe$donor)
 v1_spe$lot = ifelse(v1_spe$donor %in% lot1_donors, 1, 2)
+v1_spe$visium_version = 'v1'
 
 #   Trim object to reduce memory and allow cbind later
-colData(v1_spe) = colData(v1_spe)[, c("key", "sample_id", "donor", "lot")]
+colData(v1_spe) = colData(v1_spe)[
+    , c("key", "sample_id", "donor", "lot", "sum_umi", "visium_version")
+]
 reducedDims(v1_spe) = list()
 assays(v1_spe)$counts = NULL
 assays(v1_spe)$logcounts = as(assays(v1_spe)$logcounts, "dgCMatrix")
@@ -42,10 +48,13 @@ v2_spe = v2_spe[, v2_spe$sample_id %in% c(lot1_donors, lot2_donors)]
 
 v2_spe$donor = v2_spe$sample_id
 v2_spe$sample_id = paste0('v2_', v2_spe$donor)
-v2_spe$lot = ifelse(v2_spe$sample_id %in% lot1_donors, 1, 2)
+v2_spe$lot = ifelse(v2_spe$donor %in% lot1_donors, 1, 2)
+v2_spe$visium_version = 'v2'
 
 #   Trim object to reduce memory and allow cbind later
-colData(v2_spe) = colData(v2_spe)[, c("key", "sample_id", "donor", "lot")]
+colData(v2_spe) = colData(v2_spe)[
+   , c("key", "sample_id", "donor", "lot", "sum_umi", "visium_version")
+]
 reducedDims(v2_spe) = list()
 assays(v2_spe)$counts = NULL
 assays(v2_spe)$logcounts = as(assays(v2_spe)$logcounts, "dgCMatrix")
@@ -62,3 +71,22 @@ v2_spe = v2_spe[shared_genes, ]
 spe = cbind(v1_spe, v2_spe)
 rm(v1_spe, v2_spe)
 gc()
+
+################################################################################
+#   Plots
+################################################################################
+
+#   Total UMI by lot and visium version
+p = ggplot(
+        as_tibble(colData(spe)),
+        aes(x = factor(lot), y = sum_umi, color = factor(lot))
+    ) +
+    geom_boxplot(outlier.shape = NA) +
+    facet_wrap(~ visium_version, nrow = 1) +
+    theme_bw(base_size = 20) +
+    guides(color = "none") +
+    coord_cartesian(ylim = c(0, 25000)) +
+    labs(x = "Lot", y = "Total UMI")
+pdf(file.path(plot_dir, "UMI.pdf"))
+print(p)
+dev.off()
