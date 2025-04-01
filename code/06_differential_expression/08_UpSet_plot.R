@@ -437,6 +437,31 @@ probe_set_file <-read.csv(file.path(probe_set_path, "Visium_Human_Transcriptome_
 probe_set_genes <- (unique(subset(probe_set_file, included)$gene_id))
 length(probe_set_genes)
 
+### Habenula Domain Genes ###
+## Adapt code from https://github.com/LieberInstitute/Habenula_Visium/blob/b5853bf3529697f3483e52191cba24496c02de8c/code/09_HD_cell_level/registration_banksy/04_bad_probes.R#L14-L33
+hb_domain_genes_path <- "/dcs04/lieber/lcolladotor/Habenula_R01_LIBD4270/Habenula_Visium"
+banksy_model_path = file.path(
+    hb_domain_genes_path, 'processed-data', '09_HD_cell_level', 'registration_banksy',
+    'modeling_results', '1.rds'
+)
+ficture_model_path = file.path(
+    hb_domain_genes_path, 'processed-data', '10_HD_bin_level', 'ficture_harmony',
+    'modeling_results', 'library_normalized.rds'
+)
+bs_model_path = file.path(
+    hb_domain_genes_path, "processed-data", "05_layer_differential_expression",
+    "modeling_results_BS", "modeling_results_BayesSpace_k09.Rdata"
+)
+sn_fine_model_path = file.path(
+    hb_domain_genes_path, "processed-data", "05_snRNA-seq_model_stats",
+    "enrichment_final_Annotations.rds"
+)
+sn_broad_model_path = file.path(
+    hb_domain_genes_path, "processed-data", "05_snRNA-seq_model_stats",
+    "enrichment_final_Annotations_broad.rds"
+)
+
+
 generate_venn <- function(set1, set2, name1, name2, color, filename, plot_dir, inverted = FALSE) {
   venn.diagram(
     x = list(set1, set2),
