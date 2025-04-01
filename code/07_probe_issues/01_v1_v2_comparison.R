@@ -108,16 +108,31 @@ excluded_genes = read_delim(
 #   Total UMI by lot and visium version
 #-------------------------------------------------------------------------------
 
-p = ggplot(
-        as_tibble(colData(spe)),
-        aes(x = factor(lot), y = sum_umi, color = factor(lot))
+label_df = colData(spe) |>
+    as_tibble() |>
+    group_by(visium_version) |>
+    summarize(
+        fold_change = sprintf(
+            '\nRelative FC: %.2f ',
+            median(sum_umi[lot == 2]) / median(sum_umi[lot == 1])
+        )
+    )
+
+p = ggplot(as_tibble(colData(spe))) +
+    geom_violin(aes(x = factor(lot), y = sum_umi, color = factor(lot))) +
+    geom_boxplot(
+        aes(x = factor(lot), y = sum_umi, color = factor(lot)),
+        outlier.shape = NA
     ) +
-    geom_boxplot(outlier.shape = NA) +
+    geom_text(
+        data = label_df, aes(label = fold_change),
+        x = Inf, y = Inf, hjust = 1, vjust = 1, size = 6
+    ) +
     facet_wrap(~ visium_version, nrow = 1) +
     theme_bw(base_size = 20) +
     guides(color = "none") +
     coord_cartesian(ylim = c(0, 25000)) +
-    labs(x = "Lot", y = "Total UMI")
+    labs(x = "Lot", y = "Total UMI Per Spot")
 pdf(file.path(plot_dir, "UMI.pdf"))
 print(p)
 dev.off()
