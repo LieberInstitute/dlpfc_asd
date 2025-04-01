@@ -441,7 +441,7 @@ generate_venn <- function(set1, set2, name1, name2, color, filename, plot_dir, i
   venn.diagram(
     x = list(set1, set2),
     category.names = c(name1, name2),
-    filename = filename,
+    filename = file.path(plot_dir, filename),
     fill = color,  # Custom fill colors
     cat.fontface = "bold",
     cat.default.pos = 'text',
