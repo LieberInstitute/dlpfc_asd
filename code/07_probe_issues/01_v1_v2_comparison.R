@@ -14,6 +14,10 @@ excluded_genes_path = here(
     "processed-data", "06_differential_expression", "08_UpSet",
     "Excluded Genes.txt"
 )
+probe_set_path = here(
+    "raw-data", "sample_info",
+    "Visium_Human_Transcriptome_Probe_Set_v2.0_GRCh38-2020-A.csv"
+)
 plot_dir = here("plots", "07_probe_issues")
 lot1_donors = c("Br1204", "Br2701", "Br5572", "Br6279", "Br8218")
 lot2_donors = c("Br2371", "Br6197", "Br5558")
@@ -39,14 +43,36 @@ v1_spe$donor = v1_spe$brnum
 v1_spe$sample_id = paste0('v1_', v1_spe$donor)
 v1_spe$lot = ifelse(v1_spe$donor %in% lot1_donors, 1, 2)
 v1_spe$visium_version = 'v1'
+v1_spe$BayesSpace_PCA_Harmony_k07 = NA
 
-#   Trim object to reduce memory and allow cbind later
+#   Trim object to allow cbind later
 colData(v1_spe) = colData(v1_spe)[
-    , c("key", "sample_id", "donor", "lot", "sum_umi", "visium_version")
+    ,
+   c(
+        "key", "sample_id", "donor", "lot", "sum_umi", "visium_version",
+        "BayesSpace_PCA_Harmony_k07"
+    )
 ]
-reducedDims(v1_spe) = list()
-assays(v1_spe)$counts = NULL
 assays(v1_spe)$logcounts = as(assays(v1_spe)$logcounts, "dgCMatrix")
+
+#   Read in full set of genes profiled by Visium v2
+probe_set = read_csv(probe_set_path, skip = 5, show_col_types = FALSE) |>
+    filter(included) |>
+    pull(gene_id) |>
+    unique()
+
+#   Reconstruct counts matrix with the full gene set, filling in zeros for
+#   missing genes
+empty_genes = setdiff(probe_set, rownames(v1_spe))
+empty_mat = Matrix(0, nrow = length(empty_genes), ncol = ncol(v1_spe))
+rownames(empty_mat) = empty_genes
+counts_mat = rbind(assays(v1_spe)$logcounts, empty_mat)[probe_set, ]
+
+#   Rebuild minimal object with the full gene set
+v1_spe = SpatialExperiment(
+    assays = list(logcounts = counts_mat),
+    colData = colData(v1_spe)
+)
 
 ################################################################################
 #   Load and preprocess v2 SPE
@@ -64,22 +90,32 @@ v2_spe$sample_id = paste0('v2_', v2_spe$donor)
 v2_spe$lot = ifelse(v2_spe$donor %in% lot1_donors, 1, 2)
 v2_spe$visium_version = 'v2'
 
-#   Trim object to reduce memory and allow cbind later
+#   Trim object to allow cbind later
 colData(v2_spe) = colData(v2_spe)[
-   , c("key", "sample_id", "donor", "lot", "sum_umi", "visium_version")
+   ,
+   c(
+        "key", "sample_id", "donor", "lot", "sum_umi", "visium_version",
+        "BayesSpace_PCA_Harmony_k07"
+    )
 ]
-reducedDims(v2_spe) = list()
-assays(v2_spe)$counts = NULL
 assays(v2_spe)$logcounts = as(assays(v2_spe)$logcounts, "dgCMatrix")
+
+#   Reconstruct counts matrix with the full gene set, filling in zeros for
+#   missing genes
+empty_genes = setdiff(probe_set, rownames(v2_spe))
+empty_mat = Matrix(0, nrow = length(empty_genes), ncol = ncol(v2_spe))
+rownames(empty_mat) = empty_genes
+counts_mat = rbind(assays(v2_spe)$logcounts, empty_mat)[probe_set, ]
+
+#   Rebuild minimal object with the full gene set
+v2_spe = SpatialExperiment(
+    assays = list(logcounts = counts_mat),
+    colData = colData(v2_spe)
+)
 
 ################################################################################
 #   Merge v1 and v2 objects
 ################################################################################
-
-#   Subset to shared genes
-shared_genes = intersect(rownames(v1_spe), rownames(v2_spe))
-v1_spe = v1_spe[shared_genes, ]
-v2_spe = v2_spe[shared_genes, ]
 
 spe = cbind(v1_spe, v2_spe)
 rm(v1_spe, v2_spe)
