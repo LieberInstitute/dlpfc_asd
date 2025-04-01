@@ -461,6 +461,49 @@ sn_broad_model_path = file.path(
     "enrichment_final_Annotations_broad.rds"
 )
 
+## function to clean Habenula model results
+clean_model_results = function(model_results, method_name) {
+    model_results = model_results |>
+         as_tibble() |>
+        select(ensembl, matches('^fdr_')) |>
+        pivot_longer(
+            cols = matches('^fdr_'), names_prefix = "fdr_",
+            names_to = 'cluster', values_to = 'fdr'
+        ) |>
+        filter(fdr < 0.05) |>
+        mutate(method = method_name)
+
+    return(model_results)
+}
+
+model_results_list = list()
+model_results_list[['Banksy']] = clean_model_results(
+    readRDS(banksy_model_path)$enrichment, 'Banksy'
+)
+model_results_list[['FICTURE']] = clean_model_results(
+    readRDS(ficture_model_path)$enrichment, 'FICTURE'
+)
+model_results_list[['BayesSpace']] = clean_model_results(
+    get(load(bs_model_path))$enrichment, 'BayesSpace'
+)
+model_results_list[['snRNA-seq Fine']] = clean_model_results(
+    readRDS(sn_fine_model_path), 'snRNA-seq Fine'
+)
+model_results_list[['snRNA-seq Broad']] = clean_model_results(
+    readRDS(sn_fine_model_path), 'snRNA-seq Broad'
+)
+
+gene_sets = lapply(
+    model_results_list,
+    function(x) {
+        x |>
+            group_by(cluster) |>
+            slice_head(n = 100) |>
+            pull(ensembl)
+    }
+)
+Hb_domain_gene_set = unique(unlist(gene_sets))
+
 
 generate_venn <- function(set1, set2, name1, name2, color, filename, plot_dir, inverted = FALSE) {
   venn.diagram(
@@ -483,4 +526,4 @@ generate_venn(very_bad_genes, set_cases_vs_controls, "Excluded\n", "ASD Cases vs
 # Generate 3 venn diagrams comparing to 18085 probeset genes
 generate_venn(probe_set_genes, set_cases_vs_controls, "Probe-set Genes\n", "ASD Cases vs Controls\n", c("rosybrown", "blue"), "V5_probeset_vs_cases.png", plot_dir)
 generate_venn(probe_set_genes, set_domain_genes, "Probe-set Genes\n", "Domain Genes\n", c('rosybrown', "darkgreen"), "V6_probeset_vs_domain.png", plot_dir)
-
+generate_venn(probe_set_genes, Hb_domain_gene_set, "Probe-set Genes\n", "Domain Genes\n", c('rosybrown', "green"), "V7_probeset_vs_Hbdomain.png", plot_dir)
