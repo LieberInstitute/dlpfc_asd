@@ -434,7 +434,8 @@ set_cases_vs_controls <- unique(na.omit(unlist(
 probe_set_path <- "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/raw-data/sample_info/"
 probe_set_file <-read.csv(file.path(probe_set_path, "Visium_Human_Transcriptome_Probe_Set_v2.0_GRCh38-2020-A.csv"), skip=5)
 
-probe_set_genes <- probe_set_file$gene_id
+probe_set_genes <- (unique(subset(probe_set_file, included)$gene_id))
+length(probe_set_genes)
 
 generate_venn <- function(set1, set2, name1, name2, color, filename, plot_dir, inverted = FALSE) {
   venn.diagram(
@@ -455,5 +456,6 @@ generate_venn(very_bad_genes, set_domain_genes, "Excluded\n", "Domain Genes\n", 
 generate_venn(very_bad_genes, set_cases_vs_controls, "Excluded\n", "ASD Cases vs Controls\n", c('red', "blue"), "V4_very_bad_vs_cases.png", plot_dir)
 
 # Generate 3 venn diagrams comparing to 18085 probeset genes
-generate_venn(probe_set_genes, set_cases_vs_controls, "Probe-set Genes\n", "ASD Cases vs Controls\n", c('rosybrown', "blue"), "V5_probeset_vs_cases.png", plot_dir)
+generate_venn(probe_set_genes, set_cases_vs_controls, "Probe-set Genes\n", "ASD Cases vs Controls\n", c("rosybrown", "blue"), "V5_probeset_vs_cases.png", plot_dir)
 generate_venn(probe_set_genes, set_domain_genes, "Probe-set Genes\n", "Domain Genes\n", c('rosybrown', "darkgreen"), "V6_probeset_vs_domain.png", plot_dir)
+
