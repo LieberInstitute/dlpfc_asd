@@ -513,7 +513,10 @@ generate_venn <- function(set1, set2, name1, name2, color, filename, plot_dir, i
     fill = color,  # Custom fill colors
     cat.fontface = "bold",
     cat.default.pos = 'text',
-    inverted = inverted
+    inverted = inverted,
+    margin = 0.1,
+    ext.text = FALSE,
+    disable.logging = TRUE
   )
 }
 
