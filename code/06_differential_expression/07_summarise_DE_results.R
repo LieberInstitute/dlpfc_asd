@@ -177,3 +177,13 @@ save_gene_names_to_csv(gene_names_model7_k16, "DEG_names_model7_k16.csv")
 # # Separate the k16 data into upregulated and downregulated genes
 # upregulated_k16 <- subset(gene_names_k16, Regulation == "Upregulated")
 # downregulated_k16 <- subset(gene_names_k16, Regulation == "Downregulated")
+
+
+message("=====================================================================")
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
+
