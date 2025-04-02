@@ -214,23 +214,34 @@ print(p)
 dev.off()
 
 #-------------------------------------------------------------------------------
-#   Find median expresion for each gene in each lot and visium version
+#   Find mean expresion for each gene in each lot and visium version
 #-------------------------------------------------------------------------------
 
 exp_df_list = list()
 for (this_lot in unique(spe$lot)) {
-    small_spe = spe[, spe$lot == this_lot]
+    exp_df_inner_list = list()
+    for (donor in unique(spe$donor[spe$lot == this_lot])) {
+        small_spe = spe[
+            , (spe$donor == donor) & (spe$lot == this_lot)
+        ]
+        exp_df_inner_list[[donor]] = tibble(
+            gene = rownames(small_spe),
+            v1_mean = rowMeans(
+                assays(small_spe)$logcounts[, small_spe$visium_version == "v1"]
+            ),
+            v2_mean = rowMeans(
+                assays(small_spe)$logcounts[, small_spe$visium_version == "v2"]
+            ),
+            lot = this_lot,
+            donor = donor
+        )
+    }
 
-    exp_df_list[[this_lot]] = tibble(
-        gene = rownames(small_spe),
-        v1_median = rowMedians(
-            assays(small_spe)$logcounts[, small_spe$visium_version == "v1"]
-        ),
-        v2_median = rowMedians(
-            assays(small_spe)$logcounts[, small_spe$visium_version == "v2"]
-        ),
-        lot = this_lot
-    )
+    #   For each gene and lot, take the mean of each donor's mean expression
+    exp_df_list[[this_lot]] = do.call(rbind, exp_df_inner_list) |>
+        group_by(gene, lot) |>
+        summarize(v1_mean = mean(v1_mean), v2_mean = mean(v2_mean)) |>
+        ungroup()
 }
 
 exp_df = do.call(rbind, exp_df_list) |>
@@ -245,22 +256,22 @@ exp_df = do.call(rbind, exp_df_list) |>
             levels = c("Other Genes", "Excluded Genes", "Remaining Genes")
         )
     ) |>
-    filter((v1_median > 0), (v2_median > 0))
+    filter((v1_mean > 0) | (v2_mean > 0))
 
 #-------------------------------------------------------------------------------
-#   Scatterplot comparing v1 and v2 median expression (all genes together)
+#   Scatterplot comparing v1 and v2 mean expression (all genes together)
 #-------------------------------------------------------------------------------
 
 cor_df = exp_df |>
     group_by(lot) |>
     summarize(
         cor_label = sprintf(
-            'Cor: %.2f \n', cor(v1_median, v2_median, method = "spearman")
+            'Cor: %.2f \n', cor(v1_mean, v2_mean, method = "spearman")
         )
     )
 
 p = ggplot(exp_df) +
-    geom_point(aes(x = v1_median, y = v2_median, color = gene_group)) +
+    geom_point(aes(x = v1_mean, y = v2_mean, color = gene_group)) +
     facet_wrap(~ lot, nrow = 1) +
     geom_text(
         data = cor_df,
@@ -270,7 +281,7 @@ p = ggplot(exp_df) +
     scale_color_manual(values = gene_colors) +
     theme_bw(base_size = 20) +
     labs(
-        x = "v1 Median Expression", y = "v2 Median Expression",
+        x = "v1 Mean Expression", y = "v2 Mean Expression",
         color = "Gene Group"
     )
 pdf(file.path(plot_dir, "scatter_together.pdf"), width = 10, height = 5)
@@ -278,19 +289,19 @@ print(p)
 dev.off()
 
 #-------------------------------------------------------------------------------
-#   Scatterplot comparing v1 and v2 median expression (faceted by gene group)
+#   Scatterplot comparing v1 and v2 mean expression (faceted by gene group)
 #-------------------------------------------------------------------------------
 
 cor_df = exp_df |>
     group_by(lot, gene_group) |>
     summarize(
         cor_label = sprintf(
-            'Cor: %.2f \n', cor(v1_median, v2_median, method = "spearman")
+            'Cor: %.2f \n', cor(v1_mean, v2_mean, method = "spearman")
         )
     )
 
 p = ggplot(exp_df) +
-    geom_point(aes(x = v1_median, y = v2_median, color = gene_group)) +
+    geom_point(aes(x = v1_mean, y = v2_mean, color = gene_group)) +
     facet_grid(rows = vars(lot), cols = vars(gene_group)) +
     geom_text(
         data = cor_df,
@@ -300,7 +311,7 @@ p = ggplot(exp_df) +
     scale_color_manual(values = gene_colors) +
     guides(color = "none") +
     theme_bw(base_size = 20) +
-    labs(x = "v1 Median Expression", y = "v2 Median Expression")
+    labs(x = "v1 Mean Expression", y = "v2 Mean Expression")
 pdf(file.path(plot_dir, "scatter_apart.pdf"), width = 9, height = 6)
 print(p)
 dev.off()
