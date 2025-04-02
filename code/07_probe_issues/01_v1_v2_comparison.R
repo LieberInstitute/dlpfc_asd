@@ -169,7 +169,47 @@ p = ggplot(as_tibble(colData(spe))) +
     guides(color = "none") +
     coord_cartesian(ylim = c(0, 25000)) +
     labs(x = "Lot", y = "Total UMI Per Spot")
-pdf(file.path(plot_dir, "UMI.pdf"))
+pdf(file.path(plot_dir, "UMI_visium_version.pdf"))
+print(p)
+dev.off()
+
+#-------------------------------------------------------------------------------
+#   Total UMI by lot and k=7 BayesSpace domain
+#-------------------------------------------------------------------------------
+
+data_df = colData(spe) |>
+    as_tibble() |>
+    filter(visium_version == "v2") |>
+    mutate(lot = factor(lot))
+
+label_df = data_df |>
+    group_by(BayesSpace_PCA_Harmony_k07) |>
+    summarize(
+        this_label = sprintf(
+            '\nFC: %.2f \np = %s ',
+            median(sum_umi[lot == 2]) / median(sum_umi[lot == 1]),
+            signif(
+                7 * t.test(sum_umi[lot == 1], sum_umi[lot == 2])$p.value, 2
+            )
+        )
+    )
+
+p = ggplot(data_df) +
+    geom_violin(aes(x = lot, y = sum_umi, color = lot)) +
+    geom_boxplot(
+        aes(x = lot, y = sum_umi, color = lot),
+        outlier.shape = NA
+    ) +
+    geom_text(
+        data = label_df, aes(label = this_label),
+        x = Inf, y = Inf, hjust = 1, vjust = 1, size = 6
+    ) +
+    facet_wrap(~ BayesSpace_PCA_Harmony_k07, nrow = 1) +
+    theme_bw(base_size = 20) +
+    guides(color = "none") +
+    coord_cartesian(ylim = c(0, 25000)) +
+    labs(x = "Lot", y = "Total UMI Per Spot")
+pdf(file.path(plot_dir, "UMI_bayesspace.pdf"), width = 12, height = 5)
 print(p)
 dev.off()
 
