@@ -123,34 +123,25 @@ de_results_file_7_k16 <- file.path(input_dir, paste0("de_results_7_k16.rds"))
 de_results_7_k16 <- readRDS(de_results_file_7_k16)
 
 threshold = c(0.2)#0.2
-is.de_5_k12 <- decideTestsPerLabel(de_results_5_k12, threshold = threshold)
-is.de_7_k12 <- decideTestsPerLabel(de_results_7_k12, threshold = threshold)
-is.de_5_k16 <- decideTestsPerLabel(de_results_5_k16, threshold = threshold)
-is.de_7_k16 <- decideTestsPerLabel(de_results_7_k16, threshold = threshold)
 
+# Function to extract gene names based on the threshold
+extract_gene_names <- function(de_results, threshold, domain) {
+  is_de <- decideTestsPerLabel(de_results, threshold = threshold)
 
-genes_up_5_k12 <- na.omit(rownames(is.de_5_k12)[is.de_5_k12[, "Sp12D04"] == 1])
-genes_down_5_k12 <- na.omit(rownames(is.de_5_k12)[is.de_5_k12[, "Sp12D04"] == -1])
-genes_up_7_k12 <- na.omit(rownames(is.de_7_k12)[is.de_7_k12[, "Sp12D04"] == 1])
-genes_down_7_k12 <- na.omit(rownames(is.de_7_k12)[is.de_7_k12[, "Sp12D04"] == -1])
+  genes_up <- na.omit(rownames(is_de)[is_de[, domain] == 1])
+  genes_down <- na.omit(rownames(is_de)[is_de[, domain] == -1])
 
-# Extract gene names for the selected gene IDs from Sp12D04 column
-gene_names_up_5_k12 <- de_results_5_k12$Sp12D04[genes_up_5_k12, "gene_name"]
-gene_names_down_5_k12 <- de_results_5_k12$Sp12D04[genes_down_5_k12, "gene_name"]
-gene_names_up_7_k12 <- de_results_7_k12$Sp12D04[genes_up_7_k12, "gene_name"]
-gene_names_down_7_k12 <- de_results_7_k12$Sp12D04[genes_down_7_k12, "gene_name"]
+  gene_names_up <- de_results[[domain]][genes_up, "gene_name"]
+  gene_names_down <- de_results[[domain]][genes_down, "gene_name"]
 
+  return(list(up = gene_names_up, down = gene_names_down))
+}
+# Extract gene names
+genes_5_k12 <- extract_gene_names(de_results_5_k12, threshold = 0.2, domain = "Sp12D04")
+genes_7_k12 <- extract_gene_names(de_results_7_k12, threshold = 0.2, domain = "Sp12D04")
+genes_5_k16 <- extract_gene_names(de_results_5_k16, threshold = 0.2, domain = "Sp16D07")
+genes_7_k16 <- extract_gene_names(de_results_7_k16, threshold = 0.2, domain = "Sp16D07")
 
-genes_up_5_k16 <- na.omit(rownames(is.de_5_k16)[is.de_5_k16[, "Sp16D07"] == 1])
-genes_down_5_k16 <- na.omit(rownames(is.de_5_k16)[is.de_5_k16[, "Sp16D07"] == -1])
-genes_up_7_k16 <- na.omit(rownames(is.de_7_k16)[is.de_7_k16[, "Sp16D07"] == 1])
-genes_down_7_k16 <- na.omit(rownames(is.de_7_k16)[is.de_7_k16[, "Sp16D07"] == -1])
-
-# Extract gene names for the selected gene IDs from Sp16D07 column
-gene_names_up_5_k16 <- de_results_5_k16$Sp16D07[genes_up_5_k16, "gene_name"]
-gene_names_down_5_k16 <- de_results_5_k16$Sp16D07[genes_down_5_k16, "gene_name"]
-gene_names_up_7_k16 <- de_results_7_k16$Sp16D07[genes_up_7_k16, "gene_name"]
-gene_names_down_7_k16 <- de_results_7_k16$Sp16D07[genes_down_7_k16, "gene_name"]
 
 # Combine the gene names for k12 models
 gene_names_k12 <- data.frame(
