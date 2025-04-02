@@ -271,19 +271,26 @@ cor_df = exp_df |>
     )
 
 p = ggplot(exp_df) +
-    geom_point(aes(x = v1_mean, y = v2_mean, color = gene_group)) +
+    geom_point(
+        aes(x = v1_mean, y = v2_mean, color = gene_group),
+        size = 1, alpha = 0.3
+    ) +
     facet_wrap(~ lot, nrow = 1) +
     geom_text(
         data = cor_df,
         aes(label = cor_label),
         x = Inf, y = -Inf, hjust = 1, vjust = 0, size = 6
     ) +
+    geom_abline(slope = 1) +
+    scale_x_log10() +
+    scale_y_log10() +
     scale_color_manual(values = gene_colors) +
     theme_bw(base_size = 20) +
     labs(
         x = "v1 Mean Expression", y = "v2 Mean Expression",
         color = "Gene Group"
-    )
+    ) +
+    guides(color = guide_legend(override.aes = list(size = 3, alpha = 1)))
 pdf(file.path(plot_dir, "scatter_together.pdf"), width = 10, height = 5)
 print(p)
 dev.off()
@@ -301,13 +308,19 @@ cor_df = exp_df |>
     )
 
 p = ggplot(exp_df) +
-    geom_point(aes(x = v1_mean, y = v2_mean, color = gene_group)) +
+    geom_point(
+        aes(x = v1_mean, y = v2_mean, color = gene_group),
+        size = 1, alpha = 0.3
+    ) +
     facet_grid(rows = vars(lot), cols = vars(gene_group)) +
     geom_text(
         data = cor_df,
         aes(label = cor_label),
         x = Inf, y = -Inf, hjust = 1, vjust = 0, size = 6
     ) +
+    geom_abline(slope = 1) +
+    scale_x_log10() +
+    scale_y_log10() +
     scale_color_manual(values = gene_colors) +
     guides(color = "none") +
     theme_bw(base_size = 20) +
