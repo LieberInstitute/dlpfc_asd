@@ -176,13 +176,6 @@ gene_names_k16 <- data.frame(
                gene_names_up_7_k16, gene_names_down_7_k16)
 )
 
-# Print the k12 table
-print("Gene Names for k12 Models:")
-print(gene_names_k12)
-
-# Print the k16 table
-print("Gene Names for k16 Models:")
-print(gene_names_k16)
 
 # Separate the k12 data into upregulated and downregulated genes
 upregulated_k12 <- subset(gene_names_k12, Regulation == "Upregulated")
@@ -191,73 +184,3 @@ downregulated_k12 <- subset(gene_names_k12, Regulation == "Downregulated")
 # Separate the k16 data into upregulated and downregulated genes
 upregulated_k16 <- subset(gene_names_k16, Regulation == "Upregulated")
 downregulated_k16 <- subset(gene_names_k16, Regulation == "Downregulated")
-
-# Print the separated tables for k12 and k16
-print("Upregulated Genes for k12 Models:")
-print(upregulated_k12)
-
-print("Downregulated Genes for k12 Models:")
-print(downregulated_k12)
-
-print("Upregulated Genes for k16 Models:")
-print(upregulated_k16)
-
-print("Downregulated Genes for k16 Models:")
-print(downregulated_k16)
-
-
-
-# Print the first 20 entries of the upregulated genes for k12
-print("First 20 Upregulated Genes for k12 Models:")
-print(head(upregulated_k12, 20))
-
-# Print the first 20 entries of the downregulated genes for k12
-print("First 20 Downregulated Genes for k12 Models:")
-print(head(downregulated_k12, 20))
-
-# Print the first 20 entries of the upregulated genes for k16
-print("First 20 Upregulated Genes for k16 Models:")
-print(head(upregulated_k16, 20))
-
-# Print the first 20 entries of the downregulated genes for k16
-print("First 20 Downregulated Genes for k16 Models:")
-print(head(downregulated_k16, 20))
-
-
-
-# # Step 2: Visualizing DE gene counts
-# # Function to compute Jaccard Similarity
-# jaccard_similarity <- function(set1, set2) {
-#     intersection <- length(intersect(set1, set2))
-#     union <- length(union(set1, set2))
-#     # if (union == 0)
-#     #     return(0) # Avoid division by zero
-#     return(intersection / union)
-# }
-#
-# # Prepare Jaccard similarity matrix
-# keys <- names(de_gene_counts)
-# jaccard_matrix <- matrix(0, nrow = length(keys), ncol = length(keys), dimnames = list(keys, keys))
-#
-#
-# for (i in 1:length(keys)) {
-#     for (j in 1:length(keys)) {
-#         if (!is.null(de_gene_counts[[keys[i]]]) & !is.null(de_gene_counts[[keys[j]]])) {
-#             # Get valid column name dynamically
-#             col_i <- colnames(de_gene_counts[[keys[i]]])[1]
-#             col_j <- colnames(de_gene_counts[[keys[j]]])[1]
-#
-#             genes_i <- rownames(de_gene_counts[[keys[i]]])[de_gene_counts[[keys[i]]][, col_i] > 0]
-#             genes_j <- rownames(de_gene_counts[[keys[j]]])[de_gene_counts[[keys[j]]][, col_j] > 0]
-#
-#             jaccard_matrix[i, j] <- jaccard_similarity(genes_i, genes_j)
-#         }
-#     }
-# }
-#
-# library("pheatmap")
-# # Plot Jaccard heatmap
-# pdf(file.path(plot_dir, "Jaccard_Heatmap.pdf"), width = 10, height = 8)
-# pheatmap(jaccard_matrix, main = "Jaccard Similarity Heatmap", color = colorRampPalette(c("lightblue", "darkblue"))(50))
-# dev.off()
-
