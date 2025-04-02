@@ -5,7 +5,9 @@ library("scran")
 library("ggplot2")
 library("dplyr")
 library("tidyr")
+library("EnhancedVolcano")
 library("here")
+library("sessioninfo")
 
 input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE")
 data_dir <- here("processed-data", "06_differential_expression", "07_summarise_DE_results")
@@ -178,7 +180,28 @@ save_gene_names_to_csv(gene_names_model7_k16, "DEG_names_model7_k16.csv")
 # upregulated_k16 <- subset(gene_names_k16, Regulation == "Upregulated")
 # downregulated_k16 <- subset(gene_names_k16, Regulation == "Downregulated")
 
-
+# Enhanced Volcano Plot Function
+create_volcano_plot <- function(de_results, model_name, plot_dir, domain) {
+  pdf_file_path <- file.path(plot_dir, paste0("volcano_", model_name, ".pdf"))
+  de_results <- de_results[[domain]]
+  de_results <- de_results[!is.na(de_results$FDR) & !is.na(de_results$logFC), ]
+  pdf(file = pdf_file_path, width = 8, height = 8)
+  plot(EnhancedVolcano(de_results,
+    lab = de_results$gene_name,
+    x = 'logFC',
+    y = 'FDR',
+    pCutoff = 0.2,
+    ylim = c(0,2),
+    title = paste("BayesSpace cluster", domain),
+    subtitle = paste("Diagnosis Autism -", model_name)
+  ))
+  dev.off()
+}
+#subset_results <- subset(de_results_5_k12$Sp12D04, FDR <= 0.2)
+create_volcano_plot(de_results_5_k12, "5_k12", plot_dir, "Sp12D04")
+create_volcano_plot(de_results_7_k12, "7_k12", plot_dir, "Sp12D04")
+create_volcano_plot(de_results_5_k16, "5_k16", plot_dir, "Sp16D07")
+create_volcano_plot(de_results_7_k16, "7_k16", plot_dir, "Sp16D07")
 message("=====================================================================")
 ## Reproducibility information
 print("Reproducibility information:")
