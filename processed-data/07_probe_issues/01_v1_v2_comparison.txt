@@ -1,10 +1,10 @@
 **** Job starts ****
-Mon Mar 31 04:12:28 PM EDT 2025
+Wed Apr  2 11:38:03 AM EDT 2025
 **** JHPCE info ****
 User: neagles
-Job id: 15646535
+Job id: 15707164
 Job name: 01_v1_v2_comparison
-Node name: compute-166
+Node name: compute-100
 Task id: 
 Loading conda_R/4.4.x
 
@@ -190,8 +190,8 @@ The following object is masked from ‘package:rhdf5’:
     h5ls
 
             used   (Mb) gc trigger    (Mb)   max used    (Mb)
-Ncells   7879655  420.9   15166644   810.0   10154758   542.4
-Vcells 450611885 3437.9 1363839186 10405.3 1363838921 10405.3
+Ncells   7468566  398.9   15163441   809.9    9990626   533.6
+Vcells 456049402 3479.4 1360769668 10381.9 1360768769 10381.9
 Rows: 5267 Columns: 2
 ── Column specification ────────────────────────────────────────────────────────
 Delimiter: "|"
@@ -210,13 +210,25 @@ null device
           1 
 null device 
           1 
+`summarise()` has grouped output by 'gene'. You can override using the
+`.groups` argument.
+`summarise()` has grouped output by 'gene'. You can override using the
+`.groups` argument.
+Warning messages:
+1: In scale_x_log10() : log-10 transformation introduced infinite values.
+2: In scale_y_log10() : log-10 transformation introduced infinite values.
+null device 
+          1 
 `summarise()` has grouped output by 'lot'. You can override using the `.groups`
 argument.
+Warning messages:
+1: In scale_x_log10() : log-10 transformation introduced infinite values.
+2: In scale_y_log10() : log-10 transformation introduced infinite values.
 null device 
           1 
 ─ Session info ───────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 Patched (2025-02-28 r88075)
+ version  R version 4.4.3 Patched (2025-02-28 r88092)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -224,7 +236,7 @@ null device
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-03-31
+ date     2025-04-02
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -283,7 +295,6 @@ null device
  sessioninfo          * 1.2.3    2025-02-05 [2] CRAN (R 4.4.2)
  SingleCellExperiment * 1.28.1   2024-11-10 [2] Bioconductor 3.20 (R 4.4.2)
  SparseArray          * 1.6.0    2024-10-29 [1] Bioconduc~
- sparseMatrixStats      1.18.0   2024-10-29 [1] Bioconduc~
  SpatialExperiment    * 1.16.0   2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  stringi                1.8.4    2024-05-06 [1] CRAN (R 4.4.2)
  stringr              * 1.5.1    2023-11-14 [1] CRAN (R 4.4.2)
@@ -308,4 +319,4 @@ null device
 
 ──────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Mon Mar 31 04:16:04 PM EDT 2025
+Wed Apr  2 11:46:39 AM EDT 2025
