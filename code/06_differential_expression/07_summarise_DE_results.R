@@ -143,35 +143,25 @@ genes_5_k16 <- extract_gene_names(de_results_5_k16, threshold = 0.2, domain = "S
 genes_7_k16 <- extract_gene_names(de_results_7_k16, threshold = 0.2, domain = "Sp16D07")
 
 
-# Combine the gene names for k12 models
-gene_names_k12 <- data.frame(
-  Model = c(rep("5_k12", length(gene_names_up_5_k12) + length(gene_names_down_5_k12)),
-            rep("7_k12", length(gene_names_up_7_k12) + length(gene_names_down_7_k12))),
-  Regulation = c(rep("Upregulated", length(gene_names_up_5_k12)),
-                 rep("Downregulated", length(gene_names_down_5_k12)),
-                 rep("Upregulated", length(gene_names_up_7_k12)),
-                 rep("Downregulated", length(gene_names_down_7_k12))),
-  GeneName = c(gene_names_up_5_k12, gene_names_down_5_k12,
-               gene_names_up_7_k12, gene_names_down_7_k12)
-)
+# Combine results into a data frame
+combine_results <- function(genes_up, genes_down, model, k_value) {
+  data.frame(
+    Model = rep(model, length(genes_up) + length(genes_down)),
+    KValue = rep(k_value, length(genes_up) + length(genes_down)),
+    Regulation = c(rep("Upregulated", length(genes_up)), rep("Downregulated", length(genes_down))),
+    GeneName = c(genes_up, genes_down)
+  )
+}
 
-# Combine the gene names for k16 models
-gene_names_k16 <- data.frame(
-  Model = c(rep("5_k16", length(gene_names_up_5_k16) + length(gene_names_down_5_k16)),
-            rep("7_k16", length(gene_names_up_7_k16) + length(gene_names_down_7_k16))),
-  Regulation = c(rep("Upregulated", length(gene_names_up_5_k16)),
-                 rep("Downregulated", length(gene_names_down_5_k16)),
-                 rep("Upregulated", length(gene_names_up_7_k16)),
-                 rep("Downregulated", length(gene_names_down_7_k16))),
-  GeneName = c(gene_names_up_5_k16, gene_names_down_5_k16,
-               gene_names_up_7_k16, gene_names_down_7_k16)
-)
+# Combine results
+gene_names_model5_k12 <- combine_results(genes_5_k12$up, genes_5_k12$down, "5", 12)
+gene_names_model7_k12 <- combine_results(genes_7_k12$up, genes_7_k12$down, "7", 12)
+gene_names_model5_k16 <- combine_results(genes_5_k16$up, genes_5_k16$down, "5", 16)
+gene_names_model7_k16 <- combine_results(genes_7_k16$up, genes_7_k16$down, "7", 16)
 
-
-# Separate the k12 data into upregulated and downregulated genes
-upregulated_k12 <- subset(gene_names_k12, Regulation == "Upregulated")
-downregulated_k12 <- subset(gene_names_k12, Regulation == "Downregulated")
-
-# Separate the k16 data into upregulated and downregulated genes
-upregulated_k16 <- subset(gene_names_k16, Regulation == "Upregulated")
-downregulated_k16 <- subset(gene_names_k16, Regulation == "Downregulated")
+# # Separate the k12 data into upregulated and downregulated genes
+# upregulated_k12 <- subset(gene_names_k12, Regulation == "Upregulated")
+# downregulated_k12 <- subset(gene_names_k12, Regulation == "Downregulated")
+# # Separate the k16 data into upregulated and downregulated genes
+# upregulated_k16 <- subset(gene_names_k16, Regulation == "Upregulated")
+# downregulated_k16 <- subset(gene_names_k16, Regulation == "Downregulated")
