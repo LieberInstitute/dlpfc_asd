@@ -159,6 +159,18 @@ gene_names_model7_k12 <- combine_results(genes_7_k12$up, genes_7_k12$down, "7", 
 gene_names_model5_k16 <- combine_results(genes_5_k16$up, genes_5_k16$down, "5", 16)
 gene_names_model7_k16 <- combine_results(genes_7_k16$up, genes_7_k16$down, "7", 16)
 
+# Function to save gene names to CSV
+save_gene_names_to_csv <- function(data, filename) {
+  file_path <- file.path(data_dir, filename)
+  write.csv(data, file = file_path, row.names = FALSE)
+}
+
+# Save results for k=12 Sp12D04 and k=16 Sp16D07, models 5 and 7
+save_gene_names_to_csv(gene_names_model5_k12, "DEG_names_model5_k12.csv")
+save_gene_names_to_csv(gene_names_model7_k12, "DEG_names_model7_k12.csv")
+save_gene_names_to_csv(gene_names_model5_k16, "DEG_names_model5_k16.csv")
+save_gene_names_to_csv(gene_names_model7_k16, "DEG_names_model7_k16.csv")
+
 # # Separate the k12 data into upregulated and downregulated genes
 # upregulated_k12 <- subset(gene_names_k12, Regulation == "Upregulated")
 # downregulated_k12 <- subset(gene_names_k12, Regulation == "Downregulated")
