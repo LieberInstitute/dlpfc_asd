@@ -21,7 +21,7 @@ if (!dir.exists(dir_rdata)) {
 ## Read demographics file
 demo_info <- read.csv(file.path(here::here("raw-data", "sample_info", "demo-info.csv")), header = TRUE, stringsAsFactors = FALSE)
 demo_info <- subset(demo_info, select = c("BrNum", "Dx", "Ancestry", "Sex", "Age", "PMI"))
-demo_info <- data.frame(demo_info) 
+demo_info <- data.frame(demo_info)
 demo_info <- demo_info[order(demo_info$BrNum), ]
 
 
@@ -44,8 +44,8 @@ as.character(sample_info$sample_id <- paste(sample_info$slide, sample_info$array
 
 as.data.frame(sample_info)
 
-  
-sample_info$sample_path <- file.path(here::here("processed-data", "01_spaceranger"), sample_info$sample_id, "outs")
+
+sample_info$sample_path <- file.path(here::here("processed-data", "01b_spaceranger_clean_probeset"), sample_info$sample_id, "outs")
 
 
 ## Build basic SPE
@@ -58,7 +58,7 @@ spe <- read10xVisiumWrapper(
   images = c("lowres", "hires", "detected", "aligned"),
   reference_gtf = "/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2020-A/genes/genes.gtf",
   load = TRUE)
-  
+
 
 # 2024-12-09 12:49:53.959191 SpatialExperiment::read10xVisium: reading basic data from SpaceRanger
 # 2024-12-09 12:52:11.744701 read10xVisiumAnalysis: reading analysis output from SpaceRanger
@@ -67,13 +67,13 @@ spe <- read10xVisiumWrapper(
 # 2024-12-09 12:52:46.610054 adding gene information to the SPE object
 # 2024-12-09 12:52:47.836782 adding information used by spatialLIBD
 # Warning message:
-# Dropping 481 out of 37082 genes for which we don't have information on the reference GTF file. This typically happens when you are not using the same GTF file as the one that was used by SpaceRanger. 
+# Dropping 481 out of 37082 genes for which we don't have information on the reference GTF file. This typically happens when you are not using the same GTF file as the one that was used by SpaceRanger.
 
 message(Sys.time(), "- Done read10xVisiumWrapper")
 
 head(spe)
-# class: SpatialExperiment 
-# dim: 6 79872 
+# class: SpatialExperiment
+# dim: 6 79872
 # metadata(0):
 # assays(1): counts
 # rownames(6): ENSG00000243485 ENSG00000237613 ... ENSG00000239945
@@ -94,7 +94,7 @@ unique(spe$sample_id)
  # [1] "Br1204" "Br2239" "Br2371" "Br2701" "Br2708" "Br5311" "Br5558" "Br5572"
  # [9] "Br5586" "Br6197" "Br6279" "Br8007" "Br8218" "Br8469" "Br8545" "Br8580"
 
-## Size 
+## Size
 message("Size of spe:")
 lobstr::obj_size(spe)
 # HDF5: 1.97 GB
@@ -110,7 +110,7 @@ class(spe)
 # attr(,"package")
 # [1] "SpatialExperiment"
 
-class(counts(spe)) 
+class(counts(spe))
 ## for type = "sparse"
 # [1] "dgCMatrix"
 # attr(,"package")
@@ -121,12 +121,12 @@ class(counts(spe))
 # attr(,"package")
 # [1] "DelayedArray"
 
-# ## Add some information used by spatialLIBD -> a few features to the R object to create interactive website 
+# ## Add some information used by spatialLIBD -> a few features to the R object to create interactive website
 # # source: https://www.bioconductor.org/packages/devel/data/experiment/vignettes/spatialLIBD/inst/doc/TenX_data_download.html#3_Modify_spe_for_spatialLIBD
 # spe <- add_key(spe)
 # spe$sum_umi <- colSums(counts(spe))
 # spe$sum_gene <- colSums(counts(spe) > 0)
-# 
+#
 # summary(spe$sum_umi)
 
 rowRanges(spe)
@@ -161,7 +161,7 @@ rowRanges(spe)
 #   seqinfo: 40 sequences from an unspecified genome; no seqlengths
 
 
-#adjusting column names for better readability 
+#adjusting column names for better readability
 colnames(sample_info)[9] <- "spaceranger_id"
 colnames(sample_info)[3] <-"sample_id"
 
@@ -182,27 +182,27 @@ add_design <- function(spe) {
 spe <- add_design(spe)
 
 colnames(colData(spe))
-#  [1] "sample_id"              "in_tissue"              "array_row"             
+#  [1] "sample_id"              "in_tissue"              "array_row"
 #  [4] "array_col"              "10x_graphclust"         "10x_kmeans_10_clusters"
-#  [7] "10x_kmeans_2_clusters"  "10x_kmeans_3_clusters"  "10x_kmeans_4_clusters" 
-# [10] "10x_kmeans_5_clusters"  "10x_kmeans_6_clusters"  "10x_kmeans_7_clusters" 
-# [13] "10x_kmeans_8_clusters"  "10x_kmeans_9_clusters"  "key"                   
-# [16] "sum_umi"                "sum_gene"               "expr_chrM"             
-# [19] "expr_chrM_ratio"        "ManualAnnotation"       "slide"                 
-# [22] "array"                  "diagnosis"              "race"                  
-# [25] "sex"                    "age"                    "pmi"                   
-# [28] "spaceranger_id"   
+#  [7] "10x_kmeans_2_clusters"  "10x_kmeans_3_clusters"  "10x_kmeans_4_clusters"
+# [10] "10x_kmeans_5_clusters"  "10x_kmeans_6_clusters"  "10x_kmeans_7_clusters"
+# [13] "10x_kmeans_8_clusters"  "10x_kmeans_9_clusters"  "key"
+# [16] "sum_umi"                "sum_gene"               "expr_chrM"
+# [19] "expr_chrM_ratio"        "ManualAnnotation"       "slide"
+# [22] "array"                  "diagnosis"              "race"
+# [25] "sex"                    "age"                    "pmi"
+# [28] "spaceranger_id"
 
 # head(colData(spe))
 # names(colData(spe))
 
 names(rowData(spe))
-# "source"  "type" "gene_id"  "gene_version"  "gene_name"  "gene_type"  "gene_search" 
+# "source"  "type" "gene_id"  "gene_version"  "gene_name"  "gene_type"  "gene_search"
 
 head(assays(spe)$counts[, 1:10]) # colnames=samples; rownames=genes (6x10 matrix of tupe "integer")
 # 6 x 10 sparse Matrix of class "dgCMatrix"
 #   [[ suppressing 10 column names ‘AACACCTACTATCGAA-1’, ‘AACACGTGCATCGCAC-1’, ‘AACACTTGGCAAGGAA-1’ ... ]]
-#                                    
+#
 # ENSG00000243485 . . . . . . . . . .
 # ENSG00000237613 . . . . . . . . . .
 # ENSG00000186092 . . . . . . . . . .
@@ -223,7 +223,7 @@ no_expr <- which(rowSums(counts(spe)) == 0)
 cat("Number of genes with no counts:", length(no_expr))
 
 
-cat("% genes with counts:", (length(expr) / nrow(spe)) * 100) # 50.58605 
+cat("% genes with counts:", (length(expr) / nrow(spe)) * 100) # 50.58605
 cat("% genes with no counts:", (length(no_expr) / nrow(spe)) * 100) # 49.41395
 
 spe <- spe[-no_expr, ]
@@ -238,7 +238,7 @@ spe_raw <- spe
 lobstr::obj_size(spe_raw)
 # 6.02 GB
 
-saveRDS(spe_raw, file.path(dir_rdata, "spe_raw.rds"))
+# saveRDS(spe_raw, file.path(dir_rdata, "spe_raw.rds"))
 
 ## Now drop the spots outside the tissue
 spe <- spe_raw[, spe_raw$in_tissue]
@@ -246,7 +246,7 @@ dim(spe)
 # [1] 18022 73144
 
 cat("Spots in tissue:", dim(spe)[2], "\n")
-# Spots in tissue: 73017 
+# Spots in tissue: 73017
 
 ## Remove spots without counts
 if (any(colSums(counts(spe)) == 0)) {
@@ -260,7 +260,7 @@ dim(spe)
 lobstr::obj_size(spe)
 # 5.96 GB
 
-saveRDS(spe, file.path(dir_rdata, "spe.rds"))
+saveRDS(spe, file.path(dir_rdata, "new_probeset_file_spe.rds"))
 
 # ====================================================================
 
