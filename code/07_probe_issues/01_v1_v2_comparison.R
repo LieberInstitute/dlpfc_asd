@@ -270,7 +270,19 @@ cor_df = exp_df |>
         )
     )
 
-p = ggplot(exp_df) +
+#   We want zeros to be visible with log10 scales, so this artificially
+#   places zeros near the axis minima
+exp_plot_df = exp_df |>
+    mutate(
+        v1_mean = ifelse(
+            v1_mean == 0, 0.5 * min(v1_mean[v1_mean > 0]), v1_mean
+        ),
+        v2_mean = ifelse(
+            v2_mean == 0, 0.5 * min(v2_mean[v2_mean > 0]), v2_mean
+        )
+    )
+
+p = ggplot(exp_plot_df) +
     geom_point(
         aes(x = v1_mean, y = v2_mean, color = gene_group),
         size = 1, alpha = 0.3
@@ -282,8 +294,8 @@ p = ggplot(exp_df) +
         x = Inf, y = -Inf, hjust = 1, vjust = 0, size = 6
     ) +
     geom_abline(slope = 1) +
-    scale_x_log10() +
-    scale_y_log10() +
+    scale_x_log10(expand = c(0.02, 0.02)) +
+    scale_y_log10(expand = c(0.02, 0.02)) +
     scale_color_manual(values = gene_colors) +
     theme_bw(base_size = 20) +
     labs(
@@ -307,7 +319,7 @@ cor_df = exp_df |>
         )
     )
 
-p = ggplot(exp_df) +
+p = ggplot(exp_plot_df) +
     geom_point(
         aes(x = v1_mean, y = v2_mean, color = gene_group),
         size = 1, alpha = 0.3
@@ -319,8 +331,8 @@ p = ggplot(exp_df) +
         x = Inf, y = -Inf, hjust = 1, vjust = 0, size = 6
     ) +
     geom_abline(slope = 1) +
-    scale_x_log10() +
-    scale_y_log10() +
+    scale_x_log10(expand = c(0.02, 0.02)) +
+    scale_y_log10(expand = c(0.02, 0.02)) +
     scale_color_manual(values = gene_colors) +
     guides(color = "none") +
     theme_bw(base_size = 20) +
