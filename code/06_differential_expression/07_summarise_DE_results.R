@@ -9,10 +9,10 @@ library("EnhancedVolcano")
 library("here")
 library("sessioninfo")
 
-input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE")
-data_dir <- here("processed-data", "06_differential_expression", "07_summarise_DE_results")
+input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset")
+data_dir <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
-plot_dir <- here("plots", "06_differential_expression", "07_summarise_DE_results")
+plot_dir <- here("plots", "06_differential_expression", "07_summarise_DE_results","test_probeset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Define values for k, FDR thresholds, and models
