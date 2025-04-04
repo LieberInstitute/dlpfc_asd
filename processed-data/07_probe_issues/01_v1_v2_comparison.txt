@@ -1,10 +1,10 @@
 **** Job starts ****
-Wed Apr  2 11:38:03 AM EDT 2025
+Thu Apr  3 10:43:29 AM EDT 2025
 **** JHPCE info ****
 User: neagles
-Job id: 15707164
+Job id: 15758005
 Job name: 01_v1_v2_comparison
-Node name: compute-100
+Node name: compute-167
 Task id: 
 Loading conda_R/4.4.x
 
@@ -190,7 +190,7 @@ The following object is masked from ‘package:rhdf5’:
     h5ls
 
             used   (Mb) gc trigger    (Mb)   max used    (Mb)
-Ncells   7468566  398.9   15163441   809.9    9990626   533.6
+Ncells   7468571  398.9   15163441   809.9    9990626   533.6
 Vcells 456049402 3479.4 1360769668 10381.9 1360768769 10381.9
 Rows: 5267 Columns: 2
 ── Column specification ────────────────────────────────────────────────────────
@@ -214,21 +214,15 @@ null device
 `.groups` argument.
 `summarise()` has grouped output by 'gene'. You can override using the
 `.groups` argument.
-Warning messages:
-1: In scale_x_log10() : log-10 transformation introduced infinite values.
-2: In scale_y_log10() : log-10 transformation introduced infinite values.
 null device 
           1 
 `summarise()` has grouped output by 'lot'. You can override using the `.groups`
 argument.
-Warning messages:
-1: In scale_x_log10() : log-10 transformation introduced infinite values.
-2: In scale_y_log10() : log-10 transformation introduced infinite values.
 null device 
           1 
 ─ Session info ───────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 Patched (2025-02-28 r88092)
+ version  R version 4.4.3 Patched (2025-02-28 r88102)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -236,7 +230,7 @@ null device
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-04-02
+ date     2025-04-03
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -319,4 +313,4 @@ null device
 
 ──────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Wed Apr  2 11:46:39 AM EDT 2025
+Thu Apr  3 10:47:31 AM EDT 2025

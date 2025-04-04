@@ -2,6 +2,7 @@ library(here)
 library(tidyverse)
 library(SpatialExperiment)
 library(HDF5Array)
+library(rtracklayer)
 library(sessioninfo)
 
 v1_spe_dir = '/dcs04/lieber/marmaypag/spatialDLPFC_mdd_bpd_LIBD4100/spatialDLPFC_mdd_bpd/processed-data/04_feature_selection'
@@ -18,6 +19,10 @@ probe_set_path = here(
     "raw-data", "sample_info",
     "Visium_Human_Transcriptome_Probe_Set_v2.0_GRCh38-2020-A.csv"
 )
+v2_greater_path = here(
+    "processed-data", "07_probe_issues", "v2_greater_genes.csv"
+)
+gtf_path = '/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2020-A/genes/genes.gtf'
 plot_dir = here("plots", "07_probe_issues")
 lot1_donors = c("Br1204", "Br2701", "Br5572", "Br6279", "Br8218")
 lot2_donors = c("Br2371", "Br6197", "Br5558")
@@ -120,6 +125,15 @@ v2_spe = SpatialExperiment(
 spe = cbind(v1_spe, v2_spe)
 rm(v1_spe, v2_spe)
 gc()
+
+#   Add in gene symbol
+gtf = import(gtf_path) |>
+    as.data.frame() |>
+    as_tibble() |>
+    filter(type == "gene") |>
+    select(gene_id, gene_name)
+stopifnot(all(rownames(spe) %in% gtf$gene_id))
+rowData(spe) = gtf[match(rownames(spe), gtf$gene_id), ]
 
 ################################################################################
 #   Read in sets of problematic genes from 10X
@@ -257,6 +271,19 @@ exp_df = do.call(rbind, exp_df_list) |>
         )
     ) |>
     filter((v1_mean > 0) | (v2_mean > 0))
+
+#   Export table of genes detected in v2 but not in v1
+exp_df |>
+    filter(v1_mean == 0, v2_mean > 0) |>
+    group_by(lot) |>
+    arrange(desc(v2_mean)) |>
+    ungroup() |>
+    dplyr::rename(gene_id = gene) |>
+    mutate(
+        gene_name = rowData(spe)$gene_name[match(gene_id, rowData(spe)$gene_id)]
+    ) |>
+    select(gene_id, gene_name, lot, v2_mean, gene_group) |>
+    write_csv(v2_greater_path)
 
 #-------------------------------------------------------------------------------
 #   Scatterplot comparing v1 and v2 mean expression (all genes together)
