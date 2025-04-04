@@ -7,16 +7,16 @@ library("tidyr")
 library("here")
 library("sessioninfo")
 
-input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE")
+input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset")
 #if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-data_dir <- here("processed-data", "06_differential_expression", "05_qvalue")
+data_dir <- here("processed-data", "06_differential_expression", "05_qvalue","test_probeset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "06_plot_pvalue")
+plot_dir <- here("plots", "06_differential_expression", "06_plot_pvalue","test_probeset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-k = 12
+k = 7#12
 k_nice <- sprintf("%02d", k)
 
 
@@ -30,34 +30,34 @@ k_nice <- sprintf("%02d", k)
 #   "6" = "Sp07D06",
 #   "7" = "Sp07D07"
 # )
-# 
+#
 # # Mapping spatial domains to layer names
-# domain_layer_info <- c(
-#   "Sp07D01" = "L6", 
-#   "Sp07D02" = "L5", 
-#   "Sp07D03" = "L1", 
-#   "Sp07D04" = "L4", 
-#   "Sp07D05" = "L2", 
-#   "Sp07D06" = "L3", 
-#   "Sp07D07" = "WM"
-# )
 domain_layer_info <- c(
-  "Sp12D01" = "L6", 
-  "Sp12D02" = "L5", 
-  "Sp12D03" = "L1", 
-  "Sp12D04" = "L4/5", 
-  "Sp12D05" = "L2", 
-  "Sp12D06" = "L3", 
-  "Sp12D07" = "L4", 
-  "Sp12D08" = "L2", 
-  "Sp12D09" = "WM", 
-  "Sp12D10" = "WM", 
-  "Sp12D11" = "L1", 
-  "Sp12D12" = "L1"
+  "Sp07D01" = "L6",
+  "Sp07D02" = "L5",
+  "Sp07D03" = "L1",
+  "Sp07D04" = "L4",
+  "Sp07D05" = "L2",
+  "Sp07D06" = "L3",
+  "Sp07D07" = "WM"
 )
+# domain_layer_info <- c(
+#   "Sp12D01" = "L6",
+#   "Sp12D02" = "L5",
+#   "Sp12D03" = "L1",
+#   "Sp12D04" = "L4/5",
+#   "Sp12D05" = "L2",
+#   "Sp12D06" = "L3",
+#   "Sp12D07" = "L4",
+#   "Sp12D08" = "L2",
+#   "Sp12D09" = "WM",
+#   "Sp12D10" = "WM",
+#   "Sp12D11" = "L1",
+#   "Sp12D12" = "L1"
+# )
 
 # Define the models
-models <- 1:5
+models <- 1:7
 
 # Loop through all models 1 to 5 for pi-discovery
 for (model in models) {
@@ -68,8 +68,8 @@ for (model in models) {
 
     # Rename de_results (add domain_layer_info)
     names(de_results) <- paste(names(de_results), domain_layer_info[names(de_results)], sep="~")
-    # names(de_results) <- paste(numeric_to_spatial[names(de_results)], 
-    #                             domain_layer_info[numeric_to_spatial[names(de_results)]], 
+    # names(de_results) <- paste(numeric_to_spatial[names(de_results)],
+    #                             domain_layer_info[numeric_to_spatial[names(de_results)]],
     #                             sep = "~")
     spatial_domains <- names(de_results)
     print(names(de_results))
