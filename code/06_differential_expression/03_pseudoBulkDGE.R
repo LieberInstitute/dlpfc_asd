@@ -14,14 +14,14 @@ library("here")
 library("sessioninfo")
 
 #### Set up dirs ####
-input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data")
+input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
 #if (!dir.exists(input_dir)) dir.create(input_dir, recursive = TRUE)
 
-data_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE")
+data_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE", "test_probeset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "03_pseudoBulkDGE")
-if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+# plot_dir <- here("plots", "06_differential_expression", "03_pseudoBulkDGE")
+# if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 k_values <- c(7, 9, 12, 16, 28)
 
@@ -133,24 +133,24 @@ for (k in k_values) {
 
 
 #######psuedoBulkDGE at donor level
-# Load data
-data_file <- file.path(input_dir, "donor_summed_DE.rds")
-data <- readRDS(data_file)
-run_pseudoBulkDGE <- function(data, design, coef, method) {
-    de_results <- pseudoBulkDGE(
-        data,
-        label = data$fake_cluster,
-        design = design,
-        coef = coef,
-        condition = data$diagnosis,
-        row.data = rowData(data),
-        method = method
-    )
-}
-
-donor_de_results_1 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent, "diagnosisAutism", "edgeR")
-donor_de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + L5_fraction_k07 + L23_fraction_k07 + WM_fraction_k07, "diagnosisAutism", "edgeR")
-donor_de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + L5_fraction_k07 + L23_fraction_k07 + WM_fraction_k07 + ILR_SpD07_1 + ILR_SpD07_2 + ILR_SpD07_3 + ILR_SpD07_4 + ILR_SpD07_5 + ILR_SpD07_6, "diagnosisAutism", "edgeR")
+# # Load data
+# data_file <- file.path(input_dir, "donor_summed_DE.rds")
+# data <- readRDS(data_file)
+# run_pseudoBulkDGE <- function(data, design, coef, method) {
+#     de_results <- pseudoBulkDGE(
+#         data,
+#         label = data$fake_cluster,
+#         design = design,
+#         coef = coef,
+#         condition = data$diagnosis,
+#         row.data = rowData(data),
+#         method = method
+#     )
+# }
+#
+# donor_de_results_1 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent, "diagnosisAutism", "edgeR")
+# donor_de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + L5_fraction_k07 + L23_fraction_k07 + WM_fraction_k07, "diagnosisAutism", "edgeR")
+# donor_de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + ILR_SpD07_1 + ILR_SpD07_2 + ILR_SpD07_3 + ILR_SpD07_4 + ILR_SpD07_5 + ILR_SpD07_6, "diagnosisAutism", "edgeR")
 
 
 
