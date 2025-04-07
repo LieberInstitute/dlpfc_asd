@@ -8,10 +8,10 @@ library("purrr")
 library("sessioninfo")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
 #if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability")
+plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "test_probeset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 ## Choose k
@@ -20,7 +20,7 @@ k <- as.numeric(
     #   defined one (handle SGE or SLURM)
     paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
 )
-
+k=7
 k_nice <- sprintf("%02d", k)
 message("k:", k_nice)
 
@@ -50,6 +50,11 @@ spe_pseudo$sample_status
 options(width = 400)
 as.data.frame(colData(spe_pseudo))
 
+################################################################################
+######                           PCA plots                               #######
+################################################################################
+
+## PCA Approach 1
 pca <- prcomp(t(assays(spe_pseudo)$logcounts))
 message(Sys.time(), " % of variance explained for the top 20 PCs:")
 metadata(spe_pseudo)
@@ -62,16 +67,28 @@ reducedDims(spe_pseudo) <- list(PCA = pca_pseudo)
 ## PCA Approach 2
 lot1 <- spe_pseudo[, spe_pseudo$Visium_Reagent == "lot_1"]
 lot2 <- spe_pseudo[, spe_pseudo$Visium_Reagent == "lot_2"]
-pca <- prcomp(t(assays(lot2)$logcounts))
+pca1 <- prcomp(t(assays(lot1)$logcounts))
+message(Sys.time(), " % of variance explained for the top 20 PCs:")
+metadata(lot1)
+metadata(lot1) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca1)[seq_len(20)])
+metadata(lot1)
+pca_lot1 <- pca1$x[, seq_len(20)]
+colnames(pca_lot1) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_lot1))))
+reducedDims(lot1) <- list(PCA = pca_lot1)
+
+pca2 <- prcomp(t(assays(lot2)$logcounts))
 message(Sys.time(), " % of variance explained for the top 20 PCs:")
 metadata(lot2)
-metadata(lot2) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca)[seq_len(20)])
+metadata(lot2) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca2)[seq_len(20)])
 metadata(lot2)
-pca_lot2 <- pca$x[, seq_len(20)]
+pca_lot2 <- pca2$x[, seq_len(20)]
 colnames(pca_lot2) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_lot2))))
 reducedDims(lot2) <- list(PCA = pca_lot2)
 
-### multiBatchPCA()
+################################################################################
+######                      multiBatchPCA()                              #######
+################################################################################
+
 ## Approach 1
 batch_labels <- spe_pseudo$Visium_Reagent
 multibatch_pca <- multiBatchPCA(
@@ -171,16 +188,16 @@ colors_visium_reagent <- c("lot_1" = "red", "lot_2" = "darkgreen")
 
 ## Plot PCs with different colors
 ## Each point here is a sample
-pdf(file = file.path(plot_dir, paste0("lot2_PCA_plot_k",k_nice,".pdf")), width = 14, height = 14)
+pdf(file = file.path(plot_dir, paste0("lot2_PCA_plot_k",k_nice,".pdf")), width = 7, height = 7)
 for (var in vars) {
     p <- plotPCA(
         lot2,
         #dimred = "multiBatchPCA",
         colour_by = var,
-        ncomponents = 6, #12
-        point_size = 3, #1,
+        ncomponents = 2, #12
+        point_size = 5, #1,
         label_format = c("%s %02i", " (%i%%)"),
-        percentVar = metadata(lot1)$PCA_var_explained
+        percentVar = metadata(lot2)$PCA_var_explained
     )
     if (var == "BayesSpace") {
         p <- p + scale_color_manual("BayesSpace", values = colors_bayesSpace)
@@ -200,7 +217,7 @@ vars <- getVarianceExplained(spe_pseudo,
 )
 
 ## Now visualize the percent of variance explained across all genes
-pdf(file = file.path(plot_dir, paste0("round_spe_pseudo_gene_explanatory_vars_k",k_nice,".pdf")))
+pdf(file = file.path(plot_dir, paste0("test_probeset_spe_pseudo_gene_explanatory_vars_k",k_nice,".pdf")))
 plotExplanatoryVariables(vars)
 dev.off()
 
