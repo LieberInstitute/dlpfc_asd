@@ -100,11 +100,6 @@ lobstr::obj_size(spe)
 # HDF5: 1.97 GB
 # sparse: 3.87 GB
 
-## save
-message(Sys.time(), "- Saving")
-saveRDS(spe, here(dir_rdata, "spe_raw.rds"))
-
-
 class(spe)
 # [1] "SpatialExperiment"
 # attr(,"package")
@@ -237,10 +232,12 @@ spe_raw <- spe
 ## Size in Gb
 lobstr::obj_size(spe_raw)
 # 6.02 GB
-
-# saveRDS(spe_raw, file.path(dir_rdata, "spe_raw.rds"))
+message("Dimension spe_raw:")
+dim(spe_raw)
+saveRDS(spe_raw, file.path(dir_rdata, "spe_raw.rds"))
 
 ## Now drop the spots outside the tissue
+message("dropping outside tissue spots:")
 spe <- spe_raw[, spe_raw$in_tissue]
 dim(spe)
 # [1] 18022 73144
