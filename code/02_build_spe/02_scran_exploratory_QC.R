@@ -10,7 +10,7 @@ library("scater")
 # code adapted from https://github.com/LieberInstitute/Habenula_Visium/blob/devel/code/02_build_spe/02_scran_exploratory_QCs.R
 
 ## Create directory plots
-dir_plots <- here::here("plots", "02_build_spe", "02_scran_exploratory_QC")
+dir_plots <- here::here("plots", "02_build_spe", "02_scran_exploratory_QC", "test_probeset")
 if (!dir.exists(dir_plots)) {
     dir.create(dir_plots, showWarnings = FALSE, recursive = TRUE)
 }
@@ -19,7 +19,7 @@ if (!dir.exists(dir_plots)) {
 dir_rdata <- here("processed-data", "02_build_spe")
 
 ## set path to raw and pre-filtered data
-spe_in_path <- here("processed-data", "02_build_spe", "spe.rds")
+spe_in_path <- here("processed-data", "02_build_spe", "new_probeset_file_spe.rds")
 raw_in_path <- here("processed-data", "02_build_spe", "spe_raw.rds")
 
 ## load Datasets
@@ -334,7 +334,7 @@ original_rownames <- rownames(colData(spe_raw))
 rownames(colData(spe_raw_qc)) <- original_rownames
 
 ## Save object with metrics_qc()
-saveRDS(spe_raw_qc, file.path(dir_rdata, "02_spe_raw_qc.rds"))
+saveRDS(spe_raw_qc, file.path(dir_rdata, "02_probe_test_spe_raw_qc.rds"))
 message("Dimension of spe_raw_qc")
 dim(spe_raw_qc)
 

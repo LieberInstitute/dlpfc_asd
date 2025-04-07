@@ -8,10 +8,10 @@ library("ggpubr")
 
 ## code adapted from https://github.com/LieberInstitute/LFF_spatial_ERC/blob/ad7546fddf48d4047bbc95ab7c980961ac0a3549/code/02_build_spe/04_SpotSweeper.R
 
-plot_dir <- here("plots", "02_build_spe", "03_SpotSweeper")
+plot_dir <- here("plots", "02_build_spe", "03_SpotSweeper", "test_probeset")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-data_dir <- here("processed-data", "02_build_spe", "03_SpotSweeper")
+data_dir <- here("processed-data", "02_build_spe", "03_SpotSweeper", "test_probeset")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 
@@ -28,7 +28,7 @@ if (any(colSums(counts(spe)) == 0)) {
 # drop out-of-tissue spots
 table(spe$in_tissue)
 # FALSE  TRUE
-# 6855 73016
+# 6728 73143
 
 #select the in tissue spots
 spe <- spe[, spe$in_tissue]
@@ -36,10 +36,10 @@ spe <- spe[, spe$in_tissue]
 colnames(colData(spe))
 
 dim(spe)
-#[1] 18515 73016
+#[1] 18022 73143
 
 cat("Spots in tissue:", dim(spe)[2], "\n")
-#Spots in tissue: 73016
+#Spots in tissue: 73143
 
 lobstr::obj_size(spe)
 # 5.96 GB
@@ -107,7 +107,7 @@ spe <- localOutliers(spe,
 )
 table(spe$sum_gene_outliers)
 # FALSE  TRUE
-# 72910   107
+# 73032   111
 
 # mitochondrial percent
 message(Sys.time(), "Local Outliers - expr_chrM_ratio")
@@ -217,7 +217,7 @@ pdf(here(plot_dir, "SpotSweeper_ASD_all_both_dir.pdf"), width = 12, height = 10)
 purrr::map(sort(unique(spe$sample_id)), ~plot_all_spot_sweep(spe = spe, sample = .x))
 dev.off()
 
-
+# slurmjobs::job_single('03_SpotSweeper', create_shell = TRUE, memory = '25G', command = "Rscript 03_SpotSweeper.R")
 
 ## Reproducibility information
 print("Reproducibility information:")

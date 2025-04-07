@@ -11,14 +11,14 @@ library("ggridges")
 
 
 #### set up dirs, load spe ####
-plot_dir <- here("plots", "02_build_spe", "04_QC_spe")
+plot_dir <- here("plots", "02_build_spe", "04_QC_spe", "test_probeset")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-data_dir <- here("processed-data", "02_build_spe", "04_QC_spe")
+data_dir <- here("processed-data", "02_build_spe", "04_QC_spe", "test_probeset")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 ## load spe
-spe <- readRDS(here("processed-data", "02_build_spe", "02_spe_raw_qc.rds"))
+spe <- readRDS(here("processed-data", "02_build_spe", "02_probe_test_spe_raw_qc.rds"))
 colnames(colData(spe))
 dim(spe)
 
@@ -119,6 +119,7 @@ spotsweeper_data <- read.csv(
         "processed-data",
         "02_build_spe",
         "03_SpotSweeper",
+        "test_probeset",
         "SpotSweeper_data_all_both_dir.csv"
     ),
     row.names = 1
@@ -214,8 +215,8 @@ pd <- pd %>%
 
 # Check unique values in qc_anno_all
 unique(pd$qc_anno_all)
-# [1] NA                "None"            "scran-edge-high" "ss-outliers"    
-# [5] "scran-discard"   "scran-edge-low"  "manual-discard" 
+# [1] NA                "None"            "scran-edge-high" "ss-outliers"
+# [5] "scran-discard"   "scran-edge-low"  "manual-discard"
 
 pd |> count(qc_anno_all, in_tissue)
 #       qc_anno_all in_tissue     n
@@ -407,14 +408,14 @@ dim(spe_filtered)
 message("QCed total spots: ", ncol(spe))
 
 message(Sys.time(), "- Save QCed SPE")
-saveRDS(spe_filtered, file = here("processed-data", "02_build_spe", "04_QC_spe.rds"))
+saveRDS(spe_filtered, file = here("processed-data", "02_build_spe", "04_QC_probe_test_spe.rds"))
 
 ## Drop images we don't really use in the app
 imgData(spe) <- imgData(spe)[
     !imgData(spe)$image_id %in% c("hires", "detected", "aligned"),]
 
 message(Sys.time(), "- Save Raw SPE with QC for spatialLIBD app:")
-saveRDS(spe, file = here("processed-data", "02_build_spe", "QC_spe_raw_app.rds"))
+saveRDS(spe, file = here("processed-data", "02_build_spe", "QC_probe_test_spe_raw_app.rds"))
 unique(spe$ManualAnnotation)
 
 #==============================================================
