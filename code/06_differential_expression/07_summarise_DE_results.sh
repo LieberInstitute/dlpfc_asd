@@ -3,8 +3,8 @@
 #SBATCH --mem=25G
 #SBATCH --job-name=07_summarise_DE_results
 #SBATCH -c 1
-#SBATCH -o logs/07_summarise_DE_results.txt
-#SBATCH -e logs/07_summarise_DE_results.txt
+#SBATCH -o logs/07_summarise_DE_results_test_probeset.txt
+#SBATCH -e logs/07_summarise_DE_results_test_probeset.txt
 #SBATCH --mail-type=ALL
 
 
