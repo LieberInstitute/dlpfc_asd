@@ -1,8 +1,8 @@
 **** Job starts ****
-Fri Feb 21 10:25:07 PM EST 2025
+Mon Apr  7 03:58:16 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 14139929
+Job id: 15850134
 Job name: 03_SpotSweeper
 Node name: compute-168
 Task id: 
@@ -111,10 +111,10 @@ The following object is masked from ‘package:IRanges’:
 
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 Removing spots without counts for spe
-[1] 18022 79871
+[1] 16782 79869
 
 FALSE  TRUE 
- 6728 73143 
+ 6727 73142 
  [1] "sample_id"              "in_tissue"              "array_row"             
  [4] "array_col"              "10x_graphclust"         "10x_kmeans_10_clusters"
  [7] "10x_kmeans_2_clusters"  "10x_kmeans_3_clusters"  "10x_kmeans_4_clusters" 
@@ -125,41 +125,41 @@ FALSE  TRUE
 [22] "array"                  "diagnosis"              "race"                  
 [25] "sex"                    "age"                    "pmi"                   
 [28] "spaceranger_id"         "overlaps_tissue"       
-[1] 18022 73143
-Spots in tissue: 73143 
-6.07 GB
+[1] 16782 73142
+Spots in tissue: 73142 
+5.64 GB
 
 FALSE  TRUE 
-73022   121 
-2025-02-21 22:28:36.913902Local Outliers - sum_gene
+73025   117 
+2025-04-07 16:03:04.798649Local Outliers - sum_gene
 
 FALSE  TRUE 
-73032   111 
-2025-02-21 22:29:53.826644Local Outliers - expr_chrM_ratio
+73039   103 
+2025-04-07 16:04:54.081211Local Outliers - expr_chrM_ratio
 
 FALSE  TRUE 
-73030   113 
+73036   106 
 Local Outliers
 
 FALSE  TRUE 
-72875   268 
-2025-02-21 22:31:10.441299 - findArtifact
-2025-02-21 22:31:10.44901 - Br1204
-2025-02-21 22:31:32.220085 - Br2239
-2025-02-21 22:31:52.213702 - Br2371
-2025-02-21 22:32:17.07343 - Br2701
-2025-02-21 22:32:36.018886 - Br2708
-2025-02-21 22:32:59.078431 - Br5311
-2025-02-21 22:33:21.035158 - Br5558
-2025-02-21 22:33:41.683673 - Br5572
-2025-02-21 22:34:04.896525 - Br5586
-2025-02-21 22:34:29.10073 - Br6197
-2025-02-21 22:34:50.595712 - Br6279
-2025-02-21 22:35:14.74882 - Br8007
-2025-02-21 22:35:37.259563 - Br8218
-2025-02-21 22:35:58.650362 - Br8469
-2025-02-21 22:36:23.296197 - Br8545
-2025-02-21 22:36:45.720479 - Br8580
+72887   255 
+2025-04-07 16:06:44.102896 - findArtifact
+2025-04-07 16:06:44.112712 - Br1204
+2025-04-07 16:07:16.008027 - Br2239
+2025-04-07 16:07:44.99213 - Br2371
+2025-04-07 16:08:21.136459 - Br2701
+2025-04-07 16:08:48.722607 - Br2708
+2025-04-07 16:09:22.145658 - Br5311
+2025-04-07 16:09:53.770943 - Br5558
+2025-04-07 16:10:23.066549 - Br5572
+2025-04-07 16:10:56.514419 - Br5586
+2025-04-07 16:11:31.221606 - Br6197
+2025-04-07 16:12:02.365309 - Br6279
+2025-04-07 16:12:36.835346 - Br8007
+2025-04-07 16:13:09.330134 - Br8218
+2025-04-07 16:13:40.011302 - Br8469
+2025-04-07 16:14:15.776095 - Br8545
+2025-04-07 16:14:48.071037 - Br8580
                        sample_id                       key artifact
 AACACGTGCATCGCAC-1...1    Br1204 AACACGTGCATCGCAC-1_Br1204    FALSE
 AACACTTGGCAAGGAA-1...2    Br1204 AACACTTGGCAAGGAA-1_Br1204    FALSE
@@ -189,7 +189,7 @@ AACAGGATTCATAGTT-1          FALSE    FALSE
 AACAGGCCAACGATTA-1          FALSE     TRUE
 AACAGGTTATTGCACC-1          FALSE    FALSE
 AACAGGTTCACCGAAG-1          FALSE    FALSE
-2025-02-21 22:37:10.868409 - Plot SpotSweeper QC for all samples
+2025-04-07 16:15:24.1325 - Plot SpotSweeper QC for all samples
 [[1]]
 
 [[2]]
@@ -225,9 +225,9 @@ AACAGGTTCACCGAAG-1          FALSE    FALSE
 null device 
           1 
 [1] "Reproducibility information:"
-[1] "2025-02-21 22:37:33 EST"
-   user  system elapsed 
-733.122   5.270 744.672 
+[1] "2025-04-07 16:15:56 EDT"
+    user   system  elapsed 
+1043.800    9.330 1059.008 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.4.0 Patched (2024-05-22 r86590)
@@ -238,7 +238,7 @@ null device
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-02-21
+ date     2025-04-07
  pandoc   3.1.13 @ /jhpce/shared/community/core/conda_R/4.4/bin/pandoc
 
 ─ Packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -406,4 +406,4 @@ null device
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Fri Feb 21 10:37:34 PM EST 2025
+Mon Apr  7 04:15:56 PM EDT 2025

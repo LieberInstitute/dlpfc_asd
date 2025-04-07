@@ -1,10 +1,10 @@
 **** Job starts ****
-Thu Apr  3 09:19:54 AM EDT 2025
+Mon Apr  7 03:31:39 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 15754978
+Job id: 15849414
 Job name: new_probset_file_build_spe
-Node name: compute-103
+Node name: compute-155
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -140,16 +140,16 @@ here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 14 V43T07-379    A1   Br8469    Autism CAUC   M 23.11 35.5 V43T07-379_A1_8469
 15 V44M27-336    D1   Br8545    Autism CAUC   M 33.54   38 V44M27-336_D1_8545
 16 V43T01-063    A1   Br8580    Autism CAUC   M 22.24   27 V43T01-063_A1_8580
-2025-04-03 09:20:22.307152- Starting read10xVisiumWrapper
-2025-04-03 09:20:22.378445 SpatialExperiment::read10xVisium: reading basic data from SpaceRanger
-2025-04-03 09:27:24.921707 read10xVisiumAnalysis: reading analysis output from SpaceRanger
-2025-04-03 09:27:30.81908 add10xVisiumAnalysis: adding analysis output from SpaceRanger
-2025-04-03 09:27:35.517109 rtracklayer::import: reading the reference GTF file
-2025-04-03 09:28:37.935045 adding gene information to the SPE object
-2025-04-03 09:28:42.30301 adding information used by spatialLIBD
+2025-04-07 15:31:56.768895- Starting read10xVisiumWrapper
+2025-04-07 15:31:56.773818 SpatialExperiment::read10xVisium: reading basic data from SpaceRanger
+2025-04-07 15:36:29.094352 read10xVisiumAnalysis: reading analysis output from SpaceRanger
+2025-04-07 15:36:44.158662 add10xVisiumAnalysis: adding analysis output from SpaceRanger
+2025-04-07 15:36:47.750304 rtracklayer::import: reading the reference GTF file
+2025-04-07 15:37:26.390093 adding gene information to the SPE object
+2025-04-07 15:37:28.57491 adding information used by spatialLIBD
 Warning message:
 Dropping 6830 out of 43431 genes for which we don't have information on the reference GTF file. This typically happens when you are not using the same GTF file as the one that was used by SpaceRanger. 
-2025-04-03 09:28:54.117633- Done read10xVisiumWrapper
+2025-04-07 15:37:37.389714- Done read10xVisiumWrapper
 class: SpatialExperiment 
 dim: 6 79872 
 metadata(0):
@@ -170,7 +170,6 @@ imgData names(4): sample_id image_id data scaleFactor
  [9] "Br5586" "Br6197" "Br6279" "Br8007" "Br8218" "Br8469" "Br8545" "Br8580"
 Size of spe:
 5.69 GB
-2025-04-03 09:30:50.756008- Saving
 [1] "SpatialExperiment"
 attr(,"package")
 [1] "SpatialExperiment"
@@ -242,6 +241,9 @@ ENSG00000239945 . . . . . . . . . .
 ENSG00000239906 . . . . . . . . . .
 Initial number of spots: 79872 
 Number of genes with counts: 16782Number of genes with no counts: 19819% genes with counts: 45.85121% genes with no counts: 54.148795.69 GB
+Dimension spe_raw:
+[1] 16782 79872
+dropping outside tissue spots:
 [1] 16782 73144
 Spots in tissue: 73144 
 Removing spots without counts for spe
@@ -249,12 +251,12 @@ Removing spots without counts for spe
 [1] 16782 73142
 5.64 GB
 [1] "Reproducibility information:"
-[1] "2025-04-03 09:50:14 EDT"
+[1] "2025-04-07 15:54:27 EDT"
     user   system  elapsed 
-1750.118   44.618 1818.278 
+1319.469   21.001 1367.544 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 Patched (2025-02-28 r88102)
+ version  R version 4.4.3 Patched (2025-02-28 r88113)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -262,7 +264,7 @@ Removing spots without counts for spe
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-04-03
+ date     2025-04-07
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -368,7 +370,7 @@ Removing spots without counts for spe
  mime                   0.13      2025-03-17 [2] CRAN (R 4.4.3)
  munsell                0.5.1     2024-04-01 [2] CRAN (R 4.4.0)
  paletteer              1.6.0     2024-01-21 [2] CRAN (R 4.4.0)
- pillar                 1.10.1    2025-01-07 [2] CRAN (R 4.4.2)
+ pillar                 1.10.2    2025-04-05 [2] CRAN (R 4.4.3)
  pkgconfig              2.0.3     2019-09-22 [2] CRAN (R 4.4.0)
  plotly                 4.10.4    2024-01-13 [2] CRAN (R 4.4.0)
  png                    0.1-8     2022-11-29 [2] CRAN (R 4.4.0)
@@ -442,4 +444,4 @@ Removing spots without counts for spe
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Thu Apr  3 09:50:15 AM EDT 2025
+Mon Apr  7 03:54:28 PM EDT 2025

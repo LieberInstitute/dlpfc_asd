@@ -1,10 +1,10 @@
 **** Job starts ****
-Fri Feb 21 06:26:06 PM EST 2025
+Mon Apr  7 03:57:39 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 14139489
+Job id: 15850104
 Job name: 02_scran_exploratory_QC
-Node name: compute-120
+Node name: compute-157
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -120,315 +120,315 @@ Loading required package: scuttle
 ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 Initial number of spots: 79872 
-Initial number of spots: 73143 
+Initial number of spots: 73142 
 [1] "Spots in tissue FALSE: 6728 TRUE: 73144"
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/all_in_tissue_grid.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/all_in_tissue_grid.pdf"
 [1] "Ploting out-tissues metrics"
 [[1]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/out_tissue_sum_umi.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/out_tissue_sum_umi.pdf"
 
 [[2]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/out_tissue_sum_gene.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/out_tissue_sum_gene.pdf"
 
 [[3]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/out_tissue_expr_chrM_ratio.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/out_tissue_expr_chrM_ratio.pdf"
 
 [1] "Plots done!"
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1      60     224    1228    1003   77697 
+    0.0    53.0   194.5  1034.4   867.2 63061.0 
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    1.0    58.0   197.0   684.1   769.0 10411.0 
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.06522 0.09351 0.10055 0.12890 0.50000 
+    0.0    51.0   170.5   579.0   650.2  9167.0 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+0.00000 0.07442 0.10870 0.11730 0.15208 1.00000       1 
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.05841 0.08554 0.08781 0.10933 0.43750 
+ 0.0000  0.0702  0.1041  0.1060  0.1325  0.5000 
 
 [[2]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.01575 0.05813 0.06974 0.07501 0.08474 0.26781 
+0.01923 0.07128 0.08525 0.09137 0.10345 0.31229 
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.01538 0.06326 0.07460 0.08194 0.09265 0.25258 
+0.01579 0.06782 0.07971 0.08775 0.09925 0.26504 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.09674 0.11291 0.11406 0.12908 0.33333 
+ 0.0000  0.1176  0.1364  0.1378  0.1559  0.3939 
 
 [[5]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.07523 0.09205 0.09937 0.11589 0.66667 
+0.00000 0.09141 0.11173 0.12002 0.14025 1.00000 
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.04755 0.06104 0.06628 0.07989 0.37500 
+0.00000 0.05113 0.06573 0.07117 0.08594 0.37500 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.05507 0.06831 0.07522 0.08696 0.23347 
+0.00000 0.05916 0.07343 0.08073 0.09334 0.27273 
 
 [[8]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.01361 0.04743 0.06179 0.06477 0.07805 0.20462 
+0.01695 0.05799 0.07497 0.07863 0.09448 0.24168 
 
 [[9]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.06498 0.08043 0.08975 0.10237 0.28625 
+0.00000 0.06995 0.08656 0.09633 0.10978 0.29961 
 
 [[10]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.07655 0.09726 0.10541 0.12794 0.24795 
+0.00000 0.08167 0.10407 0.11268 0.13700 0.28571 
 
 [[11]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.01481 0.09879 0.13038 0.13347 0.16614 0.33055 
+0.01824 0.11933 0.15668 0.15951 0.19779 0.37631 
 
 [[12]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.05908 0.08280 0.08540 0.10365 0.34765 
+0.00000 0.07143 0.10112 0.10332 0.12571 0.50000 
 
 [[13]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
- 0.0000  0.1120  0.1488  0.1534  0.1867  0.7143       1 
+ 0.0000  0.1364  0.1787  0.1833  0.2224  0.7143       3 
 
 [[14]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.03190 0.06631 0.07986 0.08428 0.09733 0.26399 
+0.03911 0.08055 0.09677 0.10196 0.11737 0.30592 
 
 [[15]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.03316 0.05093 0.05210 0.06745 0.20000 
+0.00000 0.03558 0.05450 0.05588 0.07237 0.22222 
 
 [[16]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.07045 0.08062 0.08538 0.09437 0.26923 
+0.00000 0.08629 0.09852 0.10412 0.11490 0.38462 
 
 
- 1  2  3  4  5  6 
- 1  8 15 16 19 19 
+ 0  1  2  3  4  5 
+ 1  4 15 18 16 32 
 [1] "Ploting in-tissues plots"
 [[1]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_sum_umi.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/in_tissue_sum_umi.pdf"
 
 [[2]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_sum_gene.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/in_tissue_sum_gene.pdf"
 
 [[3]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_expr_chrM_ratio.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/in_tissue_expr_chrM_ratio.pdf"
 
 [1] "Plots done!"
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1    3273    7083    9693   13039  233093 
+      1    2896    6128    8206   11009  191941 
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     32    6130   10378   12606   16949   87751 
+     26    5128    8568   10398   13973   72038 
 
 [[2]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    363    9997   16203   18938   24481  143025 
+    295    8200   13215   15482   20000  117179 
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     24    1560    3819    4557    6707   30092 
+     23    1459    3547    4243    6231   28026 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    106    3199    5919    6723    9042   36208 
+     88    2619    4886    5558    7502   29875 
 
 [[5]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      2    3172    8836    9877   14288   94260 
+      1    2659    7266    8104   11711   77314 
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1     969    1917    2082    2854   14136 
+      1     905    1777    1936    2648   13175 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     24    5979   12165   13350   18360  109607 
+     23    5575   11320   12425   17063  102099 
 
 [[8]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     66    6124    9292   11159   13975  104459 
+     59    5008    7607    9149   11460   86421 
 
 [[9]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      8    1829    3605    4204    5677   42219 
+      6    1700    3344    3910    5279   39250 
 
 [[10]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     44    2464    5480    5842    8240   28261 
+     43    2320    5129    5452    7683   26293 
 
 [[11]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     51    5907    9371   10971   13985   85581 
+     40    4954    7847    9112   11642   69686 
 
 [[12]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1    4841    8874   11505   14614  233093 
+      1    4034    7332    9477   12017  191941 
 
 [[13]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1    1350    5610    6493    9748   50574 
+      1    1124    4668    5370    8063   41273 
 
 [[14]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     13    7653   19543   20013   29068   84175 
+     12    6357   16026   16387   23743   68516 
 
 [[15]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     93    2466    4848    5785    7772   48441 
+     86    2304    4510    5383    7227   44983 
 
 [[16]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      8    5529   10048   11011   15074   50360 
+      7    4566    8210    8983   12262   41032 
 
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1    2018    3543    3682    5155   12587 
+      1    1773    3070    3190    4431   11319 
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     32    3180    4544    4619    5961   10720 
+     26    2644    3796    3891    5045    9442 
 
 [[2]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    348    4676    6045    5953    7304   11839 
+    282    3900    5099    5054    6246   10624 
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     22    1097    2354    2420    3529    7566 
+     21    1019    2188    2250    3283    7048 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     90    2080    3204    3215    4213    8238 
+     73    1703    2652    2672    3508    7041 
 
 [[5]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      2    1926    4052    3747    5369   10771 
+      1    1579    3382    3150    4531    9542 
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1     750    1391    1396    1920    5504 
+      1     697    1292    1297    1783    5148 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     24    3183    4813    4579    5986   10693 
+     23    2962    4483    4267    5573   10006 
 
 [[8]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     65    3256    4242    4310    5384   11145 
+     58    2710    3553    3628    4543    9877 
 
 [[9]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      8    1242    2161    2199    2994    8485 
+      6    1154    2005    2044    2783    7916 
 
 [[10]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     43    1538    2834    2748    3804    7193 
+     42    1429    2631    2557    3540    6704 
 
 [[11]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     49    2984    4059    4146    5228   10573 
+     38    2461    3377    3481    4402    9337 
 
 [[12]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      1    2669    4152    4033    5487   12587 
+      1    2212    3469    3396    4626   11319 
 
 [[13]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    1.0   929.5  2930.0  2842.3  4390.0  9424.0 
+      1     755    2415    2368    3662    8205 
 
 [[14]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     12    3603    6247    5598    7504   10573 
+     11    2981    5300    4767    6433    9342 
 
 [[15]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-     87    1638    2793    2857    3854    9080 
+     80    1522    2596    2660    3588    8491 
 
 [[16]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-      8    3070    4474    4295    5594    9075 
+      7    2535    3736    3607    4712    7886 
 
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.06207 0.08108 0.08996 0.10846 0.71429 
+0.00000 0.07081 0.09451 0.10459 0.12757 0.71429 
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.02088 0.05568 0.08304 0.08407 0.10527 0.21587 
+0.02492 0.06660 0.10099 0.10155 0.12748 0.25553 
 
 [[2]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.03376 0.05670 0.06683 0.07060 0.08016 0.24104 
+0.04176 0.06947 0.08180 0.08616 0.09784 0.28553 
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.01538 0.06315 0.07429 0.08168 0.09223 0.25258 
+0.01579 0.06767 0.07954 0.08749 0.09888 0.26504 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.04751 0.09571 0.11070 0.11075 0.12486 0.21420 
+0.05831 0.11643 0.13398 0.13394 0.15055 0.25652 
 
 [[5]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.07542 0.09170 0.09862 0.11428 0.66667 
+0.00000 0.09169 0.11135 0.11907 0.13834 0.66667 
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.04796 0.06060 0.06536 0.07792 0.23529 
+0.00000 0.05146 0.06526 0.07020 0.08388 0.24691 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.02110 0.05467 0.06695 0.07307 0.08336 0.23347 
+0.02258 0.05877 0.07196 0.07839 0.08955 0.24775 
 
 [[8]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.02184 0.04761 0.06190 0.06504 0.07839 0.20462 
+0.02703 0.05825 0.07515 0.07896 0.09498 0.24168 
 
 [[9]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.06490 0.08023 0.08957 0.10199 0.28625 
+0.00000 0.06986 0.08643 0.09614 0.10928 0.29961 
 
 [[10]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.02273 0.07796 0.09943 0.10758 0.13073 0.24795 
+0.02326 0.08321 0.10629 0.11496 0.13983 0.26295 
 
 [[11]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.01481 0.09881 0.13102 0.13392 0.16667 0.33055 
+0.01824 0.11949 0.15750 0.16005 0.19869 0.37631 
 
 [[12]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.05763 0.08196 0.08403 0.10247 0.34765 
+0.00000 0.06963 0.09980 0.10169 0.12459 0.50000 
 
 [[13]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
- 0.0000  0.1144  0.1494  0.1541  0.1861  0.7143 
+ 0.0000  0.1390  0.1798  0.1842  0.2222  0.7143 
 
 [[14]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.03190 0.06623 0.07980 0.08413 0.09719 0.26399 
+0.03911 0.08039 0.09664 0.10177 0.11721 0.30592 
 
 [[15]]
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00856 0.03432 0.05221 0.05309 0.06845 0.16471 
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+0.009206 0.036943 0.055920 0.056910 0.073325 0.176656 
 
 [[16]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00000 0.07024 0.08038 0.08490 0.09361 0.26923 
+0.00000 0.08610 0.09818 0.10355 0.11415 0.38462 
 
 [1] "Ploting ALL in and out tissues plots"
 [[1]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/all_sum_umi.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/all_sum_umi.pdf"
 
 [[2]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/all_sum_gene.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/all_sum_gene.pdf"
 
 [[3]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/all_expr_chrM_ratio.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/all_expr_chrM_ratio.pdf"
 
 [1] "Plots done!"
-Initial number of spots: 73143 
-Number of spots after preliminary QC: 73143 
+Initial number of spots: 73142 
+Number of spots after preliminary QC: 73142 
 [1] "table high lib size:"
 Joining with `by = join_by(row, col, sample_id)`
 Joining with `by = join_by(row, col, sample_id)`
@@ -452,9 +452,9 @@ X10x_kmeans_6_clusters, X10x_kmeans_7_clusters, X10x_kmeans_8_clusters,
 X10x_kmeans_9_clusters, key, sum_umi, sum_gene, expr_chrM, expr_chrM_ratio,
 ManualAnnotation, slide, array, diagnosis, race, sex, age, pmi, spaceranger_id,
 overlaps_tissue)`
-6.08 GB
+5.64 GB
 Dimension of spe_raw_qc
-[1] 18022 79872
+[1] 16782 79872
 colnames spe_raw_qc: 
  [1] "sample_id"                       "in_tissue"                      
  [3] "array_row"                       "array_col"                      
@@ -476,33 +476,33 @@ colnames spe_raw_qc:
 [35] "scran_high_lib_size"             "edge_spots"                     
 [37] "edge_distance"                   "scran_low_lib_size_edge"        
 [39] "scran_high_lib_size_edge"       
-2025-02-21 18:38:25.123506- Scran Outlier Violin Plots
+2025-04-07 16:08:44.123728- Scran Outlier Violin Plots
 null device 
           1 
 Low_libsize_edge
  TRUE FALSE   Sum 
-  732 72411 73143 
+  727 72415 73142 
 High_libsize_edge
  TRUE FALSE   Sum 
- 1737 71406 73143 
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_egde_distance.pdf"
+ 1749 71393 73142 
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/in_tissue_egde_distance.pdf"
 [1] "Ploting in tissue scran metrics"
 [[1]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_scran_low_lib_size.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/in_tissue_scran_low_lib_size.pdf"
 
 [[2]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_scran_low_lib_size_edge.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/in_tissue_scran_low_lib_size_edge.pdf"
 
 [[3]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_scran_high_Mito_percent.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/in_tissue_scran_high_Mito_percent.pdf"
 
 [[4]]
-[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/in_tissue_scran_high_lib_size_edge.pdf"
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/02_scran_exploratory_QC/test_probeset/in_tissue_scran_high_lib_size_edge.pdf"
 
-[1] 2960
-[1] "Low library edge FALSE: 72411 TRUE: 732"
-[1] 20512
-[1] "High library edge FALSE: 71406 TRUE: 1737"
+[1] 2965
+[1] "Low library edge FALSE: 72415 TRUE: 727"
+[1] 20558
+[1] "High library edge FALSE: 71393 TRUE: 1749"
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
     3.0   361.0   972.5  1087.9  1605.0  6742.0 
@@ -553,7 +553,7 @@ High_libsize_edge
 
 [[13]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-    0.0   230.5   835.0   854.3  1339.0  4183.0 
+    0.0   231.5   835.0   854.5  1339.0  4183.0 
 
 [[14]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -601,7 +601,7 @@ High_libsize_edge
 [1] 6576340
 
 [[12]]
-[1] 4667764
+[1] 4667763
 
 [[13]]
 [1] 3802646
@@ -617,131 +617,131 @@ High_libsize_edge
 
 [[1]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  2.088   5.568   8.304   8.407  10.527  21.587 
+  2.492   6.660  10.099  10.155  12.748  25.553 
 
 [[2]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  3.376   5.670   6.683   7.060   8.016  24.104 
+  4.176   6.947   8.180   8.616   9.784  28.553 
 
 [[3]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  1.538   6.315   7.429   8.168   9.223  25.258 
+  1.579   6.767   7.954   8.749   9.888  26.504 
 
 [[4]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  4.751   9.571  11.070  11.075  12.486  21.420 
+  5.831  11.643  13.398  13.394  15.055  25.652 
 
 [[5]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  0.000   7.542   9.170   9.862  11.428  66.667 
+  0.000   9.169  11.135  11.907  13.834  66.667 
 
 [[6]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  0.000   4.796   6.060   6.536   7.792  23.529 
+  0.000   5.146   6.526   7.020   8.388  24.691 
 
 [[7]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  2.110   5.467   6.695   7.307   8.336  23.347 
+  2.258   5.877   7.196   7.839   8.955  24.775 
 
 [[8]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  2.184   4.761   6.190   6.504   7.839  20.462 
+  2.703   5.825   7.515   7.896   9.498  24.168 
 
 [[9]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  0.000   6.490   8.023   8.957  10.199  28.625 
+  0.000   6.986   8.643   9.614  10.928  29.961 
 
 [[10]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  2.273   7.796   9.943  10.758  13.073  24.795 
+  2.326   8.321  10.629  11.496  13.983  26.295 
 
 [[11]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  1.481   9.881  13.102  13.392  16.667  33.055 
+  1.824  11.949  15.750  16.005  19.869  37.631 
 
 [[12]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  0.000   5.763   8.196   8.403  10.247  34.765 
+  0.000   6.963   9.980  10.169  12.459  50.000 
 
 [[13]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-   0.00   11.44   14.94   15.41   18.61   71.43 
+   0.00   13.90   17.98   18.42   22.22   71.43 
 
 [[14]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  3.190   6.623   7.980   8.413   9.719  26.399 
+  3.911   8.039   9.664  10.177  11.721  30.592 
 
 [[15]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  0.856   3.432   5.221   5.309   6.845  16.471 
+ 0.9206  3.6943  5.5920  5.6910  7.3325 17.6656 
 
 [[16]]
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-  0.000   7.024   8.038   8.490   9.361  26.923 
+  0.000   8.610   9.818  10.355  11.415  38.462 
 
 [[1]]
  TRUE FALSE 
-    9  4267 
+    7  4269 
 
 [[2]]
  TRUE FALSE 
-  125  3924 
+  117  3932 
 
 [[3]]
  TRUE FALSE 
-  292  4624 
+  290  4626 
 
 [[4]]
  TRUE FALSE 
-   17  3932 
+   16  3933 
 
 [[5]]
  TRUE FALSE 
-  180  4596 
+  173  4603 
 
 [[6]]
  TRUE FALSE 
-  133  4186 
+  128  4191 
 
 [[7]]
  TRUE FALSE 
-  242  4047 
+  243  4046 
 
 [[8]]
  TRUE FALSE 
-   75  4742 
+   73  4744 
 
 [[9]]
  TRUE FALSE 
-  351  4430 
+  341  4440 
 
 [[10]]
  TRUE FALSE 
-   52  4420 
+   50  4422 
 
 [[11]]
  TRUE FALSE 
-   14  4771 
+   11  4774 
 
 [[12]]
  TRUE FALSE 
-   93  4657 
+   89  4661 
 
 [[13]]
  TRUE FALSE 
-   71  4380 
+   69  4381 
 
 [[14]]
  TRUE FALSE 
-  132  4809 
+  128  4813 
 
 [[15]]
  TRUE FALSE 
-   17  4637 
+   18  4636 
 
 [[16]]
  TRUE FALSE 
-  214  4704 
+  215  4703 
 
 [[1]]
 [1] FALSE FALSE FALSE FALSE FALSE FALSE
@@ -807,18 +807,18 @@ Levels: TRUE FALSE
 [1] FALSE TRUE  FALSE FALSE FALSE FALSE
 Levels: TRUE FALSE
 
-Initial number of spots: 73143 
-Number of spots after removed low library size spots on the tissue edge: 72411 
-6.07 GB
-Number of spots after preliminary QC: 72411 
-Number of spots after removed low library size spots on the tissue edge: 70499 
+Initial number of spots: 73142 
+Number of spots after removed low library size spots on the tissue edge: 72415 
+5.64 GB
+Number of spots after preliminary QC: 72415 
+Number of spots after removed low library size spots on the tissue edge: 70549 
 [1] "Reproducibility information:"
-[1] "2025-02-21 18:40:45 EST"
+[1] "2025-04-07 16:10:56 EDT"
    user  system elapsed 
-853.267  15.862 877.921 
+775.825  13.660 796.790 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 RC (2025-02-20 r87778)
+ version  R version 4.4.3 Patched (2025-02-28 r88113)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -826,7 +826,7 @@ Number of spots after removed low library size spots on the tissue edge: 70499
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-02-21
+ date     2025-04-07
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -846,11 +846,11 @@ Number of spots after removed low library size spots on the tissue edge: 70499
  BiocIO                 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  BiocManager            1.30.25   2024-08-28 [2] CRAN (R 4.4.1)
  BiocNeighbors          2.0.1     2024-11-28 [2] Bioconductor 3.20 (R 4.4.2)
- BiocParallel           1.40.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ BiocParallel           1.40.1    2025-03-31 [2] Bioconductor 3.20 (R 4.4.3)
  BiocSingular           1.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  BiocVersion            3.20.0    2024-05-01 [2] Bioconductor 3.20 (R 4.4.0)
  Biostrings             2.74.1    2024-12-16 [2] Bioconductor 3.20 (R 4.4.2)
- bit                    4.5.0.1   2024-12-03 [2] CRAN (R 4.4.2)
+ bit                    4.6.0     2025-03-06 [2] CRAN (R 4.4.3)
  bit64                  4.6.0-1   2025-01-16 [2] CRAN (R 4.4.2)
  bitops                 1.0-9     2024-10-03 [2] CRAN (R 4.4.1)
  blob                   1.2.4     2023-03-17 [2] CRAN (R 4.4.0)
@@ -868,8 +868,8 @@ Number of spots after removed low library size spots on the tissue edge: 70499
  config                 0.3.2     2023-08-30 [2] CRAN (R 4.4.0)
  cowplot                1.1.3     2024-01-22 [2] CRAN (R 4.4.0)
  crayon                 1.5.3     2024-06-20 [2] CRAN (R 4.4.1)
- curl                   6.2.1     2025-02-19 [2] CRAN (R 4.4.3)
- data.table             1.16.4    2024-12-06 [2] CRAN (R 4.4.2)
+ curl                   6.2.2     2025-03-24 [2] CRAN (R 4.4.3)
+ data.table             1.17.0    2025-02-22 [2] CRAN (R 4.4.3)
  DBI                    1.2.3     2024-06-02 [2] CRAN (R 4.4.0)
  dbplyr                 2.5.0     2024-03-19 [2] CRAN (R 4.4.0)
  DelayedArray           0.32.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -883,7 +883,7 @@ Number of spots after removed low library size spots on the tissue edge: 70499
  ExperimentHub          2.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  farver                 2.1.2     2024-05-13 [2] CRAN (R 4.4.0)
  fastmap                1.2.0     2024-05-15 [2] CRAN (R 4.4.0)
- fields                 16.3      2024-09-30 [2] CRAN (R 4.4.1)
+ fields                 16.3.1    2025-03-08 [2] CRAN (R 4.4.3)
  filelock               1.0.3     2023-12-11 [2] CRAN (R 4.4.0)
  forcats              * 1.0.0     2023-01-29 [2] CRAN (R 4.4.0)
  foreach                1.5.2     2022-02-02 [2] CRAN (R 4.4.0)
@@ -912,7 +912,7 @@ Number of spots after removed low library size spots on the tissue edge: 70499
  irlba                  2.3.5.1   2022-10-03 [2] CRAN (R 4.4.0)
  iterators              1.0.14    2022-02-05 [2] CRAN (R 4.4.0)
  jquerylib              0.1.4     2021-04-26 [2] CRAN (R 4.4.0)
- jsonlite               1.9.0     2025-02-19 [2] CRAN (R 4.4.3)
+ jsonlite               2.0.0     2025-03-27 [2] CRAN (R 4.4.3)
  KEGGREST               1.46.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  labeling               0.4.3     2023-08-29 [2] CRAN (R 4.4.0)
  later                  1.4.1     2024-11-27 [2] CRAN (R 4.4.2)
@@ -921,9 +921,9 @@ Number of spots after removed low library size spots on the tissue edge: 70499
  lifecycle              1.0.4     2023-11-07 [2] CRAN (R 4.4.0)
  limma                  3.62.2    2025-01-09 [2] Bioconductor 3.20 (R 4.4.2)
  lobstr               * 1.1.2     2022-06-22 [2] CRAN (R 4.4.0)
- locfit                 1.5-9.11  2025-02-03 [2] CRAN (R 4.4.2)
+ locfit                 1.5-9.12  2025-03-05 [2] CRAN (R 4.4.3)
  lubridate            * 1.9.4     2024-12-08 [2] CRAN (R 4.4.2)
- magick                 2.8.5     2024-09-20 [2] CRAN (R 4.4.1)
+ magick                 2.8.6     2025-03-23 [2] CRAN (R 4.4.3)
  magrittr               2.0.3     2022-03-30 [2] CRAN (R 4.4.0)
  maps                   3.4.2.1   2024-11-10 [2] CRAN (R 4.4.2)
  Matrix                 1.7-2     2025-01-23 [3] CRAN (R 4.4.3)
@@ -931,10 +931,10 @@ Number of spots after removed low library size spots on the tissue edge: 70499
  matrixStats          * 1.5.0     2025-01-07 [2] CRAN (R 4.4.2)
  memoise                2.0.1     2021-11-26 [2] CRAN (R 4.4.0)
  metapod                1.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- mime                   0.12      2021-09-28 [2] CRAN (R 4.4.0)
+ mime                   0.13      2025-03-17 [2] CRAN (R 4.4.3)
  munsell                0.5.1     2024-04-01 [2] CRAN (R 4.4.0)
  paletteer              1.6.0     2024-01-21 [2] CRAN (R 4.4.0)
- pillar                 1.10.1    2025-01-07 [2] CRAN (R 4.4.2)
+ pillar                 1.10.2    2025-04-05 [2] CRAN (R 4.4.3)
  pkgconfig              2.0.3     2019-09-22 [2] CRAN (R 4.4.0)
  plotly                 4.10.4    2024-01-13 [2] CRAN (R 4.4.0)
  png                    0.1-8     2022-11-29 [2] CRAN (R 4.4.0)
@@ -945,7 +945,7 @@ Number of spots after removed low library size spots on the tissue edge: 70499
  rappdirs               0.3.3     2021-01-31 [2] CRAN (R 4.4.0)
  RColorBrewer           1.1-3     2022-04-03 [2] CRAN (R 4.4.0)
  Rcpp                   1.0.14    2025-01-12 [2] CRAN (R 4.4.2)
- RCurl                  1.98-1.16 2024-07-11 [2] CRAN (R 4.4.1)
+ RCurl                  1.98-1.17 2025-03-22 [2] CRAN (R 4.4.3)
  readr                * 2.1.5     2024-01-10 [2] CRAN (R 4.4.0)
  rematch2               2.1.2     2020-05-01 [2] CRAN (R 4.4.0)
  restfulr               0.0.15    2022-06-16 [2] CRAN (R 4.4.0)
@@ -961,20 +961,20 @@ Number of spots after removed low library size spots on the tissue edge: 70499
  sass                   0.4.9     2024-03-15 [2] CRAN (R 4.4.0)
  ScaledMatrix           1.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  scales                 1.3.0     2023-11-28 [2] CRAN (R 4.4.0)
- scater               * 1.34.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ scater               * 1.34.1    2025-03-03 [2] Bioconductor 3.20 (R 4.4.3)
  scran                * 1.34.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  scuttle              * 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  sessioninfo          * 1.2.3     2025-02-05 [2] CRAN (R 4.4.2)
  shape                  1.4.6.1   2024-02-23 [2] CRAN (R 4.4.0)
  shiny                  1.10.0    2024-12-14 [2] CRAN (R 4.4.2)
- shinyWidgets           0.8.7     2024-09-23 [2] CRAN (R 4.4.1)
+ shinyWidgets           0.9.0     2025-02-21 [2] CRAN (R 4.4.3)
  SingleCellExperiment * 1.28.1    2024-11-10 [2] Bioconductor 3.20 (R 4.4.2)
  spam                   2.11-1    2025-01-20 [2] CRAN (R 4.4.2)
- SparseArray            1.6.1     2025-01-19 [2] Bioconductor 3.20 (R 4.4.2)
+ SparseArray            1.6.2     2025-02-20 [2] Bioconductor 3.20 (R 4.4.3)
  SpatialExperiment    * 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  spatialLIBD          * 1.19.0    2024-12-12 [1] Github (LieberInstitute/spatialLIBD@c0e7756)
  statmod                1.5.0     2023-01-06 [2] CRAN (R 4.4.0)
- stringi                1.8.4     2024-05-06 [2] CRAN (R 4.4.0)
+ stringi                1.8.7     2025-03-27 [2] CRAN (R 4.4.3)
  stringr              * 1.5.1     2023-11-14 [2] CRAN (R 4.4.0)
  SummarizedExperiment * 1.36.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  tibble               * 3.2.1     2023-03-20 [2] CRAN (R 4.4.0)
@@ -982,7 +982,7 @@ Number of spots after removed low library size spots on the tissue edge: 70499
  tidyselect             1.2.1     2024-03-11 [2] CRAN (R 4.4.0)
  tidyverse            * 2.0.0     2023-02-22 [2] CRAN (R 4.4.0)
  timechange             0.3.0     2024-01-18 [2] CRAN (R 4.4.0)
- tzdb                   0.4.0     2023-05-12 [2] CRAN (R 4.4.0)
+ tzdb                   0.5.0     2025-03-15 [2] CRAN (R 4.4.3)
  UCSC.utils             1.2.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  vctrs                  0.6.5     2023-12-01 [2] CRAN (R 4.4.0)
  vipor                  0.4.7     2023-12-18 [2] CRAN (R 4.4.0)
@@ -1002,4 +1002,4 @@ Number of spots after removed low library size spots on the tissue edge: 70499
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Fri Feb 21 06:40:47 PM EST 2025
+Mon Apr  7 04:10:57 PM EDT 2025

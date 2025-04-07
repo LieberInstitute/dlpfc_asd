@@ -1,10 +1,10 @@
 **** Job starts ****
-Mon Feb 24 12:50:40 PM EST 2025
+Mon Apr  7 04:16:39 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 14160373
+Job id: 15854260
 Job name: 04_QC_spe
-Node name: compute-122
+Node name: compute-161
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -139,28 +139,28 @@ here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 [35] "scran_high_lib_size"             "edge_spots"                     
 [37] "edge_distance"                   "scran_low_lib_size_edge"        
 [39] "scran_high_lib_size_edge"       
-[1] 18022 79872
+[1] 16782 79872
 Removing spots without counts for spe
-[1] 18022 79871
+[1] 16782 79869
 Saving 7 x 12 in image
-Picking joint bandwidth of 750
+Picking joint bandwidth of 630
 Saving 7 x 12 in image
-Picking joint bandwidth of 241
+Picking joint bandwidth of 209
 Saving 7 x 12 in image
-Picking joint bandwidth of 0.00784
-Picking joint bandwidth of 750
-Picking joint bandwidth of 241
-Picking joint bandwidth of 0.00784
+Picking joint bandwidth of 0.00912
+Picking joint bandwidth of 630
+Picking joint bandwidth of 209
+Picking joint bandwidth of 0.00912
 Saving 7 x 12 in image
-Picking joint bandwidth of 1070
+Picking joint bandwidth of 901
 Saving 7 x 12 in image
-Picking joint bandwidth of 282
+Picking joint bandwidth of 249
 Saving 7 x 12 in image
-Picking joint bandwidth of 0.00475
-Picking joint bandwidth of 1070
-Picking joint bandwidth of 282
-Picking joint bandwidth of 0.00475
-2025-02-24 12:53:24.245937- Add Spot Sweeper Data
+Picking joint bandwidth of 0.00545
+Picking joint bandwidth of 901
+Picking joint bandwidth of 249
+Picking joint bandwidth of 0.00545
+2025-04-07 16:18:46.11558- Add Spot Sweeper Data
                    sample_id                       key array_row array_col
 AACACGTGCATCGCAC-1    Br1204 AACACGTGCATCGCAC-1_Br1204        76        22
 AACACTTGGCAAGGAA-1    Br1204 AACACTTGGCAAGGAA-1_Br1204        47        71
@@ -183,15 +183,15 @@ AACAGGCCAACGATTA-1          FALSE     TRUE
 AACAGGTTATTGCACC-1          FALSE    FALSE
 AACAGGTTCACCGAAG-1          FALSE    FALSE
 [1] FALSE
-[1] 73143     9
+[1] 73142     9
 Joining with `by = join_by(sample_id, array_row, array_col, key)`
 dimensions of pd after adding SpotSweeper data
-[1] 79871    44
+[1] 79869    44
   scran_discard local_outliers     n    percent
-1          TRUE          FALSE  5932  8.1101404
-2          TRUE           TRUE   114  0.1558591
-3         FALSE          FALSE 66943 91.5234541
-4         FALSE           TRUE   154  0.2105465
+1          TRUE          FALSE  5807  7.9393509
+2          TRUE           TRUE   111  0.1517596
+3         FALSE          FALSE 67080 91.7120123
+4         FALSE           TRUE   144  0.1968773
  [1] "sample_id"                       "in_tissue"                      
  [3] "array_row"                       "array_col"                      
  [5] "X10x_graphclust"                 "X10x_kmeans_10_clusters"        
@@ -217,8 +217,8 @@ dimensions of pd after adding SpotSweeper data
 [45] "scran_qc_anno"                   "ss_qc_anno"                     
 [47] "drop"                           
   ManualAnnotation     n
-1               NA 79871
-2025-02-24 12:53:24.696311- Add Manual Discard Annotation
+1               NA 79869
+2025-04-07 16:18:46.469843- Add Manual Discard Annotation
   sample_id ManualAnnotation   n
 1    Br2708   Manual Discard 901
 2    Br5558   Manual Discard 109
@@ -229,38 +229,38 @@ dimensions of pd after adding SpotSweeper data
 Joining with `by = join_by(sample_id, key)`
   ManualAnnotation     n
 1   Manual Discard  3377
-2             <NA> 76494
-[1] NA                "None"            "scran-edge-high" "ss-outliers"    
-[5] "scran-discard"   "scran-edge-low"  "manual-discard" 
+2             <NA> 76492
+[1] NA                "None"            "scran-edge-high" "scran-discard"  
+[5] "ss-outliers"     "scran-edge-low"  "manual-discard" 
       qc_anno_all in_tissue     n
-1            None      TRUE 64613
+1            None      TRUE 64709
 2  manual-discard      TRUE  3377
-3   scran-discard      TRUE  3036
-4 scran-edge-high      TRUE  1716
-5  scran-edge-low      TRUE   174
-6     ss-outliers      TRUE   227
-7            <NA>     FALSE  6728
+3   scran-discard      TRUE  2941
+4 scran-edge-high      TRUE  1729
+5  scran-edge-low      TRUE   171
+6     ss-outliers      TRUE   215
+7            <NA>     FALSE  6727
    drop     n    percent
-1 FALSE 72875 99.6335945
-2  TRUE   268  0.3664055
+1 FALSE 72887 99.6513631
+2  TRUE   255  0.3486369
   in_tissue     qc_anno_all     n
-1     FALSE            <NA>  6728
-2      TRUE            None 64613
+1     FALSE            <NA>  6727
+2      TRUE            None 64709
 3      TRUE  manual-discard  3377
-4      TRUE   scran-discard  3036
-5      TRUE scran-edge-high  1716
-6      TRUE  scran-edge-low   174
-7      TRUE     ss-outliers   227
+4      TRUE   scran-discard  2941
+5      TRUE scran-edge-high  1729
+6      TRUE  scran-edge-low   171
+7      TRUE     ss-outliers   215
   in_tissue ManualAnnotation scran_qc_anno  ss_qc_anno  drop     n
-1     FALSE             <NA>          <NA>        <NA>    NA  6728
-2      TRUE   Manual Discard scran-discard     ss-None FALSE  2706
-3      TRUE   Manual Discard scran-discard ss-outliers  TRUE    39
-4      TRUE   Manual Discard    scran-None     ss-None FALSE   630
+1     FALSE             <NA>          <NA>        <NA>    NA  6727
+2      TRUE   Manual Discard scran-discard     ss-None FALSE  2678
+3      TRUE   Manual Discard scran-discard ss-outliers  TRUE    38
+4      TRUE   Manual Discard    scran-None     ss-None FALSE   659
 5      TRUE   Manual Discard    scran-None ss-outliers  TRUE     2
-6      TRUE             <NA> scran-discard     ss-None FALSE  3226
-7      TRUE             <NA> scran-discard ss-outliers  TRUE    75
-8      TRUE             <NA>    scran-None     ss-None FALSE 66313
-9      TRUE             <NA>    scran-None ss-outliers  TRUE   152
+6      TRUE             <NA> scran-discard     ss-None FALSE  3129
+7      TRUE             <NA> scran-discard ss-outliers  TRUE    73
+8      TRUE             <NA>    scran-None     ss-None FALSE 66421
+9      TRUE             <NA>    scran-None ss-outliers  TRUE   142
 [[1]]
 
 [[2]]
@@ -300,21 +300,21 @@ Saving 7 x 5 in image
 Br1204 Br2239 Br2371 Br2701 Br2708 Br5311 Br5558 Br5572 Br5586 Br6197 Br6279 
   4276   4049   4916   3949   3875   4319   4180   4817   4781   4472   4785 
 Br8007 Br8218 Br8469 Br8545 Br8580 
-  4009   3587   4457   4654   4640 
+  4009   3586   4457   4654   4640 
 `summarise()` has grouped output by 'sample_id'. You can override using the
 `.groups` argument.
 Joining with `by = join_by(sample_id, metric)`
 # A tibble: 3 × 2
   metric          `mean(diff)`
   <chr>                  <dbl>
-1 expr_chrM_ratio    -0.000519
-2 sum_gene          129.      
-3 sum_umi           471.      
-QCed total spots: 79871
+1 expr_chrM_ratio    -0.000568
+2 sum_gene          112.      
+3 sum_umi           391.      
+QCed total spots: 79869
 QCed spot summary: 
 
 Br2701 Br2239 Br1204 Br5558 Br5311 Br8218 Br6197 Br8545 Br8007 Br2708 Br5586 
-  3949   4049   4276   4289   4319   4451   4472   4654   4750   4776   4781 
+  3949   4049   4276   4289   4319   4450   4472   4654   4750   4776   4781 
 Br6279 Br5572 Br2371 Br8580 Br8469 
   4785   4817   4916   4918   4941 
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -341,18 +341,18 @@ Br6279 Br5572 Br2371 Br8580 Br8469
 [39] "scran_high_lib_size_edge"        "local_outliers"                 
 [41] "scran_qc_anno"                   "ss_qc_anno"                     
 [43] "qc_anno_all"                     "drop"                           
-[1] 18022 67823
-QCed total spots: 79871
-2025-02-24 12:53:44.038189- Save QCed SPE
-2025-02-24 12:58:54.284386- Save Raw SPE with QC for spatialLIBD app:
+[1] 16782 67821
+QCed total spots: 79869
+2025-04-07 16:19:05.101895- Save QCed SPE
+2025-04-07 16:23:23.827065- Save Raw SPE with QC for spatialLIBD app:
 [1] NA               "Manual Discard"
 [1] "Reproducibility information:"
-[1] "2025-02-24 13:01:45 EST"
+[1] "2025-04-07 16:25:33 EDT"
    user  system elapsed 
-649.696   7.657 663.929 
+523.676   5.865 533.700 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 RC (2025-02-20 r87806)
+ version  R version 4.4.3 Patched (2025-02-28 r88113)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -360,7 +360,7 @@ QCed total spots: 79871
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-02-24
+ date     2025-04-07
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -380,11 +380,11 @@ QCed total spots: 79871
  BiocIO                 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  BiocManager            1.30.25   2024-08-28 [2] CRAN (R 4.4.1)
  BiocNeighbors          2.0.1     2024-11-28 [2] Bioconductor 3.20 (R 4.4.2)
- BiocParallel           1.40.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ BiocParallel           1.40.1    2025-03-31 [2] Bioconductor 3.20 (R 4.4.3)
  BiocSingular           1.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  BiocVersion            3.20.0    2024-05-01 [2] Bioconductor 3.20 (R 4.4.0)
  Biostrings             2.74.1    2024-12-16 [2] Bioconductor 3.20 (R 4.4.2)
- bit                    4.5.0.1   2024-12-03 [2] CRAN (R 4.4.2)
+ bit                    4.6.0     2025-03-06 [2] CRAN (R 4.4.3)
  bit64                  4.6.0-1   2025-01-16 [2] CRAN (R 4.4.2)
  bitops                 1.0-9     2024-10-03 [2] CRAN (R 4.4.1)
  blob                   1.2.4     2023-03-17 [2] CRAN (R 4.4.0)
@@ -402,7 +402,7 @@ QCed total spots: 79871
  config                 0.3.2     2023-08-30 [2] CRAN (R 4.4.0)
  cowplot                1.1.3     2024-01-22 [2] CRAN (R 4.4.0)
  crayon                 1.5.3     2024-06-20 [2] CRAN (R 4.4.1)
- curl                   6.2.1     2025-02-19 [2] CRAN (R 4.4.3)
+ curl                   6.2.2     2025-03-24 [2] CRAN (R 4.4.3)
  data.table             1.17.0    2025-02-22 [2] CRAN (R 4.4.3)
  DBI                    1.2.3     2024-06-02 [2] CRAN (R 4.4.0)
  dbplyr                 2.5.0     2024-03-19 [2] CRAN (R 4.4.0)
@@ -417,7 +417,7 @@ QCed total spots: 79871
  ExperimentHub          2.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  farver                 2.1.2     2024-05-13 [2] CRAN (R 4.4.0)
  fastmap                1.2.0     2024-05-15 [2] CRAN (R 4.4.0)
- fields                 16.3      2024-09-30 [2] CRAN (R 4.4.1)
+ fields                 16.3.1    2025-03-08 [2] CRAN (R 4.4.3)
  filelock               1.0.3     2023-12-11 [2] CRAN (R 4.4.0)
  forcats              * 1.0.0     2023-01-29 [2] CRAN (R 4.4.0)
  foreach                1.5.2     2022-02-02 [2] CRAN (R 4.4.0)
@@ -447,7 +447,7 @@ QCed total spots: 79871
  irlba                  2.3.5.1   2022-10-03 [2] CRAN (R 4.4.0)
  iterators              1.0.14    2022-02-05 [2] CRAN (R 4.4.0)
  jquerylib              0.1.4     2021-04-26 [2] CRAN (R 4.4.0)
- jsonlite               1.9.0     2025-02-19 [2] CRAN (R 4.4.3)
+ jsonlite               2.0.0     2025-03-27 [2] CRAN (R 4.4.3)
  KEGGREST               1.46.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  labeling               0.4.3     2023-08-29 [2] CRAN (R 4.4.0)
  later                  1.4.1     2024-11-27 [2] CRAN (R 4.4.2)
@@ -455,9 +455,9 @@ QCed total spots: 79871
  lazyeval               0.2.2     2019-03-15 [2] CRAN (R 4.4.0)
  lifecycle              1.0.4     2023-11-07 [2] CRAN (R 4.4.0)
  limma                  3.62.2    2025-01-09 [2] Bioconductor 3.20 (R 4.4.2)
- locfit                 1.5-9.11  2025-02-03 [2] CRAN (R 4.4.2)
+ locfit                 1.5-9.12  2025-03-05 [2] CRAN (R 4.4.3)
  lubridate            * 1.9.4     2024-12-08 [2] CRAN (R 4.4.2)
- magick                 2.8.5     2024-09-20 [2] CRAN (R 4.4.1)
+ magick                 2.8.6     2025-03-23 [2] CRAN (R 4.4.3)
  magrittr               2.0.3     2022-03-30 [2] CRAN (R 4.4.0)
  maps                   3.4.2.1   2024-11-10 [2] CRAN (R 4.4.2)
  Matrix                 1.7-2     2025-01-23 [3] CRAN (R 4.4.3)
@@ -465,11 +465,11 @@ QCed total spots: 79871
  matrixStats          * 1.5.0     2025-01-07 [2] CRAN (R 4.4.2)
  memoise                2.0.1     2021-11-26 [2] CRAN (R 4.4.0)
  metapod                1.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- mime                   0.12      2021-09-28 [2] CRAN (R 4.4.0)
+ mime                   0.13      2025-03-17 [2] CRAN (R 4.4.3)
  munsell                0.5.1     2024-04-01 [2] CRAN (R 4.4.0)
  paletteer              1.6.0     2024-01-21 [2] CRAN (R 4.4.0)
  patchwork            * 1.3.0     2024-09-16 [2] CRAN (R 4.4.1)
- pillar                 1.10.1    2025-01-07 [2] CRAN (R 4.4.2)
+ pillar                 1.10.2    2025-04-05 [2] CRAN (R 4.4.3)
  pkgconfig              2.0.3     2019-09-22 [2] CRAN (R 4.4.0)
  plotly                 4.10.4    2024-01-13 [2] CRAN (R 4.4.0)
  png                    0.1-8     2022-11-29 [2] CRAN (R 4.4.0)
@@ -480,7 +480,7 @@ QCed total spots: 79871
  rappdirs               0.3.3     2021-01-31 [2] CRAN (R 4.4.0)
  RColorBrewer           1.1-3     2022-04-03 [2] CRAN (R 4.4.0)
  Rcpp                   1.0.14    2025-01-12 [2] CRAN (R 4.4.2)
- RCurl                  1.98-1.16 2024-07-11 [2] CRAN (R 4.4.1)
+ RCurl                  1.98-1.17 2025-03-22 [2] CRAN (R 4.4.3)
  readr                * 2.1.5     2024-01-10 [2] CRAN (R 4.4.0)
  rematch2               2.1.2     2020-05-01 [2] CRAN (R 4.4.0)
  restfulr               0.0.15    2022-06-16 [2] CRAN (R 4.4.0)
@@ -496,7 +496,7 @@ QCed total spots: 79871
  sass                   0.4.9     2024-03-15 [2] CRAN (R 4.4.0)
  ScaledMatrix           1.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  scales                 1.3.0     2023-11-28 [2] CRAN (R 4.4.0)
- scater               * 1.34.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ scater               * 1.34.1    2025-03-03 [2] Bioconductor 3.20 (R 4.4.3)
  scran                * 1.34.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  scuttle              * 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  sessioninfo          * 1.2.3     2025-02-05 [2] CRAN (R 4.4.2)
@@ -505,21 +505,21 @@ QCed total spots: 79871
  shinyWidgets           0.9.0     2025-02-21 [2] CRAN (R 4.4.3)
  SingleCellExperiment * 1.28.1    2024-11-10 [2] Bioconductor 3.20 (R 4.4.2)
  spam                   2.11-1    2025-01-20 [2] CRAN (R 4.4.2)
- SparseArray            1.6.1     2025-01-19 [2] Bioconductor 3.20 (R 4.4.2)
+ SparseArray            1.6.2     2025-02-20 [2] Bioconductor 3.20 (R 4.4.3)
  SpatialExperiment    * 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  spatialLIBD          * 1.19.0    2024-12-12 [1] Github (LieberInstitute/spatialLIBD@c0e7756)
  statmod                1.5.0     2023-01-06 [2] CRAN (R 4.4.0)
- stringi                1.8.4     2024-05-06 [2] CRAN (R 4.4.0)
+ stringi                1.8.7     2025-03-27 [2] CRAN (R 4.4.3)
  stringr              * 1.5.1     2023-11-14 [2] CRAN (R 4.4.0)
  SummarizedExperiment * 1.36.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- systemfonts            1.2.1     2025-01-20 [2] CRAN (R 4.4.2)
+ systemfonts            1.2.2     2025-04-04 [2] CRAN (R 4.4.3)
  textshaping            1.0.0     2025-01-20 [2] CRAN (R 4.4.2)
  tibble               * 3.2.1     2023-03-20 [2] CRAN (R 4.4.0)
  tidyr                * 1.3.1     2024-01-24 [2] CRAN (R 4.4.0)
  tidyselect             1.2.1     2024-03-11 [2] CRAN (R 4.4.0)
  tidyverse            * 2.0.0     2023-02-22 [2] CRAN (R 4.4.0)
  timechange             0.3.0     2024-01-18 [2] CRAN (R 4.4.0)
- tzdb                   0.4.0     2023-05-12 [2] CRAN (R 4.4.0)
+ tzdb                   0.5.0     2025-03-15 [2] CRAN (R 4.4.3)
  UCSC.utils             1.2.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  utf8                   1.2.4     2023-10-22 [2] CRAN (R 4.4.0)
  vctrs                  0.6.5     2023-12-01 [2] CRAN (R 4.4.0)
@@ -540,4 +540,4 @@ QCed total spots: 79871
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Mon Feb 24 01:01:46 PM EST 2025
+Mon Apr  7 04:25:34 PM EDT 2025
