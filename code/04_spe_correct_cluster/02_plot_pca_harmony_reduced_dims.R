@@ -17,7 +17,7 @@ library("Polychrome")
 
 
 #### prep dirs ####
-plot_dir <- here("plots", "04_spe_correct_cluster", "02_plot_uncorrected_reduced_dims")
+plot_dir <- here("plots", "04_spe_correct_cluster", "test_probeset", "02_plot_uncorrected_reduced_dims")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # data_dir <- here("processed-data", "02_build_spe", "01_preprocess_Harmony")
@@ -25,44 +25,58 @@ if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### load data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_postQC"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_postQC"))
 spe
-
-
+# spe_old <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_postQC"))
+# spe_old
 reducedDimNames(spe)
 # [1] "10x_pca"  "10x_tsne" "10x_umap" "PCA_p1"   "PCA_p2"   "TSNE"     "UMAP"
 
+problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
+spe$Visium_Reagent <- ifelse(spe$sample_id %in% problematic_samples, "lot_2", "lot_1")
+#spe$group <- as.factor(spe$group)
+
+spe$round
+
+colour_by_vars = c("sample_id", "Visium_Reagent", "round")
 point_size = 0.2
-Harmony_plot <- function(dimred) {
-    # Plot 1 PCA/TSNE/UMAP, coloured by sample
-    plot1 <- plotReducedDim(spe, dimred = dimred, colour_by = "sample_id",point_size = point_size) +
-        ggtitle(paste(dimred, "- Harmony Visualization Plot")) +
-        theme(plot.background = element_rect(fill = "white", color = "white"),  # White background
-              panel.background = element_rect(fill = "white", color = "white"))  # White panel bg
-    
-    # Plot 2 PCA/TSNE/UMAP, coloured by sample_id and using facet for each level of 'sample'
-    plot2 <- plotReducedDim(spe, dimred = dimred, colour_by = "sample_id",point_size = point_size) +
-        facet_wrap(~ spe$sample_id) +
-        theme(plot.background = element_rect(fill = "white", color = "white"),  # White background
-              panel.background = element_rect(fill = "white", color = "white"))  # White panel bg
-    
-    # Create a combined plot
-    plt_all <- ggarrange(plot1, plot2, 
-                         labels = c("A", "B"),
-                         ncol = 1, nrow = 2)
-    
-    # Save combined plot to a file
-    fn <- paste0(dimred, "_PCA-ColBySample.png")
-    ggsave(plt_all, filename = here(plot_dir, fn), width = 7)
+
+Harmony_plot <- function(dimred, colour_by_vars, point_size = point_size) {
+    # Open PDF file
+    pdf_file <- paste0(dimred, "_PCA-ColByVars.pdf")
+    pdf(file = here(plot_dir, pdf_file), width = 10, height = 10)
+
+    for (colour_by_var in colour_by_vars) {
+        # Create Plot 1: PCA/TSNE/UMAP, coloured by `colour_by_var`
+        plot1 <- plotReducedDim(spe, dimred = dimred, colour_by = colour_by_var, point_size = point_size) +
+            ggtitle(paste(dimred, "- Visualization (colored by", colour_by_var, ")")) +
+            theme(plot.background = element_rect(fill = "white", color = "white"),  # White background
+                  panel.background = element_rect(fill = "white", color = "white"))  # White panel bg
+
+        # Create Plot 2: PCA/TSNE/UMAP, coloured by `colour_by_var` and facet by `sample_id`
+        plot2_facet <- plotReducedDim(spe, dimred = dimred, colour_by = colour_by_var, point_size = point_size) +
+            facet_wrap(~ spe$sample_id) +
+            ggtitle(paste(dimred, "- Visualization (facet by sample_id, colored by", colour_by_var, ")")) +
+            theme(plot.background = element_rect(fill = "white", color = "white"),  # White background
+                  panel.background = element_rect(fill = "white", color = "white"))  # White panel bg
+
+        # Arrange the two plots for the current colour_by variable
+        plt_combined <- ggarrange(plot1, plot2_facet,
+                  labels = c("A", "B"),
+                  ncol = 1, nrow = 2)
+
+        print(plt_combined)
+    }
+
+    # Close the PDF device
+    dev.off()
 }
 
-
-# Call the function for Harmony
-Harmony_plot("HARMONY")
-Harmony_plot("UMAP")
-Harmony_plot("TSNE")
-Harmony_plot("UMAP.HARMONY")
-Harmony_plot("TSNE.HARMONY")
+# Call the function for different dimensions
+dims <- c("HARMONY", "UMAP", "TSNE", "UMAP.HARMONY", "TSNE.HARMONY")
+for (dim in dims) {
+    Harmony_plot(dim, colour_by_vars, point_size)
+}
 
 
 ###################################################################
@@ -104,11 +118,11 @@ walk(c("UMAP", "TSNE", "UMAP.HARMONY", "TSNE.HARMONY"), function(dim){
     walk2(c("qc_anno", "scran_discard"),
           list(qc_colors, scran_colors),
           ~my_plot_reduced_dim(spe,prefix = "spe", var_type = "cat", dimred = dim, my_var = .x, sufix = sufix, color_pal = .y))
-    
+
     ## categorical
     walk(c("ManualAnnotation", "BrNum"), ~my_plot_reduced_dim(spe, prefix = "spe", var_type = "cat", dimred = dim, my_var = .x, sufix = sufix))
-    
-    
+
+
     ## continuous
     walk(c("Age", "race"),
          ~my_plot_reduced_dim(spe, prefix = "spe", var_type = "con", dimred = dim, my_var = .x, sufix = sufix))
