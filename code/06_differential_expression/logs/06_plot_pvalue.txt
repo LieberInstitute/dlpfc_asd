@@ -1,10 +1,10 @@
 **** Job starts ****
-Mon Mar 10 05:04:26 PM EDT 2025
+Tue Apr  8 12:45:19 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 14997466
+Job id: 15885164
 Job name: 06_plot_pvalue
-Node name: compute-091
+Node name: compute-169
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -157,11 +157,11 @@ The following object is masked from ‘package:S4Vectors’:
 
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 Running model: 1
-[1] "Sp07D01_L6" "Sp07D02_L5" "Sp07D03_L1" "Sp07D04_L4" "Sp07D05_L2"
-[6] "Sp07D06_L3" "Sp07D07_WM"
-[1] "Sp07D01_L6"
+[1] "Sp07D01~L6" "Sp07D02~L5" "Sp07D03~L1" "Sp07D04~L4" "Sp07D05~L2"
+[6] "Sp07D06~L3" "Sp07D07~WM"
+[1] "Sp07D01~L6"
      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0001076 0.2504046 0.5191155 0.5095655 0.7705390 0.9999659 
+0.0003298 0.2703489 0.5238712 0.5158639 0.7628503 0.9999606 
 [1] "numeric"
 
 Call:
@@ -172,104 +172,14 @@ pi0:	1
 Cumulative number of significant calls:
 
           <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      6   179    394   737 1431 13355
-q-value        0      0     0      0     0    0 13355
+p-value        0      3    79    263   574 1131 12157
+q-value        0      0     0      0     0    0 12157
 local FDR      0      0     0      0     0    0     0
 
-Saved qobj histogram for domain: Sp07D01_L6
-[1] "Sp07D02_L5"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0002227 0.2994433 0.5602427 0.5397004 0.7881927 0.9999955 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      2    57    196   491 1070 13641
-q-value        0      0     0      0     0    0 13641
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D02_L5
-[1] "Sp07D03_L1"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0009924 0.3681728 0.6021379 0.5789819 0.8057427 1.0000000 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      1     7     45   146  433 11326
-q-value        0      0     0      0     0    0     0
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D03_L1
-[1] "Sp07D04_L4"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0002487 0.3247069 0.5682456 0.5513948 0.7942664 0.9999801 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      3    50    167   369  886 13424
-q-value        0      0     0      0     0    0 13424
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D04_L4
-[1] "Sp07D05_L2"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0005535 0.3340984 0.5831851 0.5611127 0.8065319 0.9998430 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      1    45    155   341  784 13336
-q-value        0      0     0      0     0    0 13336
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D05_L2
-[1] "Sp07D06_L3"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0009224 0.3069673 0.5586711 0.5425845 0.7893769 1.0000000 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      3    54    163   416  921 13490
-q-value        0      0     0      0     0    0     0
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D06_L3
-[1] "Sp07D07_WM"
+Saved qobj histogram for domain: Sp07D01~L6
+[1] "Sp07D02~L5"
     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-0.003532 0.403200 0.631590 0.600552 0.822055 0.999973 
+0.002589 0.331803 0.581984 0.556810 0.791738 0.999978 
 [1] "numeric"
 
 Call:
@@ -280,18 +190,108 @@ pi0:	1
 Cumulative number of significant calls:
 
           <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      0    10     45   141  359 11890
-q-value        0      0     0      0     0    0 11890
+p-value        0      0    27     87   266  728 12504
+q-value        0      0     0      0     0    0 12504
 local FDR      0      0     0      0     0    0     0
 
-Saved qobj histogram for domain: Sp07D07_WM
+Saved qobj histogram for domain: Sp07D02~L5
+[1] "Sp07D03~L1"
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+0.001371 0.346740 0.578164 0.561043 0.788568 0.999978 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      0    13     54   143  453 10121
+q-value        0      0     0      0     0    0 10121
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D03~L1
+[1] "Sp07D04~L4"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0004296 0.3317244 0.5723090 0.5534832 0.7863777 0.9999431 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      3    22    100   253  665 12224
+q-value        0      0     0      0     0    0 12224
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D04~L4
+[1] "Sp07D05~L2"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0003065 0.3054639 0.5473696 0.5368755 0.7789350 0.9999289 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      2    60    174   377  845 12241
+q-value        0      0     0      0     0    0 12241
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D05~L2
+[1] "Sp07D06~L3"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0009345 0.3029680 0.5466980 0.5361048 0.7768772 0.9999002 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      2    40    133   307  779 12294
+q-value        0      0     0      0     0    0 12294
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D06~L3
+[1] "Sp07D07~WM"
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+0.003418 0.360274 0.587516 0.571086 0.797794 0.999851 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      0    14     65   165  415 10671
+q-value        0      0     0      0     0    0 10671
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D07~WM
 ----------------------------------------------------
 Running model: 2
-[1] "Sp07D01_L6" "Sp07D02_L5" "Sp07D03_L1" "Sp07D04_L4" "Sp07D05_L2"
-[6] "Sp07D06_L3" "Sp07D07_WM"
-[1] "Sp07D01_L6"
-    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-0.001088 0.314008 0.562258 0.544484 0.789711 1.000000 
+[1] "Sp07D01~L6" "Sp07D02~L5" "Sp07D03~L1" "Sp07D04~L4" "Sp07D05~L2"
+[6] "Sp07D06~L3" "Sp07D07~WM"
+[1] "Sp07D01~L6"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0008643 0.3069338 0.5483329 0.5365984 0.7742951 0.9999812 
 [1] "numeric"
 
 Call:
@@ -302,14 +302,86 @@ pi0:	1
 Cumulative number of significant calls:
 
           <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      0    53    161   399  884 13349
+p-value        0      1    39    108   323  761 12157
+q-value        0      0     0      0     0    0 12157
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D01~L6
+[1] "Sp07D02~L5"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0007072 0.4181333 0.6355220 0.6095462 0.8251010 0.9999555 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      1    11     36   114  325 12504
+q-value        0      0     0      0     0    0 12504
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D02~L5
+[1] "Sp07D03~L1"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0006941 0.3823668 0.6071187 0.5852943 0.8050268 0.9999393 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      1     6     24    84  276 10121
+q-value        0      0     0      0     0    0 10121
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D03~L1
+[1] "Sp07D04~L4"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0007037 0.4131863 0.6323038 0.6066420 0.8196163 0.9999862 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      1    11     41   114  290 12224
+q-value        0      0     0      0     0    0 12224
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D04~L4
+[1] "Sp07D05~L2"
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+0.001417 0.348313 0.584347 0.563576 0.792046 1.000000 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      0    18     85   228  607 12240
 q-value        0      0     0      0     0    0     0
 local FDR      0      0     0      0     0    0     0
 
-Saved qobj histogram for domain: Sp07D01_L6
-[1] "Sp07D02_L5"
+Saved qobj histogram for domain: Sp07D05~L2
+[1] "Sp07D06~L3"
     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-0.000554 0.394171 0.620082 0.590656 0.805519 0.999986 
+0.001255 0.371496 0.596187 0.578271 0.799369 0.999994 
 [1] "numeric"
 
 Call:
@@ -320,14 +392,14 @@ pi0:	1
 Cumulative number of significant calls:
 
           <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      1    13     47   152  449 13641
-q-value        0      0     0      0     0    0 13641
+p-value        0      0    13     46   124  345 12294
+q-value        0      0     0      0     0    0 12294
 local FDR      0      0     0      0     0    0     0
 
-Saved qobj histogram for domain: Sp07D02_L5
-[1] "Sp07D03_L1"
+Saved qobj histogram for domain: Sp07D06~L3
+[1] "Sp07D07~WM"
     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-0.002255 0.417906 0.637564 0.609657 0.825525 0.999822 
+0.002729 0.306437 0.544512 0.536176 0.767601 0.999893 
 [1] "numeric"
 
 Call:
@@ -338,126 +410,36 @@ pi0:	1
 Cumulative number of significant calls:
 
           <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      0     4     19    68  229 11327
-q-value        0      0     0      0     0    0 11327
+p-value        0      0    21     62   180  582 10671
+q-value        0      0     0      0     0    0 10671
 local FDR      0      0     0      0     0    0     0
 
-Saved qobj histogram for domain: Sp07D03_L1
-[1] "Sp07D04_L4"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0002145 0.3288877 0.5342626 0.5391801 0.7630606 0.9999815 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      2    24     72   202  590 13424
-q-value        0      0     0      0     0    0 13424
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D04_L4
-[1] "Sp07D05_L2"
-    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-0.002629 0.339456 0.560068 0.551103 0.775623 0.999996 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      0    15     58   219  601 13336
-q-value        0      0     0      0     0    0 13336
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D05_L2
-[1] "Sp07D06_L3"
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
- 0.0012  0.2981  0.5070  0.5175  0.7380  1.0000 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	0.9421639	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      0    23     91   226  662 13491
-q-value        0      0     0      0     0    0 13492
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D06_L3
-[1] "Sp07D07_WM"
-    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-0.001028 0.326049 0.553302 0.547476 0.778740 0.999919 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      0    23     81   194  555 11890
-q-value        0      0     0      0     0    0 11890
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D07_WM
+Saved qobj histogram for domain: Sp07D07~WM
 ----------------------------------------------------
 Running model: 3
-[1] "Sp07D01_L6" "Sp07D02_L5" "Sp07D03_L1" "Sp07D04_L4" "Sp07D05_L2"
-[6] "Sp07D06_L3" "Sp07D07_WM"
-[1] "Sp07D01_L6"
+[1] "Sp07D01~L6" "Sp07D02~L5" "Sp07D03~L1" "Sp07D04~L4" "Sp07D05~L2"
+[6] "Sp07D06~L3" "Sp07D07~WM"
+[1] "Sp07D01~L6"
      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0000173 0.1464683 0.3975502 0.4282025 0.6877614 0.9999348 
+0.0000214 0.2286878 0.4838649 0.4863984 0.7380264 0.9999380 
 [1] "numeric"
 
 Call:
 qvalue(p = asd_pvalues$PValue)
 
-pi0:	0.8021908	
+pi0:	0.9456934	
 
 Cumulative number of significant calls:
 
           <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        1     15   328    832  1526 2554 13355
-q-value        0      0     0      0     0    0 13355
-local FDR      0      0     0      0     0    0 11054
+p-value        1     16   170    407   735 1364 12157
+q-value        0      0     0      0     0    0 12157
+local FDR      0      0     0      0     0    0  4844
 
-Saved qobj histogram for domain: Sp07D01_L6
-[1] "Sp07D02_L5"
+Saved qobj histogram for domain: Sp07D01~L6
+[1] "Sp07D02~L5"
      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0004567 0.2508513 0.4785510 0.4929438 0.7327147 0.9999197 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	0.9396053	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      1    36    142   430 1099 13641
-q-value        0      0     0      0     0    0 13641
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D02_L5
-[1] "Sp07D03_L1"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0001531 0.3186013 0.5612005 0.5475254 0.7881454 0.9999073 
+0.0005298 0.3447143 0.5829661 0.5621499 0.7951905 1.0000000 
 [1] "numeric"
 
 Call:
@@ -468,343 +450,621 @@ pi0:	1
 Cumulative number of significant calls:
 
           <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      1    29     99   251  644 11327
-q-value        0      0     0      0     0    0 11327
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D03_L1
-[1] "Sp07D04_L4"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0006618 0.3190004 0.5516188 0.5427771 0.7781962 1.0000000 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      2    28     88   260  744 13423
-q-value        0      0     0      0     0    0 13409
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D04_L4
-[1] "Sp07D05_L2"
-    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-0.002543 0.298963 0.542588 0.534395 0.772050 1.000000 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      0    26     87   267  744 13335
-q-value        0      0     0      0     0    0 13319
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D05_L2
-[1] "Sp07D06_L3"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0002851 0.3127133 0.5473297 0.5404285 0.7770364 0.9999630 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      2    22     88   272  747 13492
-q-value        0      0     0      0     0    0 13492
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D06_L3
-[1] "Sp07D07_WM"
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00269 0.37634 0.60467 0.58305 0.80875 1.00000 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      0     9     46   124  378 11889
-q-value        0      0     0      0     0    0 11889
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D07_WM
-----------------------------------------------------
-Running model: 4
-[1] "Sp07D01_L6" "Sp07D02_L5" "Sp07D03_L1" "Sp07D04_L4" "Sp07D05_L2"
-[6] "Sp07D06_L3" "Sp07D07_WM"
-[1] "Sp07D01_L6"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0002407 0.3033948 0.5599254 0.5416513 0.7926625 0.9999424 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      8    70    229   466 1025 13355
-q-value        0      0     0      0     0    0 13355
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D01_L6
-[1] "Sp07D02_L5"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0001729 0.2867014 0.5171268 0.5168055 0.7529874 0.9999102 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	0.9975543	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      2    54    152   368  959 13641
-q-value        0      0     0      0     0    0 13641
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D02_L5
-[1] "Sp07D03_L1"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0000376 0.2361891 0.4964596 0.4963317 0.7512978 0.9999476 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	0.9690672	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        1      4   105    265   576 1215 11327
-q-value        0      0     0      0     0    0 11327
-local FDR      0      0     0      0     0    0     1
-
-Saved qobj histogram for domain: Sp07D03_L1
-[1] "Sp07D04_L4"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0000099 0.2725003 0.5016339 0.5077567 0.7454979 0.9999646 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	0.9768496	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        1      4    65    169   410  968 13424
-q-value        0      0     0      0     0    0 13424
-local FDR      0      0     0      0     0    0     1
-
-Saved qobj histogram for domain: Sp07D04_L4
-[1] "Sp07D05_L2"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0001528 0.2670466 0.4973531 0.5026527 0.7393074 0.9999186 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	0.9545384	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      3    87    251   516 1138 13336
-q-value        0      0     0      0     0    0 13336
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D05_L2
-[1] "Sp07D06_L3"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0001249 0.2269296 0.4575234 0.4749432 0.7187633 0.9999525 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	0.8573113	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0     11   151    380   745 1489 13492
-q-value        0      0     0      0     0    0 13492
-local FDR      0      0     0      0     0    0 13265
-
-Saved qobj histogram for domain: Sp07D06_L3
-[1] "Sp07D07_WM"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0001395 0.2605896 0.4925939 0.5012278 0.7422842 1.0000000 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	0.9337899	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      7    60    190   423  993 11888
-q-value        0      0     0      0     0    0 11890
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D07_WM
-----------------------------------------------------
-Running model: 5
-[1] "Sp07D01_L6" "Sp07D02_L5" "Sp07D03_L1" "Sp07D04_L4" "Sp07D05_L2"
-[6] "Sp07D06_L3" "Sp07D07_WM"
-[1] "Sp07D01_L6"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0000025 0.2413695 0.4856835 0.4932235 0.7426203 0.9999912 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	0.9733557	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value       16     57   203    407   735 1399 13355
-q-value        0      0     0      0     2   24 13355
-local FDR      0      0     0      0     1   12  7123
-
-Saved qobj histogram for domain: Sp07D01_L6
-[1] "Sp07D02_L5"
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.00105 0.35795 0.58607 0.56984 0.79777 1.00000 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      0    22     80   221  553 13641
-q-value        0      0     0      0     0    0 13641
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D02_L5
-[1] "Sp07D03_L1"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0002091 0.2713112 0.5117683 0.5111762 0.7575535 0.9999405 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0     10   115    250   489  976 11327
-q-value        0      0     0      0     0    0 11327
-local FDR      0      0     0      0     0    0   103
-
-Saved qobj histogram for domain: Sp07D03_L1
-[1] "Sp07D04_L4"
-    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-0.000826 0.282674 0.530115 0.523054 0.762761 1.000000 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      1    34    127   325  841 13423
-q-value        0      0     0      0     0    0 13105
-local FDR      0      0     0      0     0    0     0
-
-Saved qobj histogram for domain: Sp07D04_L4
-[1] "Sp07D05_L2"
-    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-0.002538 0.456661 0.675136 0.636190 0.845651 1.000000 
-[1] "numeric"
-
-Call:
-qvalue(p = asd_pvalues$PValue)
-
-pi0:	1	
-
-Cumulative number of significant calls:
-
-          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      0    10     46   107  293 13335
+p-value        0      1    29    105   245  596 12503
 q-value        0      0     0      0     0    0     0
 local FDR      0      0     0      0     0    0     0
 
-Saved qobj histogram for domain: Sp07D05_L2
-[1] "Sp07D06_L3"
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0003753 0.2529782 0.4713429 0.4906615 0.7241526 1.0000000 
+Saved qobj histogram for domain: Sp07D02~L5
+[1] "Sp07D03~L1"
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+0.004583 0.354417 0.579914 0.566513 0.791210 0.999831 
 [1] "numeric"
 
 Call:
 qvalue(p = asd_pvalues$PValue)
 
-pi0:	0.8745296	
+pi0:	1	
 
 Cumulative number of significant calls:
 
           <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        0      5    33    111   320  936 13489
-q-value        0      0     0      0     0    0 13492
+p-value        0      0     8     41   129  364 10121
+q-value        0      0     0      0     0    0 10121
 local FDR      0      0     0      0     0    0     0
 
-Saved qobj histogram for domain: Sp07D06_L3
-[1] "Sp07D07_WM"
-    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-0.000098 0.176408 0.413197 0.443121 0.697679 1.000000 
+Saved qobj histogram for domain: Sp07D03~L1
+[1] "Sp07D04~L4"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0005854 0.3827582 0.6127438 0.5890832 0.8136788 0.9999981 
 [1] "numeric"
 
 Call:
 qvalue(p = asd_pvalues$PValue)
 
-pi0:	0.8110724	
+pi0:	1	
 
 Cumulative number of significant calls:
 
           <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
-p-value        1     12   137    392   899 1827 11887
-q-value        0      0     0      0     0    0 11890
-local FDR      0      0     0      0     0    0 11824
+p-value        0      1    14     48   135  402 12224
+q-value        0      0     0      0     0    0 12224
+local FDR      0      0     0      0     0    0     0
 
-Saved qobj histogram for domain: Sp07D07_WM
+Saved qobj histogram for domain: Sp07D04~L4
+[1] "Sp07D05~L2"
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+0.00086 0.32557 0.55829 0.54712 0.77971 0.99998 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      1    24     95   266  680 12241
+q-value        0      0     0      0     0    0 12241
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D05~L2
+[1] "Sp07D06~L3"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0005891 0.3634348 0.5935240 0.5737152 0.8012903 0.9999988 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      1    14     69   184  474 12294
+q-value        0      0     0      0     0    0 12294
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D06~L3
+[1] "Sp07D07~WM"
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+0.003501 0.373483 0.606568 0.583729 0.811344 1.000000 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      0     9     52   126  362 10669
+q-value        0      0     0      0     0    0 10669
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D07~WM
+----------------------------------------------------
+Running model: 4
+[1] "Sp07D01~L6" "Sp07D02~L5" "Sp07D03~L1" "Sp07D04~L4" "Sp07D05~L2"
+[6] "Sp07D06~L3" "Sp07D07~WM"
+[1] "Sp07D01~L6"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000402 0.2207901 0.4716672 0.4786101 0.7341169 0.9999842 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9128995	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1     13   161    376   754 1477 12157
+q-value        0      0     0      0     0    0 12157
+local FDR      0      0     0      0     0    0 12134
+
+Saved qobj histogram for domain: Sp07D01~L6
+[1] "Sp07D02~L5"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000582 0.2247389 0.4692931 0.4800099 0.7263957 0.9998162 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.883074	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1      2    93    266   581 1320 12504
+q-value        0      0     0      0     0    0 12504
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D02~L5
+[1] "Sp07D03~L1"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000146 0.2420063 0.4933629 0.4956426 0.7425527 0.9999836 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9946188	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1      7    63    192   432  951 10121
+q-value        0      0     0      0     0    0 10121
+local FDR      0      0     0      0     0    0     1
+
+Saved qobj histogram for domain: Sp07D03~L1
+[1] "Sp07D04~L4"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000771 0.2500790 0.4902054 0.4964767 0.7409661 0.9999688 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.941477	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1      4    68    200   457 1082 12224
+q-value        0      0     0      0     0    0 12224
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D04~L4
+[1] "Sp07D05~L2"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0002378 0.2559226 0.4960560 0.5010759 0.7457415 0.9998169 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.990447	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      4    75    213   503 1106 12241
+q-value        0      0     0      0     0    0 12241
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D05~L2
+[1] "Sp07D06~L3"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000639 0.2412802 0.4802483 0.4895032 0.7392650 0.9999626 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9239194	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        3      8    90    258   571 1232 12294
+q-value        0      0     0      0     0    0 12294
+local FDR      0      0     0      0     0    0     3
+
+Saved qobj histogram for domain: Sp07D06~L3
+[1] "Sp07D07~WM"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000778 0.2311716 0.4730025 0.4826489 0.7305497 0.9999590 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9102547	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1      9   116    286   574 1141 10671
+q-value        0      0     0      0     0    0 10671
+local FDR      0      0     0      0     0    0 10622
+
+Saved qobj histogram for domain: Sp07D07~WM
+----------------------------------------------------
+Running model: 5
+[1] "Sp07D01~L6" "Sp07D02~L5" "Sp07D03~L1" "Sp07D04~L4" "Sp07D05~L2"
+[6] "Sp07D06~L3" "Sp07D07~WM"
+[1] "Sp07D01~L6"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000046 0.2102639 0.4647746 0.4720994 0.7231602 0.9999593 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.8737758	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        2     19   197    450   832 1529 12157
+q-value        0      0     0      0     1    1 12157
+local FDR      0      0     0      0     0    0 12157
+
+Saved qobj histogram for domain: Sp07D01~L6
+[1] "Sp07D02~L5"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000281 0.1899447 0.4403594 0.4593038 0.7174971 0.9999935 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9026523	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        4     17   185    460   925 1820 12504
+q-value        0      0     0      0     0    0 12504
+local FDR      0      0     0      0     0    0  7105
+
+Saved qobj histogram for domain: Sp07D02~L5
+[1] "Sp07D03~L1"
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+0.000034 0.256097 0.502178 0.503755 0.751944 0.999610 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        2     11   101    230   436  938 10121
+q-value        0      0     0      0     0    0 10121
+local FDR      0      0     0      0     0    0    81
+
+Saved qobj histogram for domain: Sp07D03~L1
+[1] "Sp07D04~L4"
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+0.000035 0.114110 0.324227 0.386803 0.630824 1.000000 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.6597709	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1     19   325    830  1607 2802 12223
+q-value        0      0     0      0     0    0 12224
+local FDR      0      0     0      0     0    0 10346
+
+Saved qobj histogram for domain: Sp07D04~L4
+[1] "Sp07D05~L2"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0002558 0.2132818 0.4387820 0.4642334 0.7069317 0.9998828 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.8554219	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      3    69    246   591 1364 12241
+q-value        0      0     0      0     0    0 12241
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D05~L2
+[1] "Sp07D06~L3"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000428 0.1621495 0.3787271 0.4232221 0.6656053 0.9997693 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.7142387	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1     12   135    429   972 1980 12294
+q-value        0      0     0      0     0    0 12294
+local FDR      0      0     0      0     0    0 12294
+
+Saved qobj histogram for domain: Sp07D06~L3
+[1] "Sp07D07~WM"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0001369 0.2089991 0.4503662 0.4698148 0.7231174 0.9999594 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9392729	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      8    93    284   635 1295 10671
+q-value        0      0     0      0     0    0 10671
+local FDR      0      0     0      0     0    0     2
+
+Saved qobj histogram for domain: Sp07D07~WM
+----------------------------------------------------
+Running model: 6
+[1] "Sp07D01~L6" "Sp07D02~L5" "Sp07D03~L1" "Sp07D04~L4" "Sp07D05~L2"
+[6] "Sp07D06~L3" "Sp07D07~WM"
+[1] "Sp07D01~L6"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0003165 0.2684943 0.5157321 0.5125629 0.7598499 0.9999678 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      6    85    227   486 1053 12157
+q-value        0      0     0      0     0    0 12157
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D01~L6
+[1] "Sp07D02~L5"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0001363 0.2651211 0.5005926 0.5060583 0.7513609 0.9999767 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9775032	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      2    49    171   417  991 12504
+q-value        0      0     0      0     0    0 12504
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D02~L5
+[1] "Sp07D03~L1"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000454 0.2425142 0.4910141 0.4977890 0.7509251 0.9998875 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1      8    53    173   406  964 10121
+q-value        0      0     0      0     0    0 10121
+local FDR      0      0     0      0     0    0     1
+
+Saved qobj histogram for domain: Sp07D03~L1
+[1] "Sp07D04~L4"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0003454 0.2743698 0.5112757 0.5132033 0.7558795 0.9999324 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      7    54    155   390  870 12224
+q-value        0      0     0      0     0    0 12224
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D04~L4
+[1] "Sp07D05~L2"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0007951 0.2709374 0.5055544 0.5087667 0.7495745 0.9999856 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9905314	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      2    56    157   390  956 12241
+q-value        0      0     0      0     0    0 12241
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D05~L2
+[1] "Sp07D06~L3"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0001397 0.2477285 0.4932113 0.4979233 0.7429813 0.9998807 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9665347	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      5    79    215   496 1085 12294
+q-value        0      0     0      0     0    0 12294
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D06~L3
+[1] "Sp07D07~WM"
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+0.000057 0.295558 0.532531 0.526485 0.761697 1.000000 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	1	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1      4    65    158   322  729 10670
+q-value        0      0     0      0     0    0 10662
+local FDR      0      0     0      0     0    0     1
+
+Saved qobj histogram for domain: Sp07D07~WM
+----------------------------------------------------
+Running model: 7
+[1] "Sp07D01~L6" "Sp07D02~L5" "Sp07D03~L1" "Sp07D04~L4" "Sp07D05~L2"
+[6] "Sp07D06~L3" "Sp07D07~WM"
+[1] "Sp07D01~L6"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000053 0.2363832 0.4821282 0.4872105 0.7328084 0.9998997 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9285755	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1     14   154    363   669 1321 12157
+q-value        0      0     0      0     0    1 12157
+local FDR      0      0     0      0     0    0 10911
+
+Saved qobj histogram for domain: Sp07D01~L6
+[1] "Sp07D02~L5"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000157 0.1859535 0.4379510 0.4576981 0.7138750 0.9999642 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.8876414	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        4     17   197    472   966 1870 12504
+q-value        0      0     0      0     0    0 12504
+local FDR      0      0     0      0     0    0  7614
+
+Saved qobj histogram for domain: Sp07D02~L5
+[1] "Sp07D03~L1"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000448 0.2406077 0.4901447 0.4938426 0.7396955 0.9999442 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9561953	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1      9   102    225   455  995 10121
+q-value        0      0     0      0     0    0 10121
+local FDR      0      0     0      0     0    0   120
+
+Saved qobj histogram for domain: Sp07D03~L1
+[1] "Sp07D04~L4"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000293 0.1115900 0.3213274 0.3830994 0.6241531 0.9997912 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.6291552	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1     21   355    878  1647 2823 12224
+q-value        0      0     0      0     0    0 12224
+local FDR      0      0     0      0     0    0 12224
+
+Saved qobj histogram for domain: Sp07D04~L4
+[1] "Sp07D05~L2"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0001927 0.2090434 0.4337564 0.4595408 0.7003960 1.0000000 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.8014086	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        0      3    68    211   573 1361 12240
+q-value        0      0     0      0     0    0 12241
+local FDR      0      0     0      0     0    0     0
+
+Saved qobj histogram for domain: Sp07D05~L2
+[1] "Sp07D06~L3"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000367 0.1528373 0.3704149 0.4154825 0.6590659 0.9999584 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.680199	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1     10   150    468  1055 2107 12294
+q-value        0      0     0      0     0    0 12294
+local FDR      0      0     0      0     0    0 12294
+
+Saved qobj histogram for domain: Sp07D06~L3
+[1] "Sp07D07~WM"
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000554 0.2373931 0.4816485 0.4902130 0.7360359 1.0000000 
+[1] "numeric"
+
+Call:
+qvalue(p = asd_pvalues$PValue)
+
+pi0:	0.9470159	
+
+Cumulative number of significant calls:
+
+          <1e-04 <0.001 <0.01 <0.025 <0.05 <0.1    <1
+p-value        1      5    68    185   424 1031 10670
+q-value        0      0     0      0     0    0 10671
+local FDR      0      0     0      0     0    0     2
+
+Saved qobj histogram for domain: Sp07D07~WM
 ----------------------------------------------------
 **** Job ends ****
-Mon Mar 10 05:05:11 PM EDT 2025
+Tue Apr  8 12:45:53 PM EDT 2025
