@@ -1,10 +1,11 @@
 ## Code adapted from https://github.com/LieberInstitute/LFF_spatial_ERC/tree/ad7546fddf48d4047bbc95ab7c980961ac0a3549/code/05_spe_correct_cluster/01_preprocess_spe.R
-# Aug, 2024 - Louise Huuki-Myers
-# Add logcounts, model gene variance, and add reduced dimesions to post-QC visium data
+
+## Add round variable to the QC'd spe object
 
 library("SpatialExperiment")
 library("here")
 library("sessioninfo")
+library("dplyr")
 library("scran")
 library("scater")
 library("harmony")
@@ -13,26 +14,41 @@ library("purrr")
 library("scry")
 library("HDF5Array")
 
-plot_dir <- here("plots", "04_spe_correct_cluster", "01_preprocess_spe")
+plot_dir <- here("plots", "04_spe_correct_cluster", "01_preprocess_spe", "test_probeset")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 data_dir <- here("processed-data", "02_build_spe")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-spe <- readRDS(here("processed-data", "02_build_spe", "04_QC_spe.rds"))
+spe <- readRDS(here("processed-data", "02_build_spe", "04_QC_probe_test_spe.rds"))
+message("Dimension of QC'd test probeset spe object is : ")
 dim(spe)
 #[1] 18514 47637
 
-class(counts(spe))
-# [1] "dgCMatrix"
-# attr(,"package")
-# [1] "Matrix"
+message("\nAdding round variable: \n")
+round1_ids <- c("Br5558", "Br6197", "Br8218", "Br5572", "Br2701", "Br2239", "Br5586", "Br8545", "Br8580")
+round2_ids <- c("Br1204", "Br6279", "Br8469", "Br2708", "Br8007")
+round3_ids <- c("Br2371", "Br5311")
+
+col_data <- as.data.frame(colData(spe))
+
+col_data <- col_data |>
+  mutate(round = case_when(
+    sample_id %in% round1_ids ~ "round1",
+    sample_id %in% round2_ids ~ "round2",
+    sample_id %in% round3_ids ~ "round3",
+    TRUE ~ NA_character_  # Assign NA to unmatched sample_ids
+  ))
+
+colData(spe) <- DataFrame(col_data)
+colnames(colData(spe))
+
 
 #### log counts ####
 
 ## quick cluster
 message(Sys.time(), " - Running quickCluster()")
-set.seed(20241101)
+set.seed(20241101) ##testing 2025/03/06
 spe$scran_quick_cluster <- quickCluster(
     spe,
     BPPARAM = MulticoreParam(4),
@@ -77,40 +93,12 @@ dec <- modelGeneVar(spe,
     block = spe$sample_id,
     BPPARAM = MulticoreParam(4)
 )
-# DataFrame with 18514 rows and 7 columns
-#                       mean     total      tech          bio      p.value
-#                  <numeric> <numeric> <numeric>    <numeric>    <numeric>
-# ENSG00000186092 0.00526372 0.0208538 0.0208229  0.000030832  4.79388e-01
-# ENSG00000187634 0.01660304 0.0269654 0.0199678  0.006997664  7.07809e-38
-# ENSG00000188976 0.44119989 0.3646583 0.3655025 -0.000844185  8.62397e-01
-# ENSG00000187961 0.12406922 0.1214437 0.1256645 -0.004220806  3.99268e-01
-# ENSG00000187583 0.00348306 0.0106207 0.0104768  0.000143919  8.68025e-05
-# ...                    ...       ...       ...          ...          ...
-# ENSG00000212907    4.67136  1.051403  0.950729    0.1006740  6.96051e-37
-# ENSG00000198886    6.18212  0.717091  0.592099    0.1249919  1.20197e-14
-# ENSG00000198786    2.22589  0.950654  0.820113    0.1305407 7.92188e-275
-# ENSG00000198695    2.43129  0.908369  0.934282   -0.0259127  6.29708e-03
-# ENSG00000198727    5.30777  0.887807  0.714606    0.1732006  4.48167e-45
-#                          FDR
-#                    <numeric>
-# ENSG00000186092  1.00000e+00
-# ENSG00000187634  7.99047e-36
-# ENSG00000188976  1.00000e+00
-# ENSG00000187961  9.14857e-01
-# ENSG00000187583  6.62979e-04
-# ...                      ...
-# ENSG00000212907  7.76307e-35
-# ENSG00000198886  3.49344e-13
-# ENSG00000198786 2.44443e-271
-# ENSG00000198695  3.09653e-02
-# ENSG00000198727  6.58521e-43
-
 
 # visualize mean-variance relationship
 fit <- metadata(dec)
 
 ## save
-save(dec, file = here(data_dir, "modelGeneVar_data.Rdata"))
+# save(dec, file = here(data_dir, "modelGeneVar_data.Rdata"))
 
 # pdf(here(plot_dir, "spe_mean_var_curve.pdf"))
 # plot(fit$mean, fit$var,
@@ -144,7 +132,7 @@ lengths(top.hvgs)
 
 
 (top.hvgs.length <- map_int(top.hvgs, length))
-save(top.hvgs, file = here(data_dir, "top_hvgs.Rdata"))
+save(top.hvgs, file = here(data_dir, "top_hvgs_test_probeset.Rdata"))
 
 #### Reduced Dims ####
 num_reduced_dims <- 50
@@ -233,9 +221,10 @@ reducedDim(spe, "PCA") <- NULL
 message(Sys.time(), " - Saving HDF5 SPE")
 saveHDF5SummarizedExperiment(
     spe,
-    dir = here("processed-data", "04_spe_correct_cluster", "spe_postQC"),
+    dir = here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_postQC"),
     replace = TRUE
 )
+
 
 # slurmjobs::job_single('01_preprocess_spe', create_shell = TRUE, memory = '25G', command = "Rscript 01_preprocess_spe.R")
 
