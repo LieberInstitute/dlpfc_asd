@@ -3,8 +3,8 @@
 #SBATCH --mem=25G
 #SBATCH --job-name=01_preprocess_spe
 #SBATCH -c 1
-#SBATCH -o logs/01_preprocess_spe.txt
-#SBATCH -e logs/01_preprocess_spe.txt
+#SBATCH -o logs/test_probeset/01_preprocess_spe.txt
+#SBATCH -e logs/test_probeset/01_preprocess_spe.txt
 #SBATCH --mail-type=ALL
 
 set -e
