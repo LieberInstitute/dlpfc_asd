@@ -1,0 +1,565 @@
+**** Job starts ****
+Wed Apr  9 02:27:21 PM EDT 2025
+**** JHPCE info ****
+User: mbarse
+Job id: 15914997
+Job name: 08_spatial_registration_DLPFC
+Node name: compute-155
+Task id: 
+Unloading conda_R/4.4.x
+Loading conda_R/4.4.x
+
+Currently Loaded Modules:
+  1) JHPCE_ROCKY9_DEFAULT_ENV   4) git-lfs/3.4.0   7) conda/3-24.3.0
+  2) JHPCE_tools/3.0            5) ruby/3.2.2      8) conda_R/4.4.x
+  3) git-status-size/github     6) rmate/1.5.10
+
+ 
+
+Loading required package: colorout
+Loading required package: SpatialExperiment
+Loading required package: SingleCellExperiment
+Loading required package: SummarizedExperiment
+Loading required package: MatrixGenerics
+Loading required package: matrixStats
+
+Attaching package: ‘MatrixGenerics’
+
+The following objects are masked from ‘package:matrixStats’:
+
+    colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,
+    colCounts, colCummaxs, colCummins, colCumprods, colCumsums,
+    colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,
+    colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,
+    colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,
+    colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,
+    colWeightedMeans, colWeightedMedians, colWeightedSds,
+    colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,
+    rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,
+    rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,
+    rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,
+    rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,
+    rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,
+    rowWeightedMads, rowWeightedMeans, rowWeightedMedians,
+    rowWeightedSds, rowWeightedVars
+
+Loading required package: GenomicRanges
+Loading required package: stats4
+Loading required package: BiocGenerics
+
+Attaching package: ‘BiocGenerics’
+
+The following objects are masked from ‘package:stats’:
+
+    IQR, mad, sd, var, xtabs
+
+The following objects are masked from ‘package:base’:
+
+    anyDuplicated, aperm, append, as.data.frame, basename, cbind,
+    colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
+    get, grep, grepl, intersect, is.unsorted, lapply, Map, mapply,
+    match, mget, order, paste, pmax, pmax.int, pmin, pmin.int,
+    Position, rank, rbind, Reduce, rownames, sapply, saveRDS, setdiff,
+    table, tapply, union, unique, unsplit, which.max, which.min
+
+Loading required package: S4Vectors
+
+Attaching package: ‘S4Vectors’
+
+The following object is masked from ‘package:utils’:
+
+    findMatches
+
+The following objects are masked from ‘package:base’:
+
+    expand.grid, I, unname
+
+Loading required package: IRanges
+Loading required package: GenomeInfoDb
+Loading required package: Biobase
+Welcome to Bioconductor
+
+    Vignettes contain introductory material; view with
+    'browseVignettes()'. To cite Bioconductor, see
+    'citation("Biobase")', and for packages 'citation("pkgname")'.
+
+
+Attaching package: ‘Biobase’
+
+The following object is masked from ‘package:MatrixGenerics’:
+
+    rowMedians
+
+The following objects are masked from ‘package:matrixStats’:
+
+    anyMissing, rowMedians
+
+
+Attaching package: ‘purrr’
+
+The following object is masked from ‘package:GenomicRanges’:
+
+    reduce
+
+The following object is masked from ‘package:IRanges’:
+
+    reduce
+
+── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.4     ✔ readr     2.1.5
+✔ forcats   1.0.0     ✔ stringr   1.5.1
+✔ ggplot2   3.5.1     ✔ tibble    3.2.1
+✔ lubridate 1.9.4     ✔ tidyr     1.3.1
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ lubridate::%within%() masks IRanges::%within%()
+✖ dplyr::collapse()     masks IRanges::collapse()
+✖ dplyr::combine()      masks Biobase::combine(), BiocGenerics::combine()
+✖ dplyr::count()        masks matrixStats::count()
+✖ dplyr::desc()         masks IRanges::desc()
+✖ tidyr::expand()       masks S4Vectors::expand()
+✖ dplyr::filter()       masks stats::filter()
+✖ dplyr::first()        masks S4Vectors::first()
+✖ dplyr::lag()          masks stats::lag()
+✖ ggplot2::Position()   masks BiocGenerics::Position(), base::Position()
+✖ purrr::reduce()       masks GenomicRanges::reduce(), IRanges::reduce()
+✖ dplyr::rename()       masks S4Vectors::rename()
+✖ lubridate::second()   masks S4Vectors::second()
+✖ lubridate::second<-() masks S4Vectors::second<-()
+✖ dplyr::slice()        masks IRanges::slice()
+ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+Loading required package: grid
+========================================
+ComplexHeatmap version 2.22.0
+Bioconductor page: http://bioconductor.org/packages/ComplexHeatmap/
+Github page: https://github.com/jokergoo/ComplexHeatmap
+Documentation: http://jokergoo.github.io/ComplexHeatmap-reference
+
+If you use it in published research, please cite either one:
+- Gu, Z. Complex Heatmap Visualization. iMeta 2022.
+- Gu, Z. Complex heatmaps reveal patterns and correlations in multidimensional 
+    genomic data. Bioinformatics 2016.
+
+
+The new InteractiveComplexHeatmap package can directly export static 
+complex heatmaps into an interactive Shiny app with zero effort. Have a try!
+
+This message can be suppressed by:
+  suppressPackageStartupMessages(library(ComplexHeatmap))
+========================================
+
+here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
+2025-04-09 14:27:36.211571 loading file /users/mbarse/.cache/R/BiocFileCache/329e28bdf95ae_Human_DLPFC_Visium_modeling_results.Rdata%3Fdl%3D1
+2025-04-09 14:27:37.056814 loading file /users/mbarse/.cache/R/BiocFileCache/329e282955bbb_modeling_results_BayesSpace_k09.Rdata%3Fdl%3D1
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k02 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k02.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k03 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k03.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k04 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k04.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k05 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k05.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k06 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k06.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k07 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k07.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k08 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k08.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k09 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k09.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k10 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k10.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k11 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k11.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k12 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k12.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k13 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k13.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k14 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k14.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k15 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k15.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k16 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k16.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k17 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k17.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k18 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k18.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k19 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k19.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k20 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k20.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k21 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k21.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k22 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k22.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k23 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k23.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k24 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k24.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k25 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k25.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k26 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k26.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k27 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k27.rds" 
+                                                                                                                                                                             BayesSpace_PCA_Harmony_k28 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k28.rds" 
+  layer_annotation  layer_combo layer_combo2 bayesSpace cluster
+1               L1 Sp09D01 ~ L1   L1~Sp09D01        k09 Sp09D01
+2               L1 Sp09D02 ~ L1   L1~Sp09D02        k09 Sp09D02
+3               L2 Sp09D03 ~ L2   L2~Sp09D03        k09 Sp09D03
+4               L3 Sp09D05 ~ L3   L3~Sp09D05        k09 Sp09D05
+5               L4 Sp09D08 ~ L4   L4~Sp09D08        k09 Sp09D08
+6               L5 Sp09D04 ~ L5   L5~Sp09D04        k09 Sp09D04
+7               L6 Sp09D07 ~ L6   L6~Sp09D07        k09 Sp09D07
+8               WM Sp09D06 ~ WM   WM~Sp09D06        k09 Sp09D06
+9               WM Sp09D09 ~ WM   WM~Sp09D09        k09 Sp09D09
+  layer_confidence layer_label
+1             good          L1
+2             good          L1
+3             good          L2
+4             good          L3
+5             good          L4
+6             good          L5
+7             good          L6
+8             good          WM
+9             good          WM
+                t_stat_L1~Sp09D01 t_stat_L1~Sp09D02 t_stat_L2~Sp09D03
+ENSG00000237491         -5.683249         -1.592857          2.695610
+ENSG00000228794         -8.227898         -0.336100          2.156830
+ENSG00000188976         -5.464019         -4.189809          0.909507
+ENSG00000187961         -7.643391         -2.323352          2.195490
+ENSG00000188290          6.541200          1.832584          1.138951
+ENSG00000187608          2.213854          2.065798         -1.345697
+                t_stat_L5~Sp09D04 t_stat_L3~Sp09D05 t_stat_WM~Sp09D06
+ENSG00000237491         1.5569168         1.3352650       -1.91060561
+ENSG00000228794         2.0035707         2.4894750       -3.61607196
+ENSG00000188976         1.9152632         1.8595393        0.01984357
+ENSG00000187961         2.1176496         2.0449522       -0.90563892
+ENSG00000188290         0.4337303         0.8710892       -6.15801629
+ENSG00000187608        -1.5676017         1.4126586       -0.49757373
+                t_stat_L6~Sp09D07 t_stat_L4~Sp09D08 t_stat_WM~Sp09D09
+ENSG00000237491         0.7948499         1.4550223         0.8964651
+ENSG00000228794         2.1484835         2.1389295         0.1400104
+ENSG00000188976         2.3195672         1.8795875         0.2310039
+ENSG00000187961         1.9434683         2.2860718        -0.5936879
+ENSG00000188290        -1.7374025        -0.4220041        -2.2454677
+ENSG00000187608        -3.3939714         2.5194600        -1.3513809
+                p_value_L1~Sp09D01 p_value_L1~Sp09D02 p_value_L2~Sp09D03
+ENSG00000237491       3.458185e-08       1.123767e-01        0.007472499
+ENSG00000228794       8.487053e-15       7.370597e-01        0.031912321
+ENSG00000188976       1.067798e-07       3.798958e-05        0.363903472
+ENSG00000187961       3.828647e-13       2.091246e-02        0.028989835
+ENSG00000188290       3.101527e-10       6.797931e-02        0.255745434
+ENSG00000187608       2.768501e-02       3.981335e-02        0.179542688
+                p_value_L5~Sp09D04 p_value_L3~Sp09D05 p_value_WM~Sp09D06
+ENSG00000237491         0.12067591         0.18292792       5.712757e-02
+ENSG00000228794         0.04612739         0.01340288       3.575915e-04
+ENSG00000188976         0.05652823         0.06405156       9.841830e-01
+ENSG00000187961         0.03513004         0.04184086       3.659445e-01
+ENSG00000188290         0.66483491         0.38448868       2.697965e-09
+ENSG00000187608         0.11815964         0.15892174       6.191945e-01
+                p_value_L6~Sp09D07 p_value_L4~Sp09D08 p_value_WM~Sp09D09
+ENSG00000237491       0.4274074750         0.14683901         0.37081255
+ENSG00000228794       0.0325757326         0.03334964         0.88875739
+ENSG00000188976       0.0211196766         0.06125445         0.81748878
+ENSG00000187961       0.0530113131         0.02303448         0.55322382
+ENSG00000188290       0.0834703558         0.67336198         0.02555709
+ENSG00000187608       0.0007935669         0.01233832         0.17771815
+                fdr_L1~Sp09D01 fdr_L1~Sp09D02 fdr_L2~Sp09D03 fdr_L5~Sp09D04
+ENSG00000237491   7.620100e-08   0.2547287613     0.05774418      0.2726173
+ENSG00000228794   7.342833e-14   0.8459026520     0.14677507      0.1640697
+ENSG00000188976   2.177089e-07   0.0005780364     0.56574154      0.1835479
+ENSG00000187961   2.213012e-12   0.0786388218     0.13897135      0.1414703
+ENSG00000188290   9.722095e-10   0.1811744107     0.46823976      0.7701839
+ENSG00000187608   3.151297e-02   0.1230329147     0.38923734      0.2690949
+                fdr_L3~Sp09D05 fdr_WM~Sp09D06 fdr_L6~Sp09D07 fdr_L4~Sp09D08
+ENSG00000237491     0.35615446   1.136858e-01     0.60009836     0.28972973
+ENSG00000228794     0.08776404   1.563504e-03     0.19097103     0.11299870
+ENSG00000188976     0.20386106   9.886570e-01     0.15617899     0.16722547
+ENSG00000187961     0.16259828   4.876999e-01     0.23736906     0.09010588
+ENSG00000188290     0.55337580   4.112547e-08     0.28329403     0.78360392
+ENSG00000187608     0.32971173   7.187972e-01     0.02072939     0.05996080
+                fdr_WM~Sp09D09         ensembl      gene
+ENSG00000237491      0.7632995 ENSG00000237491 LINC01409
+ENSG00000228794      0.9706940 ENSG00000228794 LINC01128
+ENSG00000188976      0.9525352 ENSG00000188976     NOC2L
+ENSG00000187961      0.8629717 ENSG00000187961    KLHL17
+ENSG00000188290      0.2219002 ENSG00000188290      HES4
+ENSG00000187608      0.5897717 ENSG00000187608     ISG15
+2025-04-09 14:27:38.430735 - BayesSpace_PCA_Harmony_k02
+2025-04-09 14:27:38.552025 - BayesSpace_PCA_Harmony_k03
+2025-04-09 14:27:38.678696 - BayesSpace_PCA_Harmony_k04
+2025-04-09 14:27:38.798826 - BayesSpace_PCA_Harmony_k05
+2025-04-09 14:27:38.980084 - BayesSpace_PCA_Harmony_k06
+2025-04-09 14:27:39.141694 - BayesSpace_PCA_Harmony_k07
+2025-04-09 14:27:39.331772 - BayesSpace_PCA_Harmony_k08
+2025-04-09 14:27:39.555261 - BayesSpace_PCA_Harmony_k09
+2025-04-09 14:27:39.810286 - BayesSpace_PCA_Harmony_k10
+2025-04-09 14:27:41.015108 - BayesSpace_PCA_Harmony_k11
+2025-04-09 14:27:41.327584 - BayesSpace_PCA_Harmony_k12
+2025-04-09 14:27:41.653138 - BayesSpace_PCA_Harmony_k13
+2025-04-09 14:27:42.017492 - BayesSpace_PCA_Harmony_k14
+2025-04-09 14:27:43.451739 - BayesSpace_PCA_Harmony_k15
+2025-04-09 14:27:43.885002 - BayesSpace_PCA_Harmony_k16
+2025-04-09 14:27:44.358316 - BayesSpace_PCA_Harmony_k17
+2025-04-09 14:27:44.888208 - BayesSpace_PCA_Harmony_k18
+2025-04-09 14:27:45.45106 - BayesSpace_PCA_Harmony_k19
+2025-04-09 14:27:46.964931 - BayesSpace_PCA_Harmony_k20
+2025-04-09 14:27:47.718031 - BayesSpace_PCA_Harmony_k21
+2025-04-09 14:27:48.467206 - BayesSpace_PCA_Harmony_k22
+2025-04-09 14:27:49.278004 - BayesSpace_PCA_Harmony_k23
+2025-04-09 14:27:50.19634 - BayesSpace_PCA_Harmony_k24
+2025-04-09 14:27:51.168356 - BayesSpace_PCA_Harmony_k25
+2025-04-09 14:27:52.232484 - BayesSpace_PCA_Harmony_k26
+2025-04-09 14:27:54.358938 - BayesSpace_PCA_Harmony_k27
+2025-04-09 14:27:55.707722 - BayesSpace_PCA_Harmony_k28
+         L1~Sp09D01  L1~Sp09D02 L2~Sp09D03 L3~Sp09D05  L4~Sp09D08  L5~Sp09D04
+Sp10D05 -0.47705120 -0.54815843  0.2989775  0.8064026  0.92548049  0.55477242
+Sp10D01 -0.26829779 -0.19127733  0.9150017  0.7082358  0.32059614  0.03135698
+Sp10D03 -0.37896885 -0.36101196  0.7253893  0.9216708  0.69270265  0.26191463
+Sp10D04 -0.46737245 -0.45593757 -0.2877779 -0.2082812 -0.03879821  0.32946899
+Sp10D06 -0.50051734 -0.61152639 -0.1841350  0.1989005  0.49006179  0.92653181
+Sp10D07 -0.49420027 -0.58514532 -0.1028177  0.3819803  0.72187790  0.86775340
+Sp10D08  0.04526445  0.04671738 -0.6668179 -0.7716451 -0.56827538 -0.32552759
+Sp10D02  0.22342492  0.73961978  0.5157846  0.0546706 -0.32884321 -0.54586607
+Sp10D09  0.48134371  0.89274297 -0.1324354 -0.4653378 -0.61091800 -0.64722991
+Sp10D10  0.92593087  0.32947066 -0.2252797 -0.3750379 -0.41075206 -0.46039087
+        L6~Sp09D07  WM~Sp09D06  WM~Sp09D09
+Sp10D05  0.3102830 -0.53729984 -0.47675078
+Sp10D01  0.1788142 -0.58937031 -0.49534728
+Sp10D03  0.2229784 -0.68180122 -0.60228281
+Sp10D04  0.8327629  0.20382270  0.59393580
+Sp10D06  0.6315565 -0.21207565  0.03509342
+Sp10D07  0.4382691 -0.28907167 -0.17298846
+Sp10D08 -0.1553352  0.94294781  0.84224187
+Sp10D02 -0.4765085 -0.19989085 -0.33038663
+Sp10D09 -0.6434089  0.23941101  0.02937414
+Sp10D10 -0.5350790  0.06332271 -0.16362423
+   cluster layer_confidence layer_label
+1  Sp10D05             good  L4~Sp09D08
+2  Sp10D01             good  L2~Sp09D03
+3  Sp10D03             good  L3~Sp09D05
+4  Sp10D04             good  L6~Sp09D07
+5  Sp10D06             good  L5~Sp09D04
+6  Sp10D07             good  L5~Sp09D04
+7  Sp10D08             good  WM~Sp09D06
+8  Sp10D02             good  L1~Sp09D02
+9  Sp10D09             good  L1~Sp09D02
+10 Sp10D10             good  L1~Sp09D01
+2025-04-09 14:27:58.256568 - k02
+2025-04-09 14:28:00.329839 - k03
+2025-04-09 14:28:00.516567 - k04
+2025-04-09 14:28:00.696174 - k05
+2025-04-09 14:28:00.859696 - k06
+2025-04-09 14:28:01.043374 - k07
+2025-04-09 14:28:01.210563 - k08
+2025-04-09 14:28:01.384379 - k09
+2025-04-09 14:28:01.569337 - k10
+2025-04-09 14:28:01.75794 - k11
+2025-04-09 14:28:01.97496 - k12
+2025-04-09 14:28:02.1625 - k13
+2025-04-09 14:28:02.369412 - k14
+2025-04-09 14:28:02.60614 - k15
+2025-04-09 14:28:02.831746 - k16
+2025-04-09 14:28:03.038888 - k17
+2025-04-09 14:28:03.267432 - k18
+2025-04-09 14:28:03.491271 - k19
+2025-04-09 14:28:03.733228 - k20
+2025-04-09 14:28:03.959436 - k21
+2025-04-09 14:28:04.199157 - k22
+2025-04-09 14:28:04.455874 - k23
+2025-04-09 14:28:04.748189 - k24
+2025-04-09 14:28:05.013739 - k25
+2025-04-09 14:28:05.275736 - k26
+2025-04-09 14:28:05.551731 - k27
+2025-04-09 14:28:05.811918 - k28
+Warning message:
+In makePalette(n, palette36) :
+  minimal value for n is 3, returning requested palette with 3 levels
+
+[1] "Reproducibility information:"
+[1] "2025-04-09 14:28:06 EDT"
+   user  system elapsed 
+ 37.998   2.174  43.393 
+─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.4.3 Patched (2025-02-28 r88126)
+ os       Rocky Linux 9.4 (Blue Onyx)
+ system   x86_64, linux-gnu
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       US/Eastern
+ date     2025-04-09
+ pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
+ quarto   NA
+
+─ Packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+ package              * version   date (UTC) lib source
+ abind                  1.4-8     2024-09-12 [2] CRAN (R 4.4.1)
+ AnnotationDbi          1.68.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ AnnotationHub          3.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ attempt                0.3.1     2020-05-03 [2] CRAN (R 4.4.0)
+ beachmat               2.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ beeswarm               0.4.0     2021-06-01 [2] CRAN (R 4.4.0)
+ benchmarkme            1.0.8     2022-06-12 [2] CRAN (R 4.4.0)
+ benchmarkmeData        1.0.4     2020-04-23 [2] CRAN (R 4.4.0)
+ Biobase              * 2.66.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ BiocFileCache          2.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ BiocGenerics         * 0.52.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ BiocIO                 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ BiocManager            1.30.25   2024-08-28 [2] CRAN (R 4.4.1)
+ BiocNeighbors          2.0.1     2024-11-28 [2] Bioconductor 3.20 (R 4.4.2)
+ BiocParallel           1.40.1    2025-03-31 [2] Bioconductor 3.20 (R 4.4.3)
+ BiocSingular           1.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ BiocVersion            3.20.0    2024-05-01 [2] Bioconductor 3.20 (R 4.4.0)
+ Biostrings             2.74.1    2024-12-16 [2] Bioconductor 3.20 (R 4.4.2)
+ bit                    4.6.0     2025-03-06 [2] CRAN (R 4.4.3)
+ bit64                  4.6.0-1   2025-01-16 [2] CRAN (R 4.4.2)
+ bitops                 1.0-9     2024-10-03 [2] CRAN (R 4.4.1)
+ blob                   1.2.4     2023-03-17 [2] CRAN (R 4.4.0)
+ bslib                  0.9.0     2025-01-30 [2] CRAN (R 4.4.2)
+ cachem                 1.1.0     2024-05-16 [2] CRAN (R 4.4.0)
+ Cairo                  1.6-2     2023-11-28 [2] CRAN (R 4.4.0)
+ circlize               0.4.16    2024-02-20 [2] CRAN (R 4.4.0)
+ cli                    3.6.4     2025-02-13 [2] CRAN (R 4.4.2)
+ clue                   0.3-66    2024-11-13 [2] CRAN (R 4.4.2)
+ cluster                2.1.8     2024-12-11 [3] CRAN (R 4.4.3)
+ codetools              0.2-20    2024-03-31 [3] CRAN (R 4.4.3)
+ colorout             * 1.3-2     2024-12-10 [1] Github (jalvesaq/colorout@2a5f214)
+ colorspace             2.1-1     2024-07-26 [2] CRAN (R 4.4.1)
+ ComplexHeatmap       * 2.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ config                 0.3.2     2023-08-30 [2] CRAN (R 4.4.0)
+ cowplot                1.1.3     2024-01-22 [2] CRAN (R 4.4.0)
+ crayon                 1.5.3     2024-06-20 [2] CRAN (R 4.4.1)
+ curl                   6.2.2     2025-03-24 [2] CRAN (R 4.4.3)
+ data.table             1.17.0    2025-02-22 [2] CRAN (R 4.4.3)
+ DBI                    1.2.3     2024-06-02 [2] CRAN (R 4.4.0)
+ dbplyr                 2.5.0     2024-03-19 [2] CRAN (R 4.4.0)
+ DelayedArray           0.32.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ digest                 0.6.37    2024-08-19 [2] CRAN (R 4.4.1)
+ doParallel             1.0.17    2022-02-07 [2] CRAN (R 4.4.0)
+ dotCall64              1.2       2024-10-04 [2] CRAN (R 4.4.1)
+ dplyr                * 1.1.4     2023-11-17 [2] CRAN (R 4.4.0)
+ DT                     0.33      2024-04-04 [2] CRAN (R 4.4.0)
+ edgeR                  4.4.2     2025-01-27 [2] Bioconductor 3.20 (R 4.4.2)
+ ExperimentHub          2.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ fastmap                1.2.0     2024-05-15 [2] CRAN (R 4.4.0)
+ fields                 16.3.1    2025-03-08 [2] CRAN (R 4.4.3)
+ filelock               1.0.3     2023-12-11 [2] CRAN (R 4.4.0)
+ forcats              * 1.0.0     2023-01-29 [2] CRAN (R 4.4.0)
+ foreach                1.5.2     2022-02-02 [2] CRAN (R 4.4.0)
+ generics               0.1.3     2022-07-05 [2] CRAN (R 4.4.0)
+ GenomeInfoDb         * 1.42.3    2025-01-27 [2] Bioconductor 3.20 (R 4.4.2)
+ GenomeInfoDbData       1.2.13    2024-10-01 [2] Bioconductor
+ GenomicAlignments      1.42.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ GenomicRanges        * 1.58.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ GetoptLong             1.0.5     2020-12-15 [2] CRAN (R 4.4.0)
+ ggbeeswarm             0.7.2     2023-04-29 [2] CRAN (R 4.4.0)
+ ggplot2              * 3.5.1     2024-04-23 [2] CRAN (R 4.4.0)
+ ggrepel                0.9.6     2024-09-07 [2] CRAN (R 4.4.1)
+ GlobalOptions          0.1.2     2020-06-10 [2] CRAN (R 4.4.0)
+ glue                   1.8.0     2024-09-30 [2] CRAN (R 4.4.1)
+ golem                  0.5.1     2024-08-27 [2] CRAN (R 4.4.1)
+ gridExtra              2.3       2017-09-09 [2] CRAN (R 4.4.0)
+ gtable                 0.3.6     2024-10-25 [2] CRAN (R 4.4.2)
+ here                 * 1.0.1     2020-12-13 [2] CRAN (R 4.4.0)
+ hms                    1.1.3     2023-03-21 [2] CRAN (R 4.4.0)
+ htmltools              0.5.8.1   2024-04-04 [2] CRAN (R 4.4.0)
+ htmlwidgets            1.6.4     2023-12-06 [2] CRAN (R 4.4.0)
+ httpuv                 1.6.15    2024-03-26 [2] CRAN (R 4.4.0)
+ httr                   1.4.7     2023-08-15 [2] CRAN (R 4.4.0)
+ IRanges              * 2.40.1    2024-12-05 [2] Bioconductor 3.20 (R 4.4.2)
+ irlba                  2.3.5.1   2022-10-03 [2] CRAN (R 4.4.0)
+ iterators              1.0.14    2022-02-05 [2] CRAN (R 4.4.0)
+ jquerylib              0.1.4     2021-04-26 [2] CRAN (R 4.4.0)
+ jsonlite               2.0.0     2025-03-27 [2] CRAN (R 4.4.3)
+ KEGGREST               1.46.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ later                  1.4.2     2025-04-08 [2] CRAN (R 4.4.3)
+ lattice                0.22-6    2024-03-20 [3] CRAN (R 4.4.3)
+ lazyeval               0.2.2     2019-03-15 [2] CRAN (R 4.4.0)
+ lifecycle              1.0.4     2023-11-07 [2] CRAN (R 4.4.0)
+ limma                  3.62.2    2025-01-09 [2] Bioconductor 3.20 (R 4.4.2)
+ locfit                 1.5-9.12  2025-03-05 [2] CRAN (R 4.4.3)
+ lubridate            * 1.9.4     2024-12-08 [2] CRAN (R 4.4.2)
+ magick                 2.8.6     2025-03-23 [2] CRAN (R 4.4.3)
+ magrittr               2.0.3     2022-03-30 [2] CRAN (R 4.4.0)
+ maps                   3.4.2.1   2024-11-10 [2] CRAN (R 4.4.2)
+ Matrix                 1.7-2     2025-01-23 [3] CRAN (R 4.4.3)
+ MatrixGenerics       * 1.18.1    2025-01-09 [2] Bioconductor 3.20 (R 4.4.2)
+ matrixStats          * 1.5.0     2025-01-07 [2] CRAN (R 4.4.2)
+ memoise                2.0.1     2021-11-26 [2] CRAN (R 4.4.0)
+ mime                   0.13      2025-03-17 [2] CRAN (R 4.4.3)
+ munsell                0.5.1     2024-04-01 [2] CRAN (R 4.4.0)
+ paletteer              1.6.0     2024-01-21 [2] CRAN (R 4.4.0)
+ pillar                 1.10.2    2025-04-05 [2] CRAN (R 4.4.3)
+ pkgconfig              2.0.3     2019-09-22 [2] CRAN (R 4.4.0)
+ plotly                 4.10.4    2024-01-13 [2] CRAN (R 4.4.0)
+ png                    0.1-8     2022-11-29 [2] CRAN (R 4.4.0)
+ Polychrome             1.5.1     2022-04-29 [1] R-Forge (R 4.4.2)
+ promises               1.3.2     2024-11-28 [2] CRAN (R 4.4.2)
+ purrr                * 1.0.4     2025-02-05 [2] CRAN (R 4.4.2)
+ R6                     2.6.1     2025-02-15 [2] CRAN (R 4.4.2)
+ rappdirs               0.3.3     2021-01-31 [2] CRAN (R 4.4.0)
+ RColorBrewer           1.1-3     2022-04-03 [2] CRAN (R 4.4.0)
+ Rcpp                   1.0.14    2025-01-12 [2] CRAN (R 4.4.2)
+ RCurl                  1.98-1.17 2025-03-22 [2] CRAN (R 4.4.3)
+ readr                * 2.1.5     2024-01-10 [2] CRAN (R 4.4.0)
+ rematch2               2.1.2     2020-05-01 [2] CRAN (R 4.4.0)
+ restfulr               0.0.15    2022-06-16 [2] CRAN (R 4.4.0)
+ rjson                  0.2.23    2024-09-16 [2] CRAN (R 4.4.1)
+ rlang                  1.1.5     2025-01-17 [2] CRAN (R 4.4.2)
+ rprojroot              2.0.4     2023-11-05 [2] CRAN (R 4.4.0)
+ Rsamtools              2.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ RSQLite                2.3.9     2024-12-03 [2] CRAN (R 4.4.2)
+ rsvd                   1.0.5     2021-04-16 [2] CRAN (R 4.4.0)
+ rtracklayer            1.66.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ S4Arrays               1.6.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ S4Vectors            * 0.44.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ sass                   0.4.9     2024-03-15 [2] CRAN (R 4.4.0)
+ ScaledMatrix           1.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ scales                 1.3.0     2023-11-28 [2] CRAN (R 4.4.0)
+ scater                 1.34.1    2025-03-03 [2] Bioconductor 3.20 (R 4.4.3)
+ scatterplot3d          0.3-44    2023-05-05 [1] R-Forge (R 4.4.2)
+ scuttle                1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ sessioninfo          * 1.2.3     2025-02-05 [2] CRAN (R 4.4.2)
+ shape                  1.4.6.1   2024-02-23 [2] CRAN (R 4.4.0)
+ shiny                  1.10.0    2024-12-14 [2] CRAN (R 4.4.2)
+ shinyWidgets           0.9.0     2025-02-21 [2] CRAN (R 4.4.3)
+ SingleCellExperiment * 1.28.1    2024-11-10 [2] Bioconductor 3.20 (R 4.4.2)
+ spam                   2.11-1    2025-01-20 [2] CRAN (R 4.4.2)
+ SparseArray            1.6.2     2025-02-20 [2] Bioconductor 3.20 (R 4.4.3)
+ SpatialExperiment    * 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ spatialLIBD          * 1.19.0    2024-12-12 [1] Github (LieberInstitute/spatialLIBD@c0e7756)
+ statmod                1.5.0     2023-01-06 [2] CRAN (R 4.4.0)
+ stringi                1.8.7     2025-03-27 [2] CRAN (R 4.4.3)
+ stringr              * 1.5.1     2023-11-14 [2] CRAN (R 4.4.0)
+ SummarizedExperiment * 1.36.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ tibble               * 3.2.1     2023-03-20 [2] CRAN (R 4.4.0)
+ tidyr                * 1.3.1     2024-01-24 [2] CRAN (R 4.4.0)
+ tidyselect             1.2.1     2024-03-11 [2] CRAN (R 4.4.0)
+ tidyverse            * 2.0.0     2023-02-22 [2] CRAN (R 4.4.0)
+ timechange             0.3.0     2024-01-18 [2] CRAN (R 4.4.0)
+ tzdb                   0.5.0     2025-03-15 [2] CRAN (R 4.4.3)
+ UCSC.utils             1.2.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ vctrs                  0.6.5     2023-12-01 [2] CRAN (R 4.4.0)
+ vipor                  0.4.7     2023-12-18 [2] CRAN (R 4.4.0)
+ viridis                0.6.5     2024-01-29 [2] CRAN (R 4.4.0)
+ viridisLite            0.4.2     2023-05-02 [2] CRAN (R 4.4.0)
+ withr                  3.0.2     2024-10-28 [2] CRAN (R 4.4.2)
+ XML                    3.99-0.18 2025-01-01 [2] CRAN (R 4.4.2)
+ xtable                 1.8-4     2019-04-21 [2] CRAN (R 4.4.0)
+ XVector                0.46.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ yaml                   2.3.10    2024-07-26 [2] CRAN (R 4.4.1)
+ zlibbioc               1.52.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+
+ [1] /users/mbarse/R/4.4.x
+ [2] /jhpce/shared/community/core/conda_R/4.4.x/R/lib64/R/site-library
+ [3] /jhpce/shared/community/core/conda_R/4.4.x/R/lib64/R/library
+ * ── Packages attached to the search path.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+**** Job ends ****
+Wed Apr  9 02:28:06 PM EDT 2025
