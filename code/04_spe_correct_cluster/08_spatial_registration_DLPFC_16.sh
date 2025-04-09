@@ -3,8 +3,8 @@
 #SBATCH --mem=25G
 #SBATCH --job-name=08_spatial_registration_DLPFC_16
 #SBATCH -c 1
-#SBATCH -o logs/08_spatial_registration_DLPFC_16.txt
-#SBATCH -e logs/08_spatial_registration_DLPFC_16.txt
+#SBATCH -o logs/test_probeset/08_spatial_registration_DLPFC_16.txt
+#SBATCH -e logs/test_probeset/08_spatial_registration_DLPFC_16.txt
 #SBATCH --mail-type=ALL
 
 set -e

@@ -1,10 +1,10 @@
 #!/bin/bash
-#SBATCH -p katun
+#SBATCH -p shared
 #SBATCH --mem=25G
 #SBATCH --job-name=08_spatial_registration_DLPFC
 #SBATCH -c 1
-#SBATCH -o logs/08_spatial_registration_DLPFC.txt
-#SBATCH -e logs/08_spatial_registration_DLPFC.txt
+#SBATCH -o logs/test_probeset/08_spatial_registration_DLPFC.txt
+#SBATCH -e logs/test_probeset/08_spatial_registration_DLPFC.txt
 #SBATCH --mail-type=ALL
 
 set -e
