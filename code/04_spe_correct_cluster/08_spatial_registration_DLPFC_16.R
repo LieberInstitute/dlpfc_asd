@@ -16,12 +16,14 @@ dir_input <- file.path(
 
 data_dir <- here("processed-data",
     "04_spe_correct_cluster",
+    "test_probeset",
     "08_spatial_registration_DLPFC")
 # if (!dir.exists(data_dir))
 #     dir.create(data_dir, recursive = TRUE)
 
 plot_dir <- here("plots",
     "04_spe_correct_cluster",
+    "test_probeset",
     "08_spatial_registration_DLPFC")
 # if (!dir.exists(plot_dir))
 #     dir.create(plot_dir, recursive = TRUE)
@@ -55,6 +57,7 @@ modeling_fn <- list.files(
     here(
         "processed-data",
         "04_spe_correct_cluster",
+        "test_probeset",
         "07_model_pseudobulk",
         "BayesSpace_PCA_Harmony"
     ),
@@ -68,9 +71,9 @@ modeling_fn
 
 # "/dcs04/lieber/lcolladotor/spatialDLPFC_LIBD4035/spatialDLPFC/processed-data/rdata/spe/08_spatial_registration/bayesSpace_layer_annotations.csv" (2,7,9,16,28)
 
-## Add spatialDLPFC spatial domain annotations to modeling
-# dlpfc_anno <- read.csv(here(data_dir, "k_09_10_bayesSpace_layer_annotations.csv")) |>
-#     dplyr::filter(bayesSpace == "k10") |>
+## Add spatialDLPFC spatial domain annotations to modeling; use this if k not in c(9,16,28)
+# dlpfc_anno <- read.csv(here(data_dir, "k_10_11_12_bayesSpace_layer_annotations.csv")) |>
+#     dplyr::filter(bayesSpace == "k12") |>
 #     mutate(layer_combo2 = gsub(" ", "~", layer_combo2))
 
 dlpfc_anno <- read.csv(here(dir_input, "08_spatial_registration", "bayesSpace_layer_annotations.csv")) |>
@@ -137,9 +140,9 @@ cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name) {
 #     ))
 
 
-cor_anno$BayesSpace_PCA_Harmony_k16$cor_layer$spatialDLPFC
+cor_anno$BayesSpace_PCA_Harmony_k10$cor_layer$spatialDLPFC
 
-cor_anno$BayesSpace_PCA_Harmony_k16$layer_anno_1$spatialDLPFC
+cor_anno$BayesSpace_PCA_Harmony_k10$layer_anno_1$spatialDLPFC
 #    cluster layer_confidence                                 layer_label
 # 1  Sp16D01             good                                  L6~Sp16D07
 # 2  Sp16D02             good                       L5~Sp16D04/L5~Sp16D16
