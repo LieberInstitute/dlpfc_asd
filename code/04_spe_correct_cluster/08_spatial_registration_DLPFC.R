@@ -9,17 +9,17 @@ library("here")
 library("sessioninfo")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "04_spe_correct_cluster", "08_spatial_registration_DLPFC")
+data_dir <- here("processed-data", "04_spe_correct_cluster", "test_probeset", "08_spatial_registration_DLPFC")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "04_spe_correct_cluster", "08_spatial_registration_DLPFC")
+plot_dir <- here("plots", "04_spe_correct_cluster", "test_probeset", "08_spatial_registration_DLPFC")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### get reference layer enrichment statistics ####
 layer_modeling_results <- map(c(HumanPilot = "modeling_results", spatialDLPFC = "spatialDLPFC_Visium_modeling_results"), fetch_data)
 
 #### load data ####
-modeling_fn <- list.files(here("processed-data", "04_spe_correct_cluster", "07_model_pseudobulk", "BayesSpace_PCA_Harmony"),
+modeling_fn <- list.files(here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony"),
            pattern = "modeling_results",
            full.names = TRUE)
 
