@@ -12,7 +12,7 @@ library("tidyverse")
 
 ## Load the data
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_postQC"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_postQC"))
 
 #### Add any missing colData ###
 
@@ -21,6 +21,7 @@ bayes_cluster_fn <- list.files(
     here(
         "processed-data",
         "04_spe_correct_cluster",
+        "test_probeset",
         "05_BayesSpace",
         "clusters_BayesSpace-PCA_Harmony",
         "clusters_BayesSpace"
@@ -35,11 +36,12 @@ bayes_cluster_fn <- list.files(
 #filtered_bayes_cluster_fn <- bayes_cluster_fn[grepl(paste(k_values, collapse = "|"), bayes_cluster_fn)]
 #bayes_clusters <- map2(filtered_bayes_cluster_fn, map(str_split(filtered_bayes_cluster_fn, "/"), 12), function(file, name) {
 
-bayes_clusters <- map2(bayes_cluster_fn, map(str_split(bayes_cluster_fn, "/"), 12), function(file, name) {
+## map(str_split(bayes_cluster_fn, "/"), 12): there is an additional folder for test_probeset, so change to 13
+bayes_clusters <- map2(bayes_cluster_fn, map(str_split(bayes_cluster_fn, "/"), 13), function(file, name) {
     sp = sprintf("Sp%02d", parse_number(name))
     clus <- read.csv(file) |>
         mutate(cluster = factor(paste0(sp, "D", str_pad(cluster, 2, pad = "0"))))
-    
+
     colnames(clus)[2] <- name
     return(clus)
 })
@@ -60,7 +62,7 @@ bayes_clusters_tab[1:5, 1:5]
 all_clusters <- cbind(bayes_clusters_tab)
 
 dim(all_clusters)
-#[1] 47637    27
+#[1] 67821    27 for test_probeset
 
 ## bind tables
 colData(spe) <- cbind(colData(spe), all_clusters)
@@ -72,7 +74,7 @@ colnames(colData(spe))
 message(Sys.time(), " - Saving HDF5 SPE")
 saveHDF5SummarizedExperiment(
     spe,
-    dir = here("processed-data", "04_spe_correct_cluster", "spe_ASD"),
+    dir = here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"),
     replace = TRUE
 )
 
