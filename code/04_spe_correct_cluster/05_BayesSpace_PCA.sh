@@ -1,15 +1,15 @@
 #!/bin/bash
 #SBATCH -p katun
-#SBATCH --mem=25G
+#SBATCH --mem=20G
 #SBATCH --job-name=05_BayesSpace
 #SBATCH -c 1
 #SBATCH -o /dev/null
 #SBATCH -e /dev/null
 #SBATCH --mail-type=ALL
-#SBATCH --array=2-28
+#SBATCH --array=4
 
 ## Explicitly pipe script output to a log
-log_path=logs/05_BayesSpace_k${SLURM_ARRAY_TASK_ID}_glm.txt
+log_path=logs/test_probeset/05_BayesSpace_k${SLURM_ARRAY_TASK_ID}_pca.txt
 
 {
 set -e
