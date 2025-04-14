@@ -12,15 +12,15 @@ library("here")
 library("sessioninfo")
 
 
-data_dir <- here("processed-data", "04_spe_correct_cluster", "10_fasthplus")
+data_dir <- here("processed-data", "04_spe_correct_cluster", "test_probeset", "10_fasthplus")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "04_spe_correct_cluster", "10_fasthplus")
+plot_dir <- here("plots", "04_spe_correct_cluster", "test_probeset", "10_fasthplus")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"))
 
 
 fasthplus <- read.csv(file = here(data_dir, "fasthplus_results-BayesSpace_PCA_Harmony.csv"))
@@ -63,15 +63,28 @@ seg2 <- segmented(f2, seg.Z = ~k, npsi = 2)
 # Print segmented model summary
 summary(seg2)
 
-# Call: segmented.lm(obj = f2, seg.Z = ~k, npsi = 2)
-# 
-# Coefficients of the linear terms:
-# (Intercept)            k         U1.k         U2.k  
-#     0.16248      0.01671     -0.02876      0.01240  
-# 
+# Call:
+# segmented.lm(obj = f2, seg.Z = ~k, npsi = 2)
+#
 # Estimated Break-Point(s):
-# psi1.k  psi2.k  
-#   4.25   10.17  
+#           Est. St.Err
+# psi1.k 12.529  1.588
+# psi2.k 22.534  3.620
+#
+# Coefficients of the linear terms:
+#              Estimate Std. Error t value Pr(>|t|)
+# (Intercept)  0.252210   0.011467  21.994 1.75e-15 ***
+# k           -0.005846   0.001428  -4.094 0.000565 ***
+# U1.k         0.007333   0.002019   3.632       NA
+# U2.k        -0.003717   0.003413  -1.089       NA
+# ---
+# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+#
+# Residual standard error: 0.01297 on 20 degrees of freedom
+# Multiple R-Squared: 0.6401,  Adjusted R-squared: 0.5501
+#
+# Boot restarting based on 6 samples. Last fit:
+# Convergence attained in 3 iterations (rel. change 1.2749e-13)
 
 pdf(file = here(plot_dir,"fasthplus.pdf"))
 ggplot(data = fasthplus, aes(x = k, y = fasthplus, group = 1)) +
@@ -80,33 +93,8 @@ ggplot(data = fasthplus, aes(x = k, y = fasthplus, group = 1)) +
     theme_bw(base_size = 20) +
     geom_vline(xintercept = 12, color = "red", linewidth = 0.75) +
     annotate(geom = "text", label = "k = 12", x = 14, y = 0.3, color = "red", size = 5) +
-    geom_vline(xintercept = 4, color = "gray", linewidth = 0.75, linetype = "dotted") +
-    annotate(geom = "text", label = "k = 4", x = 6, y = 0.3, color = "gray", size = 5)
-dev.off()
-
-seg3 <- segmented(f2,
-    seg.Z = ~k,
-    npsi = 3
-)
-# Call: segmented.lm(obj = f2, seg.Z = ~k, npsi = 3)
-# 
-# Coefficients of the linear terms:
-# (Intercept)            k         U1.k         U2.k         U3.k  
-#    0.257946    -0.008776     0.016306    -0.009335     0.003757  
-# 
-# Estimated Break-Point(s):
-# psi1.k  psi2.k  psi3.k  
-#  12.01   14.79   22.00  
-
-pdf(file = here(plot_dir,"fasthplus.pdf"))
-ggplot(data = df, aes(x = k, y = X1.h, group = 1)) +
-    geom_line() +
-    geom_point() +
-    theme_bw(base_size = 20) +
-    geom_vline(xintercept = 10, color = "red", linewidth = 0.75) +
-    annotate(geom = "text", label = "k = 10", x = 12, y = 0.3, color = "red", size = 5) +
-    geom_vline(xintercept = 6, color = "gray", linewidth = 0.75, linetype = "dotted") +
-    annotate(geom = "text", label = "k = 4", x = 6, y = 0.3, color = "gray", size = 5)
+    geom_vline(xintercept = 22, color = "gray", linewidth = 0.75, linetype = "dotted") +
+    annotate(geom = "text", label = "k = 22", x = 24, y = 0.3, color = "gray", size = 5)
 dev.off()
 
 
