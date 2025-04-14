@@ -13,7 +13,7 @@
 cluster=BayesSpace_PCA_Harmony
 
 ## Explicitly pipe script output to a log
-log_path=logs/10_fasthplus_${cluster}_k${SLURM_ARRAY_TASK_ID}.txt
+log_path=logs/test_probeset/10_fasthplus_${cluster}_k${SLURM_ARRAY_TASK_ID}.txt
 
 {
 set -e

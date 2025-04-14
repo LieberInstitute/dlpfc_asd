@@ -10,7 +10,7 @@ library("here")
 library("sessioninfo")
 library("getopt")
 
-data_dir <- here("processed-data", "04_spe_correct_cluster", "10_fasthplus")
+data_dir <- here("processed-data", "04_spe_correct_cluster", "test_probeset", "10_fasthplus")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 # Import command-line parameters
@@ -35,7 +35,7 @@ message("Runnign fast h+ on: ", cluster_k)
 
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"))
 stopifnot(cluster_k %in% colnames(colData(spe)))
 
 # hpb estimate. t = pre-bootstrap sample size, D = reduced dimensions matrix, L = cluster labels, r = number of bootstrap iterations
@@ -46,7 +46,7 @@ dim(reducedDims(spe)$HARMONY)
 if(opt$drop_WM){
     message("Dropping WM")
     spe <- spe[, spe$BayesSpace_PCA_Harmony_k02 != "Sp02D02"]
-} 
+}
 
 message(Sys.time(), " - Reduced dimensions after dropping WM spots")
 dim(reducedDims(spe)$HARMONY)
@@ -86,9 +86,9 @@ if (length(bad_clusters) > 0) {
 set.seed(20250210)
 
 message(Sys.time(), " - Run fasthplus")
-fasthplus <- hpb(D = reducedDims(spe)$HARMONY, 
+fasthplus <- hpb(D = reducedDims(spe)$HARMONY,
                  L = colData(spe)[[cluster_k]],
-                 t = t, 
+                 t = t,
                  r = 30)
 
 message(Sys.time(), " - Done")
