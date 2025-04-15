@@ -1,10 +1,10 @@
 #!/bin/bash
 #SBATCH -p shared
 #SBATCH --mem=25G
-#SBATCH --job-name=01b_create_probeset_pseudobulk_data
+#SBATCH --job-name=01_create_probeset_pseudobulk_data
 #SBATCH -c 1
-#SBATCH -o logs/01b_create_probeset_pseudobulk_data.txt
-#SBATCH -e logs/01b_create_probeset_pseudobulk_data.txt
+#SBATCH -o logs/01_create_probeset_pseudobulk_data.txt
+#SBATCH -e logs/01_create_probeset_pseudobulk_data.txt
 #SBATCH --mail-type=ALL
 
 set -e
@@ -26,7 +26,7 @@ module load conda_R/4.4.x
 module list
 
 ## Edit with your job command
-Rscript 01b_create_probeset_pseudobulk_data.R
+Rscript 01_create_pseudobulk_data.R
 
 echo "**** Job ends ****"
 date
