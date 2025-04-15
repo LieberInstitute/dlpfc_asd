@@ -25,7 +25,15 @@ if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### load data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_postQC"))
+#spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_postQC"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
+    "processed-data",
+    "04_spe_correct_cluster",
+    "test_probeset",
+    "spe_ASD"
+))
+message("Column names in spe:")
+colnames(colData(spe))
 spe
 # spe_old <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_postQC"))
 # spe_old
@@ -38,12 +46,12 @@ spe$Visium_Reagent <- ifelse(spe$sample_id %in% problematic_samples, "lot_2", "l
 
 spe$round
 
-colour_by_vars = c("sample_id", "Visium_Reagent", "round")
-point_size = 0.2
+colour_by_vars = c("BayesSpace_PCA_Harmony_k07","BayesSpace_PCA_Harmony_k09") #c("sample_id", "Visium_Reagent", "round")
+point_size = 0.4
 
 Harmony_plot <- function(dimred, colour_by_vars, point_size = point_size) {
     # Open PDF file
-    pdf_file <- paste0(dimred, "_PCA-ColByVars.pdf")
+    pdf_file <- paste0(dimred, "_PCA-ColByBayesSpace.pdf")
     pdf(file = here(plot_dir, pdf_file), width = 10, height = 10)
 
     for (colour_by_var in colour_by_vars) {
@@ -73,7 +81,8 @@ Harmony_plot <- function(dimred, colour_by_vars, point_size = point_size) {
 }
 
 # Call the function for different dimensions
-dims <- c("HARMONY", "UMAP", "TSNE", "UMAP.HARMONY", "TSNE.HARMONY")
+dims <- c("UMAP", "UMAP.HARMONY")
+# dims <- c("HARMONY", "UMAP", "TSNE", "UMAP.HARMONY", "TSNE.HARMONY")
 for (dim in dims) {
     Harmony_plot(dim, colour_by_vars, point_size)
 }
