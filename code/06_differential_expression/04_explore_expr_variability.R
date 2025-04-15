@@ -29,7 +29,7 @@ spe_pseudo <-
     readRDS(
         file.path(
             data_dir,
-            paste0("round_test_summed_k", k_nice, ".rds")
+            paste0("test_probeset_summed_k", k_nice, ".rds")
         )
     )
 
@@ -40,10 +40,6 @@ logcounts_pseudobulk <- cpm(calcNormFactors(spe_pseudo), log = TRUE, prior.count
 rownames(logcounts_pseudobulk) <- rownames(assays(spe_pseudo)$counts)
 colnames(logcounts_pseudobulk) <- colnames(assays(spe_pseudo)$counts)
 assays(spe_pseudo)$logcounts <- logcounts_pseudobulk
-
-problematic_samples <- c("Br2371", " Br5311", " Br6197", " Br5586", " Br5558", " Br8545")
-spe_pseudo$sample_status <- ifelse(spe_pseudo$sample_id %in% problematic_samples, "Test", "Other")
-spe_pseudo$sample_status
 
 ## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/01_create_pseudobulk_data.R#L138-L156
 ## Explore the resulting data
@@ -184,14 +180,12 @@ library(Polychrome)
 colors_bayesSpace <- Polychrome::palette36.colors(28)
 names(colors_bayesSpace) <- levels(spe_pseudo$BayesSpace)
 
-colors_visium_reagent <- c("lot_1" = "red", "lot_2" = "darkgreen")
-
 ## Plot PCs with different colors
 ## Each point here is a sample
 pdf(file = file.path(plot_dir, paste0("lot2_PCA_plot_k",k_nice,".pdf")), width = 7, height = 7)
 for (var in vars) {
     p <- plotPCA(
-        lot2,
+        lot2, #spe_pseudo,
         #dimred = "multiBatchPCA",
         colour_by = var,
         ncomponents = 2, #12
