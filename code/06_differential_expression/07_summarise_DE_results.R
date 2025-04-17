@@ -75,8 +75,13 @@ for (k in k_values) {
             if (!is.null(de_gene_counts[[key]])) {
                 df <- de_gene_counts[[key]] |>
                     mutate(Domain = rownames(de_gene_counts[[key]])) |>  # Retain domain names
-                    pivot_longer(cols = -Domain, names_to = "Regulation", values_to = "Count") |>
-                    mutate(Model = factor(model), FDR = factor(threshold))
+                    pivot_longer(
+                        cols = -Domain,
+                        names_to = "Regulation",
+                        values_to = "Count"
+                    ) |>
+                    mutate(Model = factor(model),
+                        FDR = factor(threshold))
 
                 plot_data[[key]] <- df
             }
@@ -96,21 +101,39 @@ for (k in k_values) {
 
         print(filtered_data)
 
-        # Create plot
-        p <- ggplot(filtered_data, aes(x = Domain, y = Count, color = Model, shape = Regulation)) +
-            geom_point(size = 2) +  # Smaller point size
-            facet_wrap(~ FDR, ncol = 1, nrow = 3, scales = "free_y") +  # 1 column, 3 rows
-            scale_color_manual(values = model_colors) +
-            theme_bw() +  # Black-and-white theme
-            labs(title = paste("Differentially Expressed Genes in k =", k),
-                 x = "Spatial Domains", y = "DE Gene Count") +
-            theme(axis.text.x = element_text(angle = 90, hjust = 1))
+        if (nrow(filtered_data) > 0) {
+            p <- ggplot(filtered_data,
+                aes(
+                    x = Domain,
+                    y = Count,
+                    color = Model,
+                    shape = Regulation
+                )) +
+                geom_point(size = 2) +
+                facet_wrap( ~ FDR,
+                    ncol = 1,
+                    nrow = 3,
+                    scales = "free_y") +
+                scale_color_manual(values = model_colors) +
+                theme_bw() +
+                labs(
+                    title = paste("Differentially Expressed Genes in k =", k),
+                    x = "Spatial Domains",
+                    y = "DE Gene Count"
+                ) +
+                theme(axis.text.x = element_text(angle = 90, hjust = 1))
 
-        # Save plot
-        ggsave(filename = file.path(plot_dir,paste0("DEG_plot_k", k_nice, ".png")), plot = p, width = 6, height = 9)
+            ggsave(
+                filename = file.path(plot_dir, paste0("DEG_plot_k", k_nice, ".png")),
+                plot = p,
+                width = 6,
+                height = 9
+            )
+        } else {
+            message("No data to plot for k = ", k_nice, ". Skipping plot.")
+        }
     }
 }
-
 
 ##model 5
 de_results_file_5_k12 <- file.path(input_dir, paste0("de_results_5_k12.rds"))
@@ -139,10 +162,10 @@ extract_gene_names <- function(de_results, threshold, domain) {
   return(list(up = gene_names_up, down = gene_names_down))
 }
 # Extract gene names
-genes_5_k12 <- extract_gene_names(de_results_5_k12, threshold = 0.2, domain = "Sp12D04")
-genes_7_k12 <- extract_gene_names(de_results_7_k12, threshold = 0.2, domain = "Sp12D04")
-genes_5_k16 <- extract_gene_names(de_results_5_k16, threshold = 0.2, domain = "Sp16D07")
-genes_7_k16 <- extract_gene_names(de_results_7_k16, threshold = 0.2, domain = "Sp16D07")
+genes_5_k12 <- extract_gene_names(de_results_5_k12, threshold = 0.2, domain = "Sp12D08")
+genes_7_k12 <- extract_gene_names(de_results_7_k12, threshold = 0.2, domain = "Sp12D08")
+genes_5_k16 <- extract_gene_names(de_results_5_k16, threshold = 0.2, domain = "Sp16D08")
+genes_7_k16 <- extract_gene_names(de_results_7_k16, threshold = 0.2, domain = "Sp16D08")
 
 
 # Combine results into a data frame
@@ -166,12 +189,12 @@ save_gene_names_to_csv <- function(data, filename) {
   file_path <- file.path(data_dir, filename)
   write.csv(data, file = file_path, row.names = FALSE)
 }
-
+#
 # Save results for k=12 Sp12D04 and k=16 Sp16D07, models 5 and 7
-save_gene_names_to_csv(gene_names_model5_k12, "DEG_names_model5_k12.csv")
-save_gene_names_to_csv(gene_names_model7_k12, "DEG_names_model7_k12.csv")
-save_gene_names_to_csv(gene_names_model5_k16, "DEG_names_model5_k16.csv")
-save_gene_names_to_csv(gene_names_model7_k16, "DEG_names_model7_k16.csv")
+save_gene_names_to_csv(gene_names_model5_k12, "DEG_names_model5_k12_new.csv")
+save_gene_names_to_csv(gene_names_model7_k12, "DEG_names_model7_k12_new.csv")
+save_gene_names_to_csv(gene_names_model5_k16, "DEG_names_model5_k16_new.csv")
+save_gene_names_to_csv(gene_names_model7_k16, "DEG_names_model7_k16_new.csv")
 
 # # Separate the k12 data into upregulated and downregulated genes
 # upregulated_k12 <- subset(gene_names_k12, Regulation == "Upregulated")
@@ -180,28 +203,28 @@ save_gene_names_to_csv(gene_names_model7_k16, "DEG_names_model7_k16.csv")
 # upregulated_k16 <- subset(gene_names_k16, Regulation == "Upregulated")
 # downregulated_k16 <- subset(gene_names_k16, Regulation == "Downregulated")
 
-# Enhanced Volcano Plot Function
-create_volcano_plot <- function(de_results, model_name, plot_dir, domain) {
-  pdf_file_path <- file.path(plot_dir, paste0("volcano_", model_name, ".pdf"))
-  de_results <- de_results[[domain]]
-  de_results <- de_results[!is.na(de_results$FDR) & !is.na(de_results$logFC), ]
-  pdf(file = pdf_file_path, width = 8, height = 8)
-  plot(EnhancedVolcano(de_results,
-    lab = de_results$gene_name,
-    x = 'logFC',
-    y = 'FDR',
-    pCutoff = 0.2,
-    ylim = c(0,2),
-    title = paste("BayesSpace cluster", domain),
-    subtitle = paste("Diagnosis Autism -", model_name)
-  ))
-  dev.off()
-}
-#subset_results <- subset(de_results_5_k12$Sp12D04, FDR <= 0.2)
-create_volcano_plot(de_results_5_k12, "5_k12", plot_dir, "Sp12D04")
-create_volcano_plot(de_results_7_k12, "7_k12", plot_dir, "Sp12D04")
-create_volcano_plot(de_results_5_k16, "5_k16", plot_dir, "Sp16D07")
-create_volcano_plot(de_results_7_k16, "7_k16", plot_dir, "Sp16D07")
+# # Enhanced Volcano Plot Function
+# create_volcano_plot <- function(de_results, model_name, plot_dir, domain) {
+#   pdf_file_path <- file.path(plot_dir, paste0("volcano_", model_name, ".pdf"))
+#   de_results <- de_results[[domain]]
+#   de_results <- de_results[!is.na(de_results$FDR) & !is.na(de_results$logFC), ]
+#   pdf(file = pdf_file_path, width = 8, height = 8)
+#   plot(EnhancedVolcano(de_results,
+#     lab = de_results$gene_name,
+#     x = 'logFC',
+#     y = 'FDR',
+#     pCutoff = 0.2,
+#     ylim = c(0,2),
+#     title = paste("BayesSpace cluster", domain),
+#     subtitle = paste("Diagnosis Autism -", model_name)
+#   ))
+#   dev.off()
+# }
+# #subset_results <- subset(de_results_5_k12$Sp12D04, FDR <= 0.2)
+# create_volcano_plot(de_results_5_k12, "5_k12", plot_dir, "Sp12D04")
+# create_volcano_plot(de_results_7_k12, "7_k12", plot_dir, "Sp12D04")
+# create_volcano_plot(de_results_5_k16, "5_k16", plot_dir, "Sp16D07")
+# create_volcano_plot(de_results_7_k16, "7_k16", plot_dir, "Sp16D07")
 message("=====================================================================")
 ## Reproducibility information
 print("Reproducibility information:")
