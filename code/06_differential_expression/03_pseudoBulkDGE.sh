@@ -3,8 +3,8 @@
 #SBATCH --mem=25G
 #SBATCH --job-name=03_pseudoBulkDGE
 #SBATCH -c 1
-#SBATCH -o logs/03_pseudoBulkDGE.txt
-#SBATCH -e logs/03_pseudoBulkDGE.txt
+#SBATCH -o logs/03_pseudoBulkDGE_test_probeset.txt
+#SBATCH -e logs/03_pseudoBulkDGE_test_probeset.txt
 #SBATCH --mail-type=ALL
 
 set -e
