@@ -83,7 +83,7 @@ for (k in k_values) {
     message("Processing BayesSpace k=", k_nice)
 
     # Load data for the current k
-    data_file <- file.path(input_dir, paste0("round_test_summed_k", k_nice, ".rds"))
+    data_file <- file.path(input_dir, paste0("test_probeset_summed_k", k_nice, ".rds"))
     data <- readRDS(data_file)
 
     ######### 1: Dx Naive Model #############
@@ -180,4 +180,10 @@ for (k in k_values) {
 # saveRDS(de_results_4, file = here(data_dir, paste0("de_results_4", ".rds")))
 # # create_volcano_plots(de_results_4, "model4", here(plot_dir, "diagnosis"))
 
-
+message("=====================================================================")
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
