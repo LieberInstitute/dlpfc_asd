@@ -1,10 +1,10 @@
 **** Job starts ****
-Mon Mar 10 02:32:22 PM EDT 2025
+Mon Apr  7 10:46:02 AM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 14989582
+Job id: 15842483
 Job name: 03_pseudoBulkDGE
-Node name: compute-163
+Node name: compute-162
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -156,17 +156,39 @@ Model 2
 Model 3
 Model 4
 Model 5
+Model 6
+Model 7
+Processing BayesSpace k=09
+Model 1
+Model 2
+Model 3
+Model 4
+Model 5
+Model 6
+Model 7
 Processing BayesSpace k=12
 Model 1
 Model 2
 Model 3
 Model 4
 Model 5
+Model 6
+Model 7
+Processing BayesSpace k=16
+Model 1
+Model 2
+Model 3
+Model 4
+Model 5
+Model 6
+Model 7
 Processing BayesSpace k=28
 Model 1
 Model 2
 Model 3
 Model 4
 Model 5
+Model 6
+Model 7
 **** Job ends ****
-Mon Mar 10 03:02:56 PM EDT 2025
+Mon Apr  7 11:25:27 AM EDT 2025
