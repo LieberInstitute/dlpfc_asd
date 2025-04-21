@@ -182,14 +182,14 @@ names(colors_bayesSpace) <- levels(spe_pseudo$BayesSpace)
 
 ## Plot PCs with different colors
 ## Each point here is a sample
-pdf(file = file.path(plot_dir, paste0("lot2_PCA_plot_k",k_nice,".pdf")), width = 7, height = 7)
+pdf(file = file.path(plot_dir, paste0("lot2_PCA_plot_k",k_nice,"_PC10.pdf")), width = 10, height = 10)
 for (var in vars) {
     p <- plotPCA(
         lot2, #spe_pseudo,
         #dimred = "multiBatchPCA",
         colour_by = var,
-        ncomponents = 2, #12
-        point_size = 5, #1,
+        ncomponents = 10, #2
+        point_size = 1, #5,
         label_format = c("%s %02i", " (%i%%)"),
         percentVar = metadata(lot2)$PCA_var_explained
     )
