@@ -22,7 +22,7 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 # spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
 
 # Define k values to iterate over
-k_values <- c(7, 9, 12, 28)
+k_values <- c(7, 9, 12, 16, 28)
 
 for (k in k_values) {
 
