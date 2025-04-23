@@ -104,3 +104,79 @@ rownames(humanpilot_df_old) <- NULL
 rownames(spatialDLPFC_df_old) <- NULL
 rownames(humanpilot_df_test) <- NULL
 rownames(spatialDLPFC_df_test) <- NULL
+
+humanpilot_df_old <- humanpilot_df_old |>
+  filter(k %in% c("k09", "k12", "k16")) |>
+  select(Annotation = k, layer_long = cluster, layer_label_simple)
+
+humanpilot_df_test <- humanpilot_df_test |>
+  filter(k %in% c("k09", "k12", "k16")) |>
+  select(Annotation = k, layer_long = cluster, layer_label_simple)
+
+## Compute the jaccard matrices, just like at
+## https://github.com/LieberInstitute/DLPFC_snRNAseq/blob/4b94e5bf1986df546bdb8624769e2ab746c23e70/code/05_explore_sce/06_explore_azimuth_annotations.R#L109
+jacc.mat <-
+    with(
+        colData(spe),
+        linkClustersMatrix(BayesSpace_PCA_Harmony_k09,BayesSpace_PCA_Harmony_k16)
+    )
+
+## Mark 0s as NAs
+jacc.mat[jacc.mat == 0] <- NA
+
+
+Sp09_order <- humanpilot_df_test |>
+    filter(Annotation == "k09") |>
+    select(layer_label_simple) |>
+    (`[[`)("layer_label_simple") |>
+    as.character()
+
+Sp16_order <- humanpilot_df_test |>
+    filter(Annotation == "k16") |>
+    select(layer_label_simple) |>
+    (`[[`)("layer_label_simple") |>
+    as.character()
+
+rownames(jacc.mat) <- sort(Sp09_order)
+colnames(jacc.mat) <- sort(Sp16_order)
+
+
+domain_colors_k09 <-
+    setNames(
+        Polychrome::palette36.colors(9),
+        rownames(jacc.mat)
+    )
+row_ha <- rowAnnotation(
+    df = data.frame(Sp09 = Sp09_order),
+    col = list(Sp09 = domain_colors_k09[Sp09_order]),
+    show_legend = c(FALSE)
+)
+domain_colors_k16 <-
+    setNames(
+        Polychrome::palette36.colors(16),
+        colnames(jacc.mat)
+    )
+col_ha <-
+    HeatmapAnnotation(
+        df = data.frame(Sp16 = Sp16_order),
+        col = list(Sp16 = domain_colors_k16[Sp16_order]),
+        annotation_name_side = "left",
+        show_legend = c(FALSE)
+    )
+
+pdf(here(plot_dir, "Sp09_vs_Sp16_test_probeset.pdf"),
+    height = 8,
+    width = 12
+)
+Heatmap(
+    jacc.mat[Sp09_order, ][, Sp16_order],
+    name = "Correspondence",
+    right_annotation = row_ha,
+    bottom_annotation = col_ha,
+    col = viridisLite::plasma(101),
+    na_col = "black",
+    cluster_rows = FALSE,
+    cluster_columns = FALSE
+)
+dev.off()
+
