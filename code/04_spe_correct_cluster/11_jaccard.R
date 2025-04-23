@@ -33,7 +33,7 @@ bayes_layers <-
             "bayesSpace_layer_annotations.Rdata"
         )
     )) |>
-    select(Annotation = k, layer_long = cluster, layer_combo) |>
+    select(Annotation = bayesSpace, layer_long = cluster, layer_combo) |>
     filter(Annotation %in% c("k09", "k16", "k28"))
 
 ## Read the layers test_probeset k=9'
@@ -48,33 +48,6 @@ bayes_layers_test_probeset <-
         )
     ))
 
-# Initialize empty lists to store data frames
-humanpilot_df_list <- list()
-spatial_df_list <- list()
-
-# Loop over the names (they already contain the k value in the format "k02", etc.)
-for (name in names(bayes_layers_test_probeset)) {
-  # Extract the current k value from the name string
-  k <- sub("BayesSpace_PCA_Harmony_", "", name)
-
-  # Extract HumanPilot annotation
-  humanpilot <- bayes_layers_test_probeset[[name]]$layer_anno_1$HumanPilot
-  humanpilot$k <- k  # Add the k value
-
-  # Extract spatialDLPFC annotation
-  spatial <- bayes_layers_test_probeset[[name]]$layer_anno_1$spatialDLPFC
-  spatial$k <- k  # Add the k value
-
-  # Store in list
-  humanpilot_df_list[[k]] <- humanpilot
-  spatial_df_list[[k]] <- spatial
-}
-
-# Combine all into single data frames
-humanpilot_df <- do.call(rbind, humanpilot_df_list)
-spatial_df <- do.call(rbind, spatial_df_list)
-
-
 ## Read the layers old data k=9'
 bayes_layers_old_probeset <-
     get(load(
@@ -85,3 +58,49 @@ bayes_layers_old_probeset <-
             "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
         )
     ))
+
+# Function to extract annotation data with k labels
+extract_annotations <- function(bayes_layers_probeset) {
+    # Initialize empty lists to store data frames
+    humanpilot_df_list <- list()
+    spatialDLPFC_df_list <- list()
+    # Loop over the names
+    for (name in names(bayes_layers_probeset)) {
+        k <- sub("BayesSpace_PCA_Harmony_", "", name)
+
+        # Extract HumanPilot annotation
+        humanpilot <- bayes_layers_probeset[[name]]$layer_anno_1$HumanPilot
+        humanpilot$k <- k
+
+        # Extract spatialDLPFC annotation
+        spatialDLPFC <- bayes_layers_probeset[[name]]$layer_anno_1$spatialDLPFC
+        spatialDLPFC$k <- k
+
+        # Store in list
+        humanpilot_df_list[[k]] <- humanpilot
+        spatialDLPFC_df_list[[k]] <- spatialDLPFC
+    }
+
+    # Combine all into single data frames
+    list(
+        humanpilot_df = do.call(rbind, humanpilot_df_list),
+        spatialDLPFC_df = do.call(rbind, spatialDLPFC_df_list)
+    )
+
+}
+
+# Apply function to both probesets
+old_annotations <- extract_annotations(bayes_layers_old_probeset)
+test_annotations <- extract_annotations(bayes_layers_test_probeset)
+
+# Extract final data frames
+humanpilot_df_old <- old_annotations$humanpilot_df
+spatialDLPFC_df_old <- old_annotations$spatialDLPFC_df
+humanpilot_df_test <- test_annotations$humanpilot_df
+spatialDLPFC_df_test <- test_annotations$spatialDLPFC_df
+
+# removing rownames
+rownames(humanpilot_df_old) <- NULL
+rownames(spatialDLPFC_df_old) <- NULL
+rownames(humanpilot_df_test) <- NULL
+rownames(spatialDLPFC_df_test) <- NULL
