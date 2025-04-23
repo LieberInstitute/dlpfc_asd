@@ -17,8 +17,8 @@ if (!dir.exists(plot_dir)) {
 
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"))
-
+spe_test <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"))
+spe_old <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
 
 ## Explore spatialDLPFC data
 spatial_dlpfc_dir <- here("/dcs04/lieber/lcolladotor/spatialDLPFC_LIBD4035/spatialDLPFC")
@@ -177,6 +177,88 @@ Heatmap(
     na_col = "black",
     cluster_rows = FALSE,
     cluster_columns = FALSE
+)
+dev.off()
+
+#################################################################
+## jaccardnplot between cluster domains in old and new spe
+# Extract cluster assignments along with keys
+df_old <- data.frame(
+  key = colData(spe_old)$key,
+  cluster_old = colData(spe_old)$BayesSpace_PCA_Harmony_k09
+)
+
+df_test <- data.frame(
+  key = colData(spe_test)$key,
+  cluster_test = colData(spe_test)$BayesSpace_PCA_Harmony_k09
+)
+
+# Merge by key (only keep spots that exist in both)
+merged <- inner_join(df_old, df_test, by = "key")
+
+# Now generate Jaccard matrix
+jacc.mat_k09 <- linkClustersMatrix(
+  merged$cluster_old,
+  merged$cluster_test
+)
+
+# Optional: replace 0s with NA for better heatmap visuals
+jacc.mat_k09[jacc.mat_k09 == 0] <- NA
+
+# Define order and labels using `humanpilot_df_old_probeset` and `humanpilot_df_test_probeset`
+
+Sp09_old_order <- humanpilot_df_old |>
+  filter(Annotation == "k09") |>
+  pull(layer_label_simple) |>
+  as.character()
+
+Sp09_test_order <- humanpilot_df_test|>
+  filter(Annotation == "k09") |>
+  pull(layer_label_simple) |>
+  as.character()
+
+# Set row and column names for jacc.mat_k09
+rownames(jacc.mat_k09) <- sort(Sp09_old_order)
+colnames(jacc.mat_k09) <- sort(Sp09_test_order)
+
+# Color annotation for heatmap
+## in k=09, there are 9 SpDs, but none associated WM partition, using the above code her gives error.
+domain_colors_k09_old <- setNames(
+  Polychrome::palette36.colors(nrow(jacc.mat_k09)),
+  rownames(jacc.mat_k09))
+
+domain_colors_k09_test <- setNames(
+  Polychrome::palette36.colors(ncol(jacc.mat_k09)),
+  colnames(jacc.mat_k09)
+)
+
+row_ha <- rowAnnotation(
+  df = data.frame(Old_k09 = Sp09_old_order),
+  col = list(Old_k09 = domain_colors_k09_old[Sp09_old_order]),
+  show_legend = FALSE
+)
+
+col_ha <- HeatmapAnnotation(
+  df = data.frame(New_k09 = Sp09_test_order),
+  col = list(New_k09 = domain_colors_k09_test[Sp09_test_order]),
+  annotation_name_side = "left",
+  show_legend = FALSE
+)
+
+# Save heatmap plot
+pdf(here(plot_dir, "Sp09_old_vs_Sp09_test_probeset.pdf"),
+    height = 8,
+    width = 12
+)
+Heatmap(
+  jacc.mat_k09[Sp09_old_order, Sp09_test_order],
+  name = "Correspondence",
+  right_annotation = row_ha,
+  bottom_annotation = col_ha,
+  col = viridisLite::plasma(101),
+  na_col = "black",
+  cluster_rows = FALSE,
+  cluster_columns = FALSE
 )
 dev.off()
 
