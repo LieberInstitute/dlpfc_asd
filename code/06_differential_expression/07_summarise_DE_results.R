@@ -159,7 +159,10 @@ extract_gene_names <- function(de_results, threshold, domain) {
   gene_names_up <- de_results[[domain]][genes_up, "gene_name"]
   gene_names_down <- de_results[[domain]][genes_down, "gene_name"]
 
-  return(list(up = gene_names_up, down = gene_names_down))
+  return(list(
+    up = data.frame(EnsemblID = genes_up, GeneName = gene_names_up),
+    down = data.frame(EnsemblID = genes_down, GeneName = gene_names_down)
+  ))
 }
 # Extract gene names
 genes_5_k12 <- extract_gene_names(de_results_5_k12, threshold = 0.2, domain = "Sp12D08")
@@ -169,13 +172,17 @@ genes_7_k16 <- extract_gene_names(de_results_7_k16, threshold = 0.2, domain = "S
 
 
 # Combine results into a data frame
-combine_results <- function(genes_up, genes_down, model, k_value) {
-  data.frame(
-    Model = rep(model, length(genes_up) + length(genes_down)),
-    KValue = rep(k_value, length(genes_up) + length(genes_down)),
-    Regulation = c(rep("Upregulated", length(genes_up)), rep("Downregulated", length(genes_down))),
-    GeneName = c(genes_up, genes_down)
-  )
+combine_results <- function(genes_up_df, genes_down_df, model, k_value) {
+  genes_up_df$Regulation <- "Upregulated"
+  genes_down_df$Regulation <- "Downregulated"
+
+  combined <- rbind(genes_up_df, genes_down_df)
+  combined$Model <- model
+  combined$KValue <- k_value
+
+  # Reorder columns
+  combined <- combined[, c("Model", "KValue", "Regulation", "EnsemblID", "GeneName")]
+  return(combined)
 }
 
 # Combine results
