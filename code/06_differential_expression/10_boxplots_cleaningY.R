@@ -1,6 +1,7 @@
 library("SummarizedExperiment")
 library("tidyverse")
 library("jaffelab")
+library("edgeR")
 library("ggplot2")
 library("here")
 library("sessioninfo")
@@ -27,9 +28,12 @@ dim(pb_data)
 #     "pmi"
 # )
 
-## get RPKM counts
-assays(pb_data)$rpkm = recount::getRPKM(pb_data, length_var = NULL)
-## If length_var = NULL, then it will use width(rowRanges(rse))
+counts <- assays(pb_data)$counts
+# Calculate CPM and apply log2 transformation with pseudocount
+log2_cpm <- cpm(counts, log = TRUE, prior.count = 1)
+
+# Store log2 CPM in the assays list
+assays(pb_data)$log2_cpm <- log2_cpm
 
 ## filter genes by minimum mean RPKM
 # pb_data = pb_data[rowMeans(assays(pb_data)$rpkm) > 0.25,]
@@ -37,8 +41,8 @@ assays(pb_data)$rpkm = recount::getRPKM(pb_data, length_var = NULL)
 # [1] 9777  192
 
 ## residualize expression
-geneRpkm = assays(pb_data)$rpkm
-gexprs <- log2(geneRpkm + 1)
+gexprs = assays(pb_data)$log2_cpm
+#gexprs <- log2(geneRpkm + 1)
 
 # define models
 pd <- colData(pb_data)
@@ -62,7 +66,7 @@ gene_id <- 1
 for (p_val in 1:3) {
 
     # Clean expression matrix using mod3
-    y_clean <- cleaningY(gexprs, mod2, P = p_val)
+    y_clean <- cleaningY(gexprs, mod1, P = p_val)
 
     # Extract expression for selected gene
     gene_expr <- y_clean[gene_id, ]
@@ -71,15 +75,15 @@ for (p_val in 1:3) {
     pd$gene_expr <- gene_expr
 
     # Create plot
-    p <- ggplot(pd, aes(x = Visium_Reagent, y = gene_expr)) +
+    p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
         geom_boxplot(fill = "lightblue", color = "black") +
         geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
-        labs(title = paste("Gene", gene_id, "- Expression by Visium_Reagent (P =", p_val, ")"),
-             y = "Log2 RPKM (cleaned)", x = "Visium_Reagent") +
+        labs(title = paste("Gene", gene_id, "- Expression by Diagnosis (P =", p_val, ")"),
+             y = "Log2 CPM (cleaned)", x = "Diagnosis") +
         theme_bw()
 
     # Save to your existing plot_dir
-    plot_path <- file.path(plot_dir, paste0("gene", gene_id, "_mod2_P", p_val, "Visium_Reagent_boxplot.png"))
+    plot_path <- file.path(plot_dir, paste0("gene", gene_id, "_mod1_P", p_val, "_boxplot.png"))
     ggsave(plot_path, plot = p, width = 6, height = 4)
 }
 
