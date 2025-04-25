@@ -1,0 +1,85 @@
+library("SummarizedExperiment")
+library("tidyverse")
+library("jaffelab")
+library("ggplot2")
+library("here")
+library("sessioninfo")
+
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
+plot_dir <- here("plots", "06_differential_expression", "10_boxplots_cleaningY", "test_probeset")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+
+#load data
+pb_data <- readRDS(here(data_dir,"test_probeset_summed_k12.rds"))
+dim(pb_data)
+# [1] 16782   192
+
+# covars <- c(
+#     "sample_id",
+#     "Visium_Reagent",
+#     "slide",
+#     "diagnosis",
+#     "BayesSpace",
+#     "round",
+#     "nspots",
+#     "expr_chrM_ratio",
+#     "age",
+#     "pmi"
+# )
+
+## get RPKM counts
+assays(pb_data)$rpkm = recount::getRPKM(pb_data, length_var = NULL)
+## If length_var = NULL, then it will use width(rowRanges(rse))
+
+## filter genes by minimum mean RPKM
+# pb_data = pb_data[rowMeans(assays(pb_data)$rpkm) > 0.25,]
+# dim(pb_data)
+# [1] 9777  192
+
+## residualize expression
+geneRpkm = assays(pb_data)$rpkm
+gexprs <- log2(geneRpkm + 1)
+
+# define models
+pd <- colData(pb_data)
+mod1 <- model.matrix(~ diagnosis + Visium_Reagent, data= pd)
+mod2 <- model.matrix(~ diagnosis + Visium_Reagent + age + nspots + pmi + sum_umi, data= pd)
+mod3 <- model.matrix(~ diagnosis + Visium_Reagent + age + nspots + pmi + expr_chrM_ratio, data= pd)
+#mod3 <- model.matrix(~ diagnosis + Visium_Reagent + age + nspots + pmi + sum_umi + expr_chrM_ratio, data= pd)
+# Error in solve.default(t(mod) %*% mod) :
+# system is computationally singular: reciprocal condition number = 3.77539e-17
+mod4_6 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent, data= pd)
+mod5_7 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + nspots + pmi, data= pd)
+# mod5_7 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + nspots + pmi + sum_umi, data= pd)
+# Error in solve.default(t(mod) %*% mod) : system is computationally singular: reciprocal condition number = 1.07879e-17
+
+
+
+# Choose gene index
+gene_id <- 1
+
+# Loop for P = 1, 2, 3
+for (p_val in 1:3) {
+
+    # Clean expression matrix using mod3
+    y_clean <- cleaningY(gexprs, mod2, P = p_val)
+
+    # Extract expression for selected gene
+    gene_expr <- y_clean[gene_id, ]
+
+    # Add expression to phenotype data
+    pd$gene_expr <- gene_expr
+
+    # Create plot
+    p <- ggplot(pd, aes(x = Visium_Reagent, y = gene_expr)) +
+        geom_boxplot(fill = "lightblue", color = "black") +
+        geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
+        labs(title = paste("Gene", gene_id, "- Expression by Visium_Reagent (P =", p_val, ")"),
+             y = "Log2 RPKM (cleaned)", x = "Visium_Reagent") +
+        theme_bw()
+
+    # Save to your existing plot_dir
+    plot_path <- file.path(plot_dir, paste0("gene", gene_id, "_mod2_P", p_val, "Visium_Reagent_boxplot.png"))
+    ggsave(plot_path, plot = p, width = 6, height = 4)
+}
+
