@@ -205,53 +205,67 @@ jacc.mat_k09 <- linkClustersMatrix(
 # Optional: replace 0s with NA for better heatmap visuals
 jacc.mat_k09[jacc.mat_k09 == 0] <- NA
 
-# Define order and labels using `humanpilot_df_old_probeset` and `humanpilot_df_test_probeset`
-
-Sp09_old_order <- humanpilot_df_old |>
+# Define order and labels using humanpilot_df_old_probeset and humanpilot_df_test_probeset
+# Define correct orders based on layer_long
+old_order_map <- humanpilot_df_old |>
   filter(Annotation == "k09") |>
-  pull(layer_label_simple) |>
-  as.character()
+  arrange(layer_long) |>
+  pull(layer_label_simple)
 
-Sp09_test_order <- humanpilot_df_test|>
+test_order_map <- humanpilot_df_test |>
   filter(Annotation == "k09") |>
-  pull(layer_label_simple) |>
-  as.character()
+  arrange(layer_long) |>
+  mutate(layer_label_simple = ifelse(layer_label_simple == "L2/1", "L1/2", layer_label_simple)) |>
+  pull(layer_label_simple)
 
-# Set row and column names for jacc.mat_k09
-rownames(jacc.mat_k09) <- sort(Sp09_old_order)
-colnames(jacc.mat_k09) <- sort(Sp09_test_order)
+# Define correct biological order explicitly
+desired_order <- c("L1", "L1/2", "L2", "L3", "L4", "L5", "L6", "WM")
 
-# Color annotation for heatmap
-## in k=09, there are 9 SpDs, but none associated WM partition, using the above code her gives error.
+# Get the correct ordering for the labels (no impact on actual data yet)
+sorted_old_order_map <- old_order_map[order(match(old_order_map, desired_order))]
+sorted_test_order_map <- test_order_map[order(match(test_order_map, desired_order))]
+
+# Now, keep the original order for the data matrix and sort only for plotting
+# Create a sorted version of the data matrix for visualization
+sorted_jacc_mat_k09 <- jacc.mat_k09[match(sorted_old_order_map, old_order_map),
+                                    match(sorted_test_order_map, test_order_map)]
+
+# Now we have the sorted matrix, but the data is still intact
+# The row and column names can be set as follows
+rownames(sorted_jacc_mat_k09) <- sorted_old_order_map
+colnames(sorted_jacc_mat_k09) <- sorted_test_order_map
+
+# Create color annotations for the sorted labels
 domain_colors_k09_old <- setNames(
-  Polychrome::palette36.colors(nrow(jacc.mat_k09)),
-  rownames(jacc.mat_k09))
+  Polychrome::palette36.colors(length(sorted_old_order_map)),
+  sorted_old_order_map)
 
 domain_colors_k09_test <- setNames(
-  Polychrome::palette36.colors(ncol(jacc.mat_k09)),
-  colnames(jacc.mat_k09)
+  Polychrome::palette36.colors(length(sorted_test_order_map)),
+  sorted_test_order_map
 )
 
+# Create row and column annotations for heatmap
 row_ha <- rowAnnotation(
-  df = data.frame(Old_k09 = Sp09_old_order),
-  col = list(Old_k09 = domain_colors_k09_old[Sp09_old_order]),
+  df = data.frame(Old_k09 = sorted_old_order_map),
+  col = list(Old_k09 = domain_colors_k09_old[sorted_old_order_map]),
   show_legend = FALSE
 )
 
 col_ha <- HeatmapAnnotation(
-  df = data.frame(New_k09 = Sp09_test_order),
-  col = list(New_k09 = domain_colors_k09_test[Sp09_test_order]),
+  df = data.frame(New_k09 = sorted_test_order_map),
+  col = list(New_k09 = domain_colors_k09_test[sorted_test_order_map]),
   annotation_name_side = "left",
   show_legend = FALSE
 )
 
-# Save heatmap plot
+# Create and save the heatmap plot
 pdf(here(plot_dir, "Sp09_old_vs_Sp09_test_probeset.pdf"),
     height = 8,
     width = 12
 )
 Heatmap(
-  jacc.mat_k09[Sp09_old_order, Sp09_test_order],
+  sorted_jacc_mat_k09,
   name = "Correspondence",
   right_annotation = row_ha,
   bottom_annotation = col_ha,
@@ -261,4 +275,3 @@ Heatmap(
   cluster_columns = FALSE
 )
 dev.off()
-
