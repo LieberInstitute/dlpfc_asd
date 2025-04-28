@@ -22,7 +22,7 @@ if(file.exists("/r_data/lcollado/dlpfc_asd/processed-data/02_build_spe/QC_spe_ra
     ## Location for the https://conn1.libd.org/ server
     spe <- readRDS("/r_data/lcollado/dlpfc_asd/processed-data/02_build_spe/QC_spe_raw_app.rds")
 } else {
-    spe <- readRDS("QC_spe_raw_app.rds")
+    spe <- readRDS("QC_probe_test_spe_raw_app.rds")
 }
 message("Finished loading spe data")
 #spe
