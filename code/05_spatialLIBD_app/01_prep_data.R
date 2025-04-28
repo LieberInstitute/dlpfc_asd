@@ -7,7 +7,7 @@ library("sessioninfo")
 ## local data
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "99_round_effect_test", "spe_ASD"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"))
 
 lobstr::obj_size(spe)
 
@@ -33,12 +33,31 @@ lobstr::obj_size(spe)
 
 spe
 
-saveRDS(spe, here("code", "05_spatialLIBD_app", "spe_ASD_app.rds"))
+saveRDS(spe, here("code", "05_spatialLIBD_app", "spe_ASD_postQC_app.rds"))
 
 #### Extract sig genes #####
 
-modeling_results_k09 <- readRDS(here("processed-data","04_spe_correct_cluster","07_model_pseudobulk","BayesSpace_PCA_Harmony", "modeling_results-BayesSpace_PCA_Harmony_k09.rds"))
-spe_pb_k09 <- readRDS(here("processed-data","05_spe_correct_cluster","08_model_pseudobulk","BayesSpace_PCA_Harmony","spe_pseudobulk-BayesSpace_PCA_Harmony_k09.rds"))
+modeling_results_k09 <- readRDS(
+    here(
+        "processed-data",
+        "04_spe_correct_cluster",
+        "test_probeset",
+        "07_model_pseudobulk",
+        "BayesSpace_PCA_Harmony",
+        "modeling_results-BayesSpace_PCA_Harmony_k09.rds"
+    )
+)
+
+spe_pb_k09 <- readRDS(
+    here(
+        "processed-data",
+        "04_spe_correct_cluster",
+        "test_probeset",
+        "07_model_pseudobulk",
+        "BayesSpace_PCA_Harmony",
+        "spe_pseudobulk-BayesSpace_PCA_Harmony_k09.rds"
+    )
+)
 
 ##define cluster col - needs better documentation in spatialLIBD::sig_genes_extract_all
 
@@ -62,7 +81,7 @@ sig_genes_k09 <- sig_genes_extract_all(
 nrow(sig_genes_k09)
 
 
-saveRDS(sig_genes_k09, file = here("processed-data", "04_spe_correct_cluster", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k09.rds"))
+saveRDS(sig_genes_k09, file = here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k09.rds"))
 
 # slurmjobs::job_single('01_prep_data', create_shell = TRUE, memory = '50G', command = "Rscript 01_prep_data.R")
 
