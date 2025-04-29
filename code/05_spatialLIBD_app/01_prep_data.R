@@ -17,6 +17,9 @@ message(Sys.time(), " - Convert Assays")
 logcounts(spe) <- as(logcounts(spe), "sparseMatrix")
 counts(spe) <- as(counts(spe), "sparseMatrix")
 
+problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
+spe$Visium_Reagent <- ifelse(spe$sample_id %in% problematic_samples, "lot_2", "lot_1")
+
 ## keep 10x UMAP **check
 # reducedDimNames(spe)
 # # [1] "10x_pca"  "10x_tsne" "10x_umap" "PCA_p1"   "PCA_p2"   "TSNE"     "UMAP"     "HARMONY"
@@ -36,7 +39,7 @@ spe
 saveRDS(spe, here("code", "05_spatialLIBD_app", "spe_ASD_postQC_app.rds"))
 
 #### Extract sig genes #####
-
+message("Load modeling and pseudobulked results from registartion_wrapper()")
 modeling_results_k09 <- readRDS(
     here(
         "processed-data",
@@ -59,8 +62,27 @@ spe_pb_k09 <- readRDS(
     )
 )
 
-##define cluster col - needs better documentation in spatialLIBD::sig_genes_extract_all
+#### Re-create the model and block correlation (like registration_wrapper())
+message("Add Anova results to modeling_results")
+registration_mod <- registration_model(spe_pb_k09, covars = c("age", "diagnosis"))
+block_cor <- registration_block_cor(spe_pb_k09, registration_model = registration_mod)
 
+# Compute ANOVA results
+results_anova <- registration_stats_anova(
+    spe_pb_k09,
+    block_cor = block_cor,
+    covars = c("age", "diagnosis"),
+    gene_ensembl = "gene_id",
+    gene_name = "gene_name",
+    suffix = "k09" # optional but useful if saving more than 1 results
+)
+# Add or overwrite the anova component
+modeling_results_k09$anova <- results_anova
+
+# save fixed modeling_results
+saveRDS(modeling_results_k09, file = here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "modeling_results_with_anova_k09.rds"))
+
+##define cluster col - needs better documentation in spatialLIBD::sig_genes_extract_all
 spe_pb_k09$spatialLIBD <- spe_pb_k09$BayesSpace_PCA_Harmony_k09
 
 tests <- lapply(modeling_results_k09, function(x) {
@@ -78,6 +100,7 @@ sig_genes_k09 <- sig_genes_extract_all(
     n = nrow(spe_pb_k09)
 )
 
+message("nrow significant genes:")
 nrow(sig_genes_k09)
 
 
