@@ -16,15 +16,15 @@ options(repos = BiocManager::repositories())
 
 #### load data ####
 ## main spe object
-spe <- readRDS("spe_ASD_app.rds")
+spe <- readRDS("spe_ASD_postQC_app.rds")
 message("Finished loading spe data")
 
 ## k09 pseudobulk +modeling data
-spe_pb_k09 <- readRDS("spe_pseudobulk-BayesSpace_PCA_Harmony_k09.rds")
+spe_pb_k09 <- readRDS("spe_pseudobulk_k09.rds")
 ## define spatialLIBD column
-spe_pb_k09$spatialLIBD <- spe_pb_k09$BayesSpace_SVGm_k09
+spe_pb_k09$spatialLIBD <- spe_pb_k09$BayesSpace_PCA_Harmony_k09
 
-modeling_results_k09 <- readRDS("modeling_results-BayesSpace_PCA_Harmony_k09.rds")
+modeling_results_k09 <- readRDS("modeling_results_with_anova_k09.rds")
 sig_genes_k09 <- readRDS("sig_genes_k09.rds")
 
 ## Quickly explore the data
@@ -41,11 +41,11 @@ spe_discrete_vars = c(
     vars[grep("^scran_", vars)],
     #"edge_spots",
     "scran_low_lib_size_edge",
-    "qc_anno",
     "scran_qc_anno",
     "ss_qc_anno", #vars[grep("^ss_", vars)],
     "qc_anno_all",#vars[grep("^qc_", vars)],
     "local_outliers",
+    "Visium_Reagent",
     sprintf("BayesSpace_PCA_Harmony_k%02d", 2:28) #,
     #sprintf("BayesSpace_Markers_k%02d", c(2,11))
 )
