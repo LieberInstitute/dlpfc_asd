@@ -1,0 +1,237 @@
+**** Job starts ****
+Mon May  5 06:11:49 PM EDT 2025
+**** JHPCE info ****
+User: mbarse
+Job id: 16476890
+Job name: 02_VariancePartition
+Node name: compute-162
+Task id: 8
+Unloading conda_R/4.4.x
+Loading conda_R/4.4.x
+
+Currently Loaded Modules:
+  1) JHPCE_ROCKY9_DEFAULT_ENV   4) git-lfs/3.4.0   7) conda/3-24.3.0
+  2) JHPCE_tools/3.0            5) ruby/3.2.2      8) conda_R/4.4.x
+  3) git-status-size/github     6) rmate/1.5.10
+
+ 
+
+Loading required package: colorout
+Loading required package: SpatialExperiment
+Loading required package: SingleCellExperiment
+Loading required package: SummarizedExperiment
+Loading required package: MatrixGenerics
+Loading required package: matrixStats
+
+Attaching package: ‘MatrixGenerics’
+
+The following objects are masked from ‘package:matrixStats’:
+
+    colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,
+    colCounts, colCummaxs, colCummins, colCumprods, colCumsums,
+    colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,
+    colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,
+    colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,
+    colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,
+    colWeightedMeans, colWeightedMedians, colWeightedSds,
+    colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,
+    rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,
+    rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,
+    rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,
+    rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,
+    rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,
+    rowWeightedMads, rowWeightedMeans, rowWeightedMedians,
+    rowWeightedSds, rowWeightedVars
+
+Loading required package: GenomicRanges
+Loading required package: stats4
+Loading required package: BiocGenerics
+
+Attaching package: ‘BiocGenerics’
+
+The following objects are masked from ‘package:stats’:
+
+    IQR, mad, sd, var, xtabs
+
+The following objects are masked from ‘package:base’:
+
+    anyDuplicated, aperm, append, as.data.frame, basename, cbind,
+    colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
+    get, grep, grepl, intersect, is.unsorted, lapply, Map, mapply,
+    match, mget, order, paste, pmax, pmax.int, pmin, pmin.int,
+    Position, rank, rbind, Reduce, rownames, sapply, saveRDS, setdiff,
+    table, tapply, union, unique, unsplit, which.max, which.min
+
+Loading required package: S4Vectors
+
+Attaching package: ‘S4Vectors’
+
+The following object is masked from ‘package:utils’:
+
+    findMatches
+
+The following objects are masked from ‘package:base’:
+
+    expand.grid, I, unname
+
+Loading required package: IRanges
+Loading required package: GenomeInfoDb
+Loading required package: Biobase
+Welcome to Bioconductor
+
+    Vignettes contain introductory material; view with
+    'browseVignettes()'. To cite Bioconductor, see
+    'citation("Biobase")', and for packages 'citation("pkgname")'.
+
+
+Attaching package: ‘Biobase’
+
+The following object is masked from ‘package:MatrixGenerics’:
+
+    rowMedians
+
+The following objects are masked from ‘package:matrixStats’:
+
+    anyMissing, rowMedians
+
+Loading required package: scuttle
+Loading required package: ggplot2
+Loading required package: limma
+
+Attaching package: ‘limma’
+
+The following object is masked from ‘package:scater’:
+
+    plotMDS
+
+The following object is masked from ‘package:BiocGenerics’:
+
+    plotMA
+
+
+Attaching package: ‘edgeR’
+
+The following object is masked from ‘package:SingleCellExperiment’:
+
+    cpm
+
+── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.4     ✔ readr     2.1.5
+✔ forcats   1.0.0     ✔ stringr   1.5.1
+✔ lubridate 1.9.4     ✔ tibble    3.2.1
+✔ purrr     1.0.4     ✔ tidyr     1.3.1
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ lubridate::%within%() masks IRanges::%within%()
+✖ dplyr::collapse()     masks IRanges::collapse()
+✖ dplyr::combine()      masks Biobase::combine(), BiocGenerics::combine()
+✖ dplyr::count()        masks matrixStats::count()
+✖ dplyr::desc()         masks IRanges::desc()
+✖ tidyr::expand()       masks S4Vectors::expand()
+✖ dplyr::filter()       masks stats::filter()
+✖ dplyr::first()        masks S4Vectors::first()
+✖ dplyr::lag()          masks stats::lag()
+✖ ggplot2::Position()   masks BiocGenerics::Position(), base::Position()
+✖ purrr::reduce()       masks GenomicRanges::reduce(), IRanges::reduce()
+✖ dplyr::rename()       masks S4Vectors::rename()
+✖ lubridate::second()   masks S4Vectors::second()
+✖ lubridate::second<-() masks S4Vectors::second<-()
+✖ dplyr::slice()        masks IRanges::slice()
+ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
+Loading required package: BiocParallel
+
+Attaching package: ‘variancePartition’
+
+The following object is masked from ‘package:limma’:
+
+    topTable
+
+$ARGS
+character(0)
+
+$spd
+[1] "Sp12D09"
+
+Subset to Sp12D09 - 16782 spots
+Warning message:
+In canCorPairs(form, pd) : Regression model may be problematic.
+High colinearity between variables:
+  Visium_Reagent and slide
+                             diagnosis Visium_Reagent     round        slide
+diagnosis                 1.000000e+00    0.000000000 0.1394433 4.092606e-16
+Visium_Reagent            0.000000e+00    1.000000000 0.6382847 1.000000e+00
+round                     1.394433e-01    0.638284739 1.0000000 9.603240e-01
+slide                     4.092606e-16    1.000000000 0.9603240 1.000000e+00
+nspots                    9.794726e-02    0.249967563 0.5822467 6.346019e-01
+expr_chrM_ratio           3.757786e-01    0.496415948 0.2933784 7.871351e-01
+age                       2.940297e-01    0.033543429 0.4061543 5.973799e-01
+pmi                       8.200960e-02    0.002761929 0.5069890 8.429917e-01
+sum_umi                   5.664685e-02    0.546732532 0.7112980 6.865729e-01
+diagnosis:expr_chrM_ratio 4.778770e-01    0.442594873 0.3359214 6.211415e-01
+                              nspots expr_chrM_ratio        age         pmi
+diagnosis                 0.09794726       0.3757786 0.29402975 0.082009595
+Visium_Reagent            0.24996756       0.4964159 0.03354343 0.002761929
+round                     0.58224671       0.2933784 0.40615434 0.506988992
+slide                     0.63460194       0.7871351 0.59737987 0.842991727
+nspots                    1.00000000       0.4360939 0.22042240 0.105252391
+expr_chrM_ratio           0.43609394       1.0000000 0.32988686 0.395298681
+age                       0.22042240       0.3298869 1.00000000 0.715976623
+pmi                       0.10525239       0.3952987 0.71597662 1.000000000
+sum_umi                   0.49798445       0.1378453 0.04932861 0.159358059
+diagnosis:expr_chrM_ratio 0.05779945       0.4829630 0.04587272 0.140416248
+                             sum_umi diagnosis:expr_chrM_ratio
+diagnosis                 0.05664685                0.47787696
+Visium_Reagent            0.54673253                0.44259487
+round                     0.71129802                0.33592143
+slide                     0.68657287                0.62114153
+nspots                    0.49798445                0.05779945
+expr_chrM_ratio           0.13784531                0.48296301
+age                       0.04932861                0.04587272
+pmi                       0.15935806                0.14041625
+sum_umi                   1.00000000                0.11451741
+diagnosis:expr_chrM_ratio 0.11451741                1.00000000
+null device 
+          1 
+List of length 1
+names(1): counts
+add logcounts to prepare data for variance partition
+2025-05-05 18:13:24.091383 - VarPart: covars
+Saving 7 x 7 in image
+2025-05-05 18:18:27.592521 - VarPart: covars_i
+Error in `map2()`:
+ℹ In index: 2.
+ℹ With name: covars_i.
+Caused by error in `.fitExtractVarPartModel()`:
+! Initial model failed:
+The variables specified in this model are redundant,
+so the design matrix is not full rank
+Backtrace:
+     ▆
+  1. ├─purrr::map2_dfr(...)
+  2. │ └─purrr::map2(.x, .y, .f, ...)
+  3. │   └─purrr:::map2_("list", .x, .y, .f, ..., .progress = .progress)
+  4. │     ├─purrr:::with_indexed_errors(...)
+  5. │     │ └─base::withCallingHandlers(...)
+  6. │     ├─purrr:::call_with_cleanup(...)
+  7. │     └─global .f(.x[[i]], .y[[i]], ...)
+  8. │       ├─variancePartition::fitExtractVarPartModel(...)
+  9. │       └─variancePartition::fitExtractVarPartModel(...)
+ 10. │         └─variancePartition:::.fitExtractVarPartModel(...)
+ 11. │           └─base::stop(paste0("Initial model failed:\n", res$error.initial))
+ 12. └─base::.handleSimpleError(...)
+ 13.   └─purrr (local) h(simpleError(msg, call))
+ 14.     └─cli::cli_abort(...)
+ 15.       └─rlang::abort(...)
+Warning messages:
+1: In filterInputData(exprObj, formula, data, useWeights = useWeights) :
+  Sample names of responses (i.e. columns of exprObj) do not match
+sample names of metadata (i.e. rows of data).  Recommend consistent
+names so downstream results are labeled consistently.
+2: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
+  Model failed for 1371 responses.
+  See errors with attr(., 'errors')
+3: In filterInputData(exprObj, formula, data, useWeights = useWeights) :
+  Sample names of responses (i.e. columns of exprObj) do not match
+sample names of metadata (i.e. rows of data).  Recommend consistent
+names so downstream results are labeled consistently.
+Execution halted
