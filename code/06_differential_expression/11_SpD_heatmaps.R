@@ -140,7 +140,31 @@ enrich_markers_zscore[1:5,1:5]
 # ## gene annotations
 # enrich_gene_row_ha <- rowAnnotation(df = enrichment_stats_top |> select(" " = BayesSpace),
 #                                      col = list(BayesSpace = colors_bayesSpace))
+# Add custom color for "Multiple" labels
+colors_bayesSpace_ext <- c(colors_bayesSpace, "Multiple" = "#999")
 
+# Replace multiple domain labels with "Multiple"
+gene_domains_cleaned <- ifelse(
+    grepl("&", enrichment_stats_top_unique$BayesSpace),
+    "Multiple",
+    enrichment_stats_top_unique$BayesSpace
+)
+names(gene_domains_cleaned) <- rownames(enrichment_stats_top_unique)
+
+# Order genes by domain
+gene_order <- order(gene_domains_cleaned)
+# Reorder the gene columns of the heatmap matrix
+zscore_ordered <- enrich_markers_zscore[, gene_order, drop = FALSE]
+
+# Reorder domain labels
+gene_domains_cleaned_ordered <- gene_domains_cleaned[gene_order]
+
+# Update heatmap annotation
+enrich_gene_col_ha <- HeatmapAnnotation(
+  BayesSpace = gene_domains_cleaned_ordered,
+  col = list(BayesSpace = colors_bayesSpace_ext),
+  show_annotation_name = TRUE
+)
 
 ## plot heatmaps
 pdf(here(plot_dir, "ASD_SpD_enrich_gene_heatmap.pdf"), height = 10, width = 15)
