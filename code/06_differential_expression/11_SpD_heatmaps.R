@@ -85,3 +85,75 @@ Heatmap(MR_markers_zscore,
 )
 dev.off()
 
+
+#### enrichment significant genes ####
+## load data
+sig_genes_k12 <- readRDS(here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k12.rds"))
+sig_genes_k12_enrichment <- sig_genes_k12[sig_genes_k12$model_type == "enrichment", ]
+
+top5 <- as.data.frame(sig_genes_k12_enrichment) |>
+  mutate(BayesSpace = factor(test)) |>
+  group_by(BayesSpace) |>
+  slice_head(n = 5) |>
+  ungroup()
+
+enrichment_stats_top <- top5 |>
+  mutate(BayesSpace = factor(test)) |>
+  group_by(BayesSpace) |>
+  slice_head(n = 5) |>
+  ungroup() |>
+  select(gene, top, BayesSpace)
+
+enrichment_stats_top |> count(BayesSpace) |> arrange(n)
+
+## extract z-scores
+spe_pb_k12 <- readRDS(
+    here(
+        "processed-data",
+        "04_spe_correct_cluster",
+        "test_probeset",
+        "07_model_pseudobulk",
+        "BayesSpace_PCA_Harmony",
+        "spe_pseudobulk-BayesSpace_PCA_Harmony_k12.rds"
+    )
+)
+# rownames(spe_pb_k12) <- rowData(spe_pb_k12)$gene_name
+# rownames(enrichment_stats_top) <- make.unique(as.character(enrichment_stats_top$gene))
+# enrich_markers_zscore <- scale(t(logcounts(spe_pb)[rownames(enrichment_stats_top),]))
+
+## fix error for repeated gene name; 1 gene is common between top5 sig genes in 2 SpDs
+enrichment_stats_top_unique <- enrichment_stats_top |>
+  group_by(gene) |>
+  summarize(BayesSpace = paste(unique(BayesSpace), collapse = " & "), .groups = "drop")
+
+enrichment_stats_top_unique |> count(BayesSpace) |>arrange(n)
+
+# Set rownames to gene
+rownames(enrichment_stats_top_unique) <- enrichment_stats_top_unique$gene
+
+# Now you can subset logcounts safely
+enrich_markers_zscore <- scale(t(logcounts(spe_pb)[rownames(enrichment_stats_top_unique),]))
+
+dim(enrich_markers_zscore)
+enrich_markers_zscore[1:5,1:5]
+
+# ## gene annotations
+# enrich_gene_row_ha <- rowAnnotation(df = enrichment_stats_top |> select(" " = BayesSpace),
+#                                      col = list(BayesSpace = colors_bayesSpace))
+
+
+## plot heatmaps
+pdf(here(plot_dir, "ASD_SpD_enrich_gene_heatmap.pdf"), height = 10, width = 15)
+Heatmap(enrich_markers_zscore,
+        name = "Z Score",
+        cluster_rows = FALSE,
+        cluster_columns = FALSE,
+        show_row_names = TRUE,
+        show_column_names = TRUE,
+        row_names_gp = grid::gpar(fontsize = 10),
+        # row_split_gp = grid::gpar(fontsize = 10),
+        # column_split = marker_stats_top$SpD,
+        right_annotation = spd_row_ha_simple,
+        bottom_annotation = enrich_gene_col_ha
+)
+dev.off()
