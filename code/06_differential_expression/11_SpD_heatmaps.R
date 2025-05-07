@@ -17,15 +17,20 @@ spe_pb <- readRDS(here(input_dir,"spe_pseudobulk_only_SpD.rds"))
 dim(spe_pb)
 
 rownames(spe_pb) <- rowData(spe_pb)$gene_name
+
+colors_bayesSpace <- Polychrome::palette36.colors(12)
+names(colors_bayesSpace) <- levels(spe_pb$BayesSpace_PCA_Harmony_k12)
+
 #### create annotations ####
 spd_row_ha_simple <- rowAnnotation(
-    BayesSpace = colData(spe_pb)$BayesSpace_PCA_Harmony_k12
-    #col = list(SpD = SpD_colors)
+    BayesSpace = colData(spe_pb)$BayesSpace_PCA_Harmony_k12,
+    col = list(BayesSpace = colors_bayesSpace),
+    show_annotation_name = FALSE ## to avoid intersection of annotation names
 )
 
 spd_col_ha_simple <- HeatmapAnnotation(
-    BayesSpace = colData(spe_pb)$BayesSpace_PCA_Harmony_k12
-   # col = list(SpD = SpD_colors)
+    BayesSpace = colData(spe_pb)$BayesSpace_PCA_Harmony_k12,
+    col = list(BayesSpace = colors_bayesSpace)
 )
 
 
@@ -41,10 +46,12 @@ marker_stats_top <- marker_stats |>
 
 marker_stats_top |> count(BayesSpace)
 
+marker_stats_top$BayesSpace <- factor(marker_stats_top$BayesSpace)
 
 MR_gene_row_ha <- rowAnnotation(df = marker_stats_top |> select(" " = BayesSpace))
 
-MR_gene_col_ha <- HeatmapAnnotation(df = marker_stats_top |> select(" " = BayesSpace))
+MR_gene_col_ha <- HeatmapAnnotation(df = marker_stats_top |> select(" " = BayesSpace),
+    col = list(df = colors_bayesSpace))
 
 ## extract z-scores
 MR_markers_zscore <- scale(t(logcounts(spe_pb)[rownames(marker_stats_top),]))
@@ -52,7 +59,7 @@ dim(MR_markers_zscore)
 MR_markers_zscore[1:5,1:5]
 
 
-pdf(here(plot_dir, "ASD_mean_ratio_gene_heatmap.pdf"), height = 8, width = 10)
+pdf(here(plot_dir, "ASD_mean_ratio_gene_heatmap.pdf"), height = 10, width = 15)
 Heatmap(MR_markers_zscore,
         name = "Z Score",
         cluster_rows = FALSE,
