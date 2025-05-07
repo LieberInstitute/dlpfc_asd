@@ -3,6 +3,7 @@
 library("spatialLIBD")
 library("tidyverse")
 library("ComplexHeatmap")
+library("dplyr")
 library("here")
 library("sessioninfo")
 
@@ -47,17 +48,26 @@ marker_stats_top <- marker_stats |>
 marker_stats_top |> count(BayesSpace)
 
 marker_stats_top$BayesSpace <- factor(marker_stats_top$BayesSpace)
+# Create a named vector to match gene names to domains
+gene_domains <- marker_stats_top$BayesSpace
+names(gene_domains) <- rownames(marker_stats_top)
+
+# Create column annotation for genes (x-axis)
+MR_gene_col_ha <- HeatmapAnnotation(
+  BayesSpace = gene_domains,#gene_domains[colnames(MR_markers_zscore)],
+  col = list(BayesSpace = colors_bayesSpace)
+)
 
 MR_gene_row_ha <- rowAnnotation(df = marker_stats_top |> select(" " = BayesSpace))
 
-MR_gene_col_ha <- HeatmapAnnotation(df = marker_stats_top |> select(" " = BayesSpace),
-    col = list(df = colors_bayesSpace))
+#MR_gene_col_ha <- HeatmapAnnotation(df = marker_stats_top |> select(" " = BayesSpace),
+#    col = list(df = colors_bayesSpace))
 
 ## extract z-scores
 MR_markers_zscore <- scale(t(logcounts(spe_pb)[rownames(marker_stats_top),]))
 dim(MR_markers_zscore)
 MR_markers_zscore[1:5,1:5]
-
+#stopifnot(all(colnames(MR_markers_zscore) == rownames(marker_stats_top)))
 
 pdf(here(plot_dir, "ASD_mean_ratio_gene_heatmap.pdf"), height = 10, width = 15)
 Heatmap(MR_markers_zscore,
@@ -74,3 +84,4 @@ Heatmap(MR_markers_zscore,
         bottom_annotation = MR_gene_col_ha
 )
 dev.off()
+
