@@ -1,10 +1,10 @@
 **** Job starts ****
-Thu May  1 06:17:31 PM EDT 2025
+Mon May 12 03:12:30 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 16448591
+Job id: 16567100
 Job name: 12_SpD_MeanRatio
-Node name: compute-122
+Node name: compute-120
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -175,27 +175,27 @@ $ARGS
 character(0)
 
 $cluster
-[1] "BayesSpace_PCA_Harmony_k12"
+[1] "BayesSpace_PCA_Harmony_k16"
 
-2025-05-01 18:17:45.558698 - Load HDF5 SPE
-2025-05-01 18:19:31.63788 - Run MeanRatio on BayesSpace_PCA_Harmony_k12
-# A tibble: 20,744 × 10
-   gene   cellType.target mean.target cellType.2nd mean.2nd MeanRatio
-   <chr>  <fct>                 <dbl> <fct>           <dbl>     <dbl>
- 1 GPX3   Sp12D05               0.855 Sp12D03         0.566      1.51
- 2 EXTL2  Sp12D05               0.625 Sp12D03         0.445      1.40
- 3 NGB    Sp12D05               0.767 Sp12D08         0.564      1.36
- 4 ESYT1  Sp12D05               0.812 Sp12D07         0.607      1.34
- 5 SCN1A  Sp12D05               1.22  Sp12D03         0.916      1.33
- 6 TNNT2  Sp12D05               0.583 Sp12D08         0.448      1.30
- 7 NEFM   Sp12D05               3.25  Sp12D03         2.53       1.29
- 8 TOMM34 Sp12D05               0.600 Sp12D03         0.471      1.27
- 9 COL5A2 Sp12D05               1.52  Sp12D03         1.19       1.27
-10 NEFH   Sp12D05               1.64  Sp12D08         1.32       1.24
-# ℹ 20,734 more rows
+2025-05-12 15:12:45.88512 - Load HDF5 SPE
+2025-05-12 15:14:44.987874 - Run MeanRatio on BayesSpace_PCA_Harmony_k16
+# A tibble: 28,847 × 10
+   gene    cellType.target mean.target cellType.2nd mean.2nd MeanRatio
+   <chr>   <fct>                 <dbl> <fct>           <dbl>     <dbl>
+ 1 NEFH    Sp16D05               1.84  Sp16D08         1.24       1.48
+ 2 TNNT2   Sp16D05               0.637 Sp16D03         0.465      1.37
+ 3 VAMP1   Sp16D05               1.53  Sp16D08         1.13       1.36
+ 4 TRHDE   Sp16D05               0.815 Sp16D08         0.670      1.22
+ 5 ANKRD29 Sp16D05               0.546 Sp16D08         0.450      1.21
+ 6 SNTG1   Sp16D05               0.731 Sp16D03         0.619      1.18
+ 7 NGB     Sp16D05               0.799 Sp16D03         0.682      1.17
+ 8 ASB13   Sp16D05               0.503 Sp16D08         0.433      1.16
+ 9 CDS1    Sp16D05               0.533 Sp16D03         0.462      1.15
+10 SLC20A1 Sp16D05               0.895 Sp16D03         0.782      1.14
+# ℹ 28,837 more rows
 # ℹ 4 more variables: MeanRatio.rank <int>, MeanRatio.anno <chr>,
 #   gene_ensembl <chr>, gene_name <chr>
-2025-05-01 18:20:49.397441 - Plots
+2025-05-12 15:16:16.30429 - Plots
 [1] TRUE
 [[1]]
 
@@ -221,15 +221,23 @@ $cluster
 
 [[12]]
 
+[[13]]
+
+[[14]]
+
+[[15]]
+
+[[16]]
+
 null device 
           1 
 [1] "Reproducibility information:"
-[1] "2025-05-01 18:23:23 EDT"
+[1] "2025-05-12 15:19:53 EDT"
    user  system elapsed 
-339.556   7.789 351.037 
+413.064  11.537 441.730 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 Patched (2025-02-28 r88182)
+ version  R version 4.4.3 Patched (2025-02-28 r88197)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -237,7 +245,7 @@ null device
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-05-01
+ date     2025-05-12
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -297,7 +305,7 @@ null device
  fastmap                1.2.0     2024-05-15 [2] CRAN (R 4.4.0)
  filelock               1.0.3     2023-12-11 [2] CRAN (R 4.4.0)
  foreach                1.5.2     2022-02-02 [2] CRAN (R 4.4.0)
- generics               0.1.3     2022-07-05 [2] CRAN (R 4.4.0)
+ generics               0.1.4     2025-05-09 [2] CRAN (R 4.4.3)
  GenomeInfoDb         * 1.42.3    2025-01-27 [2] Bioconductor 3.20 (R 4.4.2)
  GenomeInfoDbData       1.2.13    2024-10-01 [2] Bioconductor
  GenomicAlignments      1.42.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -364,7 +372,7 @@ null device
  rlang                  1.1.6     2025-04-11 [2] CRAN (R 4.4.3)
  rprojroot              2.0.4     2023-11-05 [2] CRAN (R 4.4.0)
  Rsamtools              2.22.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- RSQLite                2.3.9     2024-12-03 [2] CRAN (R 4.4.2)
+ RSQLite                2.3.11    2025-05-04 [2] CRAN (R 4.4.3)
  rsvd                   1.0.5     2021-04-16 [2] CRAN (R 4.4.0)
  rtracklayer            1.66.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  S4Arrays             * 1.6.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -410,4 +418,4 @@ null device
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Thu May  1 06:23:24 PM EDT 2025
+Mon May 12 03:19:54 PM EDT 2025
