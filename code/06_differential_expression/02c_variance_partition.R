@@ -18,7 +18,6 @@ if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "test_probeset")
 
-
 # Import command-line parameters
 scec <- matrix(
     c("spd", "s", "1", "character", "Name of SpD to test"),
@@ -30,23 +29,40 @@ print(opt)
 #### Load the data ####
 spe_pb <- readRDS(here(input_dir,"test_probeset_summed_k12.rds"))
 stopifnot(opt$spd %in% levels(spe_pb$BayesSpace))
+#opt <- list()
+#opt$spd = "Sp16D08"
 
 ## subset
 spe_pb <- spe_pb[,spe_pb$BayesSpace == opt$spd]
 message(sprintf("Subset to %s - %i spots", opt$spd, nrow(spe_pb)))
+#Create design matrix with interaction term
+design <- model.matrix(
+    ~ diagnosis * expr_chrM_ratio,
+    data = as.data.frame(colData(spe_pb))
+)
+colData(spe_pb)$diagnosis_exprChrM_ratio <- with(colData(spe_pb),
+    ifelse(diagnosis == "Autism", expr_chrM_ratio, 0)
+)
+
+# Scale covariates in pd
+spe_pb$expr_chrM_ratio <- scale(spe_pb$expr_chrM_ratio)
+# spe_pb$diagnosis_exprChrM_ratio <- scale(spe_pb$diagnosis_exprChrM_ratio)
+# spe_pb$nspots <- scale(spe_pb$nspots)
+# spe_pb$sum_umi <- scale(spe_pb$sum_umi)
+# spe_pb$age <- scale(spe_pb$age)
+# spe_pb$pmi <- scale(spe_pb$pmi) ##scale all to avoid the resacling error
 
 # Extract phenotype data
 pd <- as.data.frame(colData(spe_pb))
 
-# Scale covariates in pd
-pd$expr_chrM_ratio <- scale(pd$expr_chrM_ratio)
-pd$nspots <- scale(pd$nspots)
-pd$sum_umi <- scale(pd$sum_umi)
-pd$age <- scale(pd$age)
-pd$pmi <- scale(pd$pmi)
+dim(spe_pb)
+dim(pd)
+
+# all(rownames(pd) %in% colnames(spe_pb))
+# all(colnames(spe_pb) %in% rownames(pd))
 
 #### Assess correlation between variables formula####
-form <- ~ diagnosis + Visium_Reagent + round + slide + nspots + expr_chrM_ratio + age + pmi + sum_umi + diagnosis * expr_chrM_ratio
+form <- ~ diagnosis * expr_chrM_ratio + Visium_Reagent + round + slide + nspots + age + pmi + sum_umi
 
 CCA <- canCorPairs(form, pd)
 CCA
@@ -70,67 +86,67 @@ rownames(logcounts_pseudobulk) <- rownames(assays(spe_pb)$counts)
 colnames(logcounts_pseudobulk) <- colnames(assays(spe_pb)$counts)
 assays(spe_pb)$logcounts <- logcounts_pseudobulk
 
-
 #### Variance Partition ####
 # adapted from https://github.com/LieberInstitute/LFF_spatial_ERC/blob/f0e09193752848f869fb138cd7faf0d8ef2cd02e/code/09_pseudoBulkDGE_Visium/02_VariancePartition_Visium.R#L55-L82
+# pd$diagnosis <- factor(pd$diagnosis)
 
-my_forms <- list(
-    covars = ~ (1 | diagnosis) + (1 | Visium_Reagent) + expr_chrM_ratio + (1 | slide) + (1 | round) + nspots + sum_umi + age + pmi,
-    covars_i = ~ diagnosis * expr_chrM_ratio + Visium_Reagent + slide + round + nspots + sum_umi + age + pmi
-    # covars_i = ~ (1 | diagnosis:expr_chrM_ratio) + (1 | Visium_Reagent) + (1 | slide) + (1 | round) + nspots + sum_umi + age + pmi #breaks because expr_chrM_ratio is continuous
-    # variancePartition expects: all categorical variables → either as fixed effects or all as random effects.
-)
-
-
-varPart_summary <- map2_dfr(my_forms, names(my_forms), function(form, form_name){
-
-    message(Sys.time(), " - VarPart: ", form_name)
-    varPart <- fitExtractVarPartModel(logcounts(spe_pb), form, pd)
-
-    varPart_summary <- as.data.frame(apply(varPart, 2, summary)) |>
-        rownames_to_column("metric") |>
-        pivot_longer(!metric) |>
-        mutate(form = form_name)
-
-    vp <- sortCols(varPart)
-
-    ## violin plot
-    vp_violin <- plotVarPart(vp) + labs(title = opt$spd, subtitle = form_name)
-    ggsave(vp_violin, filename = here(plot_dir, sprintf("VarPartition_violin_%s_%s.png", form_name, opt$spd)))
-
-    return(varPart_summary)
-})
-
-write_csv(varPart_summary, file = here(data_dir, sprintf("varPartition_summary_%s.csv", opt$spd)))
+# my_forms <- list(
+#     #covars = ~ (1 | diagnosis) + (1 | Visium_Reagent) + expr_chrM_ratio + (1 | slide) + (1 | round) + nspots + sum_umi + age + pmi
+#     covars_i = ~ (1 | diagnosis) + expr_chrM_ratio + diagnosis_exprChrM_ratio + (1 | Visium_Reagent) + (1 | slide) + (1 | round) + nspots + sum_umi + age + pmi
+#     #covars_i = ~ diagnosis:expr_chrM_ratio + (1|diagnosis) + expr_chrM_ratio + (1 | Visium_Reagent) + (1 | slide) + (1 | round) + nspots + sum_umi + age + pmi #breaks because expr_chrM_ratio is continuous
+#     # variancePartition expects: all categorical variables → either as fixed effects or all as random effects.
+# )
+#
+# varPart_summary <- map2_dfr(my_forms, names(my_forms), function(form, form_name){
+#
+#     message(Sys.time(), " - VarPart: ", form_name)
+#     varPart <- fitExtractVarPartModel(logcounts(spe_pb), formula= form, data=pd)
+#
+#     varPart_summary <- as.data.frame(apply(varPart, 2, summary)) |>
+#         rownames_to_column("metric") |>
+#         pivot_longer(!metric) |>
+#         mutate(form = form_name)
+#
+#     vp <- sortCols(varPart)
+#
+#     # violin plot
+#     vp_violin <- plotVarPart(vp) + labs(title = opt$spd, subtitle = form_name)
+#     ggsave(vp_violin, filename = here(plot_dir, sprintf("VarPartition_violin_%s_%s.png", form_name, opt$spd)))
+#
+#     return(varPart_summary)
+# })
+#
+# write_csv(varPart_summary, file = here(data_dir, sprintf("varPartition_summary_%s.csv", opt$spd)))
 
 
 ##### plotExplanatoryVariables ###########
 
 # #### getVarianceExplained ####
 # options(width = 400)
-# as.data.frame(colData(spe_pb))
-# pca <- prcomp(t(assays(spe_pb)$logcounts))
-# message(Sys.time(), " % of variance explained for the top 20 PCs:")
-# metadata(spe_pb)
-# metadata(spe_pb) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca)[seq_len(20)])
-# metadata(spe_pb)
-# pca_pseudo <- pca$x[, seq_len(16)]
-# colnames(spe_pb) <- paste0("PC", sprintf("%02d", seq_len(ncol(spe_pb))))
-# reducedDims(spe_pb) <- list(PCA = spe_pb)
+as.data.frame(colData(spe_pb))
+pca <- prcomp(t(assays(spe_pb)$logcounts))
+message(Sys.time(), " % of variance explained for the top 20 PCs:")
+metadata(spe_pb)
+metadata(spe_pb) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca)[seq_len(16)])
+metadata(spe_pb)
+pca_pseudo <- pca$x[, seq_len(16)]
+colnames(spe_pb) <- paste0("PC", sprintf("%02d", seq_len(ncol(spe_pb))))
+reducedDims(spe_pb) <- list(PCA = pca_pseudo)
+
 #
-# vars <- c("sample_id", "Visium_Reagent", "slide", "diagnosis",
-#     "round", "nspots", "expr_chrM_ratio", "age", "pmi", "sum_umi")
+vars <- c("sample_id", "Visium_Reagent", "slide", "diagnosis",
+    "round", "nspots", "expr_chrM_ratio", "age", "pmi", "sum_umi", "diagnosis_exprChrM_ratio")
+## Obtain percent of variance explained at the gene level
+## using scater::getVarianceExplained()
+vars <- getVarianceExplained(spe_pb,
+    variables = vars
+)
 
-# ## Obtain percent of variance explained at the gene level
-# ## using scater::getVarianceExplained()
-# vars <- getVarianceExplained(spe_pb,
-#     variables = vars
-# )
-
-# ## Now visualize the percent of variance explained across all genes
-# pdf(file = file.path(plot_dir, paste0(opt$spd,"_test_probeset_spe_pseudo_gene_explanatory_vars.pdf")))
-# plotExplanatoryVariables(vars)
-# dev.off()
+## Now visualize the percent of variance explained across all genes
+plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "test_probeset")
+pdf(file = file.path(plot_dir, paste0(opt$spd,"_test_probeset_spe_pseudo_gene_explanatory_vars.pdf")))
+plotExplanatoryVariables(vars)
+dev.off()
 
 # slurmjobs::job_single('02_VariancePartition_Visium', create_shell = TRUE, memory = '25G', command = "Rscript 02_VariancePartition_Visium.R")
 
