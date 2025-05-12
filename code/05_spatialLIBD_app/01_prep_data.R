@@ -39,72 +39,73 @@ spe
 saveRDS(spe, here("code", "05_spatialLIBD_app", "spe_ASD_postQC_app.rds"))
 
 #### Extract sig genes #####
+## use the below code for k=16 also
 message("Load modeling and pseudobulked results from registartion_wrapper()")
-modeling_results_k09 <- readRDS(
+modeling_results_k12 <- readRDS(
     here(
         "processed-data",
         "04_spe_correct_cluster",
         "test_probeset",
         "07_model_pseudobulk",
         "BayesSpace_PCA_Harmony",
-        "modeling_results-BayesSpace_PCA_Harmony_k09.rds"
+        "modeling_results-BayesSpace_PCA_Harmony_k12.rds"
     )
 )
 
-spe_pb_k09 <- readRDS(
+spe_pb_k12 <- readRDS(
     here(
         "processed-data",
         "04_spe_correct_cluster",
         "test_probeset",
         "07_model_pseudobulk",
         "BayesSpace_PCA_Harmony",
-        "spe_pseudobulk-BayesSpace_PCA_Harmony_k09.rds"
+        "spe_pseudobulk-BayesSpace_PCA_Harmony_k12.rds"
     )
 )
 
 #### Re-create the model and block correlation (like registration_wrapper())
 message("Add Anova results to modeling_results")
-registration_mod <- registration_model(spe_pb_k09, covars = c("age", "diagnosis"))
-block_cor <- registration_block_cor(spe_pb_k09, registration_model = registration_mod)
+registration_mod <- registration_model(spe_pb_k12, covars = c("age", "diagnosis"))
+block_cor <- registration_block_cor(spe_pb_k12, registration_model = registration_mod)
 
 # Compute ANOVA results
 results_anova <- registration_stats_anova(
-    spe_pb_k09,
+    spe_pb_k12,
     block_cor = block_cor,
     covars = c("age", "diagnosis"),
     gene_ensembl = "gene_id",
     gene_name = "gene_name",
-    suffix = "k09" # optional but useful if saving more than 1 results
+    suffix = "k12" # optional but useful if saving more than 1 results
 )
 # Add or overwrite the anova component
-modeling_results_k09$anova <- results_anova
+modeling_results_k12$anova <- results_anova
 
 # save fixed modeling_results
-saveRDS(modeling_results_k09, file = here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "modeling_results_with_anova_k09.rds"))
+saveRDS(modeling_results_k12, file = here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "modeling_results_with_anova_k12.rds"))
 
 ##define cluster col - needs better documentation in spatialLIBD::sig_genes_extract_all
-spe_pb_k09$spatialLIBD <- spe_pb_k09$BayesSpace_PCA_Harmony_k09
+spe_pb_k12$spatialLIBD <- spe_pb_k12$BayesSpace_PCA_Harmony_k12
 
-tests <- lapply(modeling_results_k09, function(x) {
+tests <- lapply(modeling_results_k12, function(x) {
     colnames(x)[grep("stat", colnames(x))]
 })
 
-k=9
+k=12
 stopifnot(length(tests$anova) == 1) ## assuming only "all"
 stopifnot(length(tests$enrichment) == k)
 stopifnot(length(tests$pairwise) == choose(k, 2))
 
-sig_genes_k09 <- sig_genes_extract_all(
-    modeling_results = modeling_results_k09,
-    sce_layer = spe_pb_k09,
-    n = nrow(spe_pb_k09)
+sig_genes_k12 <- sig_genes_extract_all(
+    modeling_results = modeling_results_k12,
+    sce_layer = spe_pb_k12,
+    n = nrow(spe_pb_k12)
 )
 
 message("nrow significant genes:")
-nrow(sig_genes_k09)
+nrow(sig_genes_k12)
 
 
-saveRDS(sig_genes_k09, file = here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k09.rds"))
+saveRDS(sig_genes_k12, file = here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k12.rds"))
 
 # slurmjobs::job_single('01_prep_data', create_shell = TRUE, memory = '50G', command = "Rscript 01_prep_data.R")
 
