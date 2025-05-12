@@ -47,7 +47,7 @@ marker_stats <- get_mean_ratio(
     gene_name = "gene_name"
 )
 marker_stats
-#save(marker_stats, file = here(data_dir, sprintf("marker_stats_MeanRatio_%s.Rdata", cluster)))
+save(marker_stats, file = here(data_dir, sprintf("marker_stats_MeanRatio_%s.Rdata", cluster)))
 
 
 #### plot top markers ####
@@ -72,7 +72,7 @@ plot_marker_express_ALL(
 )
 
 
-# slurmjobs::job_single('27_SpD_MeanRatio', create_shell = TRUE, memory = '50G', command = "Rscript 27_SpD_MeanRatio.R --cluster 'SpD'")
+# slurmjobs::job_single('12_SpD_MeanRatio', create_shell = TRUE, memory = '50G', command = "Rscript 12_SpD_MeanRatio.R --cluster 'SpD'")
 
 ## Reproducibility information
 print("Reproducibility information:")
