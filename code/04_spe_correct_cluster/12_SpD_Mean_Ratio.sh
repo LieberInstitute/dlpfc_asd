@@ -27,7 +27,7 @@ module load conda_R/4.4.x
 module list
 
 ## Edit with your job command
-Rscript 12_SpD_Mean_Ratio.R --cluster 'BayesSpace_PCA_Harmony_k12'
+Rscript 12_SpD_Mean_Ratio.R --cluster 'BayesSpace_PCA_Harmony_k16'
 
 echo "**** Job ends ****"
 date
