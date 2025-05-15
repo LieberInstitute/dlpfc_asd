@@ -1,0 +1,60 @@
+## adapted from https://github.com/LieberInstitute/LFF_spatial_ERC/blob/962f8dbb3ee7101440263a1f090698118ac2073d/code/09_pseudoBulkDGE_Visium/03_covariate_analysis_Visium.R#L79-L118
+
+library("spatialLIBD")
+library("SingleCellExperiment")
+library("tidyverse")
+library("ggpubr")
+library("ggrepel")
+library("variancePartition")
+library("ComplexHeatmap")
+library("here")
+library("sessioninfo")
+
+
+#### Variance Partition data ####
+
+# List and filter Sp12 files
+sp12_files <- list.files(here("processed-data", "06_differential_expression", "02_covariate_analysis", "test_probeset"), pattern = "Sp12", full.names = TRUE)
+
+# Define a helper to read and label each file
+read_and_label <- function(file) {
+  df <- read.csv(file)
+  df$SpD <- gsub(".csv", "", gsub("varPart_summary_", "", basename(file)))
+  return(df)
+}
+# Read and combine with labeling
+varPart_sp12 <- map_dfr(sp12_files, read_and_label)
+
+
+varPart_summary <- varPart_sp12 |> filter(metric == "Mean", name != "Residuals")
+
+plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "test_probeset")
+
+varPart_heatmap <- function(my_form = "global", my_metric = "Mean"){
+
+    varPart_summary_matrix <- varPart_summary |>
+        filter(metric == my_metric, form == my_form,  name != "Residuals") |>
+        select(SpD, name, value) |>
+        pivot_wider(values_from = "value", names_from = "SpD") |>
+        column_to_rownames("name") |>
+        as.matrix()
+
+    # return(varPart_summary_matrix)
+
+    pdf(here(plot_dir, sprintf("varPart_summary-%s-%s-Sp12.pdf", my_form, my_metric)), height = 8, width = 11)
+    print(Heatmap(varPart_summary_matrix,
+            name = my_metric,
+            cluster_rows = TRUE,
+            cluster_columns = TRUE,
+            column_title = sprintf("VarPart - %s", my_form)
+    ))
+    dev.off()
+
+}
+
+## plot heatmaps
+form_list_12 <- unique(varPart_summary$form)
+walk(form_list_12, ~varPart_heatmap(my_form = .x, my_metric = "Mean"))
+
+# form_list_16 <- unique(varPart_summary$form)
+# walk(form_list_16, ~varPart_heatmap(my_form = .x, my_metric = "Mean"))
