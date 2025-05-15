@@ -1,10 +1,10 @@
 **** Job starts ****
-Wed May  7 10:01:23 AM EDT 2025
+Thu May 15 12:54:14 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 16519221
+Job id: 16608533
 Job name: 02_VariancePartition
-Node name: compute-143
+Node name: compute-169
 Task id: 12
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -154,42 +154,40 @@ $spd
 
 Subset to Sp12D01 - 16782 spots
 [1] 16782    16
-[1] 16 78
-[1] FALSE
-[1] TRUE
+[1] 16 79
 Warning message:
 In canCorPairs(form, pd) : Regression model may be problematic.
 High colinearity between variables:
   Visium_Reagent and slide
-                             diagnosis Visium_Reagent     round        slide
-diagnosis                 1.000000e+00    0.000000000 0.1394433 4.092606e-16
-Visium_Reagent            0.000000e+00    1.000000000 0.6382847 1.000000e+00
-round                     1.394433e-01    0.638284739 1.0000000 9.603240e-01
-slide                     4.092606e-16    1.000000000 0.9603240 1.000000e+00
-nspots                    1.577311e-01    0.160416868 0.4274015 5.982876e-01
-expr_chrM_ratio           2.201342e-01    0.515498778 0.4733461 7.449482e-01
-age                       2.940297e-01    0.033543429 0.4061543 5.973799e-01
-pmi                       8.200960e-02    0.002761929 0.5069890 8.429917e-01
-sum_umi                   1.386875e-01    0.385546891 0.5003872 7.877517e-01
-diagnosis:expr_chrM_ratio 1.520258e-01    0.490346544 0.4606256 6.988877e-01
-                             nspots expr_chrM_ratio        age         pmi
-diagnosis                 0.1577311       0.2201342 0.29402975 0.082009595
-Visium_Reagent            0.1604169       0.5154988 0.03354343 0.002761929
-round                     0.4274015       0.4733461 0.40615434 0.506988992
-slide                     0.5982876       0.7449482 0.59737987 0.842991727
-nspots                    1.0000000       0.3311137 0.27855188 0.108171884
-expr_chrM_ratio           0.3311137       1.0000000 0.11275710 0.334333632
-age                       0.2785519       0.1127571 1.00000000 0.715976623
-pmi                       0.1081719       0.3343336 0.71597662 1.000000000
-sum_umi                   0.1828318       0.0357562 0.06079389 0.181458571
-diagnosis:expr_chrM_ratio 0.3361945       0.7407357 0.31756701 0.080661337
+                             diagnosis expr_chrM_ratio Visium_Reagent     round
+diagnosis                 1.000000e+00       0.2201342    0.000000000 0.1394433
+expr_chrM_ratio           2.201342e-01       1.0000000    0.515498778 0.4733461
+Visium_Reagent            0.000000e+00       0.5154988    1.000000000 0.6382847
+round                     1.394433e-01       0.4733461    0.638284739 1.0000000
+slide                     4.092606e-16       0.7449482    1.000000000 0.9603240
+nspots                    1.577311e-01       0.3311137    0.160416868 0.4274015
+age                       2.940297e-01       0.1127571    0.033543429 0.4061543
+pmi                       8.200960e-02       0.3343336    0.002761929 0.5069890
+sum_umi                   1.386875e-01       0.0357562    0.385546891 0.5003872
+diagnosis:expr_chrM_ratio 1.520258e-01       0.7407357    0.490346544 0.4606256
+                                 slide    nspots        age         pmi
+diagnosis                 4.092606e-16 0.1577311 0.29402975 0.082009595
+expr_chrM_ratio           7.449482e-01 0.3311137 0.11275710 0.334333632
+Visium_Reagent            1.000000e+00 0.1604169 0.03354343 0.002761929
+round                     9.603240e-01 0.4274015 0.40615434 0.506988992
+slide                     1.000000e+00 0.5982876 0.59737987 0.842991727
+nspots                    5.982876e-01 1.0000000 0.27855188 0.108171884
+age                       5.973799e-01 0.2785519 1.00000000 0.715976623
+pmi                       8.429917e-01 0.1081719 0.71597662 1.000000000
+sum_umi                   7.877517e-01 0.1828318 0.06079389 0.181458571
+diagnosis:expr_chrM_ratio 6.988877e-01 0.3361945 0.31756701 0.080661337
                              sum_umi diagnosis:expr_chrM_ratio
 diagnosis                 0.13868748                0.15202582
+expr_chrM_ratio           0.03575620                0.74073572
 Visium_Reagent            0.38554689                0.49034654
 round                     0.50038719                0.46062563
 slide                     0.78775171                0.69888774
 nspots                    0.18283178                0.33619454
-expr_chrM_ratio           0.03575620                0.74073572
 age                       0.06079389                0.31756701
 pmi                       0.18145857                0.08066134
 sum_umi                   1.00000000                0.10182218
@@ -199,23 +197,475 @@ null device
 List of length 1
 names(1): counts
 add logcounts to prepare data for variance partition
-2025-05-07 10:03:36.135219 - VarPart: covars
+[1] TRUE
+function (exprObj, formula, data, REML = FALSE, useWeights = TRUE, 
+    control = vpcontrol, hideErrorsInBackend = FALSE, showWarnings = TRUE, 
+    BPPARAM = SerialParam(), ...) 
+NULL
+2025-05-15 12:55:28.257473 - VarPart: covars
+Saving 7 x 7 in image
+2025-05-15 12:59:31.047654 - VarPart: covars_i
 Saving 7 x 7 in image
 Warning messages:
-1: In filterInputData(exprObj, formula, data, useWeights = useWeights) :
-  Sample names of responses (i.e. columns of exprObj) do not match
-sample names of metadata (i.e. rows of data).  Recommend consistent
-names so downstream results are labeled consistently.
-2: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
-  Model failed for 941 responses.
+1: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
+  Model failed for 942 responses.
   See errors with attr(., 'errors')
+2: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
+  Model failed for 933 responses.
+  See errors with attr(., 'errors')
+[1] 0
+NULL
+   sample_id in_tissue array_row array_col X10x_graphclust
+1     Br1204      TRUE        NA        NA              NA
+2     Br2239      TRUE        NA        NA              NA
+3     Br2371      TRUE        NA        NA              NA
+4     Br2701      TRUE        NA        NA              NA
+5     Br2708      TRUE        NA        NA              NA
+6     Br5311      TRUE        NA        NA              NA
+7     Br5558      TRUE        NA        NA              NA
+8     Br5572      TRUE        NA        NA              NA
+9     Br5586      TRUE        NA        NA              NA
+10    Br6197      TRUE        NA        NA              NA
+11    Br6279      TRUE        NA        NA              NA
+12    Br8007      TRUE        NA        NA              NA
+13    Br8218      TRUE        NA        NA              NA
+14    Br8469      TRUE        NA        NA              NA
+15    Br8545      TRUE        NA        NA              NA
+16    Br8580      TRUE        NA        NA              NA
+   X10x_kmeans_10_clusters X10x_kmeans_2_clusters X10x_kmeans_3_clusters
+1                       NA                      1                     NA
+2                       NA                     NA                     NA
+3                       NA                      1                      1
+4                       NA                     NA                     NA
+5                       NA                     NA                     NA
+6                       NA                     NA                     NA
+7                       NA                     NA                     NA
+8                       NA                     NA                     NA
+9                       NA                     NA                     NA
+10                      NA                      1                     NA
+11                      NA                      1                     NA
+12                      NA                     NA                     NA
+13                      NA                     NA                     NA
+14                      NA                     NA                     NA
+15                      NA                      1                     NA
+16                      NA                     NA                     NA
+   X10x_kmeans_4_clusters X10x_kmeans_5_clusters X10x_kmeans_6_clusters
+1                      NA                     NA                     NA
+2                      NA                     NA                     NA
+3                      NA                     NA                     NA
+4                      NA                     NA                     NA
+5                      NA                     NA                     NA
+6                      NA                     NA                     NA
+7                      NA                     NA                     NA
+8                      NA                     NA                     NA
+9                      NA                     NA                     NA
+10                     NA                     NA                     NA
+11                     NA                     NA                     NA
+12                     NA                     NA                     NA
+13                     NA                     NA                     NA
+14                     NA                     NA                     NA
+15                     NA                     NA                     NA
+16                     NA                     NA                     NA
+   X10x_kmeans_7_clusters X10x_kmeans_8_clusters X10x_kmeans_9_clusters  key
+1                      NA                     NA                     NA <NA>
+2                      NA                     NA                     NA <NA>
+3                      NA                     NA                     NA <NA>
+4                      NA                     NA                     NA <NA>
+5                      NA                     NA                     NA <NA>
+6                      NA                     NA                     NA <NA>
+7                      NA                     NA                     NA <NA>
+8                      NA                     NA                     NA <NA>
+9                      NA                     NA                     NA <NA>
+10                     NA                     NA                     NA <NA>
+11                     NA                     NA                     NA <NA>
+12                     NA                     NA                     NA <NA>
+13                     NA                     NA                     NA <NA>
+14                     NA                     NA                     NA <NA>
+15                     NA                     NA                     NA <NA>
+16                     NA                     NA                     NA <NA>
+       sum_umi sum_gene expr_chrM expr_chrM_ratio ManualAnnotation      slide
+1  -0.18592120       NA    361738     0.427407548             <NA> V43T01-079
+2   1.52189381       NA    620320    -0.342135895             <NA> V43T01-088
+3  -0.49194182       NA    203889    -0.812291654             <NA> V44T12-380
+4  -1.04810545       NA    175789     0.831067181             <NA> V43T01-088
+5   0.65222723       NA    542285     0.312990923             <NA> V43T01-079
+6  -1.32223630       NA     63178    -1.003249965             <NA> V44T12-380
+7   0.46565438       NA    362421    -0.801496543             <NA> V44M27-336
+8  -0.07492283       NA    248808    -1.065324875             <NA> V43T01-059
+9  -0.48691609       NA    250164    -0.162327029             <NA> V44A03-395
+10 -0.42453345       NA    351662     1.049571033             <NA> V44A03-395
+11  1.55020573       NA    798768     0.597567036             <NA> V43T07-379
+12 -0.92145950       NA    238170     1.487786106             <NA> V43T01-059
+13 -0.86470400       NA    254362     1.478652459             <NA> V43T01-063
+14  2.00788541       NA    785071     0.001760826             <NA> V43T07-379
+15 -0.63162841       NA     99109    -2.136446680             <NA> V44M27-336
+16  0.25450248       NA    432215     0.136469529             <NA> V43T01-063
+   array diagnosis race sex   age  pmi     spaceranger_id overlaps_tissue
+1     D1   Control CAUC   M 27.48 19.5 V43T01-079_D1_1204              in
+2     D1    Autism CAUC   M 26.65 19.0 V43T01-088_D1_2239              in
+3     A1   Control CAUC   M 23.22 18.5 V44T12-380_A1_2371              in
+4     A1   Control CAUC   M 30.64 32.5 V43T01-088_A1_2701              in
+5     A1    Autism CAUC   M 25.20 28.0 V43T01-079_A1_2708              in
+6     D1    Autism CAUC   M 21.69 15.5 V44T12-380_D1_5311              in
+7     A1   Control CAUC   M 24.21 24.0 V44M27-336_A1_5558              in
+8     D1   Control CAUC   M 24.68 19.5 V43T01-059_D1_5572              in
+9     D1    Autism CAUC   M 29.21 34.5 V44A03-395_D1_5586              in
+10    A1   Control CAUC   M 28.56 42.0 V44A03-395_A1_6197              in
+11    D1   Control CAUC   M 37.15 45.0 V43T07-379_D1_6279              in
+12    A1    Autism CAUC   M 23.91 26.5 V43T01-059_A1_8007              in
+13    D1   Control CAUC   M 29.21 34.5 V43T01-063_D1_8218              in
+14    A1    Autism CAUC   M 23.11 35.5 V43T07-379_A1_8469              in
+15    D1    Autism CAUC   M 33.54 38.0 V44M27-336_D1_8545              in
+16    A1    Autism CAUC   M 22.24 27.0 V43T01-063_A1_8580              in
+   scran_low_lib_size_low_mito scran_discard scran_low_lib_size
+1                        FALSE         FALSE              FALSE
+2                        FALSE         FALSE              FALSE
+3                        FALSE         FALSE              FALSE
+4                        FALSE         FALSE              FALSE
+5                        FALSE         FALSE              FALSE
+6                        FALSE          <NA>              FALSE
+7                        FALSE          <NA>              FALSE
+8                        FALSE         FALSE              FALSE
+9                        FALSE          <NA>              FALSE
+10                       FALSE          <NA>              FALSE
+11                       FALSE         FALSE              FALSE
+12                       FALSE          <NA>              FALSE
+13                       FALSE         FALSE              FALSE
+14                       FALSE          <NA>              FALSE
+15                       FALSE         FALSE              FALSE
+16                       FALSE         FALSE              FALSE
+   scran_low_n_features scran_high_subsets_Mito_percent scran_high_lib_size
+1                 FALSE                           FALSE                <NA>
+2                 FALSE                           FALSE                <NA>
+3                 FALSE                           FALSE                <NA>
+4                 FALSE                           FALSE                <NA>
+5                 FALSE                           FALSE                <NA>
+6                 FALSE                            <NA>                <NA>
+7                 FALSE                            <NA>                <NA>
+8                 FALSE                           FALSE                <NA>
+9                 FALSE                            <NA>                <NA>
+10                FALSE                            <NA>                <NA>
+11                FALSE                           FALSE                <NA>
+12                FALSE                            <NA>                <NA>
+13                FALSE                           FALSE                <NA>
+14                FALSE                            <NA>                <NA>
+15                FALSE                           FALSE                <NA>
+16                FALSE                           FALSE                <NA>
+   edge_spots edge_distance scran_low_lib_size_edge scran_high_lib_size_edge
+1        <NA>            NA                   FALSE                    FALSE
+2        <NA>            NA                   FALSE                    FALSE
+3        <NA>            NA                   FALSE                    FALSE
+4        <NA>            NA                   FALSE                    FALSE
+5        <NA>            NA                   FALSE                    FALSE
+6        <NA>            NA                   FALSE                    FALSE
+7        <NA>            NA                   FALSE                    FALSE
+8        <NA>            NA                   FALSE                    FALSE
+9        <NA>            NA                   FALSE                    FALSE
+10       <NA>            NA                   FALSE                    FALSE
+11       <NA>            NA                   FALSE                    FALSE
+12       <NA>            NA                   FALSE                    FALSE
+13       <NA>            NA                   FALSE                    FALSE
+14       <NA>            NA                   FALSE                    FALSE
+15       <NA>            NA                   FALSE                    FALSE
+16       <NA>            NA                   FALSE                    FALSE
+   local_outliers scran_qc_anno ss_qc_anno qc_anno_all  drop  round
+1           FALSE    scran-None    ss-None        None FALSE round2
+2           FALSE    scran-None    ss-None        None FALSE round1
+3           FALSE    scran-None    ss-None        None FALSE round3
+4           FALSE    scran-None    ss-None        None FALSE round1
+5           FALSE    scran-None    ss-None        None FALSE round2
+6           FALSE          <NA>    ss-None        <NA> FALSE round3
+7           FALSE          <NA>    ss-None        <NA> FALSE round1
+8           FALSE    scran-None    ss-None        None FALSE round1
+9           FALSE          <NA>    ss-None        <NA> FALSE round1
+10          FALSE          <NA>    ss-None        <NA> FALSE round1
+11          FALSE    scran-None    ss-None        None FALSE round2
+12          FALSE          <NA>    ss-None        <NA> FALSE round2
+13          FALSE    scran-None    ss-None        None FALSE round1
+14          FALSE          <NA>    ss-None        <NA> FALSE round2
+15          FALSE    scran-None    ss-None        None FALSE round1
+16          FALSE    scran-None    ss-None        None FALSE round1
+   scran_quick_cluster sizeFactor BayesSpace_PCA_Harmony_k02
+1                 <NA>         NA                    Sp02D01
+2                 <NA>         NA                    Sp02D01
+3                 <NA>         NA                    Sp02D01
+4                 <NA>         NA                    Sp02D01
+5                 <NA>         NA                    Sp02D01
+6                 <NA>         NA                    Sp02D01
+7                 <NA>         NA                    Sp02D01
+8                 <NA>         NA                    Sp02D01
+9                 <NA>         NA                    Sp02D01
+10                <NA>         NA                    Sp02D01
+11                <NA>         NA                    Sp02D01
+12                <NA>         NA                    Sp02D01
+13                <NA>         NA                    Sp02D01
+14                <NA>         NA                    Sp02D01
+15                <NA>         NA                    Sp02D01
+16                <NA>         NA                    Sp02D01
+   BayesSpace_PCA_Harmony_k03 BayesSpace_PCA_Harmony_k04
+1                     Sp03D01                    Sp04D01
+2                     Sp03D01                    Sp04D01
+3                        <NA>                    Sp04D01
+4                        <NA>                    Sp04D01
+5                     Sp03D01                    Sp04D01
+6                        <NA>                       <NA>
+7                     Sp03D01                    Sp04D01
+8                     Sp03D01                    Sp04D01
+9                     Sp03D01                    Sp04D01
+10                    Sp03D01                    Sp04D01
+11                       <NA>                    Sp04D01
+12                       <NA>                    Sp04D01
+13                       <NA>                    Sp04D01
+14                    Sp03D01                    Sp04D01
+15                       <NA>                    Sp04D01
+16                       <NA>                    Sp04D01
+   BayesSpace_PCA_Harmony_k05 BayesSpace_PCA_Harmony_k06
+1                     Sp05D01                    Sp06D01
+2                     Sp05D01                    Sp06D01
+3                     Sp05D01                    Sp06D01
+4                     Sp05D01                    Sp06D01
+5                     Sp05D01                    Sp06D01
+6                        <NA>                    Sp06D01
+7                     Sp05D01                    Sp06D01
+8                     Sp05D01                    Sp06D01
+9                     Sp05D01                    Sp06D01
+10                    Sp05D01                    Sp06D01
+11                       <NA>                    Sp06D01
+12                    Sp05D01                    Sp06D01
+13                    Sp05D01                    Sp06D01
+14                    Sp05D01                    Sp06D01
+15                    Sp05D01                    Sp06D01
+16                    Sp05D01                    Sp06D01
+   BayesSpace_PCA_Harmony_k07 BayesSpace_PCA_Harmony_k08
+1                     Sp07D01                       <NA>
+2                     Sp07D01                       <NA>
+3                     Sp07D01                       <NA>
+4                     Sp07D01                       <NA>
+5                     Sp07D01                       <NA>
+6                     Sp07D01                       <NA>
+7                     Sp07D01                       <NA>
+8                     Sp07D01                       <NA>
+9                     Sp07D01                       <NA>
+10                    Sp07D01                       <NA>
+11                    Sp07D01                       <NA>
+12                       <NA>                       <NA>
+13                    Sp07D01                       <NA>
+14                    Sp07D01                       <NA>
+15                    Sp07D01                       <NA>
+16                    Sp07D01                       <NA>
+   BayesSpace_PCA_Harmony_k09 BayesSpace_PCA_Harmony_k10
+1                     Sp09D01                       <NA>
+2                        <NA>                       <NA>
+3                        <NA>                       <NA>
+4                        <NA>                       <NA>
+5                     Sp09D01                       <NA>
+6                     Sp09D01                       <NA>
+7                     Sp09D01                       <NA>
+8                     Sp09D01                       <NA>
+9                        <NA>                       <NA>
+10                       <NA>                       <NA>
+11                    Sp09D01                       <NA>
+12                    Sp09D01                       <NA>
+13                       <NA>                       <NA>
+14                       <NA>                       <NA>
+15                       <NA>                       <NA>
+16                    Sp09D01                       <NA>
+   BayesSpace_PCA_Harmony_k11 BayesSpace_PCA_Harmony_k12
+1                        <NA>                    Sp12D01
+2                        <NA>                    Sp12D01
+3                        <NA>                    Sp12D01
+4                        <NA>                    Sp12D01
+5                        <NA>                    Sp12D01
+6                        <NA>                    Sp12D01
+7                        <NA>                    Sp12D01
+8                        <NA>                    Sp12D01
+9                        <NA>                    Sp12D01
+10                       <NA>                    Sp12D01
+11                       <NA>                    Sp12D01
+12                       <NA>                    Sp12D01
+13                       <NA>                    Sp12D01
+14                       <NA>                    Sp12D01
+15                       <NA>                    Sp12D01
+16                       <NA>                    Sp12D01
+   BayesSpace_PCA_Harmony_k13 BayesSpace_PCA_Harmony_k14
+1                        <NA>                       <NA>
+2                        <NA>                       <NA>
+3                        <NA>                       <NA>
+4                        <NA>                       <NA>
+5                        <NA>                       <NA>
+6                        <NA>                       <NA>
+7                        <NA>                       <NA>
+8                        <NA>                       <NA>
+9                        <NA>                       <NA>
+10                       <NA>                       <NA>
+11                       <NA>                       <NA>
+12                       <NA>                       <NA>
+13                       <NA>                       <NA>
+14                       <NA>                       <NA>
+15                       <NA>                       <NA>
+16                       <NA>                       <NA>
+   BayesSpace_PCA_Harmony_k15 BayesSpace_PCA_Harmony_k16
+1                        <NA>                       <NA>
+2                        <NA>                       <NA>
+3                        <NA>                       <NA>
+4                        <NA>                       <NA>
+5                        <NA>                       <NA>
+6                        <NA>                       <NA>
+7                        <NA>                       <NA>
+8                        <NA>                       <NA>
+9                        <NA>                       <NA>
+10                       <NA>                       <NA>
+11                       <NA>                       <NA>
+12                       <NA>                       <NA>
+13                       <NA>                       <NA>
+14                       <NA>                       <NA>
+15                       <NA>                       <NA>
+16                       <NA>                       <NA>
+   BayesSpace_PCA_Harmony_k17 BayesSpace_PCA_Harmony_k18
+1                        <NA>                       <NA>
+2                        <NA>                       <NA>
+3                        <NA>                       <NA>
+4                        <NA>                       <NA>
+5                        <NA>                       <NA>
+6                        <NA>                       <NA>
+7                        <NA>                       <NA>
+8                        <NA>                       <NA>
+9                        <NA>                       <NA>
+10                       <NA>                       <NA>
+11                       <NA>                       <NA>
+12                       <NA>                       <NA>
+13                       <NA>                       <NA>
+14                       <NA>                       <NA>
+15                       <NA>                       <NA>
+16                       <NA>                       <NA>
+   BayesSpace_PCA_Harmony_k19 BayesSpace_PCA_Harmony_k20
+1                        <NA>                       <NA>
+2                        <NA>                       <NA>
+3                        <NA>                       <NA>
+4                        <NA>                       <NA>
+5                        <NA>                       <NA>
+6                        <NA>                       <NA>
+7                        <NA>                       <NA>
+8                        <NA>                       <NA>
+9                        <NA>                       <NA>
+10                       <NA>                       <NA>
+11                       <NA>                       <NA>
+12                       <NA>                       <NA>
+13                       <NA>                       <NA>
+14                       <NA>                       <NA>
+15                       <NA>                       <NA>
+16                       <NA>                       <NA>
+   BayesSpace_PCA_Harmony_k21 BayesSpace_PCA_Harmony_k22
+1                        <NA>                       <NA>
+2                        <NA>                       <NA>
+3                        <NA>                       <NA>
+4                        <NA>                       <NA>
+5                        <NA>                       <NA>
+6                        <NA>                       <NA>
+7                        <NA>                       <NA>
+8                        <NA>                       <NA>
+9                        <NA>                       <NA>
+10                       <NA>                       <NA>
+11                       <NA>                       <NA>
+12                       <NA>                       <NA>
+13                       <NA>                       <NA>
+14                       <NA>                       <NA>
+15                       <NA>                       <NA>
+16                       <NA>                       <NA>
+   BayesSpace_PCA_Harmony_k23 BayesSpace_PCA_Harmony_k24
+1                        <NA>                       <NA>
+2                        <NA>                       <NA>
+3                        <NA>                       <NA>
+4                        <NA>                       <NA>
+5                        <NA>                       <NA>
+6                        <NA>                       <NA>
+7                        <NA>                       <NA>
+8                        <NA>                       <NA>
+9                        <NA>                       <NA>
+10                       <NA>                       <NA>
+11                       <NA>                       <NA>
+12                       <NA>                       <NA>
+13                       <NA>                       <NA>
+14                       <NA>                       <NA>
+15                       <NA>                       <NA>
+16                       <NA>                       <NA>
+   BayesSpace_PCA_Harmony_k25 BayesSpace_PCA_Harmony_k26
+1                        <NA>                       <NA>
+2                        <NA>                       <NA>
+3                        <NA>                       <NA>
+4                        <NA>                       <NA>
+5                        <NA>                       <NA>
+6                        <NA>                       <NA>
+7                        <NA>                       <NA>
+8                        <NA>                       <NA>
+9                        <NA>                       <NA>
+10                       <NA>                       <NA>
+11                       <NA>                       <NA>
+12                       <NA>                       <NA>
+13                       <NA>                       <NA>
+14                       <NA>                       <NA>
+15                       <NA>                       <NA>
+16                       <NA>                       <NA>
+   BayesSpace_PCA_Harmony_k27 BayesSpace_PCA_Harmony_k28 BayesSpace
+1                        <NA>                       <NA>    Sp12D01
+2                        <NA>                       <NA>    Sp12D01
+3                        <NA>                       <NA>    Sp12D01
+4                        <NA>                       <NA>    Sp12D01
+5                        <NA>                       <NA>    Sp12D01
+6                        <NA>                       <NA>    Sp12D01
+7                        <NA>                       <NA>    Sp12D01
+8                        <NA>                       <NA>    Sp12D01
+9                        <NA>                       <NA>    Sp12D01
+10                       <NA>                       <NA>    Sp12D01
+11                       <NA>                       <NA>    Sp12D01
+12                       <NA>                       <NA>    Sp12D01
+13                       <NA>                       <NA>    Sp12D01
+14                       <NA>                       <NA>    Sp12D01
+15                       <NA>                       <NA>    Sp12D01
+16                       <NA>                       <NA>    Sp12D01
+   reg_sample_id nspots Visium_Reagent diagnosis_exprChrM_ratio
+1         Br1204    294          lot_1              -0.90117522
+2         Br2239    566          lot_1               0.83525269
+3         Br2371    434          lot_2              -0.90117522
+4         Br2701    530          lot_1              -0.90117522
+5         Br2708    519          lot_1               1.17006149
+6         Br5311    431          lot_2               0.49738405
+7         Br5558    387          lot_2              -0.90117522
+8         Br5572    483          lot_1              -0.90117522
+9         Br5586    629          lot_2               0.92714573
+10        Br6197    427          lot_2              -0.90117522
+11        Br6279    506          lot_1              -0.90117522
+12        Br8007    219          lot_1               1.77045176
+13        Br8218    316          lot_1              -0.90117522
+14        Br8469    341          lot_1               1.01100439
+15        Br8545    452          lot_2              -0.08174693
+16        Br8580    482          lot_1               1.07984855
+2025-05-15 13:06:45.351533 % of variance explained for the top 20 PCs:
+list()
+$PCA_var_explained
+ [1] 2.11e+01 1.47e+01 1.01e+01 7.23e+00 6.46e+00 5.94e+00 5.29e+00 4.82e+00
+ [9] 4.81e+00 4.28e+00 3.70e+00 3.22e+00 3.05e+00 2.90e+00 2.45e+00 1.07e-28
+
+Warning message:
+In .check_reddim_names(x, value[[v]], withDimnames = TRUE, vname = sprintf("value[[%s]]",  :
+  non-NULL 'rownames(value[[1]])' should be the same as 'colnames(x)' for
+'reducedDims<-'. This will be an error in the next release of
+Bioconductor.
+Warning messages:
+1: In transformation$transform(x) : NaNs produced
+2: In scale_x_log10(breaks = 10^(-3:2), labels = c(0.001, 0.01, 0.1,  :
+  log-10 transformation introduced infinite values.
+3: Removed 6510 rows containing non-finite outside the scale range
+(`stat_density()`). 
+null device 
+          1 
 [1] "Reproducibility information:"
-[1] "2025-05-07 10:11:16 EDT"
+[1] "2025-05-15 13:06:45 EDT"
    user  system elapsed 
-580.722   5.860 591.389 
+742.518   4.569 750.720 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 Patched (2025-02-28 r88189)
+ version  R version 4.4.3 Patched (2025-02-28 r88203)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -223,7 +673,7 @@ names so downstream results are labeled consistently.
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-05-07
+ date     2025-05-15
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -273,7 +723,7 @@ names so downstream results are labeled consistently.
  cowplot                1.1.3      2024-01-22 [2] CRAN (R 4.4.0)
  crayon                 1.5.3      2024-06-20 [2] CRAN (R 4.4.1)
  curl                   6.2.2      2025-03-24 [2] CRAN (R 4.4.3)
- data.table             1.17.0     2025-02-22 [2] CRAN (R 4.4.3)
+ data.table             1.17.2     2025-05-12 [2] CRAN (R 4.4.3)
  DBI                    1.2.3      2024-06-02 [2] CRAN (R 4.4.0)
  dbplyr                 2.5.0      2024-03-19 [2] CRAN (R 4.4.0)
  DelayedArray           0.32.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -283,7 +733,7 @@ names so downstream results are labeled consistently.
  dplyr                * 1.1.4      2023-11-17 [2] CRAN (R 4.4.0)
  DT                     0.33       2024-04-04 [2] CRAN (R 4.4.0)
  edgeR                * 4.4.2      2025-01-27 [2] Bioconductor 3.20 (R 4.4.2)
- EnvStats               3.0.0      2024-08-24 [1] CRAN (R 4.4.2)
+ EnvStats               3.1.0      2025-04-24 [1] CRAN (R 4.4.3)
  ExperimentHub          2.14.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  fANCOVA                0.6-1      2020-11-13 [1] CRAN (R 4.4.2)
  farver                 2.1.2      2024-05-13 [2] CRAN (R 4.4.0)
@@ -292,7 +742,9 @@ names so downstream results are labeled consistently.
  forcats              * 1.0.0      2023-01-29 [2] CRAN (R 4.4.0)
  foreach                1.5.2      2022-02-02 [2] CRAN (R 4.4.0)
  Formula                1.2-5      2023-02-24 [2] CRAN (R 4.4.0)
- generics               0.1.3      2022-07-05 [2] CRAN (R 4.4.0)
+ fs                     1.6.6      2025-04-12 [2] CRAN (R 4.4.3)
+ gargle                 1.5.2      2023-07-20 [2] CRAN (R 4.4.0)
+ generics               0.1.4      2025-05-09 [2] CRAN (R 4.4.3)
  GenomeInfoDb         * 1.42.3     2025-01-27 [2] Bioconductor 3.20 (R 4.4.2)
  GenomeInfoDbData       1.2.13     2024-10-01 [2] Bioconductor
  GenomicAlignments      1.42.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -307,6 +759,7 @@ names so downstream results are labeled consistently.
  GlobalOptions          0.1.2      2020-06-10 [2] CRAN (R 4.4.0)
  glue                   1.8.0      2024-09-30 [2] CRAN (R 4.4.1)
  golem                  0.5.1      2024-08-27 [2] CRAN (R 4.4.1)
+ googledrive            2.1.1      2023-06-11 [2] CRAN (R 4.4.0)
  gplots                 3.2.0      2024-10-05 [2] CRAN (R 4.4.1)
  gridExtra              2.3        2017-09-09 [2] CRAN (R 4.4.0)
  gtable                 0.3.6      2024-10-25 [2] CRAN (R 4.4.2)
@@ -320,6 +773,7 @@ names so downstream results are labeled consistently.
  IRanges              * 2.40.1     2024-12-05 [2] Bioconductor 3.20 (R 4.4.2)
  irlba                  2.3.5.1    2022-10-03 [2] CRAN (R 4.4.0)
  iterators              1.0.14     2022-02-05 [2] CRAN (R 4.4.0)
+ jaffelab               0.99.34    2024-12-10 [1] Github (LieberInstitute/jaffelab@2710795)
  jquerylib              0.1.4      2021-04-26 [2] CRAN (R 4.4.0)
  jsonlite               2.0.0      2025-03-27 [2] CRAN (R 4.4.3)
  KEGGREST               1.46.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -330,7 +784,7 @@ names so downstream results are labeled consistently.
  lazyeval               0.2.2      2019-03-15 [2] CRAN (R 4.4.0)
  lifecycle              1.0.4      2023-11-07 [2] CRAN (R 4.4.0)
  limma                * 3.62.2     2025-01-09 [2] Bioconductor 3.20 (R 4.4.2)
- lme4                   1.1-37     2025-03-26 [2] CRAN (R 4.4.3)
+ lme4                   1.1-37     2025-03-26 [1] CRAN (R 4.4.3)
  lmerTest               3.1-3      2020-10-23 [1] CRAN (R 4.4.2)
  locfit                 1.5-9.12   2025-03-05 [2] CRAN (R 4.4.3)
  lubridate            * 1.9.4      2024-12-08 [2] CRAN (R 4.4.2)
@@ -358,6 +812,7 @@ names so downstream results are labeled consistently.
  promises               1.3.2      2024-11-28 [2] CRAN (R 4.4.2)
  purrr                * 1.0.4      2025-02-05 [2] CRAN (R 4.4.2)
  R6                     2.6.1      2025-02-15 [2] CRAN (R 4.4.2)
+ rafalib                1.0.4      2025-04-08 [1] CRAN (R 4.4.3)
  ragg                   1.4.0      2025-04-10 [2] CRAN (R 4.4.3)
  rappdirs               0.3.3      2021-01-31 [2] CRAN (R 4.4.0)
  rbibutils              2.3        2024-10-04 [2] CRAN (R 4.4.1)
@@ -387,6 +842,7 @@ names so downstream results are labeled consistently.
  scales                 1.4.0      2025-04-24 [2] CRAN (R 4.4.3)
  scater               * 1.34.1     2025-03-03 [2] Bioconductor 3.20 (R 4.4.3)
  scuttle              * 1.16.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ segmented              2.1-4      2025-02-28 [1] CRAN (R 4.4.3)
  sessioninfo          * 1.2.3      2025-02-05 [2] CRAN (R 4.4.2)
  shape                  1.4.6.1    2024-02-23 [2] CRAN (R 4.4.0)
  shiny                  1.10.0     2024-12-14 [2] CRAN (R 4.4.2)
@@ -408,7 +864,7 @@ names so downstream results are labeled consistently.
  timechange             0.3.0      2024-01-18 [2] CRAN (R 4.4.0)
  tzdb                   0.5.0      2025-03-15 [2] CRAN (R 4.4.3)
  UCSC.utils             1.2.0      2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- variancePartition    * 1.36.3     2025-01-09 [1] Bioconductor 3.20 (R 4.4.2)
+ variancePartition    * 1.36.3     2025-05-13 [1] Github (DiseaseNeuroGenomics/variancePartition@3996ac7)
  vctrs                  0.6.5      2023-12-01 [2] CRAN (R 4.4.0)
  vipor                  0.4.7      2023-12-18 [2] CRAN (R 4.4.0)
  viridis                0.6.5      2024-01-29 [2] CRAN (R 4.4.0)
@@ -428,4 +884,4 @@ names so downstream results are labeled consistently.
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Wed May  7 10:11:16 AM EDT 2025
+Thu May 15 01:06:46 PM EDT 2025

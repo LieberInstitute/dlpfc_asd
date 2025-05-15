@@ -1,10 +1,10 @@
 **** Job starts ****
-Mon May 12 04:57:06 PM EDT 2025
+Thu May 15 12:53:43 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 16568054
+Job id: 16608548
 Job name: 02_VariancePartition
-Node name: compute-165
+Node name: compute-147
 Task id: 9
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -155,9 +155,66 @@ $spd
 Subset to Sp12D10 - 16782 spots
 [1] 16782    16
 [1] 16 79
+Warning message:
+In canCorPairs(form, pd) : Regression model may be problematic.
+High colinearity between variables:
+  Visium_Reagent and slide
+                             diagnosis expr_chrM_ratio Visium_Reagent     round
+diagnosis                 1.000000e+00      0.20105069    0.000000000 0.1394433
+expr_chrM_ratio           2.010507e-01      1.00000000    0.509772055 0.5365449
+Visium_Reagent            0.000000e+00      0.50977206    1.000000000 0.6382847
+round                     1.394433e-01      0.53654494    0.638284739 1.0000000
+slide                     4.092606e-16      0.78071921    1.000000000 0.9603240
+nspots                    4.156684e-01      0.06811379    0.247274658 0.2427294
+age                       2.940297e-01      0.05001262    0.033543429 0.4061543
+pmi                       8.200960e-02      0.23962562    0.002761929 0.5069890
+sum_umi                   2.864625e-01      0.24744789    0.262174775 0.3706283
+diagnosis:expr_chrM_ratio 1.226682e-01      0.83182090    0.402741831 0.4795525
+                                 slide     nspots        age         pmi
+diagnosis                 4.092606e-16 0.41566844 0.29402975 0.082009595
+expr_chrM_ratio           7.807192e-01 0.06811379 0.05001262 0.239625620
+Visium_Reagent            1.000000e+00 0.24727466 0.03354343 0.002761929
+round                     9.603240e-01 0.24272942 0.40615434 0.506988992
+slide                     1.000000e+00 0.73946523 0.59737987 0.842991727
+nspots                    7.394652e-01 1.00000000 0.58314557 0.537045975
+age                       5.973799e-01 0.58314557 1.00000000 0.715976623
+pmi                       8.429917e-01 0.53704597 0.71597662 1.000000000
+sum_umi                   8.871855e-01 0.68515909 0.50050774 0.599489081
+diagnosis:expr_chrM_ratio 7.017665e-01 0.14289824 0.25743728 0.008491222
+                             sum_umi diagnosis:expr_chrM_ratio
+diagnosis                 0.28646251               0.122668231
+expr_chrM_ratio           0.24744789               0.831820899
+Visium_Reagent            0.26217477               0.402741831
+round                     0.37062827               0.479552512
+slide                     0.88718548               0.701766523
+nspots                    0.68515909               0.142898240
+age                       0.50050774               0.257437277
+pmi                       0.59948908               0.008491222
+sum_umi                   1.00000000               0.092005535
+diagnosis:expr_chrM_ratio 0.09200553               1.000000000
+null device 
+          1 
 List of length 1
 names(1): counts
 add logcounts to prepare data for variance partition
+[1] TRUE
+function (exprObj, formula, data, REML = FALSE, useWeights = TRUE, 
+    control = vpcontrol, hideErrorsInBackend = FALSE, showWarnings = TRUE, 
+    BPPARAM = SerialParam(), ...) 
+NULL
+2025-05-15 12:55:44.539403 - VarPart: covars
+Saving 7 x 7 in image
+2025-05-15 13:01:49.26081 - VarPart: covars_i
+Saving 7 x 7 in image
+Warning messages:
+1: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
+  Model failed for 1621 responses.
+  See errors with attr(., 'errors')
+2: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
+  Model failed for 1618 responses.
+  See errors with attr(., 'errors')
+[1] 0
+NULL
    sample_id in_tissue array_row array_col X10x_graphclust
 1     Br1204      TRUE        NA        NA               8
 2     Br2239      TRUE        NA        NA              NA
@@ -226,40 +283,40 @@ add logcounts to prepare data for variance partition
 14                      6                      7                      8 <NA>
 15                     NA                     NA                     NA <NA>
 16                     NA                     NA                     NA <NA>
-   sum_umi sum_gene expr_chrM expr_chrM_ratio ManualAnnotation      slide array
-1   440599       NA     75609       0.8021870             <NA> V43T01-079    D1
-2   978697       NA    120974      -0.6118854             <NA> V43T01-088    D1
-3   511513       NA     66395      -0.4294030             <NA> V44T12-380    A1
-4   374845       NA     59459       0.4197183             <NA> V43T01-088    A1
-5   353769       NA     61523       0.8700140             <NA> V43T01-079    A1
-6   120233       NA     12480      -1.1954745             <NA> V44T12-380    D1
-7   844163       NA    103018      -0.6581846             <NA> V44M27-336    A1
-8   500776       NA     56966      -0.9021297             <NA> V43T01-059    D1
-9   504432       NA     82665       0.5745219             <NA> V44A03-395    D1
-10 1087178       NA    168905       0.3236173             <NA> V44A03-395    A1
-11 2903620       NA    472893       0.5446442             <NA> V43T07-379    D1
-12  203564       NA     37347       1.1516150             <NA> V43T01-059    A1
-13 1251191       NA    242515       1.4568823             <NA> V43T01-063    D1
-14 1657743       NA    251546       0.2169414             <NA> V43T07-379    A1
-15  334778       NA     20626      -2.4383676             <NA> V44M27-336    D1
-16  664239       NA     93089      -0.1246967             <NA> V43T01-063    A1
-   diagnosis race sex   age  pmi     spaceranger_id overlaps_tissue
-1    Control CAUC   M 27.48 19.5 V43T01-079_D1_1204              in
-2     Autism CAUC   M 26.65 19.0 V43T01-088_D1_2239              in
-3    Control CAUC   M 23.22 18.5 V44T12-380_A1_2371              in
-4    Control CAUC   M 30.64 32.5 V43T01-088_A1_2701              in
-5     Autism CAUC   M 25.20 28.0 V43T01-079_A1_2708              in
-6     Autism CAUC   M 21.69 15.5 V44T12-380_D1_5311              in
-7    Control CAUC   M 24.21 24.0 V44M27-336_A1_5558              in
-8    Control CAUC   M 24.68 19.5 V43T01-059_D1_5572              in
-9     Autism CAUC   M 29.21 34.5 V44A03-395_D1_5586              in
-10   Control CAUC   M 28.56 42.0 V44A03-395_A1_6197              in
-11   Control CAUC   M 37.15 45.0 V43T07-379_D1_6279              in
-12    Autism CAUC   M 23.91 26.5 V43T01-059_A1_8007              in
-13   Control CAUC   M 29.21 34.5 V43T01-063_D1_8218              in
-14    Autism CAUC   M 23.11 35.5 V43T07-379_A1_8469              in
-15    Autism CAUC   M 33.54 38.0 V44M27-336_D1_8545              in
-16    Autism CAUC   M 22.24 27.0 V43T01-063_A1_8580              in
+       sum_umi sum_gene expr_chrM expr_chrM_ratio ManualAnnotation      slide
+1  -0.50894955       NA     75609       0.8021870             <NA> V43T01-079
+2   0.26226199       NA    120974      -0.6118854             <NA> V43T01-088
+3  -0.40731436       NA     66395      -0.4294030             <NA> V44T12-380
+4  -0.60318935       NA     59459       0.4197183             <NA> V43T01-088
+5  -0.63339584       NA     61523       0.8700140             <NA> V43T01-079
+6  -0.96810375       NA     12480      -1.1954745             <NA> V44T12-380
+7   0.06944549       NA    103018      -0.6581846             <NA> V44M27-336
+8  -0.42270282       NA     56966      -0.9021297             <NA> V43T01-059
+9  -0.41746297       NA     82665       0.5745219             <NA> V44A03-395
+10  0.41773887       NA    168905       0.3236173             <NA> V44A03-395
+11  3.02109557       NA    472893       0.5446442             <NA> V43T07-379
+12 -0.84867230       NA     37347       1.1516150             <NA> V43T01-059
+13  0.65280519       NA    242515       1.4568823             <NA> V43T01-063
+14  1.23548268       NA    251546       0.2169414             <NA> V43T07-379
+15 -0.66061408       NA     20626      -2.4383676             <NA> V44M27-336
+16 -0.18842476       NA     93089      -0.1246967             <NA> V43T01-063
+   array diagnosis race sex   age  pmi     spaceranger_id overlaps_tissue
+1     D1   Control CAUC   M 27.48 19.5 V43T01-079_D1_1204              in
+2     D1    Autism CAUC   M 26.65 19.0 V43T01-088_D1_2239              in
+3     A1   Control CAUC   M 23.22 18.5 V44T12-380_A1_2371              in
+4     A1   Control CAUC   M 30.64 32.5 V43T01-088_A1_2701              in
+5     A1    Autism CAUC   M 25.20 28.0 V43T01-079_A1_2708              in
+6     D1    Autism CAUC   M 21.69 15.5 V44T12-380_D1_5311              in
+7     A1   Control CAUC   M 24.21 24.0 V44M27-336_A1_5558              in
+8     D1   Control CAUC   M 24.68 19.5 V43T01-059_D1_5572              in
+9     D1    Autism CAUC   M 29.21 34.5 V44A03-395_D1_5586              in
+10    A1   Control CAUC   M 28.56 42.0 V44A03-395_A1_6197              in
+11    D1   Control CAUC   M 37.15 45.0 V43T07-379_D1_6279              in
+12    A1    Autism CAUC   M 23.91 26.5 V43T01-059_A1_8007              in
+13    D1   Control CAUC   M 29.21 34.5 V43T01-063_D1_8218              in
+14    A1    Autism CAUC   M 23.11 35.5 V43T07-379_A1_8469              in
+15    D1    Autism CAUC   M 33.54 38.0 V44M27-336_D1_8545              in
+16    A1    Autism CAUC   M 22.24 27.0 V43T01-063_A1_8580              in
    scran_low_lib_size_low_mito scran_discard scran_low_lib_size
 1                        FALSE          <NA>              FALSE
 2                        FALSE          <NA>              FALSE
@@ -567,37 +624,42 @@ add logcounts to prepare data for variance partition
 15                       <NA>                       <NA>    Sp12D10
 16                       <NA>                       <NA>    Sp12D10
    reg_sample_id nspots Visium_Reagent diagnosis_exprChrM_ratio
-1         Br1204    102          lot_1               0.00000000
-2         Br2239    168          lot_1               0.12360720
-3         Br2371    289          lot_2               0.00000000
-4         Br2701    198          lot_1               0.00000000
-5         Br2708    119          lot_1               0.17390727
-6         Br5311    243          lot_2               0.10379846
-7         Br5558    192          lot_2               0.00000000
-8         Br5572    177          lot_1               0.00000000
-9         Br5586    297          lot_2               0.16387739
-10        Br6197    309          lot_2               0.00000000
-11        Br6279    497          lot_1               0.00000000
-12        Br8007     50          lot_1               0.18346564
-13        Br8218    359          lot_1               0.00000000
-14        Br8469    168          lot_1               0.15174005
-15        Br8545    201          lot_2               0.06161098
-16        Br8580    173          lot_1               0.14014383
-2025-05-12 16:58:42.034327 % of variance explained for the top 20 PCs:
+1         Br1204    102          lot_1              -0.90267123
+2         Br2239    168          lot_1               0.71709499
+3         Br2371    289          lot_2              -0.90267123
+4         Br2701    198          lot_1              -0.90267123
+5         Br2708    119          lot_1               1.37623410
+6         Br5311    243          lot_2               0.45751839
+7         Br5558    192          lot_2              -0.90267123
+8         Br5572    177          lot_1              -0.90267123
+9         Br5586    297          lot_2               1.24480119
+10        Br6197    309          lot_2              -0.90267123
+11        Br6279    497          lot_1              -0.90267123
+12        Br8007     50          lot_1               1.50148840
+13        Br8218    359          lot_1              -0.90267123
+14        Br8469    168          lot_1               1.08575172
+15        Br8545    201          lot_2              -0.09531229
+16        Br8580    173          lot_1               0.93379332
+2025-05-15 13:09:19.803632 % of variance explained for the top 20 PCs:
 list()
 $PCA_var_explained
  [1] 1.88e+01 1.30e+01 1.02e+01 8.59e+00 7.45e+00 6.51e+00 6.26e+00 5.33e+00
  [9] 5.14e+00 4.51e+00 3.78e+00 3.28e+00 2.79e+00 2.66e+00 1.67e+00 1.58e-28
 
+Warning message:
+In .check_reddim_names(x, value[[v]], withDimnames = TRUE, vname = sprintf("value[[%s]]",  :
+  non-NULL 'rownames(value[[1]])' should be the same as 'colnames(x)' for
+'reducedDims<-'. This will be an error in the next release of
+Bioconductor.
 null device 
           1 
 [1] "Reproducibility information:"
-[1] "2025-05-12 16:58:44 EDT"
+[1] "2025-05-15 13:09:20 EDT"
    user  system elapsed 
- 87.947   1.819  91.376 
+918.829   6.422 936.379 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 Patched (2025-02-28 r88197)
+ version  R version 4.4.3 Patched (2025-02-28 r88203)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -605,7 +667,7 @@ null device
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-05-12
+ date     2025-05-15
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -655,7 +717,7 @@ null device
  cowplot                1.1.3      2024-01-22 [2] CRAN (R 4.4.0)
  crayon                 1.5.3      2024-06-20 [2] CRAN (R 4.4.1)
  curl                   6.2.2      2025-03-24 [2] CRAN (R 4.4.3)
- data.table             1.17.0     2025-02-22 [2] CRAN (R 4.4.3)
+ data.table             1.17.2     2025-05-12 [2] CRAN (R 4.4.3)
  DBI                    1.2.3      2024-06-02 [2] CRAN (R 4.4.0)
  dbplyr                 2.5.0      2024-03-19 [2] CRAN (R 4.4.0)
  DelayedArray           0.32.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
@@ -665,7 +727,7 @@ null device
  dplyr                * 1.1.4      2023-11-17 [2] CRAN (R 4.4.0)
  DT                     0.33       2024-04-04 [2] CRAN (R 4.4.0)
  edgeR                * 4.4.2      2025-01-27 [2] Bioconductor 3.20 (R 4.4.2)
- EnvStats               3.0.0      2024-08-24 [1] CRAN (R 4.4.2)
+ EnvStats               3.1.0      2025-04-24 [1] CRAN (R 4.4.3)
  ExperimentHub          2.14.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  fANCOVA                0.6-1      2020-11-13 [1] CRAN (R 4.4.2)
  farver                 2.1.2      2024-05-13 [2] CRAN (R 4.4.0)
@@ -745,6 +807,7 @@ null device
  purrr                * 1.0.4      2025-02-05 [2] CRAN (R 4.4.2)
  R6                     2.6.1      2025-02-15 [2] CRAN (R 4.4.2)
  rafalib                1.0.4      2025-04-08 [1] CRAN (R 4.4.3)
+ ragg                   1.4.0      2025-04-10 [2] CRAN (R 4.4.3)
  rappdirs               0.3.3      2021-01-31 [2] CRAN (R 4.4.0)
  rbibutils              2.3        2024-10-04 [2] CRAN (R 4.4.1)
  RColorBrewer           1.1-3      2022-04-03 [2] CRAN (R 4.4.0)
@@ -786,6 +849,8 @@ null device
  stringi                1.8.7      2025-03-27 [2] CRAN (R 4.4.3)
  stringr              * 1.5.1      2023-11-14 [2] CRAN (R 4.4.0)
  SummarizedExperiment * 1.36.0     2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ systemfonts            1.2.3      2025-04-30 [2] CRAN (R 4.4.3)
+ textshaping            1.0.1      2025-05-01 [2] CRAN (R 4.4.3)
  tibble               * 3.2.1      2023-03-20 [2] CRAN (R 4.4.0)
  tidyr                * 1.3.1      2024-01-24 [2] CRAN (R 4.4.0)
  tidyselect             1.2.1      2024-03-11 [2] CRAN (R 4.4.0)
@@ -793,11 +858,12 @@ null device
  timechange             0.3.0      2024-01-18 [2] CRAN (R 4.4.0)
  tzdb                   0.5.0      2025-03-15 [2] CRAN (R 4.4.3)
  UCSC.utils             1.2.0      2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- variancePartition    * 1.36.3     2025-01-09 [1] Bioconductor 3.20 (R 4.4.2)
+ variancePartition    * 1.36.3     2025-05-13 [1] Github (DiseaseNeuroGenomics/variancePartition@3996ac7)
  vctrs                  0.6.5      2023-12-01 [2] CRAN (R 4.4.0)
  vipor                  0.4.7      2023-12-18 [2] CRAN (R 4.4.0)
  viridis                0.6.5      2024-01-29 [2] CRAN (R 4.4.0)
  viridisLite            0.4.2      2023-05-02 [2] CRAN (R 4.4.0)
+ vroom                  1.6.5      2023-12-05 [2] CRAN (R 4.4.0)
  withr                  3.0.2      2024-10-28 [2] CRAN (R 4.4.2)
  XML                    3.99-0.18  2025-01-01 [2] CRAN (R 4.4.2)
  xtable                 1.8-4      2019-04-21 [2] CRAN (R 4.4.0)
@@ -812,4 +878,4 @@ null device
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Mon May 12 04:58:44 PM EDT 2025
+Thu May 15 01:09:21 PM EDT 2025
