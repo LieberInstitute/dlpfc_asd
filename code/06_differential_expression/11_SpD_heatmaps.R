@@ -47,6 +47,12 @@ marker_stats_top <- marker_stats |>
 
 marker_stats_top |> count(BayesSpace)
 
+# write.csv(marker_stats |> filter(MeanRatio.rank <= 15, gene %in% rownames(spe_pb)) |>
+#             select(MeanRatio.rank, gene, BayesSpace = cellType.target, gene_ensembl) |>
+#             arrange(BayesSpace),
+#           file = here("processed-data", "04_spe_correct_cluster", "12_SpD_MeanRatio", "top15_mean_ratio_genes_k16.csv"),
+#           row.names = FALSE)
+
 marker_stats_top$BayesSpace <- factor(marker_stats_top$BayesSpace)
 # Create a named vector to match gene names to domains
 gene_domains <- marker_stats_top$BayesSpace
@@ -88,7 +94,7 @@ dev.off()
 
 #### enrichment significant genes ####
 ## load data
-sig_genes_k12 <- readRDS(here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k16.rds"))
+sig_genes_k12 <- readRDS(here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k12.rds"))
 sig_genes_k12_enrichment <- sig_genes_k12[sig_genes_k12$model_type == "enrichment", ]
 
 top5 <- as.data.frame(sig_genes_k12_enrichment) |>
@@ -96,6 +102,16 @@ top5 <- as.data.frame(sig_genes_k12_enrichment) |>
   group_by(BayesSpace) |>
   slice_head(n = 5) |>
   ungroup()
+
+# # Rename 'stat' column to 't-stat'
+# top15 <- top15 |>
+#   rename(`t-stat` = stat)
+#
+# # Save as CSV to an existing folder `processed_data`
+# write.csv(top15 |>
+#             select(top, model_type, BayesSpace, gene, `t-stat`, pval, fdr, gene_index, logFC, ensembl),
+#           file = here("processed-data", "04_spe_correct_cluster", "12_SpD_MeanRatio", "top15_enrichment_genes_k12.csv"),
+#           row.names = FALSE)
 
 enrichment_stats_top <- top5 |>
   mutate(BayesSpace = factor(test)) |>
