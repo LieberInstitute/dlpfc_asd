@@ -10,6 +10,7 @@ library("ggrepel")
 library("here")
 library("sessioninfo")
 library("variancePartition")
+#library("lme4")
 library("getopt")
 
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
@@ -29,13 +30,14 @@ print(opt)
 #### Load the data ####
 spe_pb <- readRDS(here(input_dir,"test_probeset_summed_k12.rds"))
 stopifnot(opt$spd %in% levels(spe_pb$BayesSpace))
-#opt <- list()
-#opt$spd = "Sp16D08"
+#opt <- list(spd = "Sp12D08")
 
+spe_pb_full <- spe_pb
+#spe_pb<- spe_pb_full
 ## subset
 spe_pb <- spe_pb[,spe_pb$BayesSpace == opt$spd]
 message(sprintf("Subset to %s - %i spots", opt$spd, nrow(spe_pb)))
-#Create design matrix with interaction term
+# Create design matrix with interaction term
 design <- model.matrix(
     ~ diagnosis * expr_chrM_ratio,
     data = as.data.frame(colData(spe_pb))
@@ -44,24 +46,30 @@ colData(spe_pb)$diagnosis_exprChrM_ratio <- with(colData(spe_pb),
     ifelse(diagnosis == "Autism", expr_chrM_ratio, 0)
 )
 
-# Scale covariates in pd
+# Scale covariates
 spe_pb$expr_chrM_ratio <- scale(spe_pb$expr_chrM_ratio)
-# spe_pb$diagnosis_exprChrM_ratio <- scale(spe_pb$diagnosis_exprChrM_ratio)
+spe_pb$diagnosis_exprChrM_ratio <- scale(spe_pb$diagnosis_exprChrM_ratio)
 # spe_pb$nspots <- scale(spe_pb$nspots)
-# spe_pb$sum_umi <- scale(spe_pb$sum_umi)
+spe_pb$sum_umi <- scale(spe_pb$sum_umi)
 # spe_pb$age <- scale(spe_pb$age)
-# spe_pb$pmi <- scale(spe_pb$pmi) ##scale all to avoid the resacling error
+# spe_pb$pmi <- scale(spe_pb$pmi) ##scale all to avoid the rescaling error
 
 # Extract phenotype data
 pd <- as.data.frame(colData(spe_pb))
 
+# Scale other numeric predictors
+# pd$nspots <- scale(pd$nspots)
+# pd$sum_umi <- scale(pd$sum_umi)
+# pd$age <- scale(pd$age)
+# pd$pmi <- scale(pd$pmi)
+# pd$expr_chrM_ratio <- scale(pd$expr_chrM_ratio)
 dim(spe_pb)
 dim(pd)
 
 # all(rownames(pd) %in% colnames(spe_pb))
 # all(colnames(spe_pb) %in% rownames(pd))
 
-#### Assess correlation between variables formula####
+### Assess correlation between variables formula####
 form <- ~ diagnosis * expr_chrM_ratio + Visium_Reagent + round + slide + nspots + age + pmi + sum_umi
 
 CCA <- canCorPairs(form, pd)
@@ -86,38 +94,58 @@ rownames(logcounts_pseudobulk) <- rownames(assays(spe_pb)$counts)
 colnames(logcounts_pseudobulk) <- colnames(assays(spe_pb)$counts)
 assays(spe_pb)$logcounts <- logcounts_pseudobulk
 
+ncol(spe_pb) == nrow(pd) #[1] TRUE
+colnames(spe_pb) <- rownames(pd)
+
 #### Variance Partition ####
 # adapted from https://github.com/LieberInstitute/LFF_spatial_ERC/blob/f0e09193752848f869fb138cd7faf0d8ef2cd02e/code/09_pseudoBulkDGE_Visium/02_VariancePartition_Visium.R#L55-L82
 # pd$diagnosis <- factor(pd$diagnosis)
 
-# my_forms <- list(
-#     #covars = ~ (1 | diagnosis) + (1 | Visium_Reagent) + expr_chrM_ratio + (1 | slide) + (1 | round) + nspots + sum_umi + age + pmi
-#     covars_i = ~ (1 | diagnosis) + expr_chrM_ratio + diagnosis_exprChrM_ratio + (1 | Visium_Reagent) + (1 | slide) + (1 | round) + nspots + sum_umi + age + pmi
-#     #covars_i = ~ diagnosis:expr_chrM_ratio + (1|diagnosis) + expr_chrM_ratio + (1 | Visium_Reagent) + (1 | slide) + (1 | round) + nspots + sum_umi + age + pmi #breaks because expr_chrM_ratio is continuous
-#     # variancePartition expects: all categorical variables → either as fixed effects or all as random effects.
-# )
-#
-# varPart_summary <- map2_dfr(my_forms, names(my_forms), function(form, form_name){
-#
-#     message(Sys.time(), " - VarPart: ", form_name)
-#     varPart <- fitExtractVarPartModel(logcounts(spe_pb), formula= form, data=pd)
-#
-#     varPart_summary <- as.data.frame(apply(varPart, 2, summary)) |>
-#         rownames_to_column("metric") |>
-#         pivot_longer(!metric) |>
-#         mutate(form = form_name)
-#
-#     vp <- sortCols(varPart)
-#
-#     # violin plot
-#     vp_violin <- plotVarPart(vp) + labs(title = opt$spd, subtitle = form_name)
-#     ggsave(vp_violin, filename = here(plot_dir, sprintf("VarPartition_violin_%s_%s.png", form_name, opt$spd)))
-#
-#     return(varPart_summary)
-# })
-#
-# write_csv(varPart_summary, file = here(data_dir, sprintf("varPartition_summary_%s.csv", opt$spd)))
+my_forms <- list(
+    covars = ~ (1 | diagnosis) + (1 | Visium_Reagent) +  (1 | slide) + (1 | round) +expr_chrM_ratio + nspots + age + pmi +sum_umi,
+    covars_i = ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | Visium_Reagent) + (1 | slide) + (1 | round) + nspots + age + pmi + sum_umi
+)
 
+args(variancePartition::fitExtractVarPartModel)
+# lmer_model <- lmer((1|diagnosis) ~  expr_chrM_ratio + nspots + sum_umi + (1 | Visium_Reagent) + age + pmi, data = pd)
+# summary(lmer_model)
+# required_vars <- c("diagnosis", "expr_chrM_ratio", "Visium_Reagent", "slide", "round", "nspots", "age", "pmi", "sum_umi")
+#
+# # Create a clean version of the dataframe with only the needed columns
+# pd_clean <- pd[, required_vars]
+# sapply(pd_clean, class)
+# spe_pb_clean <- spe_pb
+# colData(spe_pb_clean) <- colData(spe_pb)[, required_vars]
+# varPart <- fitExtractVarPartModel(exprObj = logcounts(spe_pb_clean), formula = covars, data = pd_clean)
+# varPart_test <- fitExtractVarPartModel(logcounts(spe_pb), covars_i, pd)
+
+options(warnPartialMatchArgs = FALSE)
+options(warn = 0)  # Show warnings normally, don't treat them as errors
+
+varPart_summary <- map2_dfr(my_forms, names(my_forms), function(formula, form_name){
+
+    message(Sys.time(), " - VarPart: ", form_name)
+    formula <- as.formula(formula)
+    varPart <- fitExtractVarPartModel(logcounts(spe_pb), formula, pd)
+
+    varPart_summary <- as.data.frame(apply(varPart, 2, summary)) |>
+        rownames_to_column("metric") |>
+        pivot_longer(!metric) |>
+        mutate(form = form_name, BayesSpace = opt$spd)
+
+    vp <- sortCols(varPart)
+
+    # violin plot
+    vp_violin <- plotVarPart(vp) + labs(title = opt$spd, subtitle = form_name)
+    ggsave(vp_violin, filename = here(plot_dir, sprintf("VarPartition_violin_%s_%s.png", form_name, opt$spd)))
+
+    return(varPart_summary)
+})
+
+write_csv(varPart_summary, file = here(data_dir, sprintf("varPartition_summary_%s.csv", opt$spd)))
+errors <- attr(varPart_summary, "errors")
+length(errors)
+head(errors, 10)
 
 ##### plotExplanatoryVariables ###########
 
@@ -161,3 +189,4 @@ Sys.time()
 proc.time()
 options(width = 120)
 session_info()
+
