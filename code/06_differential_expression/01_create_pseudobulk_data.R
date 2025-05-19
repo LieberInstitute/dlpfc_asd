@@ -24,6 +24,11 @@ spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
 ))
 message("Column names in spe:")
 colnames(colData(spe))
+
+## drop image data for pseudobulked objects
+spatialCoords(spe) <- NULL
+imgData(spe) <- NULL
+
 message("------------------------------------------------------------")
 
 # Define the k values to process
