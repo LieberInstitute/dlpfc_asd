@@ -28,7 +28,7 @@ opt <- getopt(scec)
 print(opt)
 
 #### Load the data ####
-spe_pb <- readRDS(here(input_dir,"test_probeset_summed_k12.rds"))
+spe_pb <- readRDS(here(input_dir,"test_probeset_summed_k16.rds"))
 stopifnot(opt$spd %in% levels(spe_pb$BayesSpace))
 #opt <- list(spd = "Sp12D08")
 
@@ -70,7 +70,7 @@ dim(pd)
 # all(colnames(spe_pb) %in% rownames(pd))
 
 ### Assess correlation between variables formula####
-form <- ~ diagnosis * expr_chrM_ratio + Visium_Reagent + round + slide + nspots + age + pmi + sum_umi
+form <- ~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age + pmi + sum_umi
 
 CCA <- canCorPairs(form, pd)
 CCA
@@ -102,8 +102,8 @@ colnames(spe_pb) <- rownames(pd)
 # pd$diagnosis <- factor(pd$diagnosis)
 
 my_forms <- list(
-    covars = ~ (1 | diagnosis) + (1 | Visium_Reagent) +  (1 | slide) + (1 | round) +expr_chrM_ratio + nspots + age + pmi +sum_umi,
-    covars_i = ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | Visium_Reagent) + (1 | slide) + (1 | round) + nspots + age + pmi + sum_umi
+    covars = ~ (1 | diagnosis) + (1 | Visium_Reagent) + expr_chrM_ratio + nspots + age + pmi +sum_umi,
+    covars_i = ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | Visium_Reagent) + nspots + age + pmi + sum_umi
 )
 
 args(variancePartition::fitExtractVarPartModel)
@@ -162,8 +162,8 @@ colnames(spe_pb) <- paste0("PC", sprintf("%02d", seq_len(ncol(spe_pb))))
 reducedDims(spe_pb) <- list(PCA = pca_pseudo)
 
 #
-vars <- c("sample_id", "Visium_Reagent", "slide", "diagnosis",
-    "round", "nspots", "expr_chrM_ratio", "age", "pmi", "sum_umi", "diagnosis_exprChrM_ratio")
+vars <- c("sample_id", "Visium_Reagent", "diagnosis",
+    "nspots", "expr_chrM_ratio", "age", "pmi", "sum_umi", "diagnosis_exprChrM_ratio")
 ## Obtain percent of variance explained at the gene level
 ## using scater::getVarianceExplained()
 vars <- getVarianceExplained(spe_pb,
