@@ -7,6 +7,7 @@ library("ggpubr")
 library("ggrepel")
 library("variancePartition")
 library("ComplexHeatmap")
+library("circlize")
 library("here")
 library("sessioninfo")
 
@@ -40,10 +41,12 @@ varPart_heatmap <- function(my_form = "global", my_metric = "Mean"){
         as.matrix()
 
     # return(varPart_summary_matrix)
+    col_fun = colorRamp2(c(0, max(varPart_summary_matrix)), c("white", "red"))
 
     pdf(here(plot_dir, sprintf("varPart_summary-%s-%s-Sp12.pdf", my_form, my_metric)), height = 8, width = 11)
     print(Heatmap(varPart_summary_matrix,
             name = my_metric,
+            col = col_fun,
             cluster_rows = TRUE,
             cluster_columns = TRUE,
             column_title = sprintf("VarPart - %s", my_form)
