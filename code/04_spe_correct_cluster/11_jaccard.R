@@ -7,10 +7,11 @@ library("dplyr")
 library("bluster")
 library("ComplexHeatmap")
 library("viridisLite")
+library("forcats")
 library("sessioninfo")
 
 #### Plot Setup ####
-plot_dir <- here("plots", "11_jaccard_plots")
+plot_dir <- here("plots", "04_spe_correct_cluster", "11_jaccard_plots")
 if (!dir.exists(plot_dir)) {
     dir.create(plot_dir)
 }
@@ -105,6 +106,8 @@ rownames(spatialDLPFC_df_old) <- NULL
 rownames(humanpilot_df_test) <- NULL
 rownames(spatialDLPFC_df_test) <- NULL
 
+#######################################################################
+### previous script- not ordered
 humanpilot_df_old <- humanpilot_df_old |>
   filter(k %in% c("k09", "k12", "k16")) |>
   select(Annotation = k, layer_long = cluster, layer_label_simple)
@@ -112,43 +115,75 @@ humanpilot_df_old <- humanpilot_df_old |>
 humanpilot_df_test <- humanpilot_df_test |>
   filter(k %in% c("k09", "k12", "k16")) |>
   select(Annotation = k, layer_long = cluster, layer_label_simple)
+#######################################################################
+
+#######################################################################
+# Define the custom order for layer_label_simple for ordered k12 k16 plot
+layer_order <- c("L1", "L2", "L2/1", "L3", "L4", "L5", "L5/4", "L6", "WM")
+
+# Process the data
+humanpilot_df_test <- humanpilot_df_test |>
+  filter(k %in% c("k09", "k12", "k16")) |>
+  select(Annotation = k, layer_long = cluster, layer_label_simple) |>
+  mutate(layer_label_simple = factor(layer_label_simple, levels = layer_order)) |>
+  arrange(layer_label_simple) |>
+  mutate(layer_combo = paste(layer_long, layer_label_simple, sep = "~"))
+###########################################################################
 
 ## Compute the jaccard matrices, just like at
 ## https://github.com/LieberInstitute/DLPFC_snRNAseq/blob/4b94e5bf1986df546bdb8624769e2ab746c23e70/code/05_explore_sce/06_explore_azimuth_annotations.R#L109
 jacc.mat <-
     with(
-        colData(spe),
-        linkClustersMatrix(BayesSpace_PCA_Harmony_k09,BayesSpace_PCA_Harmony_k16)
+        colData(spe_test),
+        linkClustersMatrix(BayesSpace_PCA_Harmony_k12,BayesSpace_PCA_Harmony_k16)
     )
 
 ## Mark 0s as NAs
 jacc.mat[jacc.mat == 0] <- NA
 
 
-Sp09_order <- humanpilot_df_test |>
-    filter(Annotation == "k09") |>
-    select(layer_label_simple) |>
-    (`[[`)("layer_label_simple") |>
+# Sp09_order <- humanpilot_df_test |>
+#     filter(Annotation == "k09") |>
+#     select(layer_label_simple) |>
+#     (`[[`)("layer_label_simple") |>
+#     as.character()
+
+Sp12_order <- humanpilot_df_test |>
+    filter(Annotation == "k12") |>
+    select(layer_combo) |>
+    (`[[`)("layer_combo") |>
     as.character()
 
 Sp16_order <- humanpilot_df_test |>
     filter(Annotation == "k16") |>
-    select(layer_label_simple) |>
-    (`[[`)("layer_label_simple") |>
+    select(layer_combo) |>
+    (`[[`)("layer_combo") |>
     as.character()
 
-rownames(jacc.mat) <- sort(Sp09_order)
-colnames(jacc.mat) <- sort(Sp16_order)
+rownames(jacc.mat) <- sort(Sp12_order) #Sp12_order#
+colnames(jacc.mat) <- sort(Sp16_order)#Sp16_order#
 
 
-domain_colors_k09 <-
+# domain_colors_k09 <-
+#     setNames(
+#         Polychrome::palette36.colors(9),
+#         rownames(jacc.mat)
+#     )
+# row_ha <- rowAnnotation(
+#     df = data.frame(Sp09 = Sp09_order),
+#     col = list(Sp09 = domain_colors_k09[Sp09_order]),
+#     show_legend = c(FALSE)
+# )
+
+
+domain_colors_k12 <-
     setNames(
         Polychrome::palette36.colors(9),
         rownames(jacc.mat)
     )
 row_ha <- rowAnnotation(
-    df = data.frame(Sp09 = Sp09_order),
-    col = list(Sp09 = domain_colors_k09[Sp09_order]),
+    df = data.frame(Sp12 = Sp12_order),
+    col = list(Sp12 = domain_colors_k12[Sp12_order]),
     show_legend = c(FALSE)
 )
 domain_colors_k16 <-
@@ -164,12 +199,12 @@ col_ha <-
         show_legend = c(FALSE)
     )
 
-pdf(here(plot_dir, "Sp09_vs_Sp16_test_probeset.pdf"),
+pdf(here(plot_dir, "Sp12_vs_Sp16_test_probeset.pdf"), #Sp09_vs_Sp16_test_probeset.pdf
     height = 8,
     width = 12
 )
 Heatmap(
-    jacc.mat[Sp09_order, ][, Sp16_order],
+    jacc.mat[Sp12_order, ][, Sp16_order],
     name = "Correspondence",
     right_annotation = row_ha,
     bottom_annotation = col_ha,
