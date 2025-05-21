@@ -176,25 +176,67 @@ colnames(jacc.mat) <- sort(Sp16_order)#Sp16_order#
 # )
 
 
-domain_colors_k12 <-
-    setNames(
-        Polychrome::palette36.colors(9),
-        rownames(jacc.mat)
-    )
-row_ha <- rowAnnotation(
-    df = data.frame(Sp12 = Sp12_order),
-    col = list(Sp12 = domain_colors_k12[Sp12_order]),
-    show_legend = c(FALSE)
+# Extract the domain names (like Sp12D01) from the layer_combo
+domain_names_k12 <- humanpilot_df_test |>
+  filter(Annotation == "k12") |>
+  pull(layer_long) |>      # pull the 'layer_long' which has Sp12D01 etc.
+  unique() |>
+  sort()                   # sort to enforce desired order like Sp12D01..Sp12D12
+
+# Assign colors based on sorted domain names
+domain_colors_k12 <- setNames(
+  Polychrome::palette36.colors(length(domain_names_k12)),
+  domain_names_k12
 )
-domain_colors_k16 <-
-    setNames(
-        Polychrome::palette36.colors(16),
-        colnames(jacc.mat)
-    )
+
+# Now create layer_combo strings in sorted order
+layer_combos_k12 <- humanpilot_df_test |>
+  filter(Annotation == "k12") |>
+  mutate(layer_combo = paste(layer_long, layer_label_simple, sep = "~")) |>
+  select(layer_long, layer_combo) |>
+  distinct()
+
+# Match layer_combo with domain color via layer_long
+domain_colors_k12_combo <- setNames(
+  domain_colors_k12[layer_combos_k12$layer_long],
+  layer_combos_k12$layer_combo
+)
+
+row_ha <- rowAnnotation(
+  Sp12 = Sp12_order,
+  col = list(Sp12 = domain_colors_k12_combo),
+  show_legend = FALSE
+)
+
+###k16
+domain_names_k16 <- humanpilot_df_test |>
+  filter(Annotation == "k16") |>
+  pull(layer_long) |>      # pull the 'layer_long' which has Sp12D01 etc.
+  unique() |>
+  sort()                   # sort to enforce desired order like Sp12D01..Sp12D12
+
+# Assign colors based on sorted domain names
+domain_colors_k16 <- setNames(
+  Polychrome::palette36.colors(length(domain_names_k16)),
+  domain_names_k16
+)
+
+# Now create layer_combo strings in sorted order
+layer_combos_k16 <- humanpilot_df_test |>
+  filter(Annotation == "k16") |>
+  mutate(layer_combo = paste(layer_long, layer_label_simple, sep = "~")) |>
+  select(layer_long, layer_combo) |>
+  distinct()
+
+domain_colors_k16_combo <- setNames(
+  domain_colors_k16[layer_combos_k16$layer_long],
+  layer_combos_k16$layer_combo
+)
+
 col_ha <-
     HeatmapAnnotation(
-        df = data.frame(Sp16 = Sp16_order),
-        col = list(Sp16 = domain_colors_k16[Sp16_order]),
+        Sp16 = Sp16_order,
+        col = list(Sp16 = domain_colors_k16_combo),
         annotation_name_side = "left",
         show_legend = c(FALSE)
     )
