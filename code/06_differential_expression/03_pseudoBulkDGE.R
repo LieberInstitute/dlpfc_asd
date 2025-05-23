@@ -17,7 +17,7 @@ library("sessioninfo")
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
 #if (!dir.exists(input_dir)) dir.create(input_dir, recursive = TRUE)
 
-data_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE", "test_probeset", "include_reagent_var")
+data_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE", "test_probeset", "redefine_models")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 # plot_dir <- here("plots", "06_differential_expression", "03_pseudoBulkDGE")
@@ -91,43 +91,47 @@ for (k in k_values) {
     de_results_1 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent, "diagnosisAutism", "edgeR")
     saveRDS(de_results_1, file = here(data_dir, paste0("de_results_1_k", k_nice, ".rds")))
     # results_1 <- save_filtered_results(de_results_1, "model1", here(data_dir, "model1"))
-    #create_volcano_plots(de_results_1, paste0("model1_k", k_nice), here(plot_dir, paste0("model1_k", k_nice)))
 
-    ######### 2: Model with age, nspots, PMI, sum_umi #############
+    ######### 2: Model with age, expr_chrM_ratio and sum_umi covars #############
     message("Model 2")
-    de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + age + nspots + pmi + sum_umi, "diagnosisAutism", "edgeR")
+    de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + expr_chrM_ratio + nspots + age, "diagnosisAutism", "edgeR")
     saveRDS(de_results_2, file = here(data_dir, paste0("de_results_2_k", k_nice, ".rds")))
-    #create_volcano_plots(de_results_2, paste0("model2_k", k_nice), here(plot_dir, paste0("model2_k", k_nice)))
 
-    ######### 3: Model with all covars: age, nspots, PMI, sum_umi, expr_chrM_ratio #############
+    ######### 3: Interaction model Dx * expr_chrM_ratio for diagnosisAutism #############
     message("Model 3")
-    de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + age + nspots + pmi + sum_umi + expr_chrM_ratio, "diagnosisAutism", "edgeR")
+    de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent, "diagnosisAutism", "edgeR")
     saveRDS(de_results_3, file = here(data_dir, paste0("de_results_3_k", k_nice, ".rds")))
-    #create_volcano_plots(de_results_3, paste0("model3_k", k_nice), here(plot_dir, paste0("model3_k", k_nice)))
 
-    ######### 4: Interaction model Dx * expr_chrM_ratio: Jacqui's suggestion #############
+    ######### 4: Interaction model Dx * expr_chrM_ratio for diagnosisAutism with other covars#############
     message("Model 4")
-    de_results_4 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent, "diagnosisAutism:expr_chrM_ratio", "edgeR")
+    de_results_4 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age, "diagnosisAutism", "edgeR")
     saveRDS(de_results_4, file = here(data_dir, paste0("de_results_4_k", k_nice, ".rds")))
-    #create_volcano_plots(de_results_4, paste0("model4_k", k_nice), here(plot_dir, paste0("model4_k", k_nice)))
 
-    ######### 5: Interaction model Dx * expr_chrM_ratio with other covariates #############
+    ######### 5: Interaction model Dx * expr_chrM_ratio: Jacqui's suggestion #############
     message("Model 5")
-    de_results_5 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + nspots + pmi + sum_umi, "diagnosisAutism:expr_chrM_ratio", "edgeR")
+    de_results_5 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent, "diagnosisAutism:expr_chrM_ratio", "edgeR")
     saveRDS(de_results_5, file = here(data_dir, paste0("de_results_5_k", k_nice, ".rds")))
-    #create_volcano_plots(de_results_5, paste0("model5_k", k_nice), here(plot_dir, paste0("model5_k", k_nice)))
 
-    ######### 4: Interaction model Dx * expr_chrM_ratio for diagnosisAutism #############
+    ######### 6: Interaction model Dx * expr_chrM_ratio with other covars: Jacqui's suggestion #############
     message("Model 6")
-    de_results_6 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent, "diagnosisAutism", "edgeR")
+    de_results_6 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age, "diagnosisAutism:expr_chrM_ratio", "edgeR")
     saveRDS(de_results_6, file = here(data_dir, paste0("de_results_6_k", k_nice, ".rds")))
-    #create_volcano_plots(de_results_4, paste0("model4_k", k_nice), here(plot_dir, paste0("model4_k", k_nice)))
 
-    ######### 5: Interaction model Dx * expr_chrM_ratio with other covariates, for diagnosisAutism #############
+    ######### 7: Interaction model Dx * expr_chrM_ratio with other covars: Jacqui's suggestion #############
     message("Model 7")
-    de_results_7 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + nspots + pmi + sum_umi, "diagnosisAutism", "edgeR")
+    de_results_7 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age +pmi, "diagnosisAutism", "edgeR")
     saveRDS(de_results_7, file = here(data_dir, paste0("de_results_7_k", k_nice, ".rds")))
-    #create_volcano_plots(de_results_5, paste0("model5_k", k_nice), here(plot_dir, paste0("model5_k", k_nice)))
+
+    ######### 8: Interaction model Dx * expr_chrM_ratio with other covars: Jacqui's suggestion #############
+    message("Model 8")
+    de_results_8 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age +pmi, "diagnosisAutism:expr_chrM_ratio", "edgeR")
+    saveRDS(de_results_8, file = here(data_dir, paste0("de_results_8_k", k_nice, ".rds")))
+
+    ######### 9: Model with age, expr_chrM_ratio and sum_umi covars #############
+    message("Model 9")
+    de_results_9 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + expr_chrM_ratio + nspots + age +pmi, "diagnosisAutism", "edgeR")
+    saveRDS(de_results_9, file = here(data_dir, paste0("de_results_9_k", k_nice, ".rds")))
+
 }
 
 
