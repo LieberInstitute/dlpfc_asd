@@ -31,10 +31,17 @@ dim(pb_data)
 
 counts <- assays(pb_data)$counts
 # Calculate CPM and apply log2 transformation with pseudocount
-log2_cpm <- cpm(counts, log = TRUE, prior.count = 1)
+# find("cpm")
+# [1] "package:SingleCellExperiment" "package:edgeR"
+log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)
 
 # Store log2 CPM in the assays list
 assays(pb_data)$log2_cpm <- log2_cpm
+
+# logcounts <- edgeR::cpm(calcNormFactors(pb_data), log = TRUE, prior.count = 1)
+# rownames(logcounts) <- rownames(assays(pb_data)$counts)
+# colnames(logcounts) <- colnames(assays(pb_data)$counts)
+# assays(pb_data)$logcounts <- logcounts
 
 ## filter genes by minimum mean RPKM
 # pb_data = pb_data[rowMeans(assays(pb_data)$rpkm) > 0.25,]
@@ -43,28 +50,31 @@ assays(pb_data)$log2_cpm <- log2_cpm
 
 ## residualize expression
 gexprs = assays(pb_data)$log2_cpm
+#gexprs = assays(pb_data)$logcounts
 #gexprs <- log2(geneRpkm + 1)
 
 # define models
 pd <- colData(pb_data)
 mod1 <- model.matrix(~ diagnosis + Visium_Reagent, data= pd)
-mod2 <- model.matrix(~ diagnosis + Visium_Reagent + age + nspots + pmi + expr_chrM_ratio, data= pd)
-mod3 <- model.matrix(~ diagnosis + Visium_Reagent + age + nspots + expr_chrM_ratio, data= pd)
-mod4 <- model.matrix(~ diagnosis + Visium_Reagent + age + expr_chrM_ratio, data= pd)
-#mod3 <- model.matrix(~ diagnosis + Visium_Reagent + age + nspots + pmi + sum_umi + expr_chrM_ratio, data= pd)
-# Error in solve.default(t(mod) %*% mod) :
-# system is computationally singular: reciprocal condition number = 3.77539e-17
-mod4_6 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent, data= pd)
-mod5_7 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + nspots +pmi, data= pd)
+mod2 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age, data= pd)
+mod3 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age + pmi, data= pd)
+mod4 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age +nspots, data= pd)
+mod5 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age + pmi +nspots, data= pd)
+mod6 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent, data= pd)
+mod7 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age, data= pd)
+mod8 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + pmi, data= pd)
+mod9 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age +nspots, data= pd)
+mod10 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + pmi +nspots, data= pd)
 # mod5_7 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + nspots + pmi + sum_umi, data= pd)
 # Error in solve.default(t(mod) %*% mod) : system is computationally singular: reciprocal condition number = 1.07879e-17
-
+## cannot include expr_chrM_ratio and sum_umi together- singularity error: Error in solve.default(t(mod) %*% mod) :
+## system is computationally singular: reciprocal condition number = 4.95427e-17
 
 
 # Choose gene index
-gene_id <- 1
-p_val=2
-mod_list <- list(mod1 = mod1, mod2 = mod2, mod3 = mod3, mod4 = mod4)
+gene_id <- 1 # MT-CO3 gene_id: 16776
+p_val= 2 # 5 for mod6, 6 for mod7... check model.matrix to see the col number
+mod_list <- list(mod1 = mod1, mod2 = mod2, mod3 = mod3, mod4 = mod4, mod5 = mod5, mod6 = mod6, mod7 = mod7, mod8 = mod8, mod9 = mod9, mod10 = mod10)
 pd<-as.data.frame(pd)
 for (mod_name in names(mod_list)) {
     mod <- mod_list[[mod_name]]
