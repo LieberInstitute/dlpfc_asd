@@ -94,7 +94,7 @@ dev.off()
 
 #### enrichment significant genes ####
 ## load data
-sig_genes_k12 <- readRDS(here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k12.rds"))
+sig_genes_k12 <- readRDS(here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k16.rds"))
 sig_genes_k12_enrichment <- sig_genes_k12[sig_genes_k12$model_type == "enrichment", ]
 
 top5 <- as.data.frame(sig_genes_k12_enrichment) |>
@@ -153,60 +153,59 @@ enrich_markers_zscore <- scale(t(logcounts(spe_pb)[rownames(enrichment_stats_top
 dim(enrich_markers_zscore)
 enrich_markers_zscore[1:5,1:5]
 
-# ## gene annotations
-# enrich_gene_row_ha <- rowAnnotation(df = enrichment_stats_top |> select(" " = BayesSpace),
-#                                      col = list(BayesSpace = colors_bayesSpace))
-# Add custom color for "Multiple" labels
-library(scales)  # for rgb to hex conversio
+## prep data to handle genes in multiple domains
+gene_domain_counts <- top5 |>
+  group_by(gene) |>
+  summarize(n_domains = n_distinct(BayesSpace),
+            domain_combined = paste(sort(unique(BayesSpace)), collapse = " & "),
+            .groups = "drop")
+gene_domain_counts
+# # A tibble: 75 × 3
+#    gene      n_domains domain_combined
+#    <chr>         <int> <chr>
+#  1 ABCA2             1 Sp16D10
+#  2 ADCYAP1R1         1 Sp16D13
+#  3 AHCYL1            1 Sp16D13
+#  4 AKT3              1 Sp16D02
+#  5 ARHGAP36          1 Sp16D11
+#  6 ATRNL1            1 Sp16D02
+#  7 BAIAP3            2 Sp16D03 & Sp16D12
+#  8 CA10              1 Sp16D03
+#  9 CACNA2D1          2 Sp16D12 & Sp16D14
+# 10 CARTPT            1 Sp16D12
+# # ℹ 65 more rows
+# # ℹ Use `print(n = ...)` to see more rows
 
-# Get all unique BayesSpace labels (including combinations)
-unique_domains <- unique(enrichment_stats_top_unique$BayesSpace)
+gene_domain_counts <- gene_domain_counts |>
+  mutate(BayesSpace_clean = ifelse(n_domains > 1, "Multiple", domain_combined))
+gene_domains_cleaned <- gene_domain_counts$BayesSpace_clean
+names(gene_domains_cleaned) <- gene_domain_counts$gene
 
-# Create extended color mapping
-colors_bayesSpace_ext <- setNames(character(length(unique_domains)), unique_domains)
+# Maintain domain order, excluding "Multiple"
+domain_order <- sort(unique(top5$BayesSpace))
 
-for (domain in unique_domains) {
-  if (domain %in% names(colors_bayesSpace)) {
-    # Simple case: single domain
-    colors_bayesSpace_ext[domain] <- colors_bayesSpace[domain]
-  } else {
-    # Combination case: split and blend
-    domains_split <- strsplit(domain, " & ")[[1]]
-    if (all(domains_split %in% names(colors_bayesSpace))) {
-      # Get RGB values, average them
-      rgb_vals <- sapply(colors_bayesSpace[domains_split], col2rgb)
-      rgb_avg <- rowMeans(rgb_vals)
-      colors_bayesSpace_ext[domain] <- rgb(rgb_avg[1], rgb_avg[2], rgb_avg[3], maxColorValue = 255)
-    } else {
-      # Fallback color if some label not found
-      colors_bayesSpace_ext[domain] <- "#999999"
-    }
-  }
+ordered_gene_list <- c()
+
+for (dom in domain_order) {
+  these_genes <- gene_domain_counts$gene[
+    gene_domains_cleaned == dom
+  ]
+  ordered_gene_list <- c(ordered_gene_list, these_genes)
 }
-# Clean and reorder gene domain labels
-gene_domains_cleaned <- enrichment_stats_top_unique$BayesSpace
-names(gene_domains_cleaned) <- rownames(enrichment_stats_top_unique)
 
-gene_order <- order(gene_domains_cleaned)
-zscore_ordered <- enrich_markers_zscore[, gene_order, drop = FALSE]
-gene_domains_cleaned_ordered <- gene_domains_cleaned[gene_order]
+# Now add the "Multiple" category genes
+multiple_genes <- gene_domain_counts$gene[
+  gene_domains_cleaned == "Multiple"
+]
+ordered_gene_list <- c(ordered_gene_list, multiple_genes)
+length(ordered_gene_list)  ## check the length
+#[1] 75
 
-# colors_bayesSpace_ext <- c(colors_bayesSpace, "Multiple" = "#999")
-# # Replace multiple domain labels with "Multiple"
-# gene_domains_cleaned <- ifelse(
-#     grepl("&", enrichment_stats_top_unique$BayesSpace),
-#     "Multiple",
-#     enrichment_stats_top_unique$BayesSpace
-# )
-# names(gene_domains_cleaned) <- rownames(enrichment_stats_top_unique)
-#
-# # Order genes by domain
-# gene_order <- order(gene_domains_cleaned)
-# # Reorder the gene columns of the heatmap matrix
-# zscore_ordered <- enrich_markers_zscore[, gene_order, drop = FALSE]
-#
-# # Reorder domain labels
-# gene_domains_cleaned_ordered <- gene_domains_cleaned[gene_order]
+# Reorder domain labels
+zscore_ordered <- enrich_markers_zscore[, ordered_gene_list]
+gene_domains_cleaned_ordered <- gene_domains_cleaned[ordered_gene_list]
+
+colors_bayesSpace_ext <- c(colors_bayesSpace, "Multiple" = "#999")
 
 # Update heatmap annotation
 enrich_gene_col_ha <- HeatmapAnnotation(
@@ -216,17 +215,16 @@ enrich_gene_col_ha <- HeatmapAnnotation(
 )
 
 ## plot heatmaps
-pdf(here(plot_dir, "ASD_SpD_enrich_gene_heatmap_k16.pdf"), height = 10, width = 15)
-Heatmap(enrich_markers_zscore,
-        name = "Z Score",
-        cluster_rows = FALSE,
-        cluster_columns = FALSE,
-        show_row_names = TRUE,
-        show_column_names = TRUE,
-        row_names_gp = grid::gpar(fontsize = 10),
-        # row_split_gp = grid::gpar(fontsize = 10),
-        # column_split = marker_stats_top$SpD,
-        right_annotation = spd_row_ha_simple,
-        bottom_annotation = enrich_gene_col_ha
+pdf(here(plot_dir, "try_ASD_SpD_enrich_gene_heatmap_fixed.pdf"), height = 10, width = 15)
+Heatmap(
+  zscore_ordered,
+  name = "Z Score",
+  cluster_rows = FALSE,
+  cluster_columns = FALSE,
+  show_row_names = TRUE,
+  show_column_names = TRUE,
+  row_names_gp = grid::gpar(fontsize = 10),
+  right_annotation = spd_row_ha_simple,
+  bottom_annotation = enrich_gene_col_ha
 )
 dev.off()
