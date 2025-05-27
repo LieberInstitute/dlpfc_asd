@@ -228,3 +228,68 @@ Heatmap(
   bottom_annotation = enrich_gene_col_ha
 )
 dev.off()
+
+
+
+
+################################################################################
+# Read the mouse data
+################################################################################
+ref_dir <- here("/dcs04/lieber/lcolladotor/with10x_LIBD001/HumanPilot/Analysis/Layer_Guesses")
+
+mouse_layer_df <- read.csv(here(ref_dir, "marker_genes_summary.csv"))
+
+# Filter layer columns and reshape
+layer_cols <- c("Layer1", "Layer2", "Layer3", "Layer4", "Layer5", "Layer6", "WM")
+
+#filter for rank <= 1000
+df_top200 <- mouse_layer_df |> filter(rank <= 200) |> filter(!duplicated(symbol)) |> arrange(rank)
+
+# keep full set
+df_all <- mouse_layer_df
+#df_all |> filter(duplicated(symbol))
+
+# Function to create matrix (genes on columns, layers on rows)
+make_heatmap_matrix <- function(df) {
+  mat <- df %>%
+    select(all_of(layer_cols)) %>%
+    t()  # transpose: genes become columns
+  colnames(mat) <- df$symbol
+  rownames(mat) <- layer_cols
+  mat
+}
+
+# row z-score scaling (center each layer)
+zscore_matrix <- function(mat) {
+  t(apply(mat, 1, function(x) scale(x)))
+}
+
+# Create matrices
+mat_top200 <- make_heatmap_matrix(df_top200)
+mat_all <- make_heatmap_matrix(df_all)
+
+mat_top200_z <- zscore_matrix(mat_top200)
+mat_all_z <- zscore_matrix(mat_all)
+
+# Bottom annotation from best_gene_name
+bottom_anno_200 <- HeatmapAnnotation(
+  Symbol = anno_text(df_top200$symbol),
+  BestGene = anno_text(df_top200$best_gene_name),
+  annotation_name_side = "right"
+)
+
+# plot heatmaps
+pdf(here(plot_dir, "top200_mouse_gene_heatmap.pdf"), height = 10, width = 15)
+Heatmap(
+  mat_top200_z,
+  name = "Z-score",
+  cluster_rows = FALSE,
+  cluster_columns = FALSE,
+  show_column_names = FALSE,
+  column_title = "Top 200 Ranked Genes",
+  row_title = "Cortical Layers",
+  bottom_annotation = bottom_anno_200,
+  col = colorRamp2(c(-2, 0, 2), c("blue", "white", "red"))
+)
+dev.off()
+
