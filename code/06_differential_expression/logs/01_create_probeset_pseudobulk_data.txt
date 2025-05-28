@@ -1,10 +1,10 @@
 **** Job starts ****
-Tue Apr 15 11:24:00 AM EDT 2025
+Wed Apr 30 04:54:23 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 16048620
+Job id: 16442769
 Job name: 01_create_probeset_pseudobulk_data
-Node name: compute-155
+Node name: compute-168
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -196,7 +196,7 @@ The following object is masked from ‘package:S4Vectors’:
     expand
 
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
-2025-04-15 11:24:13.813604 - Load HDF5 SPE
+2025-04-30 16:54:35.781087 - Load HDF5 SPE
 Column names in spe:
  [1] "sample_id"                       "in_tissue"                      
  [3] "array_row"                       "array_col"                      
@@ -244,7 +244,7 @@ Number of groups with nspots < 10: 0
 Summary of nspots:
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
    36.0   330.8   644.0   605.5   868.2  1235.0 
-2025-04-15 11:27:20.611265 dropping 0 pseudo-bulked samples that are below 'min_nspots'.
+2025-04-30 16:58:01.078034 dropping 0 pseudo-bulked samples that are below 'min_nspots'.
 Saved pseudobulk data for k=07
 ------------------------------------------------------------
 Processing BayesSpace k=09
@@ -255,7 +255,7 @@ Number of groups with nspots < 10: 0
 Summary of nspots:
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
    34.0   267.5   512.5   471.0   621.8  1175.0 
-2025-04-15 11:31:30.202602 dropping 0 pseudo-bulked samples that are below 'min_nspots'.
+2025-04-30 17:01:57.764232 dropping 0 pseudo-bulked samples that are below 'min_nspots'.
 Saved pseudobulk data for k=09
 ------------------------------------------------------------
 Processing BayesSpace k=12
@@ -266,7 +266,7 @@ Number of groups with nspots < 10: 0
 Summary of nspots:
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
    33.0   191.5   332.5   353.2   497.8   874.0 
-2025-04-15 11:35:56.144876 dropping 0 pseudo-bulked samples that are below 'min_nspots'.
+2025-04-30 17:06:11.078066 dropping 0 pseudo-bulked samples that are below 'min_nspots'.
 Saved pseudobulk data for k=12
 ------------------------------------------------------------
 Processing BayesSpace k=16
@@ -277,7 +277,7 @@ Number of groups with nspots < 10: 0
 Summary of nspots:
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
    10.0   167.0   261.0   264.9   336.2   753.0 
-2025-04-15 11:40:49.15185 dropping 0 pseudo-bulked samples that are below 'min_nspots'.
+2025-04-30 17:10:41.538391 dropping 0 pseudo-bulked samples that are below 'min_nspots'.
 Saved pseudobulk data for k=16
 ------------------------------------------------------------
 Processing BayesSpace k=28
@@ -288,16 +288,16 @@ Number of groups with nspots < 10: 8
 Summary of nspots:
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
     1.0    94.0   152.5   154.1   201.5   426.0 
-2025-04-15 11:46:43.532791 dropping 8 pseudo-bulked samples that are below 'min_nspots'.
+2025-04-30 17:15:46.855138 dropping 8 pseudo-bulked samples that are below 'min_nspots'.
 Saved pseudobulk data for k=28
 ------------------------------------------------------------
 [1] "Reproducibility information:"
-[1] "2025-04-15 11:48:49 EDT"
+[1] "2025-04-30 17:17:33 EDT"
     user   system  elapsed 
-1470.471   11.361 1488.498 
+1364.572   10.800 1388.763 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 Patched (2025-02-28 r88144)
+ version  R version 4.4.3 Patched (2025-02-28 r88182)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -305,7 +305,7 @@ Saved pseudobulk data for k=28
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-04-15
+ date     2025-04-30
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -337,7 +337,7 @@ Saved pseudobulk data for k=28
  bslib                  0.9.0     2025-01-30 [2] CRAN (R 4.4.2)
  cachem                 1.1.0     2024-05-16 [2] CRAN (R 4.4.0)
  circlize               0.4.16    2024-02-20 [2] CRAN (R 4.4.0)
- cli                    3.6.4     2025-02-13 [2] CRAN (R 4.4.2)
+ cli                    3.6.5     2025-04-23 [2] CRAN (R 4.4.3)
  clue                   0.3-66    2024-11-13 [2] CRAN (R 4.4.2)
  cluster                2.1.8     2024-12-11 [3] CRAN (R 4.4.3)
  codetools              0.2-20    2024-03-31 [3] CRAN (R 4.4.3)
@@ -354,15 +354,15 @@ Saved pseudobulk data for k=28
  dbplyr                 2.5.0     2024-03-19 [2] CRAN (R 4.4.0)
  DelayedArray         * 0.32.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  DEoptimR               1.1-3-1   2024-11-23 [1] CRAN (R 4.4.3)
+ dichromat              2.0-0.1   2022-05-02 [2] CRAN (R 4.4.0)
  digest                 0.6.37    2024-08-19 [2] CRAN (R 4.4.1)
  doParallel             1.0.17    2022-02-07 [2] CRAN (R 4.4.0)
- dotCall64              1.2       2024-10-04 [2] CRAN (R 4.4.1)
  dplyr                  1.1.4     2023-11-17 [2] CRAN (R 4.4.0)
  DT                     0.33      2024-04-04 [2] CRAN (R 4.4.0)
  edgeR                  4.4.2     2025-01-27 [2] Bioconductor 3.20 (R 4.4.2)
  ExperimentHub          2.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
+ farver                 2.1.2     2024-05-13 [2] CRAN (R 4.4.0)
  fastmap                1.2.0     2024-05-15 [2] CRAN (R 4.4.0)
- fields                 16.3.1    2025-03-08 [2] CRAN (R 4.4.3)
  filelock               1.0.3     2023-12-11 [2] CRAN (R 4.4.0)
  foreach                1.5.2     2022-02-02 [2] CRAN (R 4.4.0)
  generics               0.1.3     2022-07-05 [2] CRAN (R 4.4.0)
@@ -383,7 +383,7 @@ Saved pseudobulk data for k=28
  here                 * 1.0.1     2020-12-13 [2] CRAN (R 4.4.0)
  htmltools              0.5.8.1   2024-04-04 [2] CRAN (R 4.4.0)
  htmlwidgets            1.6.4     2023-12-06 [2] CRAN (R 4.4.0)
- httpuv                 1.6.15    2024-03-26 [2] CRAN (R 4.4.0)
+ httpuv                 1.6.16    2025-04-16 [2] CRAN (R 4.4.3)
  httr                   1.4.7     2023-08-15 [2] CRAN (R 4.4.0)
  IRanges              * 2.40.1    2024-12-05 [2] Bioconductor 3.20 (R 4.4.2)
  irlba                  2.3.5.1   2022-10-03 [2] CRAN (R 4.4.0)
@@ -399,14 +399,12 @@ Saved pseudobulk data for k=28
  locfit                 1.5-9.12  2025-03-05 [2] CRAN (R 4.4.3)
  magick                 2.8.6     2025-03-23 [2] CRAN (R 4.4.3)
  magrittr               2.0.3     2022-03-30 [2] CRAN (R 4.4.0)
- maps                   3.4.2.1   2024-11-10 [2] CRAN (R 4.4.2)
  MASS                   7.3-65    2025-02-28 [3] CRAN (R 4.4.3)
  Matrix               * 1.7-2     2025-01-23 [3] CRAN (R 4.4.3)
  MatrixGenerics       * 1.18.1    2025-01-09 [2] Bioconductor 3.20 (R 4.4.2)
  matrixStats          * 1.5.0     2025-01-07 [2] CRAN (R 4.4.2)
  memoise                2.0.1     2021-11-26 [2] CRAN (R 4.4.0)
  mime                   0.13      2025-03-17 [2] CRAN (R 4.4.3)
- munsell                0.5.1     2024-04-01 [2] CRAN (R 4.4.0)
  paletteer              1.6.0     2024-01-21 [2] CRAN (R 4.4.0)
  pillar                 1.10.2    2025-04-05 [2] CRAN (R 4.4.3)
  pkgconfig              2.0.3     2019-09-22 [2] CRAN (R 4.4.0)
@@ -436,7 +434,7 @@ Saved pseudobulk data for k=28
  S4Vectors            * 0.44.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  sass                   0.4.10    2025-04-11 [2] CRAN (R 4.4.3)
  ScaledMatrix           1.14.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- scales                 1.3.0     2023-11-28 [2] CRAN (R 4.4.0)
+ scales                 1.4.0     2025-04-24 [2] CRAN (R 4.4.3)
  scater               * 1.34.1    2025-03-03 [2] Bioconductor 3.20 (R 4.4.3)
  scuttle              * 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  sessioninfo          * 1.2.3     2025-02-05 [2] CRAN (R 4.4.2)
@@ -444,10 +442,9 @@ Saved pseudobulk data for k=28
  shiny                  1.10.0    2024-12-14 [2] CRAN (R 4.4.2)
  shinyWidgets           0.9.0     2025-02-21 [2] CRAN (R 4.4.3)
  SingleCellExperiment * 1.28.1    2024-11-10 [2] Bioconductor 3.20 (R 4.4.2)
- spam                   2.11-1    2025-01-20 [2] CRAN (R 4.4.2)
  SparseArray          * 1.6.2     2025-02-20 [2] Bioconductor 3.20 (R 4.4.3)
  SpatialExperiment    * 1.16.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
- spatialLIBD          * 1.19.0    2024-12-12 [1] Github (LieberInstitute/spatialLIBD@c0e7756)
+ spatialLIBD          * 1.19.12   2025-04-18 [1] Github (LieberInstitute/spatialLIBD@5a2e570)
  statmod                1.5.0     2023-01-06 [2] CRAN (R 4.4.0)
  SummarizedExperiment * 1.36.0    2024-10-29 [2] Bioconductor 3.20 (R 4.4.2)
  tensorA                0.36.2.1  2023-12-13 [2] CRAN (R 4.4.0)
@@ -473,4 +470,4 @@ Saved pseudobulk data for k=28
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Tue Apr 15 11:48:50 AM EDT 2025
+Wed Apr 30 05:17:33 PM EDT 2025
