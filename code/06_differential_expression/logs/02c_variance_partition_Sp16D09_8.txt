@@ -1,10 +1,10 @@
 **** Job starts ****
-Thu May 15 12:46:35 PM EDT 2025
+Mon May 19 12:01:08 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 16608498
+Job id: 16655314
 Job name: 02_VariancePartition
-Node name: compute-161
+Node name: compute-121
 Task id: 8
 Unloading conda_R/4.4.x
 Loading conda_R/4.4.x
@@ -155,43 +155,33 @@ $spd
 Subset to Sp16D09 - 16782 spots
 [1] 16782    16
 [1] 16 79
-Warning message:
-In canCorPairs(form, pd) : Regression model may be problematic.
-High colinearity between variables:
-  Visium_Reagent and slide
-                             diagnosis expr_chrM_ratio Visium_Reagent     round
-diagnosis                 1.000000e+00       0.3695175    0.000000000 0.1394433
-expr_chrM_ratio           3.695175e-01       1.0000000    0.487810602 0.2894670
-Visium_Reagent            0.000000e+00       0.4878106    1.000000000 0.6382847
-round                     1.394433e-01       0.2894670    0.638284739 1.0000000
-slide                     4.092606e-16       0.7742112    1.000000000 0.9603240
-nspots                    1.929725e-01       0.2252018    0.212626469 0.5268123
-age                       2.940297e-01       0.4030991    0.033543429 0.4061543
-pmi                       8.200960e-02       0.4600398    0.002761929 0.5069890
-sum_umi                   1.315033e-01       0.1184835    0.691097694 0.5833863
-diagnosis:expr_chrM_ratio 4.764088e-01       0.4758363    0.389061786 0.3256261
-                                 slide     nspots         age         pmi
-diagnosis                 4.092606e-16 0.19297246 0.294029747 0.082009595
-expr_chrM_ratio           7.742112e-01 0.22520184 0.403099080 0.460039831
-Visium_Reagent            1.000000e+00 0.21262647 0.033543429 0.002761929
-round                     9.603240e-01 0.52681225 0.406154338 0.506988992
-slide                     1.000000e+00 0.61567171 0.597379874 0.842991727
-nspots                    6.156717e-01 1.00000000 0.233529957 0.071513869
-age                       5.973799e-01 0.23352996 1.000000000 0.715976623
-pmi                       8.429917e-01 0.07151387 0.715976623 1.000000000
-sum_umi                   7.325896e-01 0.28831506 0.032590156 0.096875936
-diagnosis:expr_chrM_ratio 6.217052e-01 0.18599187 0.006980491 0.168111871
-                             sum_umi diagnosis:expr_chrM_ratio
-diagnosis                 0.13150334               0.476408750
-expr_chrM_ratio           0.11848355               0.475836302
-Visium_Reagent            0.69109769               0.389061786
-round                     0.58338634               0.325626096
-slide                     0.73258962               0.621705197
-nspots                    0.28831506               0.185991875
-age                       0.03259016               0.006980491
-pmi                       0.09687594               0.168111871
-sum_umi                   1.00000000               0.227570915
-diagnosis:expr_chrM_ratio 0.22757091               1.000000000
+                          diagnosis expr_chrM_ratio Visium_Reagent     nspots
+diagnosis                 1.0000000       0.3695175    0.000000000 0.19297246
+expr_chrM_ratio           0.3695175       1.0000000    0.487810602 0.22520184
+Visium_Reagent            0.0000000       0.4878106    1.000000000 0.21262647
+nspots                    0.1929725       0.2252018    0.212626469 1.00000000
+age                       0.2940297       0.4030991    0.033543429 0.23352996
+pmi                       0.0820096       0.4600398    0.002761929 0.07151387
+sum_umi                   0.1315033       0.1184835    0.691097694 0.28831506
+diagnosis:expr_chrM_ratio 0.4764088       0.4758363    0.389061786 0.18599187
+                                  age         pmi    sum_umi
+diagnosis                 0.294029747 0.082009595 0.13150334
+expr_chrM_ratio           0.403099080 0.460039831 0.11848355
+Visium_Reagent            0.033543429 0.002761929 0.69109769
+nspots                    0.233529957 0.071513869 0.28831506
+age                       1.000000000 0.715976623 0.03259016
+pmi                       0.715976623 1.000000000 0.09687594
+sum_umi                   0.032590156 0.096875936 1.00000000
+diagnosis:expr_chrM_ratio 0.006980491 0.168111871 0.22757091
+                          diagnosis:expr_chrM_ratio
+diagnosis                               0.476408750
+expr_chrM_ratio                         0.475836302
+Visium_Reagent                          0.389061786
+nspots                                  0.185991875
+age                                     0.006980491
+pmi                                     0.168111871
+sum_umi                                 0.227570915
+diagnosis:expr_chrM_ratio               1.000000000
 null device 
           1 
 List of length 1
@@ -202,16 +192,16 @@ function (exprObj, formula, data, REML = FALSE, useWeights = TRUE,
     control = vpcontrol, hideErrorsInBackend = FALSE, showWarnings = TRUE, 
     BPPARAM = SerialParam(), ...) 
 NULL
-2025-05-15 12:49:05.079789 - VarPart: covars
+2025-05-19 12:04:05.827631 - VarPart: covars
 Saving 7 x 7 in image
-2025-05-15 12:56:56.563434 - VarPart: covars_i
+2025-05-19 12:13:13.039643 - VarPart: covars_i
 Saving 7 x 7 in image
 Warning messages:
 1: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
-  Model failed for 1370 responses.
+  Model failed for 1361 responses.
   See errors with attr(., 'errors')
 2: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
-  Model failed for 1365 responses.
+  Model failed for 1361 responses.
   See errors with attr(., 'errors')
 [1] 0
 NULL
@@ -640,7 +630,7 @@ NULL
 14        Br8469    342          lot_1                1.3718655
 15        Br8545    207          lot_2                0.4470604
 16        Br8580    396          lot_1                1.5923968
-2025-05-15 13:05:43.528771 % of variance explained for the top 20 PCs:
+2025-05-19 12:21:41.357036 % of variance explained for the top 20 PCs:
 list()
 $PCA_var_explained
  [1] 2.18e+01 1.94e+01 1.14e+01 8.01e+00 6.06e+00 5.40e+00 5.25e+00 4.16e+00
@@ -655,17 +645,17 @@ Warning messages:
 1: In transformation$transform(x) : NaNs produced
 2: In scale_x_log10(breaks = 10^(-3:2), labels = c(0.001, 0.01, 0.1,  :
   log-10 transformation introduced infinite values.
-3: Removed 1361 rows containing non-finite outside the scale range
+3: Removed 18143 rows containing non-finite outside the scale range
 (`stat_density()`). 
 null device 
           1 
 [1] "Reproducibility information:"
-[1] "2025-05-15 13:05:44 EDT"
+[1] "2025-05-19 12:21:42 EDT"
     user   system  elapsed 
-1130.349    9.856 1147.909 
+1204.138   12.740 1232.551 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.4.3 Patched (2025-02-28 r88203)
+ version  R version 4.4.3 Patched (2025-02-28 r88216)
  os       Rocky Linux 9.4 (Blue Onyx)
  system   x86_64, linux-gnu
  ui       X11
@@ -673,7 +663,7 @@ null device
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-05-15
+ date     2025-05-19
  pandoc   3.2 @ /jhpce/shared/community/core/conda_R/4.4.x/bin/pandoc
  quarto   NA
 
@@ -884,4 +874,4 @@ null device
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Thu May 15 01:05:45 PM EDT 2025
+Mon May 19 12:21:43 PM EDT 2025
