@@ -20,10 +20,10 @@ layer_modeling_results <- map(c(HumanPilot = "modeling_results", spatialDLPFC = 
 
 #### load data ####
 modeling_fn <- list.files(here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony"),
-           pattern = "modeling_results",
+           pattern = "modeling_results-BayesSpace",
            full.names = TRUE)
 
-names(modeling_fn) <- gsub("modeling_results-|.rds", "", basename(modeling_fn))
+names(modeling_fn) <- gsub("modeling_results-BayesSpace|.rds", "", basename(modeling_fn))
 
 modeling_fn
 
@@ -78,22 +78,45 @@ cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name){
 save(cor_anno, file = here(data_dir, "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"))
 
 
-cor_anno$BayesSpace_PCA_Harmony_k10$cor_layer$spatialDLPFC
+cor_anno$BayesSpace_PCA_Harmony_k09$cor_layer$spatialDLPFC
 
-cor_anno$BayesSpace_PCA_Harmony_k10$layer_anno_1$spatialDLPFC
-#    cluster layer_confidence           layer_label
-# 1  Sp10D01             good            WM~Sp09D09
-# 2  Sp10D08             good WM~Sp09D06/WM~Sp09D09
-# 3  Sp10D06             good            L1~Sp09D02
-# 4  Sp10D07             good            L1~Sp09D01
-# 5  Sp10D03             good            L6~Sp09D07
-# 6  Sp10D04             good            L5~Sp09D04
-# 7  Sp10D09             good            L4~Sp09D08
-# 8  Sp10D10             good            L3~Sp09D05
-# 9  Sp10D02             good            L2~Sp09D03
-# 10 Sp10D05             good            L2~Sp09D03
+cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno_1$spatialDLPFC
+#   cluster layer_confidence layer_label
+# 1 Sp09D01             good  L2~Sp09D03
+# 2 Sp09D03             good  L3~Sp09D05
+# 3 Sp09D05             good  L5~Sp09D04
+# 4 Sp09D06             good  L4~Sp09D08
+# 5 Sp09D02             good  L1~Sp09D02
+# 6 Sp09D08             good  L1~Sp09D02
+# 7 Sp09D09             good  L1~Sp09D01
+# 8 Sp09D04             good  L6~Sp09D07
+# 9 Sp09D07             good  WM~Sp09D06
 
+anno_summary <- map2_dfr(
+    cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno_1,
+    names(cor_anno$BayesSpace_PCA_Harmony_k09$layer_anno_1),
+    ~ .x |>
+        select(cluster, layer_label) |>
+        mutate(dataset = .y)
+) |>
+    pivot_wider(names_from = "dataset", values_from = "layer_label") |>
+    arrange(cluster)
 
+anno_summary
+# # A tibble: 9 × 3
+#   cluster HumanPilot    spatialDLPFC
+#   <fct>   <chr>         <chr>
+# 1 Sp09D01 Layer2        L2~Sp09D03
+# 2 Sp09D02 Layer2/Layer1 L1~Sp09D02
+# 3 Sp09D03 Layer3        L3~Sp09D05
+# 4 Sp09D04 Layer6        L6~Sp09D07
+# 5 Sp09D05 Layer5        L5~Sp09D04
+# 6 Sp09D06 Layer4        L4~Sp09D08
+# 7 Sp09D07 WM            WM~Sp09D06
+# 8 Sp09D08 Layer1        L1~Sp09D02
+# 9 Sp09D09 Layer1        L1~Sp09D01
+
+write_csv(anno_summary, file = here(data_dir, "ASD_SpD_spatial_registration_anno_summary.csv"))
 
 walk2(cor_anno, names(cor_anno), function(ca, name){
 
