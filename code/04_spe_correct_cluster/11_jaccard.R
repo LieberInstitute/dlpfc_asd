@@ -141,13 +141,6 @@ jacc.mat <-
 ## Mark 0s as NAs
 jacc.mat[jacc.mat == 0] <- NA
 
-
-# Sp09_order <- humanpilot_df_test |>
-#     filter(Annotation == "k09") |>
-#     select(layer_label_simple) |>
-#     (`[[`)("layer_label_simple") |>
-#     as.character()
-
 Sp12_order <- humanpilot_df_test |>
     filter(Annotation == "k12") |>
     select(layer_combo) |>
@@ -160,88 +153,54 @@ Sp16_order <- humanpilot_df_test |>
     (`[[`)("layer_combo") |>
     as.character()
 
-rownames(jacc.mat) <- sort(Sp12_order) #Sp12_order#
-colnames(jacc.mat) <- sort(Sp16_order)#Sp16_order#
-
-
-# domain_colors_k09 <-
-#     setNames(
-#         Polychrome::palette36.colors(9),
-#         rownames(jacc.mat)
-#     )
-# row_ha <- rowAnnotation(
-#     df = data.frame(Sp09 = Sp09_order),
-#     col = list(Sp09 = domain_colors_k09[Sp09_order]),
-#     show_legend = c(FALSE)
-# )
-
-
-# Extract the domain names (like Sp12D01) from the layer_combo
+# Extract the domain names (like L1~Sp12D11) from the layer_combo
 domain_names_k12 <- humanpilot_df_test |>
   filter(Annotation == "k12") |>
-  pull(layer_long) |>      # pull the 'layer_long' which has Sp12D01 etc.
-  unique() |>
-  sort()                   # sort to enforce desired order like Sp12D01..Sp12D12
+  arrange(layer_long) |>
+  pull(layer_combo)
+
+# domain_names_k12.  desidred order (sorted domains) for jacc.mat
+#  [1] "L2~Sp12D01"   "L1~Sp12D02"   "L3~Sp12D03"   "L6~Sp12D04"   "L4~Sp12D05"
+#  [6] "L2~Sp12D06"   "L5~Sp12D07"   "L5/4~Sp12D08" "WM~Sp12D09"   "L1~Sp12D10"
+# [11] "L1~Sp12D11"   "WM~Sp12D12"
+
+###k16
+domain_names_k16 <- humanpilot_df_test |>
+  filter(Annotation == "k16") |>
+  arrange(layer_long) |>
+  pull(layer_combo)
+
+rownames(jacc.mat) <- domain_names_k12 #Sp12_order#
+colnames(jacc.mat) <- domain_names_k16#Sp16_order#
+
 
 # Assign colors based on sorted domain names
 domain_colors_k12 <- setNames(
   Polychrome::palette36.colors(length(domain_names_k12)),
   domain_names_k12
-)
-
-# Now create layer_combo strings in sorted order
-layer_combos_k12 <- humanpilot_df_test |>
-  filter(Annotation == "k12") |>
-  mutate(layer_combo = paste(layer_long, layer_label_simple, sep = "~")) |>
-  select(layer_long, layer_combo) |>
-  distinct()
-
-# Match layer_combo with domain color via layer_long
-domain_colors_k12_combo <- setNames(
-  domain_colors_k12[layer_combos_k12$layer_long],
-  layer_combos_k12$layer_combo
-)
+)[Sp12_order]
 
 row_ha <- rowAnnotation(
   Sp12 = Sp12_order,
-  col = list(Sp12 = domain_colors_k12_combo),
+  col = list(Sp12 = domain_colors_k12),
   show_legend = FALSE
 )
-
-###k16
-domain_names_k16 <- humanpilot_df_test |>
-  filter(Annotation == "k16") |>
-  pull(layer_long) |>      # pull the 'layer_long' which has Sp12D01 etc.
-  unique() |>
-  sort()                   # sort to enforce desired order like Sp12D01..Sp12D12
 
 # Assign colors based on sorted domain names
 domain_colors_k16 <- setNames(
   Polychrome::palette36.colors(length(domain_names_k16)),
   domain_names_k16
-)
-
-# Now create layer_combo strings in sorted order
-layer_combos_k16 <- humanpilot_df_test |>
-  filter(Annotation == "k16") |>
-  mutate(layer_combo = paste(layer_long, layer_label_simple, sep = "~")) |>
-  select(layer_long, layer_combo) |>
-  distinct()
-
-domain_colors_k16_combo <- setNames(
-  domain_colors_k16[layer_combos_k16$layer_long],
-  layer_combos_k16$layer_combo
-)
+)[Sp16_order]
 
 col_ha <-
     HeatmapAnnotation(
         Sp16 = Sp16_order,
-        col = list(Sp16 = domain_colors_k16_combo),
+        col = list(Sp16 = domain_colors_k16),
         annotation_name_side = "left",
         show_legend = c(FALSE)
     )
 
-pdf(here(plot_dir, "Sp12_vs_Sp16_test_probeset.pdf"), #Sp09_vs_Sp16_test_probeset.pdf
+pdf(here(plot_dir, "Sp12_vs_Sp16_test_probeset2.pdf"), #Sp09_vs_Sp16_test_probeset.pdf
     height = 8,
     width = 12
 )
@@ -257,7 +216,7 @@ Heatmap(
 )
 dev.off()
 
-#################################################################
+################################################################################
 ## jaccardnplot between cluster domains in old and new spe
 # Extract cluster assignments along with keys
 df_old <- data.frame(
