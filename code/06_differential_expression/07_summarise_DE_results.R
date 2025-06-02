@@ -134,19 +134,19 @@ for (k in k_values) {
     }
 }
 
-##model 5
-de_results_file_5_k12 <- file.path(input_dir, paste0("de_results_5_k12.rds"))
-de_results_5_k12 <- readRDS(de_results_file_5_k12)
-de_results_file_5_k16 <- file.path(input_dir, paste0("de_results_5_k16.rds"))
-de_results_5_k16 <- readRDS(de_results_file_5_k16)
+##model 4
+de_results_file_4_k12 <- file.path(input_dir, paste0("de_results_4_k12.rds"))
+de_results_4_k12 <- readRDS(de_results_file_4_k12)
+de_results_file_4_k16 <- file.path(input_dir, paste0("de_results_4_k16.rds"))
+de_results_4_k16 <- readRDS(de_results_file_4_k16)
 
-##model 7
-de_results_file_7_k12 <- file.path(input_dir, paste0("de_results_7_k12.rds"))
-de_results_7_k12 <- readRDS(de_results_file_7_k12)
-de_results_file_7_k16 <- file.path(input_dir, paste0("de_results_7_k16.rds"))
-de_results_7_k16 <- readRDS(de_results_file_7_k16)
+##model 6
+de_results_file_6_k12 <- file.path(input_dir, paste0("de_results_6_k12.rds"))
+de_results_6_k12 <- readRDS(de_results_file_6_k12)
+de_results_file_6_k16 <- file.path(input_dir, paste0("de_results_6_k16.rds"))
+de_results_6_k16 <- readRDS(de_results_file_6_k16)
 
-threshold = c(0.2)#0.2
+threshold = c(0.1)#0.2
 
 # Function to extract gene names based on the threshold
 extract_gene_names <- function(de_results, threshold, domain) {
@@ -164,10 +164,10 @@ extract_gene_names <- function(de_results, threshold, domain) {
   ))
 }
 # Extract gene names
-genes_5_k12 <- extract_gene_names(de_results_5_k12, threshold = 0.2, domain = "Sp12D08")
-genes_7_k12 <- extract_gene_names(de_results_7_k12, threshold = 0.2, domain = "Sp12D08")
-genes_5_k16 <- extract_gene_names(de_results_5_k16, threshold = 0.2, domain = "Sp16D08")
-genes_7_k16 <- extract_gene_names(de_results_7_k16, threshold = 0.2, domain = "Sp16D08")
+genes_4_k12 <- extract_gene_names(de_results_4_k12, threshold = threshold, domain = "Sp12D08")
+genes_6_k12 <- extract_gene_names(de_results_6_k12, threshold = threshold, domain = "Sp12D08")
+genes_4_k16 <- extract_gene_names(de_results_4_k16, threshold = threshold, domain = "Sp16D08")
+genes_6_k16 <- extract_gene_names(de_results_6_k16, threshold = threshold, domain = "Sp16D08")
 
 
 # Combine results into a data frame
@@ -185,10 +185,10 @@ combine_results <- function(genes_up_df, genes_down_df, model, k_value) {
 }
 
 # Combine results
-gene_names_model5_k12 <- combine_results(genes_5_k12$up, genes_5_k12$down, "5", 12)
-gene_names_model7_k12 <- combine_results(genes_7_k12$up, genes_7_k12$down, "7", 12)
-gene_names_model5_k16 <- combine_results(genes_5_k16$up, genes_5_k16$down, "5", 16)
-gene_names_model7_k16 <- combine_results(genes_7_k16$up, genes_7_k16$down, "7", 16)
+gene_names_model4_k12 <- combine_results(genes_4_k12$up, genes_4_k12$down, "4", 12)
+gene_names_model6_k12 <- combine_results(genes_6_k12$up, genes_6_k12$down, "6", 12)
+gene_names_model4_k16 <- combine_results(genes_4_k16$up, genes_4_k16$down, "4", 16)
+gene_names_model6_k16 <- combine_results(genes_6_k16$up, genes_6_k16$down, "6", 16)
 
 # Function to save gene names to CSV
 save_gene_names_to_csv <- function(data, filename) {
@@ -197,10 +197,10 @@ save_gene_names_to_csv <- function(data, filename) {
 }
 #
 # Save results for k=12 Sp12D04 and k=16 Sp16D07, models 5 and 7
-save_gene_names_to_csv(gene_names_model5_k12, "DEG_names_model5_k12_new.csv")
-save_gene_names_to_csv(gene_names_model7_k12, "DEG_names_model7_k12_new.csv")
-save_gene_names_to_csv(gene_names_model5_k16, "DEG_names_model5_k16_new.csv")
-save_gene_names_to_csv(gene_names_model7_k16, "DEG_names_model7_k16_new.csv")
+save_gene_names_to_csv(gene_names_model4_k12, "DEG_names_model4_k12_fdr1.csv")
+save_gene_names_to_csv(gene_names_model6_k12, "DEG_names_model6_k12_fdr1.csv")
+save_gene_names_to_csv(gene_names_model4_k16, "DEG_names_model4_k16_fdr1.csv")
+save_gene_names_to_csv(gene_names_model6_k16, "DEG_names_model6_k16_fdr1.csv")
 
 # # Separate the k12 data into upregulated and downregulated genes
 # upregulated_k12 <- subset(gene_names_k12, Regulation == "Upregulated")
