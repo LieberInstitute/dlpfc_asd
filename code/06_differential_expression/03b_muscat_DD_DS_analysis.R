@@ -4,6 +4,7 @@ library("scater")
 library("compositions")
 library("tidyverse")
 library("UpSetR")
+library("ggplot2")
 library("here")
 library("sessioninfo")
 
@@ -14,7 +15,7 @@ plot_dir <- here("plots", "06_differential_expression", "03b_muscat")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
-pb_det <- readRDS(pb_det, file = here(data_dir,"spe_muscat_det.rds")) #k=12
+pb_det <- readRDS(here(data_dir,"spe_muscat_det.rds")) #k=12
 
 ## define design models
 design1 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
@@ -121,4 +122,50 @@ head(res_filtered)
 # 4 ENSG00000026508:Sp12D02:-3.60018:... ENSG00000026508:Sp12D02:-3.83307:...
 # 5 ENSG00000134817:Sp12D02:-3.93738:... ENSG00000134817:Sp12D02:-3.99878:...
 # 6 ENSG00000123416:Sp12D02: 4.23693:... ENSG00000123416:Sp12D02: 5.95281:...
+
+## Comparison
+# for each approach, get adjusted p-values across clusters
+ps <- map_depth(res, 2, \(df) {
+    data.frame(
+        df[, c("gene", "cluster_id")],
+        p_adj.stagewise=df$p_adj,
+        p_adj.DS=df$res_DS$p_adj.loc,
+        p_adj.DD=df$res_DD$p_adj.loc)
+}) |>
+    lapply(do.call, what=rbind) |>
+    do.call(what=rbind) |>
+    data.frame(row.names=NULL)
+head(ps)
+ps |> filter(cluster_id == "Sp12D08") |> arrange(p_adj.DD)
+
+# for each approach & cluster, count number
+# of genes falling below 5% FDR threshold
+ns <- lapply(seq(0, 0.2, 0.005), \(th) {
+    ps |>
+        mutate(th=th) |>
+        group_by(cluster_id, th) |>
+        summarise(
+            .groups="drop",
+            across(starts_with("p_"),
+            \(.) sum(. < th, na.rm=TRUE)))
+}) |>
+    do.call(what=rbind) |>
+    pivot_longer(starts_with("p_"))
+plot <- ggplot(ns, aes(th, value, col = name)) +
+    geom_line(linewidth = 0.8, key_glyph = "point") +
+    geom_vline(xintercept = 0.05, lty = 2, linewidth = 0.4) +
+    guides(col = guide_legend(NULL, override.aes = list(size = 3))) +
+    labs(x = "FDR threshold", y = "number of significantly\ndifferential genes") +
+    facet_wrap( ~ cluster_id, scales = "free_y", nrow = 2) +
+    theme_bw() + theme(panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.5, "lines"))
+
+plot_name <- "nsig_DEGs_k12_model4.png"
+ggsave(filename = here(plot_dir, plot_name), plot = plot, width = 12, height = 8)
+
+
+# Check each cluster in res[[1]], keep if not all NA in p_val.DS and p_val.DD
+valid_clusters_idx <- which(sapply(res[[1]], function(df) {
+  any(!is.na(df$p_val.DS)) & any(!is.na(df$p_val.DD))
+}))
 
