@@ -96,3 +96,29 @@ design2_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age
 res_DS <- pbDS(pb_sum, design = design2, coef = coef, min_cells=0, filter="none", verbose=FALSE)
 str(res_DS, max.level = 2)
 
+# Step2:post-hoc tests on the differential genes from step1 to unravel whether they are DD, DE or both
+res <- stagewise_DS_DD(res_DS, res_DD, verbose=FALSE)
+head(res[[1]][[10]])
+
+res_filtered <- res[[1]][[2]][
+  !is.na(res[[1]][[2]]$p_val.DS) & !is.na(res[[1]][[2]]$p_val.DD),
+]
+head(res_filtered)
+# DataFrame with 6 rows and 8 columns
+#              gene     p_adj  p_val.DS    p_val.DD  cluster_id        contrast
+#       <character> <numeric> <numeric>   <numeric> <character>     <character>
+# 1 ENSG00000135821 0.0156777  1.000000 0.004464665     Sp12D02 diagnosisAutism
+# 2 ENSG00000119508 0.0156777  0.130646 0.006876190     Sp12D02 diagnosisAutism
+# 3 ENSG00000148604 0.0156777  0.127129 0.006403950     Sp12D02 diagnosisAutism
+# 4 ENSG00000026508 0.0156777  1.000000 0.006379718     Sp12D02 diagnosisAutism
+# 5 ENSG00000134817 0.0012028  1.000000 0.000100239     Sp12D02 diagnosisAutism
+# 6 ENSG00000123416 0.0312160  0.274288 0.016549731     Sp12D02 diagnosisAutism
+#                                 res_DS                               res_DD
+#                           <data.frame>                         <data.frame>
+# 1 ENSG00000135821:Sp12D02:-2.39272:... ENSG00000135821:Sp12D02:-2.53604:...
+# 2 ENSG00000119508:Sp12D02: 9.61464:... ENSG00000119508:Sp12D02: 6.51759:...
+# 3 ENSG00000148604:Sp12D02:-5.67725:... ENSG00000148604:Sp12D02:-5.78107:...
+# 4 ENSG00000026508:Sp12D02:-3.60018:... ENSG00000026508:Sp12D02:-3.83307:...
+# 5 ENSG00000134817:Sp12D02:-3.93738:... ENSG00000134817:Sp12D02:-3.99878:...
+# 6 ENSG00000123416:Sp12D02: 4.23693:... ENSG00000123416:Sp12D02: 5.95281:...
+
