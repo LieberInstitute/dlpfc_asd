@@ -1,4 +1,5 @@
 library("muscat")
+library("stageR")
 library("scater")
 library("compositions")
 library("tidyverse")
@@ -52,11 +53,24 @@ str(res_DD_i, max.level = 2)
 tbl_i <- res_DD_i$table[[1]]  # check the First comparison
 tbl_i$Sp12D08[tbl_i$Sp12D08$p_adj.loc < 0.2, ]
 
+# Extract gene ID to gene_name mapping from rowData
+gene_info <- rowData(pb_det)
+gene_map <- data.frame(
+  gene = rownames(gene_info),
+  gene_name = gene_info$gene_name,
+  stringsAsFactors = FALSE
+)
+
+# Apply gene_name merge to each cluster's result table
+tbl2_named <- lapply(tbl2, function(df) {
+  merge(df, gene_map, by = "gene", all.x = TRUE)
+})
+
 ## explore DD results
-k1 <- tbl2[[1]]
+k1 <- tbl2_named[[1]]
 head(format(k1, digits = 2))
 # filter FDR < 5%, |logFC| > 1 & sort by adj. p-value
-tbl2_fil <- lapply(tbl2, \(u)
+tbl2_fil <- lapply(tbl2_named, \(u)
     filter(u,
         p_adj.loc < 0.2,
         abs(logFC) > 1) |>
@@ -71,3 +85,14 @@ de_gs_by_k <- map(tbl2_fil, "gene_name")
 pdf(here(plot_dir, "de_gs_by_k12.pdf"), width = 8, height = 8)
 upset(fromList(de_gs_by_k))
 dev.off()
+
+
+## Stagewise analysis
+design1_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
+                       data = colData(pb_sum))
+design2_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + n_cells,
+                       data = colData(pb_sum))
+# Step1: The null hypothesis for this test is that the gene is neither DD, nor DE.
+res_DS <- pbDS(pb_sum, design = design2, coef = coef, min_cells=0, filter="none", verbose=FALSE)
+str(res_DS, max.level = 2)
+
