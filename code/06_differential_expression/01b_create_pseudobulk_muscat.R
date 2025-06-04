@@ -140,7 +140,7 @@ assay_data_sum <- assay(pb_sum)  # merged matrix
 pb_sum$expr_chrM <- colSums(assay_data_sum[is_mito_sum, , drop = FALSE])
 pb_sum$sum_umi <- colSums(assay_data_sum)
 pb_sum$expr_chrM_ratio <- pb_sum$expr_chrM / pb_sum$sum_umi
-
+colData(pb_sum)$n_cells <- metadata(pb_sum)$experiment_info$n_cells
 
 ######### save Data ###########
 message(Sys.time(), " - save data")
