@@ -169,3 +169,131 @@ valid_clusters_idx <- which(sapply(res[[1]], function(df) {
   any(!is.na(df$p_val.DS)) & any(!is.na(df$p_val.DD))
 }))
 
+valid_clusters_idx
+# Sp12D02 Sp12D04 Sp12D06 Sp12D07 Sp12D10 Sp12D11
+#       2       4       6       7      10      11
+
+## scatter plot
+plot_cluster_scatter <- function(res_df, top_n = 10, nudge_x = 0.3, nudge_y = 0.3) {
+  # Prepare data frame with needed columns
+  scatter_df <- data.frame(
+    gene = res_df$gene,
+    DD_pval = res_df$p_val.DD,
+    DE_pval = res_df$p_val.DS,
+    stage_FDR = res_df$p_adj
+  )
+
+  # Replace NAs with 1 (non-significant)
+  scatter_df$DD_pval[is.na(scatter_df$DD_pval)] <- 1
+  scatter_df$DE_pval[is.na(scatter_df$DE_pval)] <- 1
+  #scatter_df$stage_FDR[is.na(scatter_df$stage_FDR)] <- 1
+
+  # Adjust p-values
+  scatter_df$DD_FDR <- res_df$res_DD$p_adj.loc
+  scatter_df$DE_FDR <- res_df$res_DS$p_adj.loc
+
+  # Categorize genes
+  scatter_df <- scatter_df|>
+    mutate(Category = case_when(
+      DD_FDR >= 0.2& DE_FDR >= 0.2~ "Neither",
+      DD_FDR <  0.2& DE_FDR >= 0.2~ "DD only",
+      DD_FDR >= 0.2& DE_FDR <  0.2~ "DE only",
+      DD_FDR <  0.2& DE_FDR <  0.2~ "Both"
+    ))|>
+    mutate(Stagewise = ifelse(stage_FDR <= 0.2, "yes", "no"),
+           log10_DD = -log10(DD_pval),
+           log10_DE = -log10(DE_pval))
+
+  # Select genes below y=x line with high DE signal for labeling
+  genes_to_label <- scatter_df|>
+    filter(log10_DE > log10_DD, log10_DE > 3)|>
+    arrange(desc(log10_DE))|>
+    slice_head(n = top_n)|>
+    pull(gene)
+
+  # Plot
+  p <- ggplot(scatter_df, aes(x = log10_DD, y = log10_DE, color = Category)) +
+    geom_point(alpha = 0.6, size = 1.5) +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "gray40") +
+    geom_label_repel(data = scatter_df|> filter(gene %in% genes_to_label),
+                     aes(label = gene),
+                     size = 3,
+                     fill = "white",
+                     color = "black",
+                     nudge_x = nudge_x,
+                     nudge_y = nudge_y,
+                     segment.color = "grey50",
+                     max.overlaps = Inf) +
+    xlim(0, 5) + ylim(0, 4) +
+    labs(x = "-log10(p-value) DD",
+         y = "-log10(p-value) DE",
+         color = "Gene Category",
+         title = paste0("pval-pval plot, cluster ", unique(res_df$cluster_id))) +
+    theme_bw() +
+    theme(
+      legend.position = "right",
+      legend.title = element_text(size = 10),
+      plot.title = element_text(size = 12, face = "bold")
+    )
+
+  return(p)
+}
+
+plots <- lapply(valid_clusters_idx, function(i) {
+  plot_cluster_scatter(res[[1]][[i]])
+})
+
+# Save all cluster plots automatically
+for (i in seq_along(plots)) {
+  filename <- here(plot_dir, paste0("cluster_plot", i, ".png"))
+  ggsave(filename = filename, plot = plots[[i]], width = 7, height = 7)
+}
+
+
+
+
+# scatter_df <- ps |>
+#   filter(!is.na(p_adj.DS) & !is.na(p_adj.DD))|>
+#   mutate(
+#     neglog10_DS = -log10(p_adj.DS),
+#     neglog10_DD = -log10(p_adj.DD)
+#   )
+#
+# top_genes <- ps|>
+#   filter(cluster_id == "Sp12D08")|>
+#   arrange(p_adj.DD)|>
+#   slice(1:3)|>
+#   pull(gene)
+#
+# scatter_plot <- ggplot(scatter_df, aes(x = neglog10_DS, y = neglog10_DD)) +
+#   geom_point(alpha = 0.6, size = 1) +
+#   labs(
+#     x = expression(-log[10]~(FDR[DS])),
+#     y = expression(-log[10]~(FDR[DD])),
+#     title = "pval-pval plot"
+#   ) +
+#   theme_bw() +
+#   theme(
+#     plot.title = element_text(size = 11, face = "bold"),
+#     legend.position = "none",
+#     panel.grid.minor = element_blank()
+#   )
+#
+# # Add labels for selected genes
+# scatter_plot_annotated <- scatter_plot +
+#   geom_label_repel(
+#     data = scatter_df|> filter(gene %in% top_genes),
+#     aes(label = gene),
+#     size = 3,
+#     fill = "white",
+#     color = "black",
+#     box.padding = 1.5,
+#     point.padding = 0.5,
+#     segment.color = 'grey50',
+#     min.segment.length = 0
+#   )
+# ggsave(
+#   filename = here(plot_dir, "pval_scatter.png"),
+#   plot = scatter_plot_annotated,
+#   width = 6, height = 4.5
+# )
