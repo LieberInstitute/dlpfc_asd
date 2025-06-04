@@ -52,3 +52,22 @@ str(res_DD_i, max.level = 2)
 tbl_i <- res_DD_i$table[[1]]  # check the First comparison
 tbl_i$Sp12D08[tbl_i$Sp12D08$p_adj.loc < 0.2, ]
 
+## explore DD results
+k1 <- tbl2[[1]]
+head(format(k1, digits = 2))
+# filter FDR < 5%, |logFC| > 1 & sort by adj. p-value
+tbl2_fil <- lapply(tbl2, \(u)
+    filter(u,
+        p_adj.loc < 0.2,
+        abs(logFC) > 1) |>
+        arrange(p_adj.loc))
+
+# nb. of DS genes & % of total by cluster
+n_de <- vapply(tbl2_fil, nrow, numeric(1))
+p_de <- format(n_de / nrow(pb_det) * 100, digits = 3)
+data.frame("#DD" = n_de, "%DD" = p_de, check.names = FALSE)
+
+de_gs_by_k <- map(tbl2_fil, "gene_name")
+pdf(here(plot_dir, "de_gs_by_k12.pdf"), width = 8, height = 8)
+upset(fromList(de_gs_by_k))
+dev.off()
