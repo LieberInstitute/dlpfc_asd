@@ -117,15 +117,35 @@ t(head(assay(pb_det)))
 # Compute mitochondrial expression ratio
 is_mito <- as.logical(rowData(pb_det)$is_mito)
 assay_data <- assay(pb_det)  # merged matrix
-
+# reference: summed_k$expr_chrM <- colSums(counts(summed_k)[is_mito, , drop = FALSE])
 pb_det$expr_chrM <- colSums(assay_data[is_mito, , drop = FALSE])
 pb_det$sum_umi <- colSums(assay_data)
 pb_det$expr_chrM_ratio <- pb_det$expr_chrM / pb_det$sum_umi
 
+## add pb_sum for DS analysis
+pb_sum <- aggregateData(
+    sce_muscat,
+    assay = "counts",fun="sum",
+    by = c("cluster_id", "sample_id")
+)
+names(metadata(pb_sum))  # includes experiment_info and agg_pars. missing n_cells
+int_colData(pb_sum)$n_cells ## stored here
 
+message(sprintf("pseudobulk dims: %d row, %d col", nrow(pb_sum), ncol(pb_sum)))
+colData(pb_sum)
+colnames(colData(pb_sum))
+is_mito_sum <- as.logical(rowData(pb_sum)$is_mito)
+assay_data_sum <- assay(pb_sum)  # merged matrix
+
+pb_sum$expr_chrM <- colSums(assay_data_sum[is_mito_sum, , drop = FALSE])
+pb_sum$sum_umi <- colSums(assay_data_sum)
+pb_sum$expr_chrM_ratio <- pb_sum$expr_chrM / pb_sum$sum_umi
+
+
+######### save Data ###########
 message(Sys.time(), " - save data")
 saveRDS(pb_det, file = here(data_dir, sprintf("spe_muscat_det.rds"))) #k=12
-
+saveRDS(pb_sum, file = here(data_dir, sprintf("spe_muscat_sum.rds"))) #k=12
 
 ##run
 # slurmjobs::job_single('01_create_pseudobulk_data', create_shell = TRUE, memory = '25G', command = "Rscript 01_create_pseudobulk_data.R")
