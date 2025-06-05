@@ -14,7 +14,7 @@ if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### load data ####
 ## load psuedobulked sce data
-spe_pb <- readRDS(here(input_dir,"spe_pseudobulk_only_Sp16D.rds"))
+spe_pb <- readRDS(here(input_dir,"spe_pseudobulk_only_Sp16D.rds")) #SpD16
 dim(spe_pb)
 
 rownames(spe_pb) <- rowData(spe_pb)$gene_name
@@ -61,7 +61,13 @@ mouse_layer_df <- read.csv(here(ref_dir, "marker_genes_summary.csv"))
 layer_cols <- c("Layer1", "Layer2", "Layer3", "Layer4", "Layer5", "Layer6", "WM")
 
 #filter for rank <= 1000
-df_top200 <- mouse_layer_df |> filter(rank <= 200) |> filter(!duplicated(symbol)) |> arrange(rank)
+df_top200 <-  mouse_layer_df |>
+  filter(
+    models == "Layer4" |
+    models == "Layer5" |
+    (grepl("Layer4", models) & grepl("Layer5", models))
+  )
+    #mouse_layer_df |> filter(rank <= 200) |> filter(!duplicated(symbol)) |> arrange(rank)
 
 colnames(mouse_layer_df)
 #genes_mouse <- toupper(unique(mouse_layer_df$symbol))
@@ -84,21 +90,14 @@ gene_map <- gene_map[!duplicated(gene_map$symbol), ]  # ensure uniqueness
 human_genes <- gene_map$best_gene_name
 names(human_genes) <- gene_map$symbol  # optional, for reference
 
-# Make sure genes exist in spe_pb
+# Checke genes exist in spe_pb
 available_genes <- human_genes[human_genes %in% rownames(spe_pb)]
 
 # Extract expression (rows = genes, cols = spots/domains)
 mat_expr <- logcounts(spe_pb)[available_genes, , drop = FALSE]
 
 # Z-score normalization per gene
-mat_z <- t(scale(t(mat_expr)))
-
-# # Transpose so genes are columns and domains are rows
-# mat_z_t <- t(mat_z)
-#
-# # double check names
-# colnames(mat_z_t)  # human gene names — will become columns
-# rownames(mat_z_t)  # spatial domains — will become y-axis
+mat_z <- (scale(t(mat_expr)))
 
 mat_heatmap <- mat_z[ , human_genes]
 colnames(mat_heatmap) <- human_genes
@@ -119,7 +118,7 @@ bottom_anno <- HeatmapAnnotation(
   which = "column"
 )
 
-pdf(here(plot_dir, "mouse_genes_vs_human_domains_heatmap.pdf"), width = 16, height = 8)
+pdf(here(plot_dir, "k12_L45_mouse_genes_vs_human_domains_heatmap.pdf"), width = 16, height = 8)
 Heatmap(
   mat_heatmap,
   name = "Z-score",
@@ -128,7 +127,7 @@ Heatmap(
   show_column_names = FALSE,  # hide default colnames
   bottom_annotation = bottom_anno,
   right_annotation = rowAnnotation(
-    BayesSpace = colData(spe_pb)$BayesSpace_PCA_Harmony_k16,
+    BayesSpace = colData(spe_pb)$BayesSpace_PCA_Harmony_k12,
     col = list(BayesSpace = colors_bayesSpace),
     show_annotation_name = FALSE
   )
@@ -205,7 +204,7 @@ bottom_anno <- HeatmapAnnotation(
   gp = gpar(fontsize = 8)
 )
 
-pdf(here(plot_dir, "mouse_genes_vs_human_domains_heatmap2.pdf"), width = 16, height = 8)
+pdf(here(plot_dir, "k16_L45_mouse_genes_vs_human_domains_heatmap2.pdf"), width = 16, height = 8)
 
 Heatmap(
   mat_heatmap,
