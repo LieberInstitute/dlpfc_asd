@@ -152,17 +152,31 @@ threshold = c(0.1)#0.2
 extract_gene_names <- function(de_results, threshold, domain) {
   is_de <- decideTestsPerLabel(de_results, threshold = threshold)
 
+  # Get DE gene rownames
   genes_up <- na.omit(rownames(is_de)[is_de[, domain] == 1])
   genes_down <- na.omit(rownames(is_de)[is_de[, domain] == -1])
 
-  gene_names_up <- de_results[[domain]][genes_up, "gene_name"]
-  gene_names_down <- de_results[[domain]][genes_down, "gene_name"]
+  # Extract full statistics for selected genes
+  stats_df <- de_results[[domain]]
+
+  # Create dataframes for upregulated and downregulated genes
+  gene_stats_up <- stats_df[genes_up, c("gene_name", "F", "logFC", "PValue", "FDR")]
+  gene_stats_down <- stats_df[genes_down, c("gene_name", "F", "logFC", "PValue", "FDR")]
+
+  # Add EnsemblID as a column
+  gene_stats_up$EnsemblID <- rownames(gene_stats_up)
+  gene_stats_down$EnsemblID <- rownames(gene_stats_down)
+
+  # Reorder columns
+  gene_stats_up <- gene_stats_up[, c("EnsemblID", "gene_name", "F", "logFC", "PValue", "FDR")]
+  gene_stats_down <- gene_stats_down[, c("EnsemblID", "gene_name", "F", "logFC", "PValue", "FDR")]
 
   return(list(
-    up = data.frame(EnsemblID = genes_up, GeneName = gene_names_up),
-    down = data.frame(EnsemblID = genes_down, GeneName = gene_names_down)
+    up = gene_stats_up,
+    down = gene_stats_down
   ))
 }
+
 # Extract gene names
 genes_4_k12 <- extract_gene_names(de_results_4_k12, threshold = threshold, domain = "Sp12D08")
 genes_6_k12 <- extract_gene_names(de_results_6_k12, threshold = threshold, domain = "Sp12D08")
@@ -180,7 +194,7 @@ combine_results <- function(genes_up_df, genes_down_df, model, k_value) {
   combined$KValue <- k_value
 
   # Reorder columns
-  combined <- combined[, c("Model", "KValue", "Regulation", "EnsemblID", "GeneName")]
+  combined <- combined[, c("Model", "KValue", "Regulation", "EnsemblID", "gene_name", "F", "logFC", "PValue", "FDR")]
   return(combined)
 }
 
