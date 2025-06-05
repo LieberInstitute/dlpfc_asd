@@ -9,8 +9,8 @@ if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 data_dir <- here("processed-data", "02a_marker_genes", "03_explore_domain_genes")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-input_dir<- "04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony/"
-modeling_results_asd_k12<- readRDS("modeling_results-BayesSpace_PCA_Harmony_k12.rds")
+input_dir<- here("processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony")
+modeling_results_asd_k12<- readRDS(here(input_dir,"modeling_results-BayesSpace_PCA_Harmony_k12.rds"))
 sig_genes_asd_k12 <- sig_genes_extract(
     n = 50,
     modeling_results = modeling_results_asd_k12,
@@ -64,3 +64,72 @@ generate_venn <- function(set1, set2, set3, name1, name2, name3, color, filename
   )
 }
 generate_venn(genes_Sp12D08$gene, genes_Sp12D07$gene, genes_Sp12D05$gene,"Sp12D08~L5a\n", "Sp12D07~L5b\n", "Sp12D05~L4\n", c('blue', "lightblue", "lightgreen"), "Overlap_Marker_genes_top50.png", plot_dir)
+
+
+modeling_results_asd_k16<- readRDS(here(input_dir,"modeling_results-BayesSpace_PCA_Harmony_k16.rds"))
+sig_genes_asd_k16 <- sig_genes_extract(
+    n = 50,
+    modeling_results = modeling_results_asd_k16,
+    model_type = names(modeling_results_asd_k16)[2],
+    reverse = FALSE,
+    sce_layer = fetch_data(type = "sce_layer")
+)
+
+head(sig_genes_asd_k16)
+
+genes_Sp16D08 <- sig_genes_asd_k16 |> filter(test == "Sp16D08")
+genes_Sp16D07 <- sig_genes_asd_k16 |> filter(test == "Sp16D07")
+genes_Sp16D05 <- sig_genes_asd_k16 |> filter(test == "Sp16D05")
+
+save_gene_names_to_csv <- function(data, filename) {
+  file_path <- file.path(data_dir, filename)
+  write.csv(data, file = file_path, row.names = FALSE)
+}
+save_gene_names_to_csv(genes_Sp16D08, "genes_Sp16D08.csv")
+save_gene_names_to_csv(genes_Sp16D07, "genes_Sp16D07.csv")
+save_gene_names_to_csv(genes_Sp16D05, "genes_Sp16D05.csv")
+
+generate_venn <- function(set1, set2, set3, name1, name2, name3, color, filename, plot_dir, inverted = FALSE, main = NULL) {
+  venn.diagram(
+    x = list(set1, set2,set3),
+    category.names = c(name1, name2, name3),
+    filename = file.path(plot_dir, filename),
+    fill = color,  # Custom fill colors
+    cat.fontface = "bold",
+    cat.default.pos = 'text',
+    inverted = inverted,
+    margin = 0.15,
+    ext.text = FALSE,
+    disable.logging = TRUE,
+    main = main,
+    main.pos = c(0.5, 0.9)
+  )
+}
+generate_venn(genes_Sp16D08$gene, genes_Sp16D07$gene, genes_Sp16D05$gene,"Sp16D08~L5a\n", "Sp16D07~L5b\n", "Sp16D05~L4\n", c('blue', "lightblue", "lightgreen"), "k16_Overlap_Marker_genes_top50.png", plot_dir)
+
+
+
+#################
+generate_venn <- function(set1, set2, name1, name2, color, filename, plot_dir, inverted = FALSE, main = NULL) {
+  venn.diagram(
+    x = list(set1, set2),
+    category.names = c(name1, name2),
+    filename = file.path(plot_dir, filename),
+    fill = color,  # Custom fill colors
+    cat.fontface = "bold",
+    cat.default.pos = 'text',
+    inverted = inverted,
+    margin = 0.15,
+    ext.text = FALSE,
+    disable.logging = TRUE,
+    main = main,
+    main.pos = c(0.5, 0.9)
+  )
+}
+generate_venn(genes_Sp16D08$gene, genes_Sp12D08$gene,"Sp16D08\n", "Sp12D08\n", c('red', "orange"), "D08_Overlap_Marker_genes_top50.png", plot_dir)
+
+generate_venn(genes_Sp16D07$gene, genes_Sp12D07$gene,"Sp16D07\n", "Sp12D07\n", c('pink', "purple"), "D07_Overlap_Marker_genes_top50.png", plot_dir)
+
+generate_venn(genes_Sp16D05$gene, genes_Sp12D05$gene,"Sp16D05\n", "Sp12D05\n", c('darkgreen', "skyblue"), "D05_Overlap_Marker_genes_top50.png", plot_dir)
+
+
