@@ -16,7 +16,7 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Load .csv files with the list of DE genes
 k16_model6_results <- read.csv(file = here(data_dir, "DEG_names_model6_k16_fdr2.csv"))
-k12_model6_results <- read.csv(file = here(data_dir, "DEG_names_model6_k12_fdr2.csv"))
+k12_model6_results <- read.csv(file = here(data_dir, "DEG_names_model6_k12_fdr2.csv")) #fdr1
 
 # Make dataframes of ENTREZIDs
 ##### k=16 ######
@@ -58,7 +58,7 @@ k12_model6_all$group <- "all"
 k12_model6_combined <- bind_rows(k12_model6_merged, k12_model6_all)
 
 # define universe
-de_results_6_k12 <- readRDS(file.path(input_dir, paste0("de_results_6_k12.rds")))
+de_results_6_k12 <- readRDS(file.path(input_dir, paste0("de_results_4_k12.rds")))
 de_results_6_k16 <- readRDS(file.path(input_dir, paste0("de_results_6_k16.rds")))
 de_results_6_k12_D08 <- de_results_6_k12$Sp12D08
 de_results_6_k16_D08 <- de_results_6_k16$Sp16D08
@@ -79,17 +79,17 @@ universe_16_entrez <- bitr(universe_16,
                       unique()
 
 GO_ALL <- compareCluster(ENTREZID ~ group,
-                         data = k12_model6_merged,  #k12_model6_combined,
+                         data = k12_model6_combined,  #k12_model6_combined,
                          OrgDb = org.Hs.eg.db,
                          fun = enrichGO,
                          universe = universe_12_entrez,
-                         ont = "ALL",
+                         ont = "CC", ##ALL,CC,BP,MF
                          pAdjustMethod = "BH",
                          pvalueCutoff = 0.5,
                          qvalueCutoff = 0.5,
                          readable = TRUE)
 
-pdf(file = here::here(plot_dir, "model6_k12_GO.pdf"), width = 7, height = 7) #model6_k12_GO_all.pdf
+pdf(file = here::here(plot_dir, "model4_k12_GO_CC.pdf"), width = 7, height = 7) #model6_k12_GO_all.pdf
 
 dotplot(GO_ALL, x="group", label_format = 60) +
     theme(plot.title = element_text(size = 12),
