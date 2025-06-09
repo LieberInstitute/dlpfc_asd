@@ -109,7 +109,19 @@ save_go_dotplot(GO_ALL, ontology_type = "BP", plot_dir)
 save_go_dotplot(GO_ALL, ontology_type = "CC", plot_dir)
 save_go_dotplot(GO_ALL, ontology_type = "MF", plot_dir)
 
+# Extract result data frame
+go_df <- GO_ALL@compareClusterResult
 
+# Filter for significant terms
+go_filtered <- subset(go_df, qvalue < 0.05)
+
+# Save to CSV
+output_file <- here::here(data_dir, "filtered_model6_k12_GO_fdr2_q0.05.csv")
+write.csv(go_filtered, output_file, row.names = FALSE)
+
+message(paste("Saved filtered GO terms to:", output_file))
+
+data_dir
 
 ###############################################################################
 # ##### k=16 ######
