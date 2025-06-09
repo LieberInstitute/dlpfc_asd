@@ -10,12 +10,13 @@ library("sessioninfo")
 
 # set up directories
 input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset", "redefine_models")
-data_dir <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
+data_dir <- here("processed-data", "06_differential_expression", "09_GO","test_probeset","redefine_models")
+if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 plot_dir <- here("plots", "06_differential_expression", "09_GO_plots","test_probeset","redefine_models")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Load .csv files with the list of DE genes
-k12_model6_results <- read.csv(file = here(data_dir, "DEG_names_model6_k12_fdr2.csv")) #fdr1
+k12_model6_results <- read.csv(file = here("processed-data/06_differential_expression/09_GO/test_probeset/redefine_models/DEG_names_model6_k12_fdr2.csv")) #fdr1
 
 # Make dataframes of ENTREZIDs
 #### k=12 #####
@@ -122,6 +123,10 @@ write.csv(go_filtered, output_file, row.names = FALSE)
 message(paste("Saved filtered GO terms to:", output_file))
 
 data_dir
+
+## Save GO_ALL
+saveRDS(GO_ALL, file = here::here(data_dir, "model6_k12_GO_ALL fdr2.rds"))
+message("Saved GO_ALL as .rds")
 
 ###############################################################################
 # ##### k=16 ######
