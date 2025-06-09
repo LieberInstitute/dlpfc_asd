@@ -38,7 +38,7 @@ k12_model6_all$group <- "all"
 k12_model6_combined <- bind_rows(k12_model6_merged, k12_model6_all)
 
 # define universe
-de_results_6_k12 <- readRDS(file.path(input_dir, paste0("de_results_4_k12.rds")))
+de_results_6_k12 <- readRDS(file.path(input_dir, paste0("de_results_6_k12.rds")))
 de_results_6_k12_D08 <- de_results_6_k12$Sp12D08
 
 universe_12 <- de_results_6_k12_D08[!is.na(de_results_6_k12_D08$PValue), ]$gene_id
@@ -51,26 +51,64 @@ universe_12_entrez <- bitr(universe_12,
 
 
 GO_ALL <- compareCluster(ENTREZID ~ group,
-                         data = k12_model6_combined,  #k12_model6_combined,
+                         data = k12_model6_combined,  #k12_model6_merged,
                          OrgDb = org.Hs.eg.db,
                          fun = enrichGO,
                          universe = universe_12_entrez,
-                         ont = "CC", ##ALL,CC,BP,MF
+                         ont = "ALL", ##ALL,CC,BP,MF
                          pAdjustMethod = "BH",
-                         pvalueCutoff = 0.5,
-                         qvalueCutoff = 0.5,
+                         pvalueCutoff = 1,#0.5,
+                         qvalueCutoff = 1,#0.5,
                          readable = TRUE)
 
-pdf(file = here::here(plot_dir, "model4_k12_GO_CC.pdf"), width = 7, height = 7) #model6_k12_GO_all.pdf
+class(GO_ALL)
+# [1] "compareClusterResult"
+# attr(,"package")
+# [1] "DOSE"
 
-dotplot(GO_ALL, x="group", label_format = 60) +
-    theme(plot.title = element_text(size = 12),
+## function to filter GO results with criteria < 0.05 and save GO dotplot
+save_go_dotplot <- function(go_result, ontology_type, plot_dir, filename_prefix = "filtered_model6_k12_GO", showCategory = 10) {
+  # Extract underlying result data
+  go_df <- go_result@compareClusterResult
+
+  # Filter data frame for ontology and qvalue < 0.05
+  go_subset <- subset(go_df, ONTOLOGY == ontology_type & qvalue < 0.05)
+
+  # Skip if no significant terms
+  if (nrow(go_subset) == 0) {
+    message(paste("No significant terms for", ontology_type))
+    return(NULL)
+  }
+
+  # Create a temporary compareClusterResult object with filtered data
+  filtered_result <- go_result
+  filtered_result@compareClusterResult <- go_subset
+
+  # File path
+  pdf_file <- here::here(plot_dir, paste0(filename_prefix, "_", ontology_type, ".pdf"))
+
+  # Save to PDF
+  pdf(file = pdf_file, width = 7, height = 7)
+  print(
+    dotplot(filtered_result, x = "group", showCategory = showCategory, label_format = 60) +
+      ggtitle(paste("GO Enrichment:", ontology_type)) +
+      theme(
+        plot.title = element_text(size = 12),
         axis.text.x = element_text(angle = 70, size = 12, vjust = 0.5, hjust = 0.5),
         axis.text.y = element_text(size = 12),
         legend.text = element_text(size = 12),
-        legend.title = element_text(size = 12))
+        legend.title = element_text(size = 12)
+      )
+  )
+  dev.off()
+  message(paste("Saved:", pdf_file))
+}
 
-dev.off()
+# Assuming you already have: GO_ALL and plot_dir defined
+save_go_dotplot(GO_ALL, ontology_type = "BP", plot_dir)
+save_go_dotplot(GO_ALL, ontology_type = "CC", plot_dir)
+save_go_dotplot(GO_ALL, ontology_type = "MF", plot_dir)
+
 
 
 ###############################################################################
