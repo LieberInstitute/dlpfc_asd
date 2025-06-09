@@ -12,7 +12,7 @@ if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 input_dir<- here("processed-data/04_spe_correct_cluster/test_probeset/07_model_pseudobulk/BayesSpace_PCA_Harmony")
 modeling_results_asd_k12<- readRDS(here(input_dir,"modeling_results-BayesSpace_PCA_Harmony_k12.rds"))
 sig_genes_asd_k12 <- sig_genes_extract(
-    n = 50,
+    n = 100,
     modeling_results = modeling_results_asd_k12,
     model_type = names(modeling_results_asd_k12)[2],
     reverse = FALSE,
@@ -35,17 +35,17 @@ head(sig_genes_asd_k12)
 # 5       4734 0.8674081 ENSG00000079257
 # 6      10219 1.4171043 ENSG00000245080
 
-genes_Sp12D08 <- sig_genes_asd_k12 |> filter(test == "Sp12D08")
-genes_Sp12D07 <- sig_genes_asd_k12 |> filter(test == "Sp12D07")
-genes_Sp12D05 <- sig_genes_asd_k12 |> filter(test == "Sp12D05")
+genes_Sp12D08 <- sig_genes_asd_k12 |> filter(test == "Sp12D08") |> filter(fdr <= 0.05)
+genes_Sp12D07 <- sig_genes_asd_k12 |> filter(test == "Sp12D07") |> filter(fdr <= 0.05)
+genes_Sp12D05 <- sig_genes_asd_k12 |> filter(test == "Sp12D05") |> filter(fdr <= 0.05)
 
 save_gene_names_to_csv <- function(data, filename) {
   file_path <- file.path(data_dir, filename)
   write.csv(data, file = file_path, row.names = FALSE)
 }
-save_gene_names_to_csv(genes_Sp12D08, "genes_Sp12D08.csv")
-save_gene_names_to_csv(genes_Sp12D07, "genes_Sp12D07.csv")
-save_gene_names_to_csv(genes_Sp12D05, "genes_Sp12D05.csv")
+save_gene_names_to_csv(genes_Sp12D08, "top100_genes_Sp12D08.csv")
+save_gene_names_to_csv(genes_Sp12D07, "top100_genes_Sp12D07.csv")
+save_gene_names_to_csv(genes_Sp12D05, "top100_genes_Sp12D05.csv")
 
 generate_venn <- function(set1, set2, set3, name1, name2, name3, color, filename, plot_dir, inverted = FALSE, main = NULL) {
   venn.diagram(
@@ -63,12 +63,12 @@ generate_venn <- function(set1, set2, set3, name1, name2, name3, color, filename
     main.pos = c(0.5, 0.9)
   )
 }
-generate_venn(genes_Sp12D08$gene, genes_Sp12D07$gene, genes_Sp12D05$gene,"Sp12D08~L5a\n", "Sp12D07~L5b\n", "Sp12D05~L4\n", c('blue', "lightblue", "lightgreen"), "Overlap_Marker_genes_top50.png", plot_dir)
+generate_venn(genes_Sp12D08$gene, genes_Sp12D07$gene, genes_Sp12D05$gene,"Sp12D08~L5a\n", "Sp12D07~L5b\n", "Sp12D05~L4\n", c('blue', "lightblue", "lightgreen"), "Overlap_Marker_genes_top100.png", plot_dir)
 
 
 modeling_results_asd_k16<- readRDS(here(input_dir,"modeling_results-BayesSpace_PCA_Harmony_k16.rds"))
 sig_genes_asd_k16 <- sig_genes_extract(
-    n = 50,
+    n = 100,
     modeling_results = modeling_results_asd_k16,
     model_type = names(modeling_results_asd_k16)[2],
     reverse = FALSE,
@@ -77,17 +77,17 @@ sig_genes_asd_k16 <- sig_genes_extract(
 
 head(sig_genes_asd_k16)
 
-genes_Sp16D08 <- sig_genes_asd_k16 |> filter(test == "Sp16D08")
-genes_Sp16D07 <- sig_genes_asd_k16 |> filter(test == "Sp16D07")
-genes_Sp16D05 <- sig_genes_asd_k16 |> filter(test == "Sp16D05")
+genes_Sp16D08 <- sig_genes_asd_k16 |> filter(test == "Sp16D08") |> filter(fdr <= 0.05)
+genes_Sp16D07 <- sig_genes_asd_k16 |> filter(test == "Sp16D07") |> filter(fdr <= 0.05)
+genes_Sp16D05 <- sig_genes_asd_k16 |> filter(test == "Sp16D05") |> filter(fdr <= 0.05)
 
 save_gene_names_to_csv <- function(data, filename) {
   file_path <- file.path(data_dir, filename)
   write.csv(data, file = file_path, row.names = FALSE)
 }
-save_gene_names_to_csv(genes_Sp16D08, "genes_Sp16D08.csv")
-save_gene_names_to_csv(genes_Sp16D07, "genes_Sp16D07.csv")
-save_gene_names_to_csv(genes_Sp16D05, "genes_Sp16D05.csv")
+save_gene_names_to_csv(genes_Sp16D08, "top100_genes_Sp16D08.csv")
+save_gene_names_to_csv(genes_Sp16D07, "top100_genes_Sp16D07.csv")
+save_gene_names_to_csv(genes_Sp16D05, "top100_genes_Sp16D05.csv")
 
 generate_venn <- function(set1, set2, set3, name1, name2, name3, color, filename, plot_dir, inverted = FALSE, main = NULL) {
   venn.diagram(
@@ -105,7 +105,7 @@ generate_venn <- function(set1, set2, set3, name1, name2, name3, color, filename
     main.pos = c(0.5, 0.9)
   )
 }
-generate_venn(genes_Sp16D08$gene, genes_Sp16D07$gene, genes_Sp16D05$gene,"Sp16D08~L5a\n", "Sp16D07~L5b\n", "Sp16D05~L4\n", c('blue', "lightblue", "lightgreen"), "k16_Overlap_Marker_genes_top50.png", plot_dir)
+generate_venn(genes_Sp16D08$gene, genes_Sp16D07$gene, genes_Sp16D05$gene,"Sp16D08~L5a\n", "Sp16D07~L5b\n", "Sp16D05~L4\n", c('blue', "lightblue", "lightgreen"), "k16_Overlap_Marker_genes_top100.png", plot_dir)
 
 
 
