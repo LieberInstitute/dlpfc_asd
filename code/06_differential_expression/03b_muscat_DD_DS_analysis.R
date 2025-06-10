@@ -163,14 +163,14 @@ res_i[[1]] <- lapply(res_i[[1]], function(df) {
   df$gene_name <- gene_map$gene_name[match(df$gene, gene_map$gene)]
   df
 })
-head(res_i[[1]][[10]])
+head(res_i[[1]][[8]])
 
 
 ## Comparison
 # for each approach, get adjusted p-values across clusters
 ps <- map_depth(res, 2, \(df) {
     data.frame(
-        df[, c("gene", "cluster_id")],
+        df[, c("gene", "cluster_id", "gene_name")],
         p_adj.stagewise=df$p_adj,
         p_adj.DS=df$res_DS$p_adj.loc,
         p_adj.DD=df$res_DD$p_adj.loc)
@@ -179,7 +179,18 @@ ps <- map_depth(res, 2, \(df) {
     do.call(what=rbind) |>
     data.frame(row.names=NULL)
 head(ps)
-ps |> filter(cluster_id == "Sp12D08") |> arrange(p_adj.DD)
+# ps_i <- map_depth(res_i, 2, \(df) {
+#     data.frame(
+#         df[, c("gene", "cluster_id")],
+#         p_adj.stagewise=df$p_adj,
+#         p_adj.DS=df$res_DS_i$p_adj.loc,
+#         p_adj.DD=df$res_DD_i$p_adj.loc)
+# }) |>
+#     lapply(do.call, what=rbind) |>
+#     do.call(what=rbind) |>
+#     data.frame(row.names=NULL)
+# head(ps_i)
+# ps |> filter(cluster_id == "Sp12D08") |> arrange(p_adj.DD)
 
 # for each approach & cluster, count number
 # of genes falling below 5% FDR threshold
