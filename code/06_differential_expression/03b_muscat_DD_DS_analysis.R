@@ -51,37 +51,72 @@ gene_map <- data.frame(
   stringsAsFactors = FALSE
 )
 
-# Apply gene_name merge to each cluster's result table
-tbl_named <- lapply(tbl, function(df) {
-  merge(df, gene_map, by = "gene", all.x = TRUE)
-})
+process_dd_results <- function(tbl, gene_map, pb_det, logFC_thresh = 1, fdr_thresh = 0.2) {
+  # Add gene_name to each cluster's table
+  tbl_named <- lapply(tbl, function(df) {
+    merge(df, gene_map, by = "gene", all.x = TRUE)
+  })
 
-## explore DD results
-k1 <- tbl_named[[1]]
-head(format(k1, digits = 2))
-# filter FDR < 5%, |logFC| > 1 & sort by adj. p-value
-tbl_fil <- lapply(tbl_named, \(u)
-    filter(u,
-        p_adj.loc < 0.2,
-        abs(logFC) > 1) |>
-        arrange(p_adj.loc))
+  # filter by FDR and logFC, then sort by p-value
+  tbl_fil <- lapply(tbl_named, function(u) {
+    u |>
+      filter(p_adj.loc < fdr_thresh, abs(logFC) > logFC_thresh) |>
+      arrange(p_adj.loc)
+  })
 
-# nb. of DS genes & % of total by cluster
-n_de <- vapply(tbl_fil, nrow, numeric(1))
-p_de <- format(n_de / nrow(pb_det) * 100, digits = 3)
-data.frame("#DD" = n_de, "%DD" = p_de, check.names = FALSE)
+  # Summary of #DE genes and % of total
+  n_de <- vapply(tbl_fil, nrow, numeric(1))
+  p_de <- format(n_de / nrow(pb_det) * 100, digits = 3)
+  summary_df <- data.frame(Cluster = names(n_de), "#DD" = n_de, "%DD" = p_de, check.names = FALSE)
+  print(summary_df)
 
-de_gs_by_k <- map(tbl_fil, "gene_name")
+  # Return processed results
+  return(list(
+    named = tbl_named, filtered = tbl_fil, summary = summary_df
+  ))
+}
+
+dd_summary <- process_dd_results(
+  tbl = tbl,
+  gene_map = gene_map,
+  pb_det = pb_det,  # important for computing % of DE
+  logFC_thresh = 1,
+  fdr_thresh = 0.2
+)
+de_gs_by_k <- map(dd_summary$filtered, "gene_name")
+# print("Number of DE genes per cluster:")
+# print(sapply(de_gs_by_k, length))
+print("Gene sets genes per cluster:")
+print(lapply(de_gs_by_k, head))
 pdf(here(plot_dir, "de_gs_by_k12.pdf"), width = 8, height = 8)
 upset(fromList(de_gs_by_k))
 dev.off()
+
+dd_summary_i <- process_dd_results(
+  tbl = tbl_i,
+  gene_map = gene_map,
+  pb_det = pb_det,  # important for computing % of DE
+  logFC_thresh = 1,
+  fdr_thresh = 0.2
+)
+de_gs_by_k_i <- map(dd_summary_i$filtered, "gene_name")
+# print("Number of DE genes per cluster:")
+# print(sapply(de_gs_by_k_i, length))
+print("Gene sets genes per cluster:")
+print(lapply(de_gs_by_k_i, head))
+pdf(here(plot_dir, "de_gs_by_k12_i.pdf"), width = 8, height = 8)
+upset(fromList(de_gs_by_k_i))
+dev.off()
+
+
+
+
 
 
 ## Stagewise analysis
 design1_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
                        data = colData(pb_sum))
-design2_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + n_cells,
-                       data = colData(pb_sum))
+
 # Step1: The null hypothesis for this test is that the gene is neither DD, nor DE.
 res_DS <- pbDS(pb_sum, design = design2, coef = coef, min_cells=0, filter="none", verbose=FALSE)
 str(res_DS, max.level = 2)
