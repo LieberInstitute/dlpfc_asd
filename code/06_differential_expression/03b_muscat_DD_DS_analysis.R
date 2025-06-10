@@ -16,6 +16,7 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
 pb_det <- readRDS(here(data_dir,"spe_muscat_det.rds")) #k=12
+pb_sum <- readRDS(here(data_dir,"spe_muscat_sum.rds")) #k=12
 
 ## define design models
 design <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
@@ -110,20 +111,30 @@ dev.off()
 
 
 
-
-
-
 ## Stagewise analysis
-design1_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
+design_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
                        data = colData(pb_sum))
 
 # Step1: The null hypothesis for this test is that the gene is neither DD, nor DE.
-res_DS <- pbDS(pb_sum, design = design2, coef = coef, min_cells=0, filter="none", verbose=FALSE)
+res_DS <- pbDS(pb_sum, method = "edgeR", design = design_sum, coef = coef, min_cells=0, filter="none")
+str(res_DS, max.level = 2)
+
+res_DS_i <- pbDS(pb_sum, method = "edgeR", design = design_sum, coef = coef_i, min_cells=0, filter="none")
 str(res_DS, max.level = 2)
 
 # Step2:post-hoc tests on the differential genes from step1 to unravel whether they are DD, DE or both
-res <- stagewise_DS_DD(res_DS, res_DD, verbose=FALSE)
-head(res[[1]][[10]])
+res <- stagewise_DS_DD(res_DS, res_DD)
+# Add gene_name to each cluster's result
+# res_named <- lapply(res[[1]], function(df) {
+#   df$gene_name <- gene_map$gene_name[match(df$gene, gene_map$gene)]
+#   df
+# })
+# head(res_named)
+res[[1]] <- lapply(res[[1]], function(df) {
+  df$gene_name <- gene_map$gene_name[match(df$gene, gene_map$gene)]
+  df
+})
+head(res[[1]][[10]])# includes NA
 
 res_filtered <- res[[1]][[2]][
   !is.na(res[[1]][[2]]$p_val.DS) & !is.na(res[[1]][[2]]$p_val.DD),
@@ -146,6 +157,14 @@ head(res_filtered)
 # 4 ENSG00000026508:Sp12D02:-3.60018:... ENSG00000026508:Sp12D02:-3.83307:...
 # 5 ENSG00000134817:Sp12D02:-3.93738:... ENSG00000134817:Sp12D02:-3.99878:...
 # 6 ENSG00000123416:Sp12D02: 4.23693:... ENSG00000123416:Sp12D02: 5.95281:...
+
+res_i <- stagewise_DS_DD(res_DS_i, res_DD_i)
+res_i[[1]] <- lapply(res_i[[1]], function(df) {
+  df$gene_name <- gene_map$gene_name[match(df$gene, gene_map$gene)]
+  df
+})
+head(res_i[[1]][[10]])
+
 
 ## Comparison
 # for each approach, get adjusted p-values across clusters
