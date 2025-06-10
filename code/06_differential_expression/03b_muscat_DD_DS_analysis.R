@@ -18,16 +18,16 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 pb_det <- readRDS(here(data_dir,"spe_muscat_det.rds")) #k=12
 
 ## define design models
-design1 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
+design <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
                        data = colData(pb_det))
-design2 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + n_cells,
-                       data = colData(pb_det))
+# colnames(design)
+# design[ , 6]
 coef <- 2 #should be numeric not string like "diagnosisAutism"
-
+coef_i <- 6 #diagnosisAutism:expr_chrM_ratio
 
 ##### run DD analysis #######
-# design1
-res_DD <- pbDD(pb_det, design = design1, coef = coef, min_cells=0, filter="none")#default min_cells=10
+# model4
+res_DD <- pbDD(pb_det, design = design, coef = coef, min_cells=0, filter="none")#default min_cells=10
 str(res_DD, max.level = 2)
 tbl <- res_DD$table[[1]]  # check the First comparison
 names(tbl) # one dataframe per cluster
@@ -36,23 +36,12 @@ names(tbl) # one dataframe per cluster
 head(tbl$Sp12D08)         # View top rows of one spatial domain/cluster
 tbl$Sp12D08[tbl$Sp12D08$p_adj.loc < 0.2, ]
 
-# design2
-res_DD2 <- pbDD(pb_det, design = design2, coef = coef, min_cells=0, filter="none")
-str(res_DD, max.level = 2)
-tbl2 <- res_DD2$table[[1]]  # check the First comparison
-tbl2$Sp12D08[tbl2$Sp12D08$p_adj.loc < 0.2, ]
-
-# design1 interaction coef
-res_DD_i <- pbDD(pb_det, design = design1, coef = 6, min_cells=0, filter="none")#default min_cells=10
+# model6 interaction coef
+res_DD_i <- pbDD(pb_det, design = design, coef = coef_i, min_cells=0, filter="none")#default min_cells=10
 str(res_DD_i, max.level = 2)
 tbl_i <- res_DD_i$table[[1]]  # check the First comparison
 tbl_i$Sp12D08[tbl_i$Sp12D08$p_adj.loc < 0.2, ]
 
-# design2 interaction coef
-res_DD2_i <- pbDD(pb_det, design = design1, coef = 7, min_cells=0, filter="none")
-str(res_DD_i, max.level = 2)
-tbl_i <- res_DD_i$table[[1]]  # check the First comparison
-tbl_i$Sp12D08[tbl_i$Sp12D08$p_adj.loc < 0.2, ]
 
 # Extract gene ID to gene_name mapping from rowData
 gene_info <- rowData(pb_det)
@@ -63,26 +52,26 @@ gene_map <- data.frame(
 )
 
 # Apply gene_name merge to each cluster's result table
-tbl2_named <- lapply(tbl2, function(df) {
+tbl_named <- lapply(tbl, function(df) {
   merge(df, gene_map, by = "gene", all.x = TRUE)
 })
 
 ## explore DD results
-k1 <- tbl2_named[[1]]
+k1 <- tbl_named[[1]]
 head(format(k1, digits = 2))
 # filter FDR < 5%, |logFC| > 1 & sort by adj. p-value
-tbl2_fil <- lapply(tbl2_named, \(u)
+tbl_fil <- lapply(tbl_named, \(u)
     filter(u,
         p_adj.loc < 0.2,
         abs(logFC) > 1) |>
         arrange(p_adj.loc))
 
 # nb. of DS genes & % of total by cluster
-n_de <- vapply(tbl2_fil, nrow, numeric(1))
+n_de <- vapply(tbl_fil, nrow, numeric(1))
 p_de <- format(n_de / nrow(pb_det) * 100, digits = 3)
 data.frame("#DD" = n_de, "%DD" = p_de, check.names = FALSE)
 
-de_gs_by_k <- map(tbl2_fil, "gene_name")
+de_gs_by_k <- map(tbl_fil, "gene_name")
 pdf(here(plot_dir, "de_gs_by_k12.pdf"), width = 8, height = 8)
 upset(fromList(de_gs_by_k))
 dev.off()
