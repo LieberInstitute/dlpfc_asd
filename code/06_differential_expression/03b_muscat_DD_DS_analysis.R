@@ -43,7 +43,7 @@ head(tbl$Sp12D08)         # View top rows of one spatial domain/cluster
 tbl$Sp12D08[tbl$Sp12D08$p_adj.loc < 0.2, ]
 
 # model6 interaction coef
-res_DD_i <- pbDD(pb_det, design = design, coef = coef_i, min_cells=0, filter="genes")#default min_cells=10
+res_DD_i <- pbDD(pb_det, design = design, coef = coef_i, filter="genes")#default min_cells=10
 str(res_DD_i, max.level = 2)
 tbl_i <- res_DD_i$table[[1]]  # check the First comparison
 tbl_i$Sp12D08[tbl_i$Sp12D08$p_adj.loc < 0.2, ]
@@ -144,6 +144,107 @@ print(lapply(de_gs_by_k_i, head))
 pdf(here(plot_dir, "de_gs_by_k12_i.pdf"), width = 8, height = 8)
 upset(fromList(de_gs_by_k_i))
 dev.off()
+
+res_DS <- pbDS(pb_sum, method = "edgeR", design = design_sum, coef = coef, filter="genes")#default min_cells=10
+res_DS_i <- pbDS(pb_sum, method = "edgeR", design = design_sum, coef = coef_i, filter="genes")
+##################
+# define domain list
+domains <- names(res_DD$table[[1]])
+
+# Extract gene_id -> gene_name mapping
+gene_info <- rowData(pb_det)
+gene_map <- data.frame(
+  gene = rownames(gene_info),
+  gene_name = gene_info$gene_name,
+  stringsAsFactors = FALSE
+)
+
+# start PDF device to save all plots into one file
+pdf(here(plot_dir, "DD_DE_pval_scatter_all_domains_try.pdf"), width = 6, height = 4.5)
+
+for (domain in domains) {
+  # Extract results for each domain
+  DD_res <- res_DD$table[[1]][[domain]]
+  DE_res <- res_DS$table[[1]][[domain]]
+
+  # check
+  if (!all(c("gene", "p_val") %in% colnames(DE_res)) ||
+      !all(c("gene", "p_val") %in% colnames(DD_res))) {
+    warning(paste("Missing expected columns in domain:", domain))
+    next
+  }
+
+  # merge DD and DE tables
+  plotData <- full_join(
+    DD_res[, c("gene", "p_val", "p_adj.loc", "logFC")],
+    DE_res[, c("gene", "p_val", "p_adj.loc", "logFC")],
+    by = "gene",
+    suffix = c("_DD", "_DE")
+  )
+
+  # Add gene names
+  plotData <- plotData |>
+    mutate(
+      gene_name = gene_map$gene_name[match(gene, gene_map$gene)]
+    ) |>
+    rename(DE_FDR = p_adj.loc_DE, DD_FDR = p_adj.loc_DD, logFC_DD = logFC_DD, logFC_DE = logFC_DE)
+
+  # Replace NAs with conservative defaults
+  plotData <- plotData |> mutate(
+    DD_FDR = ifelse(is.na(DD_FDR), 1, DD_FDR),
+    DE_FDR = ifelse(is.na(DE_FDR), 1, DE_FDR),
+    p_val_DD = ifelse(is.na(p_val_DD), 1, p_val_DD),
+    p_val_DE = ifelse(is.na(p_val_DE), 1, p_val_DE),
+    logFC_DD = ifelse(is.na(logFC_DD), 0, logFC_DD),
+    logFC_DE = ifelse(is.na(logFC_DE), 0, logFC_DE)
+  )
+
+  logFC_thresh <- 1
+  fdr_thresh <- 0.2
+
+  # classify categories based on FDR threshold
+  plotData <- plotData |> mutate(
+    # Flags for significance + effect size in DD and DE
+    DD_sig = (DD_FDR < fdr_thresh) & (abs(logFC_DD) > logFC_thresh),
+    DE_sig = (DE_FDR < fdr_thresh) & (abs(logFC_DE) > logFC_thresh),
+
+    # Assign category based on these flags
+    Category = case_when(
+      DD_sig & !DE_sig ~ "DD only",
+      DE_sig & !DD_sig ~ "DE only",
+      DD_sig & DE_sig  ~ "Both",
+      TRUE             ~ "Neither"
+    )
+  )
+
+  # Scatter plot
+  limit_add <- 1
+  max_val <- max(-log10(plotData$p_val_DD), -log10(plotData$p_val_DE), na.rm = TRUE) + limit_add
+
+  plot_pval <- ggplot(plotData,
+                      aes(x = -log10(p_val_DD),
+                          y = -log10(p_val_DE),
+                          color = Category)) +
+    geom_abline(slope = 1, intercept = 0, alpha = 0.4, linetype = "dashed") +
+    geom_point(size = 0.9, stroke = 0.8) +
+    scale_color_manual(values = c("Both" = "#009E73",
+                                  "DD only" = "#CC79A7",
+                                  "DE only" = "#D55E00",
+                                  "Neither" = "black")) +
+    xlim(0, max_val) +
+    ylim(0, max_val) +
+    theme_bw() +
+    labs(
+      title = paste("DD vs DE p-values for", domain),
+      x = "-log10(DD p-value)",
+      y = "-log10(DE p-value)"
+    )
+
+  print(plot_pval) # Add to the PDF
+}
+
+dev.off()
+
 
 
 ################################################################################
