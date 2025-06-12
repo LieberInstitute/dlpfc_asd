@@ -23,12 +23,17 @@ design <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
                        data = colData(pb_det))
 # colnames(design)
 # design[ , 6]
+design_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
+                       data = colData(pb_sum))
 coef <- 2 #should be numeric not string like "diagnosisAutism"
 coef_i <- 6 #diagnosisAutism:expr_chrM_ratio
 
+
+
 ##### run DD analysis #######
 # model4
-res_DD <- pbDD(pb_det, design = design, coef = coef, min_cells=0, filter="none")#default min_cells=10
+res_DD <- pbDD(pb_det, design = design, coef = coef, filter="genes")#default min_cells=10
+#res_DD <- pbDD(pb_det, design = design, coef = coef, min_cells=0, filter="none")#default min_cells=10
 str(res_DD, max.level = 2)
 tbl <- res_DD$table[[1]]  # check the First comparison
 names(tbl) # one dataframe per cluster
@@ -38,7 +43,7 @@ head(tbl$Sp12D08)         # View top rows of one spatial domain/cluster
 tbl$Sp12D08[tbl$Sp12D08$p_adj.loc < 0.2, ]
 
 # model6 interaction coef
-res_DD_i <- pbDD(pb_det, design = design, coef = coef_i, min_cells=0, filter="none")#default min_cells=10
+res_DD_i <- pbDD(pb_det, design = design, coef = coef_i, min_cells=0, filter="genes")#default min_cells=10
 str(res_DD_i, max.level = 2)
 tbl_i <- res_DD_i$table[[1]]  # check the First comparison
 tbl_i$Sp12D08[tbl_i$Sp12D08$p_adj.loc < 0.2, ]
@@ -84,6 +89,37 @@ dd_summary <- process_dd_results(
   logFC_thresh = 1,
   fdr_thresh = 0.2
 )
+######## filter="none"
+#         Cluster #DD     %DD
+# Sp12D01 Sp12D01   0 0.00000
+# Sp12D02 Sp12D02  15 0.08938
+# Sp12D03 Sp12D03   1 0.00596
+# Sp12D04 Sp12D04   6 0.03575
+# Sp12D05 Sp12D05   5 0.02979
+# Sp12D06 Sp12D06   2 0.01192
+# Sp12D07 Sp12D07   4 0.02384
+# Sp12D08 Sp12D08   6 0.03575
+# Sp12D09 Sp12D09   0 0.00000
+# Sp12D10 Sp12D10   5 0.02979
+# Sp12D11 Sp12D11   6 0.03575
+# Sp12D12 Sp12D12   2 0.01192
+
+
+##########filter="genes"
+#         Cluster #DD     %DD
+# Sp12D01 Sp12D01   0 0.00000
+# Sp12D02 Sp12D02   0 0.00000
+# Sp12D03 Sp12D03   0 0.00000
+# Sp12D04 Sp12D04   0 0.00000
+# Sp12D05 Sp12D05   0 0.00000
+# Sp12D06 Sp12D06   0 0.00000
+# Sp12D07 Sp12D07   0 0.00000
+# Sp12D08 Sp12D08   0 0.00000
+# Sp12D09 Sp12D09   0 0.00000
+# Sp12D10 Sp12D10   1 0.00596
+# Sp12D11 Sp12D11   0 0.00000
+# Sp12D12 Sp12D12   0 0.00000
+
 de_gs_by_k <- map(dd_summary$filtered, "gene_name")
 # print("Number of DE genes per cluster:")
 # print(sapply(de_gs_by_k, length))
@@ -110,7 +146,7 @@ upset(fromList(de_gs_by_k_i))
 dev.off()
 
 
-
+################################################################################
 ## Stagewise analysis
 design_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
                        data = colData(pb_sum))
