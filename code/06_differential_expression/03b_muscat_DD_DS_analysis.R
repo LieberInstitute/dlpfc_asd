@@ -54,16 +54,16 @@ gene_map <- data.frame(
   stringsAsFactors = FALSE
 )
 
-process_dd_results <- function(tbl, gene_map, pb_det, logFC_thresh = 1, fdr_thresh = 0.2) {
+process_dd_results <- function(tbl, gene_map, pb_det, fdr_thresh = 0.2) {
   # Add gene_name to each cluster's table
   tbl_named <- lapply(tbl, function(df) {
     merge(df, gene_map, by = "gene", all.x = TRUE)
   })
 
-  # filter by FDR and logFC, then sort by p-value
+  # filter by FDR, then sort by p-value
   tbl_fil <- lapply(tbl_named, function(u) {
     u |>
-      filter(p_adj.loc < fdr_thresh, abs(logFC) > logFC_thresh) |>
+      filter(p_adj.loc < fdr_thresh) |>
       arrange(p_adj.loc)
   })
 
@@ -83,7 +83,6 @@ dd_summary <- process_dd_results(
   tbl = tbl,
   gene_map = gene_map,
   pb_det = pb_det,  # important for computing % of DE
-  logFC_thresh = 1,
   fdr_thresh = 0.2
 )
 ######## filter="none"
