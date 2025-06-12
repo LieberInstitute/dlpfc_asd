@@ -23,11 +23,8 @@ design <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
                        data = colData(pb_det))
 # colnames(design)
 # design[ , 6]
-design_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
-                       data = colData(pb_sum))
-coef <- 2 #should be numeric not string like "diagnosisAutism"
-coef_i <- 6 #diagnosisAutism:expr_chrM_ratio
-
+coef <- which(colnames(design) == "diagnosisAutism") #should be numeric not string like "diagnosisAutism"
+coef_i <- which(colnames(design) == "diagnosisAutism:expr_chrM_ratio") #diagnosisAutism:expr_chrM_ratio
 
 
 ##### run DD analysis #######
