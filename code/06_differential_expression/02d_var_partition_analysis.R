@@ -39,15 +39,18 @@ varPart_heatmap <- function(my_form = "global", my_metric = "Mean"){
         pivot_wider(values_from = "value", names_from = "SpD") |>
         column_to_rownames("name") |>
         as.matrix()
+    ## order by rowSums
+    vp_metric_sum <- rowSums(varPart_summary_matrix)
+    varPart_summary_matrix <- varPart_summary_matrix[order(vp_metric_sum, decreasing = TRUE), ]
 
     # return(varPart_summary_matrix)
     col_fun = colorRamp2(c(0, max(varPart_summary_matrix)), c("white", "red"))
 
-    pdf(here(plot_dir, sprintf("varPart_summary-%s-%s-Sp12.pdf", my_form, my_metric)), height = 8, width = 11)
+    pdf(here(plot_dir, sprintf("rowSums_varPart_summary-%s-%s-Sp12.pdf", my_form, my_metric)), height = 8, width = 11)
     print(Heatmap(varPart_summary_matrix,
             name = my_metric,
             col = col_fun,
-            cluster_rows = TRUE,
+            cluster_rows = FALSE,
             cluster_columns = TRUE,
             column_title = sprintf("VarPart - %s", my_form)
     ))
