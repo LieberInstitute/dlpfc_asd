@@ -21,7 +21,7 @@ de_results_file_4_k12 <- file.path(input_dir, paste0("de_results_4_k12.rds"))
 de_results_4_k12 <- readRDS(de_results_file_4_k12)
 
 ## define design models
-design_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
+design_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + n_cells + age,
                        data = colData(pb_sum))
 # colnames(design)
 # design[ , 6]
