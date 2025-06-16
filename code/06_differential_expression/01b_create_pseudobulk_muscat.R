@@ -38,7 +38,7 @@ spe$diagnosis <- factor(spe$diagnosis, levels = c("Control", "Autism"))
 spe$age <- as.numeric(spe$age)
 spe$pmi <- as.numeric(spe$pmi)
 cluster_var <- 'BayesSpace_PCA_Harmony_k12'
-colData(spe)$cluster_id <- colData(spe)[[cluster_var]]
+colData(spe)$cluster_id <- as.factor(colData(spe)[[cluster_var]])
 colData(spe)$sample_id <- as.factor(colData(spe)$sample_id)  # ensure it's factor
 colData(spe)$group_id <- as.factor(colData(spe)$diagnosis)
 
@@ -123,13 +123,21 @@ pb_det$sum_umi <- colSums(assay_data)
 pb_det$expr_chrM_ratio <- pb_det$expr_chrM / pb_det$sum_umi
 
 ## add pb_sum for DS analysis
+colData(sce_muscat)$cluster_sample <- paste0(
+  colData(sce_muscat)$cluster_id, "_", colData(sce_muscat)$sample_id
+)
+
 pb_sum <- aggregateData(
     sce_muscat,
     assay = "counts",fun="sum",
-    by = c("cluster_id", "sample_id")
+    by = "cluster_sample"#c("cluster_id", "sample_id")
 )
+dim(pb_sum)          # should be genes x 192 (or close)
+head(colnames(pb_sum))
+
+
 names(metadata(pb_sum))  # includes experiment_info and agg_pars. missing n_cells
-int_colData(pb_sum)$n_cells ## stored here
+int_colData(pb_sum_old)$n_cells ## stored here
 
 message(sprintf("pseudobulk dims: %d row, %d col", nrow(pb_sum), ncol(pb_sum)))
 colData(pb_sum)
@@ -140,7 +148,7 @@ assay_data_sum <- assay(pb_sum)  # merged matrix
 pb_sum$expr_chrM <- colSums(assay_data_sum[is_mito_sum, , drop = FALSE])
 pb_sum$sum_umi <- colSums(assay_data_sum)
 pb_sum$expr_chrM_ratio <- pb_sum$expr_chrM / pb_sum$sum_umi
-colData(pb_sum)$n_cells <- metadata(pb_sum)$experiment_info$n_cells
+#colData(pb_sum)$n_cells <- metadata(pb_sum)$experiment_info$n_cells
 
 ######### save Data ###########
 message(Sys.time(), " - save data")
@@ -156,3 +164,9 @@ Sys.time()
 proc.time()
 options(width = 120)
 session_info()
+pb_sum_old <- aggregateData(
+  sce_muscat,
+  assay = "counts",
+  fun = "sum",
+  by = c("cluster_id", "sample_id")
+)
