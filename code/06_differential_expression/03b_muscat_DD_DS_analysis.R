@@ -19,7 +19,9 @@ pb_det <- readRDS(here(data_dir,"spe_muscat_det.rds")) #k=12
 pb_sum <- readRDS(here(data_dir,"spe_muscat_sum.rds")) #k=12
 
 ## define design models
-design <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
+design_det <- model.matrix(~ diagnosis + expr_chrM_ratio + Visium_Reagent + age,
+                       data = colData(pb_det))
+design_det_m4 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
                        data = colData(pb_det))
 # colnames(design)
 # design[ , 6]
@@ -29,10 +31,16 @@ coef_i <- which(colnames(design) == "diagnosisAutism:expr_chrM_ratio") #diagnosi
 
 ##### run DD analysis #######
 # model4
-res_DD <- pbDD(pb_det, design = design, coef = coef, filter="genes")#default min_cells=10
-#res_DD <- pbDD(pb_det, design = design, coef = coef, min_cells=0, filter="none")#default min_cells=10
+res_DD <- pbDD(pb_det, design = design_det, coef = coef, filter="genes")#default min_cells=10
+res_DD_none <- pbDD(pb_det, design = design_det, coef = coef, min_cells=0, filter="none")#default min_cells=10
+res_DD_none_m4 <- pbDD(pb_det, design = design_det_m4, coef = coef, min_cells=0, filter="none")#default min_cells=10
+res_DD_none_m6 <- pbDD(pb_det, design = design_det_m4, coef = coef_i, min_cells=0, filter="none")
+
 str(res_DD, max.level = 2)
-tbl <- res_DD$table[[1]]  # check the First comparison
+tbl <- res_DD_none$table[[1]]  # check the First comparison
+tbl_m4 <- res_DD_none_m4$table[[1]]
+tbl_m6 <- res_DD_none_m6$table[[1]]
+
 names(tbl) # one dataframe per cluster
  # [1] "Sp12D01" "Sp12D02" "Sp12D03" "Sp12D04" "Sp12D05" "Sp12D06" "Sp12D07"
  # [8] "Sp12D08" "Sp12D09" "Sp12D10" "Sp12D11" "Sp12D12"
@@ -40,7 +48,8 @@ head(tbl$Sp12D08)         # View top rows of one spatial domain/cluster
 tbl$Sp12D08[tbl$Sp12D08$p_adj.loc < 0.2, ]
 
 # model6 interaction coef
-res_DD_i <- pbDD(pb_det, design = design, coef = coef_i, filter="genes")#default min_cells=10
+res_DD_i <- pbDD(pb_det, design = design_det, coef = coef_i, filter="genes")#default min_cells=10
+res_DD_none_i <- pbDD(pb_det, design = design_det, coef = coef_i, min_cells=0, filter="none")
 str(res_DD_i, max.level = 2)
 tbl_i <- res_DD_i$table[[1]]  # check the First comparison
 tbl_i$Sp12D08[tbl_i$Sp12D08$p_adj.loc < 0.2, ]
@@ -54,7 +63,7 @@ gene_map <- data.frame(
   stringsAsFactors = FALSE
 )
 
-process_dd_results <- function(tbl, gene_map, pb_det, fdr_thresh = 0.2) {
+process_dd_results <- function(tbl, gene_map, pb_det=pb_det, fdr_thresh = 0.2) {
   # Add gene_name to each cluster's table
   tbl_named <- lapply(tbl, function(df) {
     merge(df, gene_map, by = "gene", all.x = TRUE)
@@ -79,13 +88,21 @@ process_dd_results <- function(tbl, gene_map, pb_det, fdr_thresh = 0.2) {
   ))
 }
 
-dd_summary <- process_dd_results(
-  tbl = tbl,
-  gene_map = gene_map,
-  pb_det = pb_det,  # important for computing % of DE
-  fdr_thresh = 0.2
-)
-######## filter="none"
+dd_summary <- process_dd_results(tbl = tbl, gene_map = gene_map, pb_det=pb_det)
+#         Cluster #DD     %DD
+# Sp12D01 Sp12D01   0 0.00000
+# Sp12D02 Sp12D02   2 0.01192
+# Sp12D03 Sp12D03   2 0.01192
+# Sp12D04 Sp12D04   2 0.01192
+# Sp12D05 Sp12D05   0 0.00000
+# Sp12D06 Sp12D06   0 0.00000
+# Sp12D07 Sp12D07   1 0.00596
+# Sp12D08 Sp12D08   0 0.00000
+# Sp12D09 Sp12D09   0 0.00000
+# Sp12D10 Sp12D10   0 0.00000
+# Sp12D11 Sp12D11   1 0.00596
+# Sp12D12 Sp12D12   3 0.01788
+dd_summary_m4 <- process_dd_results(tbl = tbl_m4, gene_map = gene_map, pb_det=pb_det)
 #         Cluster #DD     %DD
 # Sp12D01 Sp12D01   0 0.00000
 # Sp12D02 Sp12D02  15 0.08938
@@ -100,21 +117,22 @@ dd_summary <- process_dd_results(
 # Sp12D11 Sp12D11   6 0.03575
 # Sp12D12 Sp12D12   2 0.01192
 
-
-##########filter="genes"
+dd_summary_m6 <- process_dd_results(tbl = tbl_m6, gene_map = gene_map, pb_det=pb_det)
 #         Cluster #DD     %DD
 # Sp12D01 Sp12D01   0 0.00000
-# Sp12D02 Sp12D02   0 0.00000
-# Sp12D03 Sp12D03   0 0.00000
-# Sp12D04 Sp12D04   0 0.00000
-# Sp12D05 Sp12D05   0 0.00000
-# Sp12D06 Sp12D06   0 0.00000
-# Sp12D07 Sp12D07   0 0.00000
-# Sp12D08 Sp12D08   0 0.00000
+# Sp12D02 Sp12D02  19 0.11322
+# Sp12D03 Sp12D03   2 0.01192
+# Sp12D04 Sp12D04   5 0.02979
+# Sp12D05 Sp12D05   3 0.01788
+# Sp12D06 Sp12D06   2 0.01192
+# Sp12D07 Sp12D07   1 0.00596
+# Sp12D08 Sp12D08   1 0.00596
 # Sp12D09 Sp12D09   0 0.00000
-# Sp12D10 Sp12D10   1 0.00596
-# Sp12D11 Sp12D11   0 0.00000
-# Sp12D12 Sp12D12   0 0.00000
+# Sp12D10 Sp12D10   5 0.02979
+# Sp12D11 Sp12D11   9 0.05363
+# Sp12D12 Sp12D12   1 0.00596
+
+
 
 de_gs_by_k <- map(dd_summary$filtered, "gene_name")
 # print("Number of DE genes per cluster:")
@@ -129,7 +147,6 @@ dd_summary_i <- process_dd_results(
   tbl = tbl_i,
   gene_map = gene_map,
   pb_det = pb_det,  # important for computing % of DE
-  logFC_thresh = 1,
   fdr_thresh = 0.2
 )
 de_gs_by_k_i <- map(dd_summary_i$filtered, "gene_name")
@@ -201,8 +218,8 @@ for (domain in domains) {
   # classify categories based on FDR threshold
   plotData <- plotData |> mutate(
     # Flags for significance + effect size in DD and DE
-    DD_sig = (DD_FDR < fdr_thresh) & (abs(logFC_DD) > logFC_thresh),
-    DE_sig = (DE_FDR < fdr_thresh) & (abs(logFC_DE) > logFC_thresh),
+    DD_sig = (DD_FDR < fdr_thresh), #& (abs(logFC_DD) > logFC_thresh),
+    DE_sig = (DE_FDR < fdr_thresh), #& (abs(logFC_DE) > logFC_thresh),
 
     # Assign category based on these flags
     Category = case_when(
