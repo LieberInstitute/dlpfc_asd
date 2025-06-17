@@ -16,19 +16,6 @@ pb_data <- readRDS(here(data_dir,"test_probeset_summed_k12.rds"))
 dim(pb_data)
 # [1] 16782   192
 
-# covars <- c(
-#     "sample_id",
-#     "Visium_Reagent",
-#     "slide",
-#     "diagnosis",
-#     "BayesSpace",
-#     "round",
-#     "nspots",
-#     "expr_chrM_ratio",
-#     "age",
-#     "pmi"
-# )
-
 counts <- assays(pb_data)$counts
 # Calculate CPM and apply log2 transformation with pseudocount
 # find("cpm")
@@ -43,66 +30,64 @@ assays(pb_data)$log2_cpm <- log2_cpm
 # colnames(logcounts) <- colnames(assays(pb_data)$counts)
 # assays(pb_data)$logcounts <- logcounts
 
-## filter genes by minimum mean RPKM
-# pb_data = pb_data[rowMeans(assays(pb_data)$rpkm) > 0.25,]
-# dim(pb_data)
-# [1] 9777  192
-
 ## residualize expression
 gexprs = assays(pb_data)$log2_cpm
 #gexprs = assays(pb_data)$logcounts
-#gexprs <- log2(geneRpkm + 1)
+
 
 # define models
 pd <- colData(pb_data)
-mod1 <- model.matrix(~ diagnosis + Visium_Reagent, data= pd)
-mod2 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age, data= pd)
-mod3 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age + pmi, data= pd)
-mod4 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age +nspots, data= pd)
-mod5 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age + pmi +nspots, data= pd)
-mod6 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent, data= pd)
-mod7 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age, data= pd)
-mod8 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + pmi, data= pd)
-mod9 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age +nspots, data= pd)
-mod10 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + pmi +nspots, data= pd)
-# mod5_7 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + nspots + pmi + sum_umi, data= pd)
-# Error in solve.default(t(mod) %*% mod) : system is computationally singular: reciprocal condition number = 1.07879e-17
-## cannot include expr_chrM_ratio and sum_umi together- singularity error: Error in solve.default(t(mod) %*% mod) :
-## system is computationally singular: reciprocal condition number = 4.95427e-17
 
 
-# Choose gene index
-gene_id <- 1 # MT-CO3 gene_id: 16776
-p_val= 2 # 5 for mod6, 6 for mod7... check model.matrix to see the col number
-mod_list <- list(mod1 = mod1, mod2 = mod2, mod3 = mod3, mod4 = mod4, mod5 = mod5, mod6 = mod6, mod7 = mod7, mod8 = mod8, mod9 = mod9, mod10 = mod10)
-pd<-as.data.frame(pd)
-for (mod_name in names(mod_list)) {
-    mod <- mod_list[[mod_name]]
 
-    # Clean expression matrix
-    y_clean <- cleaningY(gexprs, mod, P = p_val)
-
-    # Extract expression for selected gene
-    gene_expr <- y_clean[gene_id, ]
-
-    # Add expression to phenotype data
-    pd$gene_expr <- gene_expr
-
-    # Compute stats
-    stat_res <- compare_means(gene_expr ~ diagnosis, data = pd, method = "t.test")
-
-    # Create plot with p-value and t-stat
-    p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
-        geom_boxplot(fill = "lightblue", color = "black") +
-        geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
-        stat_compare_means(method = "t.test", label = "p.format",
-                           aes(label = paste0("p = ", ..p.format.., "\nt = ", round(..statistic.., 2)))) +
-        labs(title = paste("Gene", gene_id, "- Expression by Diagnosis (P =", p_val, ")"),
-             y = "Log2 CPM (cleaned)", x = "Diagnosis") +
-        theme_bw()
-
-    # Save to plot directory
-    plot_path <- file.path(plot_dir, paste0("gene", gene_id, "_", mod_name, "_P", p_val, "_boxplot.png"))
-    ggsave(plot_path, plot = p, width = 6, height = 4)
-}
+#################################################################
+# mod1 <- model.matrix(~ diagnosis + Visium_Reagent, data= pd)
+# mod2 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age, data= pd)
+# mod3 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age + pmi, data= pd)
+# mod4 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age +nspots, data= pd)
+# mod5 <- model.matrix(~ diagnosis + Visium_Reagent + expr_chrM_ratio + age + pmi +nspots, data= pd)
+# mod6 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent, data= pd)
+# mod7 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age, data= pd)
+# mod8 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + pmi, data= pd)
+# mod9 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age +nspots, data= pd)
+# mod10 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + pmi +nspots, data= pd)
+# # mod5_7 <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age + nspots + pmi + sum_umi, data= pd)
+# # Error in solve.default(t(mod) %*% mod) : system is computationally singular: reciprocal condition number = 1.07879e-17
+# ## cannot include expr_chrM_ratio and sum_umi together- singularity error: Error in solve.default(t(mod) %*% mod) :
+# ## system is computationally singular: reciprocal condition number = 4.95427e-17
+#
+# # Choose gene index
+# gene_id <- 1 # MT-CO3 gene_id: 16776
+# p_val= 2 # 5 for mod6, 6 for mod7... check model.matrix to see the col number
+# mod_list <- list(mod1 = mod1, mod2 = mod2, mod3 = mod3, mod4 = mod4, mod5 = mod5, mod6 = mod6, mod7 = mod7, mod8 = mod8, mod9 = mod9, mod10 = mod10)
+# pd<-as.data.frame(pd)
+# for (mod_name in names(mod_list)) {
+#     mod <- mod_list[[mod_name]]
+#
+#     # Clean expression matrix
+#     y_clean <- cleaningY(gexprs, mod, P = p_val)
+#
+#     # Extract expression for selected gene
+#     gene_expr <- y_clean[gene_id, ]
+#
+#     # Add expression to phenotype data
+#     pd$gene_expr <- gene_expr
+#
+#     # Compute stats
+#     stat_res <- compare_means(gene_expr ~ diagnosis, data = pd, method = "t.test")
+#
+#     # Create plot with p-value and t-stat
+#     p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
+#         geom_boxplot(fill = "lightblue", color = "black") +
+#         geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
+#         stat_compare_means(method = "t.test", label = "p.format",
+#                            aes(label = paste0("p = ", ..p.format.., "\nt = ", round(..statistic.., 2)))) +
+#         labs(title = paste("Gene", gene_id, "- Expression by Diagnosis (P =", p_val, ")"),
+#              y = "Log2 CPM (cleaned)", x = "Diagnosis") +
+#         theme_bw()
+#
+#     # Save to plot directory
+#     plot_path <- file.path(plot_dir, paste0("gene", gene_id, "_", mod_name, "_P", p_val, "_boxplot.png"))
+#     ggsave(plot_path, plot = p, width = 6, height = 4)
+# }
 
