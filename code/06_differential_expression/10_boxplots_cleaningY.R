@@ -35,8 +35,38 @@ gexprs = assays(pb_data)$log2_cpm
 #gexprs = assays(pb_data)$logcounts
 
 
-# define models
+# define model
 pd <- colData(pb_data)
+mod <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age, data= pd)
+# Your desired order of column names
+desired_order <- c("(Intercept)",
+                   "diagnosisAutism",
+                   "diagnosisAutism:expr_chrM_ratio",
+                   "expr_chrM_ratio",
+                   "Visium_Reagentlot_2",
+                   "nspots",
+                   "age")
+
+# Reorder the columns of the model matrix
+mod <- mod[, desired_order]
+
+p_val= 4 #preserve the first 4 columns, cleanout the VisiumReagent, age and nspots
+gene_id=which(rowData(pb_data)$gene_name == "ACAP3") #intersect_up6_down4
+
+# Clean expression matrix
+y_clean <- cleaningY(gexprs, mod, P = p_val)
+
+# Extract expression for selected gene
+gene_expr <- y_clean[gene_id, ]
+
+# Add expression to phenotype data
+pd$gene_expr <- gene_expr
+
+# Compute stats
+pd<-as.data.frame(pd)
+stat_res <- compare_means(gene_expr ~ diagnosis, data = pd, method = "t.test")
+
+# Create plot with p-value and t-stat
 
 
 
