@@ -38,7 +38,7 @@ gexprs = assays(pb_data)$log2_cpm
 # define model
 pd <- colData(pb_data)
 mod <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age, data= pd)
-# Your desired order of column names
+# desired order of column names
 desired_order <- c("(Intercept)",
                    "diagnosisAutism",
                    "diagnosisAutism:expr_chrM_ratio",
@@ -64,10 +64,28 @@ pd$gene_expr <- gene_expr
 
 # Compute stats
 pd<-as.data.frame(pd)
-stat_res <- compare_means(gene_expr ~ diagnosis, data = pd, method = "t.test")
+#stat_res <- compare_means(gene_expr ~ diagnosis, data = pd, method = "t.test")
 
 # Create plot with p-value and t-stat
+p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
+  geom_point(size = 2, alpha = 0.7) +
+  stat_smooth(method = "lm", se = TRUE, color = "black", linetype = "dashed") +
+  stat_cor(
+    method = "pearson",
+    label.x = 0.1,
+    label.y = max(pd$gene_expr, na.rm = TRUE) * 0.95,
+    parse = FALSE
+  ) +
+  labs(
+    title = paste("Gene ACAP3 (P =", p_val, ")"),
+    y = "Log2 CPM",
+    x = "Mitochondrial Expression Ratio"
+  ) +
+  theme_bw()
 
+
+plot_path <- file.path(plot_dir, paste0("gene ACAP3","_", "_P", p_val, ".png"))
+ggsave(plot_path, plot = p, width = 6, height = 4)
 
 
 #################################################################
