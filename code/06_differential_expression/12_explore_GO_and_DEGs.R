@@ -59,4 +59,14 @@ deg4_annot <- annotate_with_go(deg_model4, go_model4)
 deg6_annot <- annotate_with_go(deg_model6, go_model6)
 
 
+# Add regulation labels
+deg4_labeled <- deg4_annot|>select(gene_name, Regulation)|>rename(model4 = Regulation)
+deg6_labeled <- deg6_annot|>select(gene_name, Regulation)|>rename(model6 = Regulation)
 
+# Join to find overlapping genes and quadrant
+deg_quadrants <- full_join(deg4_labeled, deg6_labeled, by = "gene_name") |> # creates NA where no regulation match
+  mutate(
+    model4 = ifelse(is.na(model4), "None", model4),
+    model6 = ifelse(is.na(model6), "None", model6),
+    category = paste0(model4, "-", model6)
+  )
