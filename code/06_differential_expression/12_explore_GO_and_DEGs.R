@@ -81,21 +81,25 @@ gene_sets <- list(
   Model6_Down = deg6_annot |> filter(Regulation == "Downregulated") |> pull(gene_name)
 )
 
+# https://cran.r-project.org/web/packages/ggvenn/readme/README.html
+# default colors are light red, light blue, light green, light orange
 p <- ggvenn(
   gene_sets,
-  show_percentage = FALSE,
+  fill_alpha = 0.3, # default is 0.5
   text_size = 4,
   stroke_size = 0.5,
-  set_name_size = 4
+  set_name_size = 4,
+  show_percentage = FALSE
 ) +
   coord_cartesian(clip = 'off') +
-  theme_void() +  # start with void theme
+  theme_void() +
   theme(
     plot.margin = margin(50, 100, 100, 50),
     legend.position = "none",
-    panel.background = element_rect(fill = "white", color = NA),  # white panel background
-    plot.background = element_rect(fill = "white", color = NA)    # white plot background
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA)
   )
-
+plot_file <- file.path(plot_dir, "gene_sets_4way_venn_light.png")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
+#ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
