@@ -26,6 +26,37 @@ sum(deg_genes %in% go_genes) # model4: 232; model6: 312
 length(deg_genes) # model4: 1237; model6: 1216
 
 
+# Function to annotate gene data
+annotate_with_go <- function(deg_df, go_df) {
+  # Separate GO entries into long format
+  go_long <- go_df |>
+    separate_rows(geneID, sep = "/") |>
+    mutate(geneID = trimws(geneID)) |>
+    rename(gene_name = geneID)
+  #print(setdiff(deg_model4$gene_name, go_long$gene_name))
+
+  # Filter DEGs to only those with GO info
+  deg_with_go <- deg_df |>
+      filter(gene_name %in% unique(go_long$gene_name))
+
+  # For each gene, get list of ontologies and descriptions
+  go_annot <- go_long |>
+    group_by(gene_name) |>
+    summarise(
+      GO_ONT = paste(unique(ONTOLOGY), collapse = ";"),
+      GO_DESC = paste(unique(Description), collapse = ";"),
+      .groups = "drop"
+    )
+
+  # Join with DEG
+  deg_annot <- deg_with_go |>
+    left_join(go_annot, by = "gene_name")
+
+  return(deg_annot)
+}
+
+deg4_annot <- annotate_with_go(deg_model4, go_model4)
+deg6_annot <- annotate_with_go(deg_model6, go_model6)
 
 
 
