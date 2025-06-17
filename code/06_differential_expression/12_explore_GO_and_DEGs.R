@@ -7,6 +7,8 @@ library("here")
 # load directories with  GO and DEGs csv
 data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
 data_dir_GO <- here("processed-data", "06_differential_expression", "09_GO","test_probeset","redefine_models")
+plot_dir <- here("plots", "06_differential_expression", "12_explore_GO_and_DEGs")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # read fdr 20% results
 deg_model4 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model4_k12_fdr2.csv"), stringsAsFactors = FALSE)
@@ -63,10 +65,37 @@ deg6_annot <- annotate_with_go(deg_model6, go_model6)
 deg4_labeled <- deg4_annot|>select(gene_name, Regulation)|>rename(model4 = Regulation)
 deg6_labeled <- deg6_annot|>select(gene_name, Regulation)|>rename(model6 = Regulation)
 
-# Join to find overlapping genes and quadrant
-deg_quadrants <- full_join(deg4_labeled, deg6_labeled, by = "gene_name") |> # creates NA where no regulation match
-  mutate(
-    model4 = ifelse(is.na(model4), "None", model4),
-    model6 = ifelse(is.na(model6), "None", model6),
-    category = paste0(model4, "-", model6)
+# # Join to find overlapping genes and quadrant
+# deg_quadrants <- full_join(deg4_labeled, deg6_labeled, by = "gene_name") |> # creates NA where no regulation match
+#   mutate(
+#     model4 = ifelse(is.na(model4), "None", model4),
+#     model6 = ifelse(is.na(model6), "None", model6),
+#     category = paste0(model4, "-", model6)
+#   )
+
+# Create 4-way venn diagram
+gene_sets <- list(
+  Model4_Up = deg4_annot |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  Model4_Down = deg4_annot |> filter(Regulation == "Downregulated") |> pull(gene_name),
+  Model6_Up = deg6_annot |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  Model6_Down = deg6_annot |> filter(Regulation == "Downregulated") |> pull(gene_name)
+)
+
+p <- ggvenn(
+  gene_sets,
+  show_percentage = FALSE,
+  text_size = 4,
+  stroke_size = 0.5,
+  set_name_size = 4
+) +
+  coord_cartesian(clip = 'off') +
+  theme_void() +  # start with void theme
+  theme(
+    plot.margin = margin(50, 100, 100, 50),
+    legend.position = "none",
+    panel.background = element_rect(fill = "white", color = NA),  # white panel background
+    plot.background = element_rect(fill = "white", color = NA)    # white plot background
   )
+
+ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
+
