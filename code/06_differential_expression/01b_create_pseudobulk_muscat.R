@@ -152,13 +152,31 @@ pb_sum$expr_chrM_ratio <- pb_sum$expr_chrM / pb_sum$sum_umi
 colData(pb_sum)$n_cells <- metadata(pb_sum)$experiment_info$n_cells
 
 #Flatten pseudobulk SCE for sample-cluster level analysis
-pb_flat <- pbFlatten(pb_sum)
+pb_flat <- pbFlatten(pb_sum) #default normalize=TRUE - adds "logcpm" to assays
 is_mito_flat <- as.logical(rowData(pb_flat)$is_mito)
 assay_data_flat <- assay(pb_flat)  # merged matrix
 
 pb_flat$expr_chrM <- colSums(assay_data_flat[is_mito_flat, , drop = FALSE])
 pb_flat$sum_umi <- colSums(assay_data_flat)
 pb_flat$expr_chrM_ratio <- pb_flat$expr_chrM / pb_flat$sum_umi
+
+#explore pb_flat: add n_cells to colData of pb_flat
+# int_colData(pb_flat)$n_cells
+# NULL
+# > pb_flat
+# class: SingleCellExperiment
+# dim: 16782 192
+# metadata(2): experiment_info agg_pars
+# assays(2): counts logcpm
+# rownames(16782): ENSG00000187634 ENSG00000188976 ... ENSG00000198695
+#   ENSG00000198727
+# rowData names(8): source type ... gene_search is_mito
+# colnames(192): Br1204.Sp12D01 Br2239.Sp12D01 ... Br8545.Sp12D12
+#   Br8580.Sp12D12
+# colData names(21): group_id in_tissue ... cluster_id n_cells
+# reducedDimNames(0):
+# mainExpName: NULL
+# altExpNames(0):
 
 ######### save Data ###########
 message(Sys.time(), " - save data")
