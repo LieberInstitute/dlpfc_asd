@@ -41,17 +41,19 @@ mod <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + ag
 # desired order of column names
 desired_order <- c("(Intercept)",
                    "diagnosisAutism",
-                   "diagnosisAutism:expr_chrM_ratio",
                    "expr_chrM_ratio",
+                   "diagnosisAutism:expr_chrM_ratio",
                    "Visium_Reagentlot_2",
                    "nspots",
                    "age")
 
 # Reorder the columns of the model matrix
 mod <- mod[, desired_order]
-
+gene_name <- "MTX2" #up BP model4 fdr2
+#"BMI1" #all CC model4 fdr2
+#"ACAP3" #intersect_up6_down4
 p_val= 4 #preserve the first 4 columns, cleanout the VisiumReagent, age and nspots
-gene_id=which(rowData(pb_data)$gene_name == "ACAP3") #intersect_up6_down4
+gene_id=which(rowData(pb_data)$gene_name == gene_name)
 
 # Clean expression matrix
 y_clean <- cleaningY(gexprs, mod, P = p_val)
@@ -64,27 +66,46 @@ pd$gene_expr <- gene_expr
 
 # Compute stats
 pd<-as.data.frame(pd)
-#stat_res <- compare_means(gene_expr ~ diagnosis, data = pd, method = "t.test")
 
-# Create plot with p-value and t-stat
+## Fit model: Y ~ diagnosis + expr_chrM_ratio + diagnosis:expr_chrM_ratio
+fit_gene <- lm(gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
+summary_fit <- summary(fit_gene)
+
+# Extract t-statistics
+t_beta1 <- summary_fit$coefficients["diagnosisAutism", "t value"]
+t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
+
+# Create label text
+label_text <- paste0("t(beta1) = ", round(t_beta1, 2), "\n",
+                     "t(beta3) = ", round(t_beta3, 2))
+
+# Create plot
 p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
   geom_point(size = 2, alpha = 0.7) +
-  stat_smooth(method = "lm", se = TRUE, color = "black", linetype = "dashed") +
-  stat_cor(
-    method = "pearson",
-    label.x = 0.1,
-    label.y = max(pd$gene_expr, na.rm = TRUE) * 0.95,
-    parse = FALSE
-  ) +
+  geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +
+  annotate("text", x = max(pd$expr_chrM_ratio, na.rm = TRUE) - 0.1,
+            y = max(pd$gene_expr, na.rm = TRUE) +0.5,
+           label = label_text, hjust = 0, size = 3) +
   labs(
-    title = paste("Gene ACAP3 (P =", p_val, ")"),
-    y = "Log2 CPM",
+    title = paste("Gene", gene_name," (P =", p_val, ")"),
+    y = "Gene Expression (log2cpm)",
     x = "Mitochondrial Expression Ratio"
   ) +
   theme_bw()
 
+# # Create plot with p-value and t-stat
+# p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
+#   geom_point(size = 2, alpha = 0.7) +
+#   geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +
+#   labs(
+#     title = paste("Gene ACAP3 (P =", p_val, ")"),
+#     y = "Gene Expression (log2cpm)",
+#     x = "Mitochondrial Expression Ratio"
+#   ) +
+#   theme_bw()
 
-plot_path <- file.path(plot_dir, paste0("gene ACAP3","_", "_P", p_val, ".png"))
+
+plot_path <- file.path(plot_dir, paste0("gene",gene_name, "_P", p_val, ".png"))
 ggsave(plot_path, plot = p, width = 6, height = 4)
 
 
