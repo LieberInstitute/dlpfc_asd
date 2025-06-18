@@ -130,7 +130,7 @@ colData(sce_muscat)$cluster_sample <- paste0(
 pb_sum <- aggregateData(
     sce_muscat,
     assay = "counts",fun="sum",
-    by = "cluster_sample"#c("cluster_id", "sample_id")
+    by = c("cluster_id", "sample_id")#cluster_sample
 )
 dim(pb_sum)          # should be genes x 192 (or close)
 head(colnames(pb_sum))
@@ -142,19 +142,29 @@ int_colData(pb_sum_old)$n_cells ## stored here
 message(sprintf("pseudobulk dims: %d row, %d col", nrow(pb_sum), ncol(pb_sum)))
 colData(pb_sum)
 colnames(colData(pb_sum))
+
 is_mito_sum <- as.logical(rowData(pb_sum)$is_mito)
 assay_data_sum <- assay(pb_sum)  # merged matrix
 
 pb_sum$expr_chrM <- colSums(assay_data_sum[is_mito_sum, , drop = FALSE])
 pb_sum$sum_umi <- colSums(assay_data_sum)
 pb_sum$expr_chrM_ratio <- pb_sum$expr_chrM / pb_sum$sum_umi
-#colData(pb_sum)$n_cells <- metadata(pb_sum)$experiment_info$n_cells
+colData(pb_sum)$n_cells <- metadata(pb_sum)$experiment_info$n_cells
+
+#Flatten pseudobulk SCE for sample-cluster level analysis
+pb_flat <- pbFlatten(pb_sum)
+is_mito_flat <- as.logical(rowData(pb_flat)$is_mito)
+assay_data_flat <- assay(pb_flat)  # merged matrix
+
+pb_flat$expr_chrM <- colSums(assay_data_flat[is_mito_flat, , drop = FALSE])
+pb_flat$sum_umi <- colSums(assay_data_flat)
+pb_flat$expr_chrM_ratio <- pb_flat$expr_chrM / pb_flat$sum_umi
 
 ######### save Data ###########
 message(Sys.time(), " - save data")
 saveRDS(pb_det, file = here(data_dir, sprintf("spe_muscat_det.rds"))) #k=12
 saveRDS(pb_sum, file = here(data_dir, sprintf("spe_muscat_sum.rds"))) #k=12
-
+saveRDS(pb_flat, file = here(data_dir, sprintf("spe_muscat_flat.rds"))) #k=12
 ##run
 # slurmjobs::job_single('01_create_pseudobulk_data', create_shell = TRUE, memory = '25G', command = "Rscript 01_create_pseudobulk_data.R")
 
