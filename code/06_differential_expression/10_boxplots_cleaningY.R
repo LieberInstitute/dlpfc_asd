@@ -71,6 +71,26 @@ pd<-as.data.frame(pd)
 fit_gene <- lm(gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
 summary_fit <- summary(fit_gene)
 
+# example gene_name = "MTX2"
+# lm(formula = gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
+#
+# Residuals:
+#     Min      1Q  Median      3Q     Max
+# -5.9287 -0.3214  0.1725  0.5879  3.1715
+#
+# Coefficients:
+#                                 Estimate Std. Error t value Pr(>|t|)
+# (Intercept)                       3.3379     0.3510   9.510   <2e-16 ***
+# diagnosisAutism                   0.8813     0.4919   1.792   0.0748 .
+# expr_chrM_ratio                   2.9490     2.7470   1.074   0.2844
+# diagnosisAutism:expr_chrM_ratio  -7.9640     4.3420  -1.834   0.0682 .
+# ---
+# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+#
+# Residual standard error: 1.158 on 188 degrees of freedom
+# Multiple R-squared:  0.018,     Adjusted R-squared:  0.002325
+# F-statistic: 1.148 on 3 and 188 DF,  p-value: 0.3309
+
 # Extract t-statistics
 t_beta1 <- summary_fit$coefficients["diagnosisAutism", "t value"]
 t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
