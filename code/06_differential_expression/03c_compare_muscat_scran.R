@@ -17,6 +17,7 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
 pb_sum <- readRDS(here(data_dir,"spe_muscat_sum.rds")) #k=12
+pb_flat <- readRDS(here(data_dir,"spe_muscat_flat.rds")) #k=12
 de_results_file_4_k12 <- file.path(input_dir, paste0("de_results_4_k12.rds"))
 de_results_4_k12 <- readRDS(de_results_file_4_k12)
 
@@ -28,10 +29,20 @@ design_sum <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + n_ce
 coef <- which(colnames(design_sum) == "diagnosisAutism") #should be numeric not string like "diagnosisAutism"
 coef_i <- which(colnames(design_sum) == "diagnosisAutism:expr_chrM_ratio") #diagnosisAutism:expr_chrM_ratio
 
+#### test pbDS(pb_flat,..)
+design_flat <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + n_cells + age,
+                       data = colData(pb_flat)) #works
+# res_DS <- pbDS(pb_flat, method = "edgeR", design = design_flat, coef = coef)#default min_cells=10
+# Error in .check_pbs(pb, check_by = TRUE) :
+#   !is.null(n_cells <- .n_cells(pbs)) is not TRUE
+# int_colData(pb_flat)$n_cells <- pb_flat$n_cells
+# res_DS <- pbDS(pb_flat, method = "edgeR", design = design_flat, coef = coef)#default min_cells=10
+# Error in .check_pbs(pb, check_by = TRUE) :
+#   identical(assayNames(pbs), rownames(n_cells)) is not TRUE
+
 res_DS <- pbDS(pb_sum, method = "edgeR", design = design_sum, coef = coef, filter="genes")#default min_cells=10
 str(res_DS, max.level = 2)
 res_DS$table[[1]]
-
 
 ## logFC compare Sp12D08
 # muscat pbDS()
