@@ -3,11 +3,13 @@ library("tidyverse")
 library("jaffelab")
 library("edgeR")
 library("ggplot2")
+library("readr")
 library("ggpubr")
 library("here")
 library("sessioninfo")
 
 data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
 plot_dir <- here("plots", "06_differential_expression", "10_boxplots_cleaningY", "test_probeset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
@@ -49,84 +51,71 @@ desired_order <- c("(Intercept)",
 
 # Reorder the columns of the model matrix
 mod <- mod[, desired_order]
-gene_name <- "MTX2" #up BP model4 fdr2
-#"BMI1" #all CC model4 fdr2
-#"ACAP3" #intersect_up6_down4
 p_val= 4 #preserve the first 4 columns, cleanout the VisiumReagent, age and nspots
-gene_id=which(rowData(pb_data)$gene_name == gene_name)
 
-# Clean expression matrix
-y_clean <- cleaningY(gexprs, mod, P = p_val)
+# read the DEGs csv 10% FDR
+deg_model4 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model4_k12_fdr1.csv"), stringsAsFactors = FALSE)
+deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv"), stringsAsFactors = FALSE)
+# gene_name <- "MTX2" #up BP model4 fdr2
+# #"BMI1" #all CC model4 fdr2
+# #"ACAP3" #intersect_up6_down4
 
-# Extract expression for selected gene
-gene_expr <- y_clean[gene_id, ]
+plot_path <- file.path(plot_dir, "model6_regression_plots_all_DEGs_fdr1.pdf")
+pdf(plot_path, width = 6, height = 4)
 
-# Add expression to phenotype data
-pd$gene_expr <- gene_expr
+# Loop through each gene
+for (i in seq_len(nrow(deg_model6))) {
+  gene_name <- deg_model6$gene_name[i]
+  regulation <- deg_model6$Regulation[i]
 
-# Compute stats
-pd<-as.data.frame(pd)
+  gene_id <- which(rowData(pb_data)$gene_name == gene_name)
+  if (length(gene_id) == 0) {
+    message("Gene not found: ", gene_name)
+    next
+  }
 
-## Fit model: Y ~ diagnosis + expr_chrM_ratio + diagnosis:expr_chrM_ratio
-fit_gene <- lm(gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
-summary_fit <- summary(fit_gene)
+  # Clean expression matrix
+  y_clean <- cleaningY(gexprs, mod, P = p_val)
 
-# example gene_name = "MTX2"
-# lm(formula = gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
-#
-# Residuals:
-#     Min      1Q  Median      3Q     Max
-# -5.9287 -0.3214  0.1725  0.5879  3.1715
-#
-# Coefficients:
-#                                 Estimate Std. Error t value Pr(>|t|)
-# (Intercept)                       3.3379     0.3510   9.510   <2e-16 ***
-# diagnosisAutism                   0.8813     0.4919   1.792   0.0748 .
-# expr_chrM_ratio                   2.9490     2.7470   1.074   0.2844
-# diagnosisAutism:expr_chrM_ratio  -7.9640     4.3420  -1.834   0.0682 .
-# ---
-# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
-#
-# Residual standard error: 1.158 on 188 degrees of freedom
-# Multiple R-squared:  0.018,     Adjusted R-squared:  0.002325
-# F-statistic: 1.148 on 3 and 188 DF,  p-value: 0.3309
+  # Extract cleaned expression
+  gene_expr <- y_clean[gene_id, ]
 
-# Extract t-statistics
-t_beta1 <- summary_fit$coefficients["diagnosisAutism", "t value"]
-t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
+  # Add to phenotype
+  pd$gene_expr <- gene_expr
+  pd$expr_chrM_ratio <- mod[, "expr_chrM_ratio"]
+  pd$diagnosis <- as.factor(pd$diagnosis)
 
-# Create label text
-label_text <- paste0("t(beta1) = ", round(t_beta1, 2), "\n",
-                     "t(beta3) = ", round(t_beta3, 2))
+  # Fit model
+  fit_gene <- lm(gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
+  summary_fit <- summary(fit_gene)
 
-# Create plot
-p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
-  geom_point(size = 2, alpha = 0.7) +
-  geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +
-  annotate("text", x = max(pd$expr_chrM_ratio, na.rm = TRUE) - 0.1,
-            y = max(pd$gene_expr, na.rm = TRUE) +0.5,
-           label = label_text, hjust = 0, size = 3) +
-  labs(
-    title = paste("Gene", gene_name," (P =", p_val, ")"),
-    y = "Gene Expression (log2cpm)",
-    x = "Mitochondrial Expression Ratio"
-  ) +
-  theme_bw()
+  # Extract t-stats
+  t_beta1 <- summary_fit$coefficients["diagnosisAutism", "t value"]
+  t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
+  label_text <- paste0("t(beta1) = ", round(t_beta1, 2), "\n",
+                       "t(beta3) = ", round(t_beta3, 2))
 
-# # Create plot with p-value and t-stat
-# p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
-#   geom_point(size = 2, alpha = 0.7) +
-#   geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +
-#   labs(
-#     title = paste("Gene ACAP3 (P =", p_val, ")"),
-#     y = "Gene Expression (log2cpm)",
-#     x = "Mitochondrial Expression Ratio"
-#   ) +
-#   theme_bw()
+  # Make plot
+  p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
+    geom_point(size = 2, alpha = 0.7) +
+    geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +
+    annotate("text",
+             x = max(pd$expr_chrM_ratio, na.rm = TRUE) - 0.1,
+             y = max(pd$gene_expr, na.rm = TRUE) + 0.5,
+             label = label_text,
+             hjust = 0,
+             size = 3) +
+    labs(
+      title = paste("Gene", gene_name, "(", regulation, ", P =", p_val, ")"),
+      y = "Gene Expression (log2cpm)",
+      x = "Mitochondrial Expression Ratio"
+    ) +
+    theme_bw()
 
-
-plot_path <- file.path(plot_dir, paste0("gene",gene_name, "_P", p_val, ".png"))
-ggsave(plot_path, plot = p, width = 6, height = 4)
+  # Print to PDF device
+  print(p)
+}
+dev.off()
 
 
 #################################################################
@@ -179,4 +168,3 @@ ggsave(plot_path, plot = p, width = 6, height = 4)
 #     plot_path <- file.path(plot_dir, paste0("gene", gene_id, "_", mod_name, "_P", p_val, "_boxplot.png"))
 #     ggsave(plot_path, plot = p, width = 6, height = 4)
 # }
-
