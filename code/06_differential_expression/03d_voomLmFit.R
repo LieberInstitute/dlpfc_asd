@@ -25,7 +25,7 @@ names(clusters) <- clusters
 
 message(Sys.time(), " - Loop voomlmFit by cluster")
 
-lmf_summary <- map_dfr(clusters, function(clus){
+lmf_summary_i <- map_dfr(clusters, function(clus){
 
     dge <- sce_pb[,sce_pb$BayesSpace == clus]
 
@@ -40,9 +40,6 @@ lmf_summary <- map_dfr(clusters, function(clus){
 
     message(Sys.time(), sprintf(" - voomLmFit - cluster: %s, ncol: %s, ngene: %i", clus, ncol(dge), nrow(dge$genes))) #default block=NULL
 
-    # make these more readable
-    # colnames(des) <- gsub(colnames(des),pattern="_syn",replacement="_")
-
     ## run voomLmFit for the pseudobulked data, referring donor to duplicateCorrelation;
     ## using an adaptive span (number of genes, based on the number of genes in the dge) for smoothing the mean-variance trend
     v.swt <- voomLmFit(dge,design = des,adaptive.span = T,sample.weights = T)
@@ -50,12 +47,12 @@ lmf_summary <- map_dfr(clusters, function(clus){
     v.swt.e <- eBayes(v.swt)
 
     ## run top table over contrasts
-    v.swt.e.tt <- topTable(v.swt.e,coef = "diagnosisAutism", number=Inf, adjust.method = "BH") |>
+    v.swt.e.tt <- topTable(v.swt.e,coef = "diagnosisAutism:expr_chrM_ratio", number=Inf, adjust.method = "BH") |>
                                  mutate( cluster = clus,.before = 1) |>
                                  arrange(adj.P.Val)
 
     message("Done - Save data")
-    saveRDS(v.swt.e.tt, file = here(data_dir, sprintf("voomLmFit_%s.rds", clus)))
+    saveRDS(v.swt.e.tt, file = here(data_dir, sprintf("i_voomLmFit_%s.rds", clus)))
     return(tibble(
         cluster = clus,
         n_sig_0.05 = sum(v.swt.e.tt$adj.P.Val < 0.05),
@@ -65,7 +62,7 @@ lmf_summary <- map_dfr(clusters, function(clus){
 
 })
 
-write.csv(lmf_summary, file = here(data_dir, "vlmf_FDR_summary.csv"), row.names = FALSE)
+write.csv(lmf_summary_i, file = here(data_dir, "i_vlmf_FDR_summary.csv"), row.names = FALSE)
 
 
 #### Reproducibility information ####
