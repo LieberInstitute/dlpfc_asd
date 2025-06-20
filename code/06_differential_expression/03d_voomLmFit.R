@@ -46,7 +46,7 @@ lmf_summary_i <- map_dfr(clusters, function(clus){
 
     v.swt.e <- eBayes(v.swt)
 
-    ## run top table over contrasts
+    ## run top table over coef diagnosisAutism (model4) and diagnosisAutism:expr_chrM_ratio (model6)
     v.swt.e.tt <- topTable(v.swt.e,coef = "diagnosisAutism:expr_chrM_ratio", number=Inf, adjust.method = "BH") |>
                                  mutate( cluster = clus,.before = 1) |>
                                  arrange(adj.P.Val)
