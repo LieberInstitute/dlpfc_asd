@@ -1,6 +1,7 @@
 library("dplyr")
 library("tidyr")
 library("VennDiagram")
+library("ggvenn")
 library("ggplot2")
 library("here")
 
@@ -81,6 +82,14 @@ gene_sets <- list(
   Model6_Down = deg6_annot |> filter(Regulation == "Downregulated") |> pull(gene_name)
 )
 
+intersect_up4_down6 <- intersect(gene_sets$Model4_Up, gene_sets$Model6_Down)
+intersect_up6_down4 <- intersect(gene_sets$Model6_Up, gene_sets$Model4_Down)
+
+cat("Genes Up in Model4 and Down in Model6:\n")
+print(intersect_up4_down6) #155
+cat("Genes Up in Model6 and Down in Model4:\n")
+print(intersect_up6_down4) #54
+
 # https://cran.r-project.org/web/packages/ggvenn/readme/README.html
 # default colors are light red, light blue, light green, light orange
 p <- ggvenn(
@@ -101,5 +110,33 @@ p <- ggvenn(
   )
 plot_file <- file.path(plot_dir, "gene_sets_4way_venn_light.png")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
-#ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
+
+
+# Create 4-way venn diagram for all DEGs
+DEG_gene_sets <- list(
+  Model4_Up = deg_model4 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  Model4_Down = deg_model4 |> filter(Regulation == "Downregulated") |> pull(gene_name),
+  Model6_Up = deg_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  Model6_Down = deg_model6 |> filter(Regulation == "Downregulated") |> pull(gene_name)
+)
+
+p <- ggvenn(
+  DEG_gene_sets,
+  fill_alpha = 0.3, # default is 0.5
+  text_size = 4,
+  stroke_size = 0.5,
+  set_name_size = 4,
+  show_percentage = FALSE
+) +
+  coord_cartesian(clip = 'off') +
+  theme_void() +
+  theme(
+    plot.margin = margin(50, 100, 100, 50),
+    legend.position = "none",
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA)
+  )
+plot_file <- file.path(plot_dir, "deg_gene_sets_4way_venn_fdr2.png")
+ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
+
 
