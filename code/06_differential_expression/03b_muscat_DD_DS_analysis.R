@@ -102,35 +102,6 @@ dd_summary <- process_dd_results(tbl = tbl, gene_map = gene_map, pb_det=pb_det)
 # Sp12D10 Sp12D10   0 0.00000
 # Sp12D11 Sp12D11   1 0.00596
 # Sp12D12 Sp12D12   3 0.01788
-dd_summary_m4 <- process_dd_results(tbl = tbl_m4, gene_map = gene_map, pb_det=pb_det)
-#         Cluster #DD     %DD
-# Sp12D01 Sp12D01   0 0.00000
-# Sp12D02 Sp12D02  15 0.08938
-# Sp12D03 Sp12D03   1 0.00596
-# Sp12D04 Sp12D04   6 0.03575
-# Sp12D05 Sp12D05   5 0.02979
-# Sp12D06 Sp12D06   2 0.01192
-# Sp12D07 Sp12D07   4 0.02384
-# Sp12D08 Sp12D08   6 0.03575
-# Sp12D09 Sp12D09   0 0.00000
-# Sp12D10 Sp12D10   5 0.02979
-# Sp12D11 Sp12D11   6 0.03575
-# Sp12D12 Sp12D12   2 0.01192
-
-dd_summary_m6 <- process_dd_results(tbl = tbl_m6, gene_map = gene_map, pb_det=pb_det)
-#         Cluster #DD     %DD
-# Sp12D01 Sp12D01   0 0.00000
-# Sp12D02 Sp12D02  19 0.11322
-# Sp12D03 Sp12D03   2 0.01192
-# Sp12D04 Sp12D04   5 0.02979
-# Sp12D05 Sp12D05   3 0.01788
-# Sp12D06 Sp12D06   2 0.01192
-# Sp12D07 Sp12D07   1 0.00596
-# Sp12D08 Sp12D08   1 0.00596
-# Sp12D09 Sp12D09   0 0.00000
-# Sp12D10 Sp12D10   5 0.02979
-# Sp12D11 Sp12D11   9 0.05363
-# Sp12D12 Sp12D12   1 0.00596
 
 
 
@@ -150,8 +121,6 @@ dd_summary_i <- process_dd_results(
   fdr_thresh = 0.2
 )
 de_gs_by_k_i <- map(dd_summary_i$filtered, "gene_name")
-# print("Number of DE genes per cluster:")
-# print(sapply(de_gs_by_k_i, length))
 print("Gene sets genes per cluster:")
 print(lapply(de_gs_by_k_i, head))
 pdf(here(plot_dir, "de_gs_by_k12_i.pdf"), width = 8, height = 8)
@@ -329,18 +298,6 @@ ps <- map_depth(res, 2, \(df) {
     do.call(what=rbind) |>
     data.frame(row.names=NULL)
 head(ps)
-# ps_i <- map_depth(res_i, 2, \(df) {
-#     data.frame(
-#         df[, c("gene", "cluster_id")],
-#         p_adj.stagewise=df$p_adj,
-#         p_adj.DS=df$res_DS_i$p_adj.loc,
-#         p_adj.DD=df$res_DD_i$p_adj.loc)
-# }) |>
-#     lapply(do.call, what=rbind) |>
-#     do.call(what=rbind) |>
-#     data.frame(row.names=NULL)
-# head(ps_i)
-# ps |> filter(cluster_id == "Sp12D08") |> arrange(p_adj.DD)
 
 # for each approach & cluster, count number
 # of genes falling below 5% FDR threshold
@@ -454,50 +411,3 @@ for (i in seq_along(plots)) {
 }
 
 
-
-
-# scatter_df <- ps |>
-#   filter(!is.na(p_adj.DS) & !is.na(p_adj.DD))|>
-#   mutate(
-#     neglog10_DS = -log10(p_adj.DS),
-#     neglog10_DD = -log10(p_adj.DD)
-#   )
-#
-# top_genes <- ps|>
-#   filter(cluster_id == "Sp12D08")|>
-#   arrange(p_adj.DD)|>
-#   slice(1:3)|>
-#   pull(gene)
-#
-# scatter_plot <- ggplot(scatter_df, aes(x = neglog10_DS, y = neglog10_DD)) +
-#   geom_point(alpha = 0.6, size = 1) +
-#   labs(
-#     x = expression(-log[10]~(FDR[DS])),
-#     y = expression(-log[10]~(FDR[DD])),
-#     title = "pval-pval plot"
-#   ) +
-#   theme_bw() +
-#   theme(
-#     plot.title = element_text(size = 11, face = "bold"),
-#     legend.position = "none",
-#     panel.grid.minor = element_blank()
-#   )
-#
-# # Add labels for selected genes
-# scatter_plot_annotated <- scatter_plot +
-#   geom_label_repel(
-#     data = scatter_df|> filter(gene %in% top_genes),
-#     aes(label = gene),
-#     size = 3,
-#     fill = "white",
-#     color = "black",
-#     box.padding = 1.5,
-#     point.padding = 0.5,
-#     segment.color = 'grey50',
-#     min.segment.length = 0
-#   )
-# ggsave(
-#   filename = here(plot_dir, "pval_scatter.png"),
-#   plot = scatter_plot_annotated,
-#   width = 6, height = 4.5
-# )
