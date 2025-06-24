@@ -65,27 +65,28 @@ deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv
 # #"BMI1" #all CC model4 fdr2
 # #"ACAP3" #intersect_up6_down4
 
-plot_path <- file.path(plot_dir, "model4_Sp12D08_DEGs_fdr1.pdf")
+# Set PDF output path
+plot_path <- file.path(plot_dir, "model6_Sp12D08_DEGs_fdr1.pdf")
 pdf(plot_path, width = 6, height = 4)
 
-# Loop through each gene
-for (i in seq_len(nrow(deg_model4))) {
-  gene_name <- deg_model4$gene_name[i]
-  regulation <- deg_model4$Regulation[i]
+# Clean expression matrix only once
+y_clean <- cleaningY(gexprs, mod, P = p_val)
+
+# Loop through DEGs
+for (i in seq_len(nrow(deg_model6))) {
+  gene_name <- trimws(deg_model6$gene_name[i])
+  regulation <- trimws(deg_model6$Regulation[i])
 
   gene_id <- which(rowData(pb_domain)$gene_name == gene_name)
   if (length(gene_id) == 0) {
-    message("Gene not found: ", gene_name)
+    message("Gene not found: ", dQuote(gene_name))
     next
   }
 
-  # Clean expression matrix
-  y_clean <- cleaningY(gexprs, mod, P = p_val)
-
-  # Extract cleaned expression
+  # Extract gene expression
   gene_expr <- y_clean[gene_id, ]
 
-  # Add to phenotype
+  # Add to metadata
   pd$gene_expr <- gene_expr
   pd$expr_chrM_ratio <- mod[, "expr_chrM_ratio"]
   pd$diagnosis <- as.factor(pd$diagnosis)
@@ -94,32 +95,49 @@ for (i in seq_len(nrow(deg_model4))) {
   fit_gene <- lm(gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
   summary_fit <- summary(fit_gene)
 
-  # Extract t-stats
+  # Extract coefficients and p-values
+  beta1 <- summary_fit$coefficients["diagnosisAutism", "Estimate"]
+  p_beta1 <- summary_fit$coefficients["diagnosisAutism", "Pr(>|t|)"]
   t_beta1 <- summary_fit$coefficients["diagnosisAutism", "t value"]
+  beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Estimate"]
+  p_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Pr(>|t|)"]
   t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
-  label_text <- paste0("t(beta1) = ", round(t_beta1, 2), "\n",
-                       "t(beta3) = ", round(t_beta3, 2))
 
-  # Make plot
+  # FDR adjustment across total tested genes
+  fdr_beta1 <- p.adjust(p_beta1, method = "BH", n = nrow(deg_model6))
+  fdr_beta3 <- p.adjust(p_beta3, method = "BH", n = nrow(deg_model6))
+
+  # Label text
+  label_text <- paste0("beta1 = ", round(beta1, 2), ", FDR = ", signif(fdr_beta1, 2),
+                       ", t = ", signif(t_beta1, 2), "\n",
+                       "beta3 = ", round(beta3, 2), ", FDR = ", signif(fdr_beta3, 2),
+                       ", t = ", signif(t_beta3, 2))
+
+  max_x <- max(pd$expr_chrM_ratio, na.rm = TRUE)
+
+  # Create plot
   p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
     geom_point(size = 2, alpha = 0.7) +
-    geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +
+    geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +  # extend lines across plot
+    scale_x_continuous(limits = c(0, max_x)) +
+    geom_vline(xintercept = 0, linetype = "dashed", color = "gray30") +
     annotate("text",
-             x = max(pd$expr_chrM_ratio, na.rm = TRUE) - 0.1,
-             y = max(pd$gene_expr, na.rm = TRUE) + 0.5,
+             x = 0.01,
+             y = min(pd$gene_expr, na.rm = TRUE) - 4,
              label = label_text,
              hjust = 0,
              size = 3) +
     labs(
-      title = paste("Gene", gene_name, "(", regulation, ", P =", p_val, ")"),
-      y = "Gene Expression (log2cpm)",
+      title = paste("Gene:", gene_name, "(", regulation,")"),
+      y = "Gene Expression (log2 CPM) \n - Covariates",
       x = "Mitochondrial Expression Ratio"
     ) +
     theme_bw()
 
-  # Print to PDF device
+  # Print to PDF
   print(p)
 }
+
 dev.off()
 
 
@@ -173,3 +191,4 @@ dev.off()
 #     plot_path <- file.path(plot_dir, paste0("gene", gene_id, "_", mod_name, "_P", p_val, "_boxplot.png"))
 #     ggsave(plot_path, plot = p, width = 6, height = 4)
 # }
+
