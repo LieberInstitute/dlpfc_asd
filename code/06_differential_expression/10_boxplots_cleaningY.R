@@ -32,13 +32,18 @@ assays(pb_data)$log2_cpm <- log2_cpm
 # colnames(logcounts) <- colnames(assays(pb_data)$counts)
 # assays(pb_data)$logcounts <- logcounts
 
+table(colData(pb_data)$BayesSpace)
+domain_of_interest <- "Sp12D08" # all DEGs
+keep <- colData(pb_data)$BayesSpace == domain_of_interest
+pb_domain <- pb_data[, keep]
+
 ## residualize expression
-gexprs = assays(pb_data)$log2_cpm
+gexprs = assays(pb_domain)$log2_cpm #gene expression for domain 8
 #gexprs = assays(pb_data)$logcounts
 
 
 # define model
-pd <- colData(pb_data)
+pd <- colData(pb_domain)
 mod <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age, data= pd)
 # desired order of column names
 desired_order <- c("(Intercept)",
@@ -60,15 +65,15 @@ deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv
 # #"BMI1" #all CC model4 fdr2
 # #"ACAP3" #intersect_up6_down4
 
-plot_path <- file.path(plot_dir, "model6_regression_plots_all_DEGs_fdr1.pdf")
+plot_path <- file.path(plot_dir, "model4_Sp12D08_DEGs_fdr1.pdf")
 pdf(plot_path, width = 6, height = 4)
 
 # Loop through each gene
-for (i in seq_len(nrow(deg_model6))) {
-  gene_name <- deg_model6$gene_name[i]
-  regulation <- deg_model6$Regulation[i]
+for (i in seq_len(nrow(deg_model4))) {
+  gene_name <- deg_model4$gene_name[i]
+  regulation <- deg_model4$Regulation[i]
 
-  gene_id <- which(rowData(pb_data)$gene_name == gene_name)
+  gene_id <- which(rowData(pb_domain)$gene_name == gene_name)
   if (length(gene_id) == 0) {
     message("Gene not found: ", gene_name)
     next
