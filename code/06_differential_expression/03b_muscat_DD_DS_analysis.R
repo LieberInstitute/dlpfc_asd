@@ -19,6 +19,54 @@ pb_det <- readRDS(here(data_dir,"spe_muscat_det.rds")) #k=12
 pb_sum <- readRDS(here(data_dir,"spe_muscat_sum.rds")) #k=12
 
 
+# Code for looping pbDS() through each domain
+## fix ncells per sample-cluster combination
+
+is_mito_sum <- as.logical(rowData(pb_sum)$is_mito)
+pbDS_loop <- vector("list", 12)
+names(pbDS_loop) <- assayNames(pb_sum)
+for (domain in assayNames(pb_sum)) {
+    message(Sys.time(), " processing domain ", domain)
+    pb_sum_subset <- pb_sum
+    assays(pb_sum_subset) <- assays(pb_sum)[domain]
+
+    pb_sum_subset$expr_chrM <- colSums(assay(pb_sum_subset, 1)[is_mito_sum, , drop = FALSE])
+    pb_sum_subset$sum_umi <- colSums(assay(pb_sum_subset, 1))
+    pb_sum_subset$expr_chrM_ratio <- pb_sum_subset$expr_chrM / pb_sum_subset$sum_umi
+    pb_sum_subset$ncells <- sapply(int_colData(pb_sum)$n_cells, function(x)
+        x[[domain]])
+    int_colData(pb_sum_subset)$n_cells <- lapply(int_colData(pb_sum)$n_cells, function(x)
+        x[domain])
+
+    design_sum <- model.matrix( ~ diagnosis * expr_chrM_ratio + Visium_Reagent + ncells + age,
+        data = colData(pb_sum_subset))
+    # colnames(design)
+    # design[ , 6]
+    coef <- which(colnames(design_sum) == "diagnosisAutism")
+    print(coef)
+
+    pbDS_loop[[domain]] <- pbDS(
+        pb_sum_subset,
+        method = "edgeR",
+        design = design_sum,
+        coef = coef,
+        filter = "genes"
+    )
+}
+
+sapply(pbDS_loop, function(x) {
+    tapply(x$table[[1]][[1]]$p_adj.loc, sign(x$table[[1]][[1]]$logFC), function(y)
+        sum(y < 0.10))
+})
+
+lapply(pbDS_loop, function(x) {
+    tapply(x$table[[1]][[1]]$p_adj.loc, sign(x$table[[1]][[1]]$logFC), function(y)
+        rownames(pb_sum)[which(y < 0.10)])
+})
+
+
+
+
 
 
 
