@@ -5,6 +5,7 @@ library("compositions")
 library("tidyverse")
 library("UpSetR")
 library("ggplot2")
+library("ggvenn")
 library("here")
 library("sessioninfo")
 
@@ -28,6 +29,32 @@ pbDS_model6 <- read.csv(file = here(data_dir_muscat, "pbDS_Sp12D08_DEGs_model6_f
 common_genes_4 <- intersect(dge_model4$gene_name, pbDS_model4$gene_name)
 common_genes_6 <- intersect(dge_model6$gene_name, pbDS_model6$gene_name)
 
+# Create 4-way venn diagram for all DEGs
+DEG_gene_sets <- list(
+  DGE_Up = dge_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  DGE_Down = dge_model6 |> filter(Regulation == "Downregulated") |> pull(gene_name),
+  pbDS_Up = pbDS_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  pbDS_Down = pbDS_model6 |> filter(Regulation == "Downregulated") |> pull(gene_name)
+)
+
+p <- ggvenn(
+  DEG_gene_sets,
+  fill_alpha = 0.3, # default is 0.5
+  text_size = 4,
+  stroke_size = 0.5,
+  set_name_size = 4,
+  show_percentage = FALSE
+) +
+  coord_cartesian(clip = 'off') +
+  theme_void() +
+  theme(
+    plot.margin = margin(50, 100, 100, 50),
+    legend.position = "none",
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA)
+  )
+plot_file <- file.path(plot_dir, "model6_4way_venn_fdr1.png")
+ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
 ###### Compute correlation using pairwise complete obs
 # cor_val <- cor(plot_df$logFC_res, plot_df$logFC_dge,
