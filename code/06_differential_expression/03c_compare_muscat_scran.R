@@ -10,38 +10,24 @@ library("sessioninfo")
 
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
-input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset", "redefine_models")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
+data_dir_muscat <- here("processed-data", "06_differential_expression", "03b_muscat", "test_probeset")
 plot_dir <- here("plots", "06_differential_expression", "03b_muscat")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
-
-
 # scran pseudoBulkDGE()
-DE_dge <- data.frame(de_results_4_k12$Sp12D08[complete.cases(de_results_4_k12$Sp12D08), ])
-#de_results_4_k12$Sp12D08[!is.na(de_results_4_k12$Sp12D08$logFC), ]
+dge_model4 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model4_k12_fdr1.csv"), stringsAsFactors = FALSE)
+dge_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv"), stringsAsFactors = FALSE)
+
+# muscat pbDS()
+pbDS_model4 <- read.csv(file = here(data_dir_muscat, "pbDS_Sp12D08_DEGs_model4_fdr1.csv"), stringsAsFactors = FALSE)
+pbDS_model6 <- read.csv(file = here(data_dir_muscat, "pbDS_Sp12D08_DEGs_model6_fdr1.csv"), stringsAsFactors = FALSE)
 
 # Get common genes
-common_genes <- intersect(DE_dge$gene, DE_res$gene)
+common_genes_4 <- intersect(dge_model4$gene_name, pbDS_model4$gene_name)
+common_genes_6 <- intersect(dge_model6$gene_name, pbDS_model6$gene_name)
 
-# Subset and sort both dataframes by gene
-DE_dge_common <- DE_dge[DE_dge$gene %in% common_genes, ]
-DE_res_common <- DE_res[DE_res$gene %in% common_genes, ]
-
-# # Sort both by gene to align rows
-# DE_dge_common <- DE_dge_common[order(DE_dge_common$gene), ]
-# DE_res_common <- DE_res_common[order(DE_res_common$gene), ]
-
-# Confirm alignment
-all(DE_dge_common$gene == DE_res_common$gene) #TRUE
-
-# Join all genes (even if logFC is NA in either dataset)
-plot_df <- full_join(
-  DE_res |> select(gene, logFC_res = logFC),
-  DE_dge |> select(gene, logFC_dge = logFC),
-  by = "gene"
-)
 
 ###### Compute correlation using pairwise complete obs
 # cor_val <- cor(plot_df$logFC_res, plot_df$logFC_dge,
