@@ -11,6 +11,8 @@ library("sessioninfo")
 
 #### Set up dirs ####
 data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
+data_dir_muscat <- here("processed-data", "06_differential_expression", "03b_muscat", "test_probeset")
+if (!dir.exists(data_dir_muscat)) dir.create(data_dir_muscat, recursive = TRUE)
 plot_dir <- here("plots", "06_differential_expression", "03b_muscat")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
@@ -18,6 +20,12 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 pb_det <- readRDS(here(data_dir,"spe_muscat_det.rds")) #k=12
 pb_sum <- readRDS(here(data_dir,"spe_muscat_sum.rds")) #k=12
 
+gene_info <- rowData(pb_sum)
+gene_map <- data.frame(
+    gene = rownames(gene_info),
+    gene_name = gene_info$gene_name,
+    stringsAsFactors = FALSE
+)
 
 # Code for looping pbDS() through each domain
 ## fix ncells per sample-cluster combination
@@ -64,6 +72,28 @@ lapply(pbDS_loop, function(x) {
         rownames(pb_sum)[which(y < 0.10)])
 })
 
+## save pbDS data ## cant save .rds object, stack error.
+# Extract the D08 domain from the loop list
+d08_result <- pbDS_loop[["Sp12D08"]]
+
+# extract DE table
+deg_table <- d08_result$table[[1]][[1]]
+
+# filter DEGs with adjusted p-value < 0.10
+deg_filtered <- deg_table[deg_table$p_adj.loc < 0.10, , drop = FALSE]
+
+# merge with gene_map to get gene names
+deg_annotated <- merge(deg_filtered, gene_map, by = "gene", all.x = FALSE)  # only keep genes with name
+
+# add Regulation column based on logFC
+deg_annotated$Regulation <- ifelse(deg_annotated$logFC > 0, "Upregulated", "Downregulated")
+
+# select columns
+deg_final <- deg_annotated[, c("cluster_id", "gene_name", "p_adj.loc", "logFC", "Regulation")]
+
+# save csv
+output_file <- here(data_dir_muscat, "pbDS_Sp12D08_DEGs_model4_fdr1.csv")
+write.csv(deg_final, output_file, row.names = FALSE)
 
 ## pbDD()
 is_mito_sum <- as.logical(rowData(pb_det)$is_mito)
@@ -212,12 +242,12 @@ print(summary_df_all)
 # domains <- names(res_DD$table[[1]])
 #
 # # Extract gene_id -> gene_name mapping
-# gene_info <- rowData(pb_det)
-# gene_map <- data.frame(
-#   gene = rownames(gene_info),
-#   gene_name = gene_info$gene_name,
-#   stringsAsFactors = FALSE
-# )
+gene_info <- rowData(pb_det)
+gene_map <- data.frame(
+  gene = rownames(gene_info),
+  gene_name = gene_info$gene_name,
+  stringsAsFactors = FALSE
+)
 #
 # # start PDF device to save all plots into one file
 # pdf(here(plot_dir, "DD_DE_pval_scatter_all_domains_try.pdf"), width = 6, height = 4.5)
