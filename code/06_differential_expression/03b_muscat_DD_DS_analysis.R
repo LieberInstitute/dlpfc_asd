@@ -65,10 +65,59 @@ lapply(pbDS_loop, function(x) {
 })
 
 
+## pbDD()
+is_mito_sum <- as.logical(rowData(pb_det)$is_mito)
+pbDD_loop <- vector("list", 12)
+names(pbDD_loop) <- assayNames(pb_det)
+for (domain in assayNames(pb_det)) {
+    message(Sys.time(), " processing domain ", domain)
+    pb_det_subset <- pb_det
+    assays(pb_det_subset) <- assays(pb_det)[domain]
 
+    pb_det_subset$expr_chrM <- colSums(assay(pb_det_subset, 1)[is_mito_sum, , drop = FALSE])
+    pb_det_subset$sum_umi <- colSums(assay(pb_det_subset, 1))
+    pb_det_subset$expr_chrM_ratio <- pb_det_subset$expr_chrM / pb_det_subset$sum_umi
+    pb_det_subset$ncells <- sapply(int_colData(pb_det)$n_cells, function(x)
+        x[[domain]])
+    int_colData(pb_det_subset)$n_cells <- lapply(int_colData(pb_det)$n_cells, function(x)
+        x[domain])
 
+    design_det <- model.matrix( ~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
+        data = colData(pb_det_subset))
 
+    coef <- which(colnames(design_det) == "diagnosisAutism")
+    print(coef)
 
+    pbDD_loop[[domain]] <- pbDD(
+        pb_det_subset,
+        design = design_det,
+        coef = coef,
+        filter = "genes"
+    )
+}
+
+summary_list <- list()
+
+for (domain in assayNames(pb_det)) {
+    tbl <- pbDD_loop[[domain]]$table[[1]]
+    tbl_fil <- lapply(tbl, function(u) {
+        u |>
+            filter(p_adj.loc < 0.2) |>
+            arrange(p_adj.loc)
+    })
+    n_de <- vapply(tbl_fil, nrow, numeric(1))
+    p_de <- format(n_de / nrow(pb_det) * 100, digits = 3)
+
+    summary_list[[domain]] <- data.frame(
+        Domain = names(n_de),
+        `#DD` = n_de,
+        `%DD` = p_de,
+        check.names = FALSE,
+        row.names = NULL
+    )
+}
+summary_df_all <- do.call(rbind, summary_list)
+print(summary_df_all)
 
 # ##### run DD analysis #######
 # define design models
