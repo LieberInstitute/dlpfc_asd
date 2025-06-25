@@ -66,13 +66,65 @@ deg6_annot <- annotate_with_go(deg_model6, go_model6)
 deg4_labeled <- deg4_annot|>select(gene_name, Regulation)|>rename(model4 = Regulation)
 deg6_labeled <- deg6_annot|>select(gene_name, Regulation)|>rename(model6 = Regulation)
 
-# # Join to find overlapping genes and quadrant
-# deg_quadrants <- full_join(deg4_labeled, deg6_labeled, by = "gene_name") |> # creates NA where no regulation match
-#   mutate(
-#     model4 = ifelse(is.na(model4), "None", model4),
-#     model6 = ifelse(is.na(model6), "None", model6),
-#     category = paste0(model4, "-", model6)
-#   )
+# Join to find overlapping genes and quadrant
+deg_quadrants <- full_join(deg4_labeled, deg6_labeled, by = "gene_name") |> # creates NA where no regulation match
+  mutate(
+    model4 = ifelse(is.na(model4), "None", model4),
+    model6 = ifelse(is.na(model6), "None", model6),
+    category = paste0(model4, "-", model6)
+  )
+
+# Define all possible categories
+all_categories <- expand.grid(
+  model4 = c("Upregulated", "Downregulated", "None"),
+  model6 = c("Upregulated", "Downregulated", "None")
+) |>
+  mutate(category = paste0(model4, "-", model6)) |>
+  pull(category)
+
+# Make sure 'category' is a factor with all levels
+deg_quadrants <- deg_quadrants |>
+  mutate(category = factor(category, levels = all_categories))
+
+# Gene counts per category (including zero)
+category_counts <- deg_quadrants |>
+  group_by(category) |>
+  summarise(gene_count = n()) |>
+  complete(category = all_categories, fill = list(gene_count = 0)) |>
+  arrange(category)
+
+print(category_counts)
+
+# Genes per category as semicolon-separated string
+genes_by_category <- deg_quadrants |>
+  group_by(category) |>
+  summarise(genes = list(gene_name)) |>
+  complete(category = all_categories, fill = list(genes = list(character(0)))) |> ## sorts levels
+  #arrange(category) |>
+  mutate(genes_str = sapply(genes, function(x) paste(x, collapse = ";"))) |>
+  select(category, gene_count = genes |> lengths(), genes_str)
+
+genes_by_category_all <- genes_by_category |>
+  mutate(
+    # Replace empty lists with NA so they show up after unnesting
+    genes = ifelse(lengths(genes) == 0, list(NA), genes)
+  )
+
+genes_long <- genes_by_category_all|>
+  unnest(genes)|>
+  rename(category = category, gene_name = genes)
+
+# # add an index to each gene per category to keep order
+# genes_long <- genes_long|>
+#   group_by(category)|>
+#   mutate(gene_index = row_number())|>
+#   ungroup()
+
+
+# Save genes by category to CSV
+file_path <- file.path(data_dir_GO, "genes_by_category_long.csv")
+write.csv(genes_long, file = file_path, row.names = FALSE, quote = FALSE)
+
 
 # Create 4-way venn diagram
 gene_sets <- list(
