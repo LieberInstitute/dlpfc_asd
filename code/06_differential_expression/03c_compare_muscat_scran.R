@@ -29,6 +29,27 @@ pbDS_model6 <- read.csv(file = here(data_dir_muscat, "pbDS_Sp12D08_DEGs_model6_f
 common_genes_4 <- intersect(dge_model4$gene_name, pbDS_model4$gene_name)
 common_genes_6 <- intersect(dge_model6$gene_name, pbDS_model6$gene_name)
 
+dge_unique_4 <- dge_model4[!dge_model4$gene_name %in% common_genes_4, ] #0
+pbds_unique_4 <- pbDS_model4[!pbDS_model4$gene_name %in% common_genes_4, ]
+
+dge_unique_6 <- dge_model6[!dge_model6$gene_name %in% common_genes_6, ] #0
+pbds_unique_6 <- pbDS_model6[!pbDS_model6$gene_name %in% common_genes_6, ]
+
+# add column for the models
+pbds_unique_4$model <- "4"
+pbds_unique_6$model <- "6"
+
+# combine them
+unique_genes_combined <- rbind(pbds_unique_4, pbds_unique_6)
+
+# save csv
+output_file <- here::here(data_dir_muscat, "pbDS_unique_DEGs.csv")
+write.csv(unique_genes_combined, output_file, row.names = FALSE)
+
+intersect(pbds_unique_4$gene_name, pbds_unique_6$gene_name)
+#  [1] "CA12"    "CD93"    "TAS2R4"  "ALOX5AP" "SLC46A3" "TMEM218" "S100A9"
+#  [8] "FPR1"    "KYAT1"   "ZNF770"  "ACKR1"
+
 # Create 4-way venn diagram for all DEGs
 DEG_gene_sets <- list(
   DGE_Up = dge_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
