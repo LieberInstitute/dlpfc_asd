@@ -149,30 +149,35 @@ for (domain in assayNames(pb_det)) {
 summary_df_all <- do.call(rbind, summary_list)
 print(summary_df_all)
 
-## check DD genes
-# get the full result table for the domain
-domain <- "Sp12D08"
-tbl <- pbDD_loop[[domain]]$table[[1]]
+## function to check DD genes per domain
+ann_all_domains <- list()
 
-# filter for significant genes (p_adj.loc < 0.2)
-tbl_fil <- lapply(tbl, function(u) {
-    u |>
-        filter(p_adj.loc < 0.2) |>
-        arrange(p_adj.loc)
-})
+for (domain in assayNames(pb_det)) {
+    tbl <- pbDD_loop[[domain]]$table[[1]] # Extract the table for the domain
 
-class(tbl_fil)
-# [1] "list"
-ann_list <- lapply(tbl_fil, function(df) {
-  left_join(df, gene_map, by = "gene")
-})
+    tbl_fil <- lapply(tbl, function(u) {
+        u |>
+            filter(p_adj.loc < 0.2) |> # filter for sig genes
+            arrange(p_adj.loc)
+    })
 
-gene_matches_pbDD <- lapply(ann_list, function(df) {
-  intersect(deg_final$gene_name, df$gene_name)
-})
-gene_matches_dge <- lapply(ann_list, function(df) {
-  intersect(dge_model4$gene_name, df$gene_name)
-})
+    if (all(vapply(tbl_fil, nrow, integer(1)) == 0)) {
+        next  # check if all are empty- then skip this domain
+    }
+
+    ann_list <- lapply(tbl_fil, function(df) {
+        left_join(df, gene_map, by = "gene") # joining gene_name
+    })
+
+    ann_all_domains[[domain]] <- ann_list
+}
+ann_all_domains
+# gene_matches_pbDD <- lapply(ann_list, function(df) {
+#     intersect(deg_final$gene_name, df$gene_name)
+# })
+# gene_matches_dge <- lapply(ann_list, function(df) {
+#     intersect(dge_model4$gene_name, df$gene_name)
+# })
 
 
 
