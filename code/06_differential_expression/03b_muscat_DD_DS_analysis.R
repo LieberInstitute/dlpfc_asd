@@ -80,7 +80,7 @@ d08_result <- pbDS_loop[["Sp12D08"]]
 deg_table <- d08_result$table[[1]][[1]]
 
 # filter DEGs with adjusted p-value < 0.10
-deg_filtered <- deg_table[deg_table$p_adj.loc < 0.10, , drop = FALSE]
+deg_filtered <- deg_table[deg_table$p_adj.loc < 0.20, , drop = FALSE]
 
 # merge with gene_map to get gene names
 deg_annotated <- merge(deg_filtered, gene_map, by = "gene", all.x = FALSE)  # only keep genes with name
@@ -92,7 +92,7 @@ deg_annotated$Regulation <- ifelse(deg_annotated$logFC > 0, "Upregulated", "Down
 deg_final <- deg_annotated[, c("cluster_id", "gene_name", "p_adj.loc", "logFC", "Regulation")]
 
 # save csv
-output_file <- here(data_dir_muscat, "pbDS_Sp12D08_DEGs_model4_fdr1.csv")
+output_file <- here(data_dir_muscat, "pbDS_Sp12D08_DEGs_model4_fdr2.csv")
 write.csv(deg_final, output_file, row.names = FALSE)
 
 ## pbDD()
@@ -115,7 +115,7 @@ for (domain in assayNames(pb_det)) {
     design_det <- model.matrix( ~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
         data = colData(pb_det_subset))
 
-    coef <- which(colnames(design_det) == "diagnosisAutism:expr_chrM_ratio")
+    coef <- which(colnames(design_det) == "diagnosisAutism")
     print(coef)
 
     pbDD_loop[[domain]] <- pbDD(
@@ -148,6 +148,33 @@ for (domain in assayNames(pb_det)) {
 }
 summary_df_all <- do.call(rbind, summary_list)
 print(summary_df_all)
+
+## check DD genes
+# get the full result table for the domain
+domain <- "Sp12D08"
+tbl <- pbDD_loop[[domain]]$table[[1]]
+
+# filter for significant genes (p_adj.loc < 0.2)
+tbl_fil <- lapply(tbl, function(u) {
+    u |>
+        filter(p_adj.loc < 0.2) |>
+        arrange(p_adj.loc)
+})
+
+class(tbl_fil)
+# [1] "list"
+ann_list <- lapply(tbl_fil, function(df) {
+  left_join(df, gene_map, by = "gene")
+})
+
+gene_matches_pbDD <- lapply(ann_list, function(df) {
+  intersect(deg_final$gene_name, df$gene_name)
+})
+gene_matches_dge <- lapply(ann_list, function(df) {
+  intersect(dge_model4$gene_name, df$gene_name)
+})
+
+
 
 # ##### run DD analysis #######
 # define design models
