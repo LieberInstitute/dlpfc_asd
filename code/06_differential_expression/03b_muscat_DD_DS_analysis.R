@@ -172,6 +172,16 @@ for (domain in assayNames(pb_det)) {
     ann_all_domains[[domain]] <- ann_list
 }
 ann_all_domains
+
+#save DD genes
+combined_all <- bind_rows(lapply(names(ann_all_domains), function(domain) {
+    bind_rows(ann_all_domains[[domain]], .id = "cluster") |>
+        mutate(domain = domain)
+}))
+
+DD_file <- here(data_dir_muscat, "all_DD_genes_model4_fdr2.csv")
+write.csv(combined_all, DD_file, row.names = FALSE)
+
 # gene_matches_pbDD <- lapply(ann_list, function(df) {
 #     intersect(deg_final$gene_name, df$gene_name)
 # })
