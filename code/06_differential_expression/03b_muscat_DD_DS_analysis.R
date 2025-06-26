@@ -102,7 +102,7 @@ names(pbDD_loop) <- assayNames(pb_det)
 for (domain in assayNames(pb_det)) {
     message(Sys.time(), " processing domain ", domain)
     pb_det_subset <- pb_det
-    assays(pb_det_subset) <- assays(pb_det)[domain]
+    assays(pb_det_subset) <- assays(pb_sum)[domain] # pb_det gives binarized gene expression counts
 
     pb_det_subset$expr_chrM <- colSums(assay(pb_det_subset, 1)[is_mito_sum, , drop = FALSE])
     pb_det_subset$sum_umi <- colSums(assay(pb_det_subset, 1))
@@ -115,7 +115,7 @@ for (domain in assayNames(pb_det)) {
     design_det <- model.matrix( ~ diagnosis * expr_chrM_ratio + Visium_Reagent + age,
         data = colData(pb_det_subset))
 
-    coef <- which(colnames(design_det) == "diagnosisAutism")
+    coef <- which(colnames(design_det) == "diagnosisAutism:expr_chrM_ratio")
     print(coef)
 
     pbDD_loop[[domain]] <- pbDD(
