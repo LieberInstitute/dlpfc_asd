@@ -50,6 +50,16 @@ intersect(pbds_unique_4$gene_name, pbds_unique_6$gene_name)
 #  [1] "CA12"    "CD93"    "TAS2R4"  "ALOX5AP" "SLC46A3" "TMEM218" "S100A9"
 #  [8] "FPR1"    "KYAT1"   "ZNF770"  "ACKR1"
 
+# Create summary table
+deg_summary <- data.frame(
+  Method = c("pseudoBulkDGE", "pbDS"),
+  Model_4 = c(nrow(dge_model4), nrow(pbDS_model4)),
+  Model_6 = c(nrow(dge_model6), nrow(pbDS_model6))
+)
+
+# Print the table
+print(deg_summary)
+
 # Create 4-way venn diagram for all DEGs
 DEG_gene_sets <- list(
   DGE_Up = dge_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
@@ -77,32 +87,4 @@ p <- ggvenn(
 plot_file <- file.path(plot_dir, "model6_4way_venn_fdr1.png")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
-###### Compute correlation using pairwise complete obs
-# cor_val <- cor(plot_df$logFC_res, plot_df$logFC_dge,
-#                method = "pearson", use = "pairwise.complete.obs")
-#
-#
-#
-# # Create scatter plot with ggplot
-# p <- ggplot(plot_df, aes(x = logFC_res, y = logFC_dge)) +
-#   geom_point(alpha = 0.6, color = "steelblue") +
-#   labs(
-#     title = "Correlation of Sp12D08 logFC values scran and muscat",
-#     x = "logFC_muscat",
-#     y = "logFC_scran"
-#   ) +
-#   geom_smooth(method = "lm", color = "black", se = FALSE, linewidth = 1) +  # regression line
-#   theme_bw()
-#
-# p <- p + annotate("text",
-#                   x = min(plot_df$logFC_res),
-#                   y = max(plot_df$logFC_dge),
-#                   label = paste("Pearson r =", round(cor_val, 3)),
-#                   hjust = 0, vjust = 1,
-#                   size = 5,
-#                   color = "black")
-#
-#
-# # Save plot (change file name & extension as you want)
-# ggsave(filename = file.path(plot_dir, "logFC_correlation_scatterplot_pairwise.png"),
-#        plot = p, width = 7, height = 6, dpi = 300)
+
