@@ -114,17 +114,49 @@ genes_long <- genes_by_category_all|>
   unnest(genes)|>
   rename(category = category, gene_name = genes)
 
-# # add an index to each gene per category to keep order
-# genes_long <- genes_long|>
-#   group_by(category)|>
-#   mutate(gene_index = row_number())|>
-#   ungroup()
-
-
 # Save genes by category to CSV
 file_path <- file.path(data_dir_GO, "genes_by_category_long.csv")
 write.csv(genes_long, file = file_path, row.names = FALSE, quote = FALSE)
 
+#### combine deg_quadrants for model4-model6 DEG summary by categories
+deg_quadrants <- deg_quadrants |>
+  mutate(
+    model4 = ifelse(is.na(model4), "None", model4),
+    model6 = ifelse(is.na(model6), "None", model6),
+    category = paste0(model4, "-", model6),
+    category = factor(category, levels = all_categories),
+    EnsemblID = coalesce(EnsemblID.x, EnsemblID.y)
+  )
+
+# determine which categories are missing
+present_cats <- unique(deg_quadrants$category)
+missing_categories <- setdiff(all_categories, present_cats)
+
+# create NA-filled rows with a flag
+na_rows <- tibble(
+  EnsemblID = NA_character_,
+  gene_name = NA_character_,
+  category = factor(missing_categories, levels = all_categories),
+  F_model4 = NA, logFC_model4 = NA, PValue_model4 = NA, FDR_model4 = NA,
+  F_model6 = NA, logFC_model6 = NA, PValue_model6 = NA, FDR_model6 = NA,
+  is_missing = TRUE
+)
+
+# Main data with flag FALSE
+deg_data <- deg_quadrants |>
+  select(EnsemblID, gene_name, category,
+         F_model4, logFC_model4, PValue_model4, FDR_model4,
+         F_model6, logFC_model6, PValue_model6, FDR_model6) |>
+  mutate(is_missing = FALSE)
+
+# combine and move missing categories to end
+deg_final <- bind_rows(deg_data, na_rows) |>
+  arrange(is_missing, category) |>  # FALSE first, TRUE (missing) last
+  select(-is_missing)
+
+# Save genes by category to CSV
+file_path <- file.path(data_dir_GO, "DEG_summary_with_categories.csv")
+write.csv(deg_final, file = file_path, row.names = FALSE, quote = FALSE)
 
 # Create 4-way venn diagram
 gene_sets <- list(
