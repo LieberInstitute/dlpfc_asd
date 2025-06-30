@@ -12,7 +12,7 @@ library("sessioninfo")
 # load directories with our DEGs csv
 data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
 dir_pilot <- "/dcs04/lieber/lcolladotor/with10x_LIBD001/HumanPilot/Analysis/Layer_Guesses/"
-plot_dir <- here("plots", "06_differential_expression", "08_UpSet")
+plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # read ASD DEGs at FDR 10%
@@ -97,16 +97,41 @@ df_de_genes <- df_cluster_marker |>
     filter(FDR_pVal_ASD_vs_CTL < 0.05 & abs(logFC_ASD_vs_CTL) >= 0.2) |>
     distinct(gene_name, .keep_all = TRUE)
 
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "99_round_effect_test", "spe_ASD"))
+# spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "99_round_effect_test", "spe_ASD"))
+#
+# rowdata_df <- as.data.frame(rowData(spe))
+#
+# # Match gene names and get corresponding gene IDs
+# df_de_genes_matched <- df_de_genes |>
+#     left_join(rowdata_df[, c("gene_name", "gene_id")], by = "gene_name")
 
-rowdata_df <- as.data.frame(rowData(spe))
+df_de_genes <- df_de_genes |> mutate(Regulation = ifelse(logFC_ASD_vs_CTL > 0, "Upregulated",
+                             ifelse(logFC_ASD_vs_CTL < 0, "Downregulated", NA)))
+DEG_MolCas_sets <- list(
+  Model4_Up = deg_model4 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  Model4_Down = deg_model4 |> filter(Regulation == "Downregulated") |> pull(gene_name),
+  Mol_Cas_Up = df_de_genes |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  Mol_Cas_Down = df_de_genes |> filter(Regulation == "Downregulated") |> pull(gene_name)
+)
 
-# Match gene names and get corresponding gene IDs
-df_de_genes_matched <- df_de_genes |>
-    left_join(rowdata_df[, c("gene_name", "gene_id")], by = "gene_name")
-
-
-
+p <- ggvenn(
+  DEG_MolCas_sets,
+  fill_alpha = 0.3, # default is 0.5
+  text_size = 4,
+  stroke_size = 0.5,
+  set_name_size = 4,
+  show_percentage = FALSE
+) +
+  coord_cartesian(clip = 'off') +
+  theme_void() +
+  theme(
+    plot.margin = margin(50, 100, 100, 50),
+    legend.position = "none",
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA)
+  )
+plot_file <- file.path(plot_dir, "deg_Mol_Cas_4way_model4_fdr1.png")
+ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
 #############
 ##########################################
