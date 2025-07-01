@@ -224,3 +224,10 @@ plot_file <- file.path(plot_dir, "deg_gene_sets_4way_venn_fdr2.png")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
 
+
+#### Reproducibility information ####
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()

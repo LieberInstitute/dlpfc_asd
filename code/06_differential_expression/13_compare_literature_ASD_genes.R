@@ -142,3 +142,13 @@ ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 #     sheet = "ASD.TWAS"
 # ))
 # twas_asd$TWAS.FDR <- p.adjust(twas_asd$TWAS.P, "fdr")
+
+
+
+
+#### Reproducibility information ####
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
