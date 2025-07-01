@@ -20,12 +20,13 @@ k12_model6_results <- read.csv(file = here("processed-data/06_differential_expre
 
 # Make dataframes of ENTREZIDs
 #### k=12 #####
-k12_model6_entrez <- bitr(k12_model6_results$EnsemblID, fromType = "ENSEMBL", toType = "ENTREZID", OrgDb = "org.Hs.eg.db")
+k12_model6_entrez <- bitr(k12_model6_results$EnsemblID, fromType = "ENSEMBL",
+    toType = "ENTREZID", OrgDb = "org.Hs.eg.db")
 
 # Join instead of filtering/indexing
 k12_model6_merged <- left_join(k12_model6_results,
-                               k12_model6_entrez,
-                               by = c("EnsemblID" = "ENSEMBL"))
+    k12_model6_entrez,
+    by = c("EnsemblID" = "ENSEMBL"))
 
 # Remove unmapped rows
 k12_model6_merged <- k12_model6_merged |> filter(!is.na(ENTREZID))
@@ -68,41 +69,45 @@ class(GO_ALL)
 # [1] "DOSE"
 
 ## function to filter GO results with criteria < 0.05 and save GO dotplot
-save_go_dotplot <- function(go_result, ontology_type, plot_dir, filename_prefix = "filtered_fdr1_model6_k12_GO", showCategory = 10) {
-  # Extract underlying result data
-  go_df <- go_result@compareClusterResult
+save_go_dotplot <- function(go_result, ontology_type, plot_dir,
+    filename_prefix = "filtered_fdr1_model6_k12_GO", showCategory = 10) {
 
-  # Filter data frame for ontology and qvalue < 0.05
-  go_subset <- subset(go_df, ONTOLOGY == ontology_type & qvalue < 0.05)
+    # Extract underlying result data
+    go_df <- go_result@compareClusterResult
 
-  # Skip if no significant terms
-  if (nrow(go_subset) == 0) {
-    message(paste("No significant terms for", ontology_type))
-    return(NULL)
-  }
+    # Filter data frame for ontology and qvalue < 0.05
+    go_subset <- subset(go_df, ONTOLOGY == ontology_type & qvalue < 0.05)
 
-  # Create a temporary compareClusterResult object with filtered data
-  filtered_result <- go_result
-  filtered_result@compareClusterResult <- go_subset
+    # Skip if no significant terms
+    if (nrow(go_subset) == 0) {
+        message(paste("No significant terms for", ontology_type))
+        return(NULL)
+    }
 
-  # File path
-  pdf_file <- here::here(plot_dir, paste0(filename_prefix, "_", ontology_type, ".pdf"))
+    # Create a temporary compareClusterResult object with filtered data
+    filtered_result <- go_result
+    filtered_result@compareClusterResult <- go_subset
 
-  # Save to PDF
-  pdf(file = pdf_file, width = 7, height = 7)
-  print(
-    dotplot(filtered_result, x = "group", showCategory = showCategory, label_format = 60) +
-      ggtitle(paste("GO Enrichment:", ontology_type)) +
-      theme(
-        plot.title = element_text(size = 12),
-        axis.text.x = element_text(angle = 70, size = 12, vjust = 0.5, hjust = 0.5),
-        axis.text.y = element_text(size = 12),
-        legend.text = element_text(size = 12),
-        legend.title = element_text(size = 12)
-      )
-  )
-  dev.off()
-  message(paste("Saved:", pdf_file))
+    # File path
+    pdf_file <- here::here(plot_dir, paste0(filename_prefix, "_", ontology_type, ".pdf"))
+
+    # Save to PDF
+    pdf(file = pdf_file, width = 7, height = 7)
+    print(
+        dotplot(filtered_result, x = "group", showCategory = showCategory,
+            label_format = 60) +
+            ggtitle(paste("GO Enrichment:", ontology_type)) +
+            theme(
+                plot.title = element_text(size = 12),
+                axis.text.x = element_text(angle = 70, size = 12, vjust = 0.5,
+                    hjust = 0.5),
+                axis.text.y = element_text(size = 12),
+                legend.text = element_text(size = 12),
+                legend.title = element_text(size = 12)
+            )
+    )
+    dev.off()
+    message(paste("Saved:", pdf_file))
 }
 
 # Assuming you already have: GO_ALL and plot_dir defined
@@ -130,8 +135,14 @@ message("Saved GO_ALL as .rds")
 
 
 ##### treemaps #####
-go_model4 <- read.csv(file = here(data_dir, "filtered_model4_k12_GO_fdr2_q0.05.csv"), stringsAsFactors = FALSE)
-go_model6 <- read.csv(file = here(data_dir, "filtered_model6_k12_GO_fdr2_q0.05.csv"), stringsAsFactors = FALSE)
+go_model4 <- read.csv(
+    file = here(data_dir, "filtered_model4_k12_GO_fdr2_q0.05.csv"),
+    stringsAsFactors = FALSE
+)
+go_model6 <- read.csv(
+    file = here(data_dir, "filtered_model6_k12_GO_fdr2_q0.05.csv"),
+    stringsAsFactors = FALSE
+)
 
 ## Adapted from https://github.com/LieberInstitute/Habenula_Pilot/blob/b7b670eafbd10093f94dafc62c787199d1fbd719/code/19_wgcna/02_plots.R#L160-L179
 
@@ -204,4 +215,11 @@ for (ont_type in c("BP", "MF", "CC")) {
 #                       pull(ENTREZID) |>
 #                       unique()
 
+
+#### Reproducibility information ####
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
 
