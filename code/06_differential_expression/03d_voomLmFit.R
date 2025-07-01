@@ -6,6 +6,7 @@ library("limma")
 library("SingleCellExperiment")
 library("data.table")
 library("tidyverse")
+library("ggvenn")
 library("here")
 library("sessioninfo")
 
@@ -14,6 +15,9 @@ library("sessioninfo")
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
 data_dir <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "test_probeset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+plot_dir <- here("plots", "06_differential_expression", "03d_voomLmFit")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
 
 #### Load the data ####
 sce_pb <- readRDS(here(file.path(input_dir, "test_probeset_summed_k12.rds"))) #already dropped spatial coords and images
@@ -63,6 +67,22 @@ lmf_summary_i <- map_dfr(clusters, function(clus){
 })
 
 write.csv(lmf_summary_i, file = here(data_dir, "i_vlmf_FDR_summary.csv"), row.names = FALSE)
+
+## read Sp12D08 object from vooLmFit
+i_vlmf<- readRDS(here(data_dir,"i_voomLmFit_Sp12D08.rds"))
+vlmf<- readRDS(here(data_dir,"voomLmFit_Sp12D08.rds"))
+
+# filter Sp12D08 DEGs from vooLmFit at FDR = 10%
+lmf_summary_fdr1 <- vlmf |>
+    filter(adj.P.Val < 0.1) |>
+    mutate(Regulation = ifelse(logFC > 0, "Upregulated", ifelse(logFC < 0, "Downregulated", NA)))
+i_lmf_summary_fdr1 <- i_vlmf |>
+    filter(adj.P.Val < 0.1) |>
+    mutate(Regulation = ifelse(logFC > 0, "Upregulated", ifelse(logFC < 0, "Downregulated", NA)))
+
+write.csv(lmf_summary_fdr1, file = here(data_dir, "vlmf_DEGS_k12_fdr1.csv"), row.names = FALSE)
+write.csv(i_lmf_summary_fdr1, file = here(data_dir, "i_vlmf_DEGS_k12_fdr1.csv"), row.names = FALSE)
+
 
 
 #### Reproducibility information ####
