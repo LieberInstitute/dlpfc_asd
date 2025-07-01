@@ -83,6 +83,24 @@ i_lmf_summary_fdr1 <- i_vlmf |>
 write.csv(lmf_summary_fdr1, file = here(data_dir, "vlmf_DEGS_k12_fdr1.csv"), row.names = FALSE)
 write.csv(i_lmf_summary_fdr1, file = here(data_dir, "i_vlmf_DEGS_k12_fdr1.csv"), row.names = FALSE)
 
+## 4 way venn diagram
+## read ASD DEGs from scran at FDR = 10%
+deg_model4 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model4_k12_fdr1.csv"), stringsAsFactors = FALSE)
+deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv"), stringsAsFactors = FALSE)
+
+# Create DEGs set for 4-way venn diagram
+DEG_gene_sets <- list(
+  Model4_Up = deg_model4 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  Model4_Down = deg_model4 |> filter(Regulation == "Downregulated") |> pull(gene_name),
+  vlmf_Up = lmf_summary_fdr1 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  vlmf_Down = lmf_summary_fdr1 |> filter(Regulation == "Downregulated") |> pull(gene_name)
+)
+i_DEG_gene_sets <- list(
+  Model6_Up = deg_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  Model6_Down = deg_model6 |> filter(Regulation == "Downregulated") |> pull(gene_name),
+  i_vlmf_Up = i_lmf_summary_fdr1 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+  i_vlmf_Down = i_lmf_summary_fdr1 |> filter(Regulation == "Downregulated") |> pull(gene_name)
+)
 
 
 #### Reproducibility information ####
