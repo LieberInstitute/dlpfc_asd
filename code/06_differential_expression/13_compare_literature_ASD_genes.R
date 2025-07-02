@@ -169,7 +169,7 @@ twas_asd_geneList = list(
 ###############
 ## gene list ##
 geneList = c(
-    asd_deg_List,
+    #asd_deg_List,
     #birnbaum_geneList,
 	asd_sfari_geneList,
 	asd_exome_geneList,
@@ -179,11 +179,61 @@ geneList = c(
 	twas_asd_geneList
 )
 
-# ## filter for those present in spatial data
-# geneList_present = lapply(geneList, function(x) {
-#     x = x[!is.na(x)]
-#     x[x %in% rownames(t0_contrasts)]
-# })
+# filter each gene set to only include genes in the universe
+geneList_present <- lapply(geneList, function(g) {
+  g <- g[!is.na(g)]
+  intersect(g, gene_universe_6_k12_D08)
+})
+
+deg_genes <- deg_model6$EnsemblID
+# Gene universe: all tested genes for Sp12D08 with non-NA PValue
+gene_universe <- gene_universe_6_k12_D08
+
+# creating named logical vector indicating DEG status for each gene in universe
+gene_status <- setNames(rep(FALSE, length(gene_universe)), gene_universe)
+gene_status[deg_genes] <- TRUE
+
+
+# build 2x2 contingency tables and run Fisher's tests
+tabList <- lapply(geneList_present, function(g) {
+  table(
+    Set = factor(names(gene_status) %in% g, levels = c(FALSE, TRUE)),
+    DEG = factor(gene_status, levels = c(FALSE, TRUE))
+  )
+})
+
+enrichList <- lapply(tabList, fisher.test)
+
+# Extract odds ratios, p-values, and number of DE genes per gene set
+enrich_df <- data.frame(
+  OR     = sapply(enrichList, function(x) x$estimate),
+  Pval   = sapply(enrichList, function(x) x$p.value),
+  NumSig = sapply(tabList, function(tbl) tbl[2, 2])
+)
+
+rownames(enrich_df) <- names(geneList_present)
+enrich_df$log2OR <- log2(enrich_df$OR)
+enrich_df$Layer  <- "L4/5"
+
+# view results
+head(enrich_df)
+# #Model4
+#                                    OR      Pval NumSig     log2OR Layer
+# Gene_SFARI_all              0.7472781 0.7094056      6 -0.4202828  L4/5
+# Gene_SFARI_high             0.5810980 0.7775493      2 -0.7831467  L4/5
+# Gene_SFARI_syndromic        1.7630440 0.3203676      2  0.8180685  L4/5
+# Gene_Satterstrom_ASC33.2014 0.0000000 1.0000000      0       -Inf  L4/5
+# Gene_Satterstrom_SSC27.2014 0.0000000 1.0000000      0       -Inf  L4/5
+# Gene_Satterstrom_ASC65.2015 0.0000000 1.0000000      0       -Inf  L4/5
+
+#Model6
+#                                    OR      Pval NumSig     log2OR Layer
+# Gene_SFARI_all              0.7939900 0.7234881      7 -0.3328072  L4/5
+# Gene_SFARI_high             0.5261312 0.5923014      2 -0.9265054  L4/5
+# Gene_SFARI_syndromic        2.4361310 0.1339232      3  1.2845917  L4/5
+# Gene_Satterstrom_ASC33.2014 0.0000000 1.0000000      0       -Inf  L4/5
+# Gene_Satterstrom_SSC27.2014 0.0000000 1.0000000      0       -Inf  L4/5
+# Gene_Satterstrom_ASC65.2015 0.0000000 1.0000000      0       -Inf  L4/5
 
 ##########################################
 ### DEGs from Molecular Cascades paper ###
