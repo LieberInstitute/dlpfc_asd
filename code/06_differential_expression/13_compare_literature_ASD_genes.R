@@ -14,10 +14,52 @@ data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summar
 dir_pilot <- "/dcs04/lieber/lcolladotor/with10x_LIBD001/HumanPilot/Analysis/Layer_Guesses/"
 plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset", "redefine_models")
 
-##################################
-## read ASD DEGs at FDR 10%
-##################################
+#########################################################
+## read pseudoBulkDGE results for all genes in Sp12D08 ##
+#########################################################
+## layer information
+bayes_layers_test_probeset <-
+    get(load(
+        here(
+            "processed-data",
+            "04_spe_correct_cluster",
+            "test_probeset",
+            "08_spatial_registration_DLPFC",
+            "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
+        )
+    ))
+hp_k12 <- bayes_layers_test_probeset$BayesSpace_PCA_Harmony_k12$layer_anno_1$HumanPilot
+#hp_k12 <- bayes_layers_test_probeset$BayesSpace_PCA_Harmony_k12$layer_anno_25$HumanPilot #gives L2/3
+hp_k12 <- hp_k12 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
+# > hp_k12
+#    cluster layer_confidence   layer_label layer_label_simple  layer_combo
+# 1  Sp12D02             good        Layer1                 L1   L1~Sp12D02
+# 2  Sp12D10             good        Layer1                 L1   L1~Sp12D10
+# 3  Sp12D11             good        Layer1                 L1   L1~Sp12D11
+# 4  Sp12D01             good        Layer2                 L2   L2~Sp12D01
+# 5  Sp12D06             good        Layer2                 L2   L2~Sp12D06
+# 6  Sp12D03             good        Layer3                 L3   L3~Sp12D03
+# 7  Sp12D05             good        Layer4                 L4   L4~Sp12D05
+# 8  Sp12D08             good Layer5/Layer4               L5/4 L5/4~Sp12D08
+# 9  Sp12D07             good        Layer5                 L5   L5~Sp12D07
+# 10 Sp12D04             good        Layer6                 L6   L6~Sp12D04
+# 11 Sp12D09             good            WM                 WM   WM~Sp12D09
+# 12 Sp12D12             good            WM                 WM   WM~Sp12D12
+
+## gene universe
+de_results_4_k12 <- readRDS( file.path(input_dir, paste0("de_results_4_k12.rds")))
+de_results_6_k12 <- readRDS( file.path(input_dir, paste0("de_results_6_k12.rds")))
+de_results_4_k12_D08 <- de_results_4_k12$Sp12D08
+de_results_6_k12_D08 <- de_results_6_k12$Sp12D08
+gene_universe_4_k12_D08 <- de_results_4_k12_D08[!is.na(de_results_4_k12_D08$PValue), ]$gene_id
+gene_universe_6_k12_D08 <- de_results_6_k12_D08[!is.na(de_results_6_k12_D08$PValue), ]$gene_id
+#length(unique(gene_universe_4_k12_D08)) = length(unique(gene_universe_6_k12_D08)) =11448
+
+#########################################
+## read ASD DEGs at FDR 10% in Sp12D08 ##
+#########################################
 deg_model4 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model4_k12_fdr1.csv"), stringsAsFactors = FALSE)
 deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv"), stringsAsFactors = FALSE)
 asd_deg_List <- list(
