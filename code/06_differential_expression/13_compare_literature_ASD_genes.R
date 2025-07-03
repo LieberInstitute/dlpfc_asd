@@ -207,23 +207,36 @@ twas_asd_enrichment <- gene_set_enrichment(
 file_path <- here("processed-data", "06_differential_expression", "05_qvalue")
 df_cluster_marker <- read_excel(here(file_path,"Data_S1_CELLTYPE-SPECIFIC_RAW_DEG.xlsx"), skip =1)
 # correct column names
-#conflicted::conflict_prefer("rename", "dplyr") #to fix error object 'gene' not found
-df_cluster_marker <- df_cluster_marker |> rename(gene_name = gene, cell_type = `CELL TYPE`)
+# use package nme to avoid conflicts
+df_cluster_marker <- df_cluster_marker |> dplyr::rename(gene_name = gene, cell_type = `CELL TYPE`)
 df_de_genes <- df_cluster_marker |>
     dplyr::filter(FDR_pVal_ASD_vs_CTL < 0.05 & abs(logFC_ASD_vs_CTL) >= 0.2) |>
     distinct(gene_name, .keep_all = TRUE)
 
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "99_round_effect_test", "spe_ASD"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
+    "processed-data",
+    "04_spe_correct_cluster",
+    "test_probeset",
+    "spe_ASD"
+))
 
 rowdata_df <- as.data.frame(rowData(spe))
-
+df_de_genes <- df_de_genes |> mutate(Regulation = ifelse(logFC_ASD_vs_CTL > 0, "Upregulated",
+                             ifelse(logFC_ASD_vs_CTL < 0, "Downregulated", NA)))
 # Match gene names and get corresponding gene IDs
 df_de_genes_matched <- df_de_genes |>
     left_join(rowdata_df[, c("gene_name", "gene_id")], by = "gene_name")
-#Mol_Cascades <- df_de_genes_matched |> pull(gene_id)
 
-df_de_genes <- df_de_genes |> mutate(Regulation = ifelse(logFC_ASD_vs_CTL > 0, "Upregulated",
-                             ifelse(logFC_ASD_vs_CTL < 0, "Downregulated", NA)))
+Mol_Cascades <- list(
+    Mol_Cas_Up = df_de_genes_matched |> filter(Regulation == "Upregulated") |> pull(gene_id),
+    Mol_Cas_Down = df_de_genes_matched |> filter(Regulation == "Downregulated") |> pull(gene_id)
+)
+
+Mol_cascades_enrichment <- gene_set_enrichment(
+    gene_list = Mol_Cascades,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
 
 ###############
 ### combine ###
