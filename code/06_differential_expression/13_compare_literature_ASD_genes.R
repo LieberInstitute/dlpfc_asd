@@ -242,17 +242,17 @@ Mol_cascades_enrichment <- gene_set_enrichment(
 ### combine ###
 ###############
 ## gene list ##
-geneList = c(
+enrichment_results = bind_rows(
     #asd_deg_List,
     #birnbaum_geneList,
-	asd_sfari_geneList,
-	asd_exome_geneList,
-    pe_geneList,
+	asd_sfari_enrichment,
+	asd_exome_enrichment,
+    pe_enrichment,
     #bs2_geneList,
     #ds_geneList,
-	twas_asd_geneList,
-    Mol_Cascades
-)
+	twas_asd_enrichment,
+    Mol_cascades_enrichment
+) |> filter(test == "Sp12D08")
 
 # # filter each gene set to only include genes in the universe
 # geneList_present <- lapply(geneList, function(g) {
