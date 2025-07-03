@@ -82,14 +82,14 @@ asd_deg_List <- list(
     Model6_Down = deg_model6 |> filter(Regulation == "Downregulated")
 )
 
-asd_deg_enrichment <- gene_set_enrichment(
-    gene_list = asd_deg_List,
-    modeling_results = modeling_results_asd,
-    model_type = "enrichment"
-    #fdr_cut = 0.05, default is 0.1
-)
-sum(modeling_results_asd$enrichment$ensembl %in% asd_deg_List[[1]]$EnsemblID)  # How many are in universe
-with(modeling_results_asd$enrichment, sum(ensembl %in% asd_deg_List[[1]]$EnsemblID & fdr_Sp12D08 < 0.1 & t_stat_Sp12D08 > 0))
+# asd_deg_enrichment <- gene_set_enrichment(
+#     gene_list = asd_deg_List,
+#     modeling_results = modeling_results_asd,
+#     model_type = "enrichment"
+#     #fdr_cut = 0.05, default is 0.1
+# )
+# sum(modeling_results_asd$enrichment$ensembl %in% asd_deg_List[[1]]$EnsemblID)  # How many are in universe
+# with(modeling_results_asd$enrichment, sum(ensembl %in% asd_deg_List[[1]]$EnsemblID & fdr_Sp12D08 < 0.1 & t_stat_Sp12D08 > 0))
 
 ## Adapted from https://github.com/LieberInstitute/spatialDLPFC/blob/53fcbf53ec3e03ac41083812695d62b678ea57e4/code/analysis/10_clinical_gene_set_enrichment/01_gene_sets_HumanPilot.R#L25-L74
 
@@ -119,10 +119,11 @@ names(asd_exome_geneList) <- paste0(
     names(asd_exome_geneList)
 )
 
-# # Combine all gene lists into one
-# all_Satterstrom_genes <- unique(unlist(asd_exome_geneList))
-# # Check the number of unique genes
-# length(all_Satterstrom_genes)
+asd_exome_enrichment <- gene_set_enrichment(
+    gene_list = asd_exome_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
 
 ###############
 #### SFARI #####
@@ -143,10 +144,11 @@ asd_sfari_geneList <- list(
     Gene_SFARI_syndromic = asd_sfari$ensembl.id[asd_sfari$syndromic == 1]
 )
 
-# # Combine all gene lists into one
-# all_SFARI_genes <- unique(unlist(asd_sfari_geneList))
-# # Check the number of unique genes
-# length(all_SFARI_genes)
+asd_sfari_enrichment <- gene_set_enrichment(
+    gene_list = asd_sfari_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
 
 ######################
 ## psychENCODE DEGs ##
@@ -160,8 +162,14 @@ pe_geneList = with(
         )
 )
 
+pe_enrichment <- gene_set_enrichment(
+    gene_list = pe_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
+
 #################
-## brainseq  ####
+## brainseq  #### check the file location
 #################
 # ## DLPFC RiboZero
 # load(
@@ -184,6 +192,13 @@ twas_asd$TWAS.FDR <- p.adjust(twas_asd$TWAS.P, "fdr")
 twas_asd_geneList = list(
     TWAS_PE_ASD.Up = twas_asd$GeneID[twas_asd$TWAS.Z > 0 & twas_asd$TWAS.FDR < 0.05],
     TWAS_PE_ASD.Down = twas_asd$GeneID[twas_asd$TWAS.Z < 0 & twas_asd$TWAS.FDR < 0.05]
+)
+
+## warning Gene list with n < 25 may have insufficent power for enrichment analysis
+twas_asd_enrichment <- gene_set_enrichment(
+    gene_list = twas_asd_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
 )
 
 ##########################################
