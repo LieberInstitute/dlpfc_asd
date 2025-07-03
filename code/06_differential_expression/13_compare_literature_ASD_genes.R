@@ -164,6 +164,30 @@ twas_asd_geneList = list(
     TWAS_PE_ASD.Down = twas_asd$GeneID[twas_asd$TWAS.Z < 0 & twas_asd$TWAS.FDR < 0.05]
 )
 
+##########################################
+### DEGs from Molecular Cascades paper ###
+##########################################
+file_path <- here("processed-data", "06_differential_expression", "05_qvalue")
+df_cluster_marker <- read_excel(here(file_path,"Data_S1_CELLTYPE-SPECIFIC_RAW_DEG.xlsx"), skip =1)
+# correct column names
+#conflicted::conflict_prefer("rename", "dplyr") #to fix error object 'gene' not found
+df_cluster_marker <- df_cluster_marker |> rename(gene_name = gene, cell_type = `CELL TYPE`)
+df_de_genes <- df_cluster_marker |>
+    dplyr::filter(FDR_pVal_ASD_vs_CTL < 0.05 & abs(logFC_ASD_vs_CTL) >= 0.2) |>
+    distinct(gene_name, .keep_all = TRUE)
+
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "99_round_effect_test", "spe_ASD"))
+
+rowdata_df <- as.data.frame(rowData(spe))
+
+# Match gene names and get corresponding gene IDs
+df_de_genes_matched <- df_de_genes |>
+    left_join(rowdata_df[, c("gene_name", "gene_id")], by = "gene_name")
+#Mol_Cascades <- df_de_genes_matched |> pull(gene_id)
+
+df_de_genes <- df_de_genes |> mutate(Regulation = ifelse(logFC_ASD_vs_CTL > 0, "Upregulated",
+                             ifelse(logFC_ASD_vs_CTL < 0, "Downregulated", NA)))
+
 ###############
 ### combine ###
 ###############
@@ -176,7 +200,7 @@ geneList = c(
     pe_geneList,
     #bs2_geneList,
     #ds_geneList,
-	twas_asd_geneList
+	twas_asd_geneList,df_de_genes_matched
 )
 
 # filter each gene set to only include genes in the universe
@@ -227,36 +251,22 @@ head(enrich_df)
 # Gene_Satterstrom_ASC65.2015 0.0000000 1.0000000      0       -Inf  L4/5
 
 #Model6
-#                                    OR      Pval NumSig     log2OR Layer
-# Gene_SFARI_all              0.7939900 0.7234881      7 -0.3328072  L4/5
-# Gene_SFARI_high             0.5261312 0.5923014      2 -0.9265054  L4/5
-# Gene_SFARI_syndromic        2.4361310 0.1339232      3  1.2845917  L4/5
-# Gene_Satterstrom_ASC33.2014 0.0000000 1.0000000      0       -Inf  L4/5
-# Gene_Satterstrom_SSC27.2014 0.0000000 1.0000000      0       -Inf  L4/5
-# Gene_Satterstrom_ASC65.2015 0.0000000 1.0000000      0       -Inf  L4/5
+#                                      OR         Pval NumSig     log2OR Layer
+# Gene_SFARI_all                0.7939900 0.7234880939      7 -0.3328072  L4/5
+# Gene_SFARI_high               0.5261312 0.5923013793      2 -0.9265054  L4/5
+# Gene_SFARI_syndromic          2.4361310 0.1339232136      3  1.2845917  L4/5
+# Gene_Satterstrom_ASC33.2014   0.0000000 1.0000000000      0       -Inf  L4/5
+# Gene_Satterstrom_SSC27.2014   0.0000000 1.0000000000      0       -Inf  L4/5
+# Gene_Satterstrom_ASC65.2015   0.0000000 1.0000000000      0       -Inf  L4/5
+# Gene_Satterstrom_ASC102.2018  0.0000000 0.6344523804      0       -Inf  L4/5
+# Gene_Satterstrom_ASD53        0.0000000 1.0000000000      0       -Inf  L4/5
+# Gene_Satterstrom_DDID49       0.0000000 1.0000000000      0       -Inf  L4/5
+# DE_PE_ASD.Up                  2.7878251 0.0007965795     15  1.4791400  L4/5
+# DE_PE_ASD.Down                0.7432321 0.5835129593      6 -0.4281154  L4/5
+# TWAS_PE_ASD.Up                0.0000000 1.0000000000      0       -Inf  L4/5
+# TWAS_PE_ASD.Down             11.5251789 0.0944156272      1  3.5267172  L4/5
 
-##########################################
-### DEGs from Molecular Cascades paper ###
-##########################################
-file_path <- here("processed-data", "06_differential_expression", "05_qvalue")
-df_cluster_marker <- read_excel(here(file_path,"Data_S1_CELLTYPE-SPECIFIC_RAW_DEG.xlsx"), skip =1)
-# correct column names
-df_cluster_marker <- df_cluster_marker |> rename(gene_name = gene)
-df_cluster_marker <- df_cluster_marker |> rename(cell_type = "CELL TYPE")
-df_de_genes <- df_cluster_marker |>
-    filter(FDR_pVal_ASD_vs_CTL < 0.05 & abs(logFC_ASD_vs_CTL) >= 0.2) |>
-    distinct(gene_name, .keep_all = TRUE)
 
-# spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "99_round_effect_test", "spe_ASD"))
-#
-# rowdata_df <- as.data.frame(rowData(spe))
-#
-# # Match gene names and get corresponding gene IDs
-# df_de_genes_matched <- df_de_genes |>
-#     left_join(rowdata_df[, c("gene_name", "gene_id")], by = "gene_name")
-
-df_de_genes <- df_de_genes |> mutate(Regulation = ifelse(logFC_ASD_vs_CTL > 0, "Upregulated",
-                             ifelse(logFC_ASD_vs_CTL < 0, "Downregulated", NA)))
 DEG_MolCas_sets <- list(
     Model4_Up = deg_model4 |> filter(Regulation == "Upregulated") |> pull(gene_name),
     Model4_Down = deg_model4 |> filter(Regulation == "Downregulated") |> pull(gene_name),
