@@ -240,33 +240,9 @@ enrich_df$log2OR <- log2(enrich_df$OR)
 enrich_df$Layer  <- "L4/5"
 
 # view results
-head(enrich_df)
-# #Model4
-#                                    OR      Pval NumSig     log2OR Layer
-# Gene_SFARI_all              0.7472781 0.7094056      6 -0.4202828  L4/5
-# Gene_SFARI_high             0.5810980 0.7775493      2 -0.7831467  L4/5
-# Gene_SFARI_syndromic        1.7630440 0.3203676      2  0.8180685  L4/5
-# Gene_Satterstrom_ASC33.2014 0.0000000 1.0000000      0       -Inf  L4/5
-# Gene_Satterstrom_SSC27.2014 0.0000000 1.0000000      0       -Inf  L4/5
-# Gene_Satterstrom_ASC65.2015 0.0000000 1.0000000      0       -Inf  L4/5
+# head(enrich_df)
 
-#Model6
-#                                      OR         Pval NumSig     log2OR Layer
-# Gene_SFARI_all                0.7939900 0.7234880939      7 -0.3328072  L4/5
-# Gene_SFARI_high               0.5261312 0.5923013793      2 -0.9265054  L4/5
-# Gene_SFARI_syndromic          2.4361310 0.1339232136      3  1.2845917  L4/5
-# Gene_Satterstrom_ASC33.2014   0.0000000 1.0000000000      0       -Inf  L4/5
-# Gene_Satterstrom_SSC27.2014   0.0000000 1.0000000000      0       -Inf  L4/5
-# Gene_Satterstrom_ASC65.2015   0.0000000 1.0000000000      0       -Inf  L4/5
-# Gene_Satterstrom_ASC102.2018  0.0000000 0.6344523804      0       -Inf  L4/5
-# Gene_Satterstrom_ASD53        0.0000000 1.0000000000      0       -Inf  L4/5
-# Gene_Satterstrom_DDID49       0.0000000 1.0000000000      0       -Inf  L4/5
-# DE_PE_ASD.Up                  2.7878251 0.0007965795     15  1.4791400  L4/5
-# DE_PE_ASD.Down                0.7432321 0.5835129593      6 -0.4281154  L4/5
-# TWAS_PE_ASD.Up                0.0000000 1.0000000000      0       -Inf  L4/5
-# TWAS_PE_ASD.Down             11.5251789 0.0944156272      1  3.5267172  L4/5
-
-
+## 4 way venn diagrams
 DEG_MolCas_sets <- list(
     Model4_Up = deg_model4 |> filter(Regulation == "Upregulated") |> pull(gene_name),
     Model4_Down = deg_model4 |> filter(Regulation == "Downregulated") |> pull(gene_name),
