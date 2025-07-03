@@ -1,5 +1,6 @@
 ## script for comparing different ASD datasets: Satterstrom, SFARI, Mol Cascades
 
+library("spatialLIBD")
 library("ggplot2")
 library("readxl")
 library("tidyverse")
@@ -49,12 +50,24 @@ hp_k12 <- hp_k12 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep 
 # 12 Sp12D12             good            WM                 WM   WM~Sp12D12
 
 ## gene universe
-de_results_4_k12 <- readRDS( file.path(input_dir, paste0("de_results_4_k12.rds")))
-de_results_6_k12 <- readRDS( file.path(input_dir, paste0("de_results_6_k12.rds")))
-de_results_4_k12_D08 <- de_results_4_k12$Sp12D08
-de_results_6_k12_D08 <- de_results_6_k12$Sp12D08
-gene_universe_4_k12_D08 <- de_results_4_k12_D08[!is.na(de_results_4_k12_D08$PValue), ]$gene_id
-gene_universe_6_k12_D08 <- de_results_6_k12_D08[!is.na(de_results_6_k12_D08$PValue), ]$gene_id
+modeling_results_asd <- readRDS(
+    here(
+        "processed-data",
+        "04_spe_correct_cluster",
+        "test_probeset",
+        "07_model_pseudobulk",
+        "BayesSpace_PCA_Harmony",
+        "modeling_results-BayesSpace_PCA_Harmony_k12.rds"
+    ))
+# modeling_results_asd
+names(modeling_results_asd)
+
+# de_results_4_k12 <- readRDS( file.path(input_dir, paste0("de_results_4_k12.rds")))
+# de_results_6_k12 <- readRDS( file.path(input_dir, paste0("de_results_6_k12.rds")))
+# de_results_4_k12_D08 <- de_results_4_k12$Sp12D08
+# de_results_6_k12_D08 <- de_results_6_k12$Sp12D08
+# gene_universe_4_k12_D08 <- de_results_4_k12_D08[!is.na(de_results_4_k12_D08$PValue), ]$gene_id
+# gene_universe_6_k12_D08 <- de_results_6_k12_D08[!is.na(de_results_6_k12_D08$PValue), ]$gene_id
 #length(unique(gene_universe_4_k12_D08)) = length(unique(gene_universe_6_k12_D08)) =11448
 
 #########################################
@@ -68,6 +81,15 @@ asd_deg_List <- list(
     Model6_Up = deg_model6 |> filter(Regulation == "Upregulated"),
     Model6_Down = deg_model6 |> filter(Regulation == "Downregulated")
 )
+
+asd_deg_enrichment <- gene_set_enrichment(
+    gene_list = asd_deg_List,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+    #fdr_cut = 0.05, default is 0.1
+)
+sum(modeling_results_asd$enrichment$ensembl %in% asd_deg_List[[1]]$EnsemblID)  # How many are in universe
+with(modeling_results_asd$enrichment, sum(ensembl %in% asd_deg_List[[1]]$EnsemblID & fdr_Sp12D08 < 0.1 & t_stat_Sp12D08 > 0))
 
 ## Adapted from https://github.com/LieberInstitute/spatialDLPFC/blob/53fcbf53ec3e03ac41083812695d62b678ea57e4/code/analysis/10_clinical_gene_set_enrichment/01_gene_sets_HumanPilot.R#L25-L74
 
