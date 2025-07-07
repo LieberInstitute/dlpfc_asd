@@ -73,18 +73,18 @@ deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv
 # #"ACAP3" #intersect_up6_down4
 
 # Set PDF output path
-# plot_path <- file.path(plot_dir, "spot_level_model6_Sp12D08_DEGs_fdr1.pdf")
-# pdf(plot_path, width = 6, height = 4)
-plot_path <- file.path(plot_dir, "gene_plots_by_sample_4x4.pdf")
-pdf(plot_path, width = 8, height = 8)
+# plot_path <- file.path(plot_dir, "spot_level_model4_Sp12D08_DEGs_fdr1.pdf")
+# pdf(plot_path, width = 8, height = 8) #(6,4) for DEGs
+plot_path <- file.path(plot_dir, "model4_gene_plots_by_sample_4x4.pdf")
+pdf(plot_path, width = 10, height = 10)
 
 # Clean expression matrix only once
 y_clean <- cleaningY(gexprs, mod, P = n_terms_protect)
 
 # Loop through DEGs
-for (i in seq_len(nrow(deg_model6))) {
-    gene_name <- trimws(deg_model6$gene_name[i])
-    regulation <- trimws(deg_model6$Regulation[i])
+for (i in seq_len(nrow(deg_model4))) {
+    gene_name <- trimws(deg_model4$gene_name[i])
+    regulation <- trimws(deg_model4$Regulation[i])
 
     gene_id <- which(rowData(pb_domain)$gene_name == gene_name)
     if (length(gene_id) == 0) {
@@ -118,11 +118,11 @@ for (i in seq_len(nrow(deg_model6))) {
 
   # Label text
     label_text <- paste0(
-        "beta1 = ", round(beta1, 2),
-        ", FDR = ", signif(fdr_beta1, 2),
+        "intercept: ", round(beta1, 2),
+        ", p_val = ", signif(p_beta1, 2),
         ", t = ", signif(t_beta1, 2),"\n",
-        "beta3 = ", round(beta3, 2),
-        ", FDR = ", signif(fdr_beta3, 2),
+        "slope diff: ", round(beta3, 2),
+        ", p_val = ", signif(p_beta3, 2),
         ", t = ", signif(t_beta3, 2)
     )
 
@@ -130,7 +130,7 @@ for (i in seq_len(nrow(deg_model6))) {
 
   # Create plot
     p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
-        geom_point(size = 2, alpha = 0.7) +
+        geom_point(size = 0.5, alpha = 0.7) + ## size=2 for DEGs 1 for spot-level
         geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +  # extend lines across plot
         scale_x_continuous(limits = c(0, max_x)) +
         geom_vline(xintercept = 0, linetype = "dashed", color = "gray30") +
@@ -140,14 +140,14 @@ for (i in seq_len(nrow(deg_model6))) {
             y = min(pd$gene_expr, na.rm = TRUE) - 4,
             label = label_text,
             hjust = 0,
-            size = 3
+            size = 3 ## 3for DEGs and spot plots, 2 for facet
         )+
-        labs(
-            title = paste("Gene:", gene_name, "(", regulation, ")"),
+        labs( ##add Slope Difference for model6, Intercept for model4
+            title = paste("Gene:", gene_name, "(",regulation,": Intercept)"),
             y = "Gene Expression (log2 CPM) \n - Covariates",
             x = "Mitochondrial Expression Ratio"
         ) +
-        theme_bw()#+
+        theme_bw() #+
         #facet_wrap(~ sample_id, ncol = 4)
 
     # Print to PDF
