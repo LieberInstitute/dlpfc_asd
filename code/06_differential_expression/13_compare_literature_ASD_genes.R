@@ -49,7 +49,8 @@ hp_k12 <- hp_k12 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep 
 # 11 Sp12D09             good            WM                 WM   WM~Sp12D09
 # 12 Sp12D12             good            WM                 WM   WM~Sp12D12
 
-## gene universe
+## gene universe:
+# use spatialLIBD::gene_set_enrichment(): https://github.com/LieberInstitute/spatialLIBD/pull/44
 modeling_results_asd <- readRDS(
     here(
         "processed-data",
@@ -253,6 +254,18 @@ enrichment_results = bind_rows(
 	twas_asd_enrichment,
     Mol_cascades_enrichment
 ) |> filter(test == "Sp12D08")
+
+## use spatialLIBD::gene_set_enrichment_plot()
+unique(enrichment_results$ID)
+p <- gene_set_enrichment_plot(enrichment = enrichment_results)
+class(p)
+# [1] "Heatmap"
+# attr(,"package")
+# [1] "ComplexHeatmap"
+plot_file <- file.path(plot_dir, "asd_enrichment_OR.pdf")
+pdf(file = plot_file, width = 6, height = 6)
+print(p)
+dev.off()
 
 # # filter each gene set to only include genes in the universe
 # geneList_present <- lapply(geneList, function(g) {
