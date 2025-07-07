@@ -255,9 +255,19 @@ enrichment_results = bind_rows(
     Mol_cascades_enrichment
 ) ##include all domains
 
+# create a lookup table with just the mapping
+lookup <- hp_k12 |>
+    select(cluster, layer_combo)
+
+# join and replace the 'test' column
+en_re <- enrichment_results |>
+    left_join(lookup, by = c("test" = "cluster")) |>
+    mutate(test = layer_combo) |>
+    select(-layer_combo)
+
 ## use spatialLIBD::gene_set_enrichment_plot()
 unique(enrichment_results$ID)
-p <- gene_set_enrichment_plot(enrichment = enrichment_results)
+p <- gene_set_enrichment_plot(enrichment = en_re)
 class(p)
 # [1] "Heatmap"
 # attr(,"package")
