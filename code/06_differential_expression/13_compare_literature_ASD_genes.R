@@ -253,7 +253,7 @@ enrichment_results = bind_rows(
     #ds_geneList,
 	twas_asd_enrichment,
     Mol_cascades_enrichment
-) |> filter(test == "Sp12D08")
+) ##include all domains
 
 ## use spatialLIBD::gene_set_enrichment_plot()
 unique(enrichment_results$ID)
