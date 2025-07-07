@@ -208,3 +208,9 @@ dev.off()
 #     ggsave(plot_path, plot = p, width = 6, height = 4)
 # }
 
+#### Reproducibility information ####
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
