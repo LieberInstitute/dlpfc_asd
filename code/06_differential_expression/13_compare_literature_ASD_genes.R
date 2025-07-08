@@ -330,10 +330,12 @@ dev.off()
 deg_sets <- c(
     asd_deg_List,
     asd_exome_geneList,
-    asd_sfari_geneList,
-    pe_geneList,
+    lapply(asd_sfari_geneList, na.omit),
+    lapply(pe_geneList, na.omit),
     twas_asd_geneList
 )
+#check if any NA still exists
+any(sapply(deg_sets, function(x) any(is.na(x)))) #FALSE
 
 p <- file.path(plot_dir, "UpSet_plot_ASD_DEGs_vs_lit_DEGs.pdf")
 pdf(p, width = 15, height = 10)
