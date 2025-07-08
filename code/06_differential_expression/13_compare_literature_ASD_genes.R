@@ -352,9 +352,19 @@ dev.off()
 
 ## UpSet() from ComplexHeatmap
 a<-make_comb_mat(deg_sets)
+set_group_index <- c(
+  rep(1, 4),  # first 4 sets belong to group 1 (black)
+  rep(2, 6),  # next 6 sets group 2 (firebrick1)
+  rep(3, 3),  # next 3 sets group 3 (darkblue)
+  rep(4, 2),          # next 2 set group 4 (darkgreen)
+  rep(5, 2)           # next 2 set group 5 (gold)
+)
+group_colors <- c("black", "firebrick1", "darkblue","gold", "darkgreen")
+set_colors <- group_colors[set_group_index]
 p <- file.path(plot_dir, "UpSet_complex.pdf")
 pdf(p, width = 15, height = 10)
-UpSet(a)
+UpSet(a,set_order = set_names, top_annotation = upset_top_annotation(a, add_numbers = TRUE),
+    right_annotation = upset_right_annotation(a, add_numbers = TRUE,gp = gpar(fill = set_colors)))
 dev.off()
 
 ## 4 way venn diagrams
