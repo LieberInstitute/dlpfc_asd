@@ -5,6 +5,7 @@ library("ggplot2")
 library("readxl")
 library("tidyverse")
 library("tibble")
+library("UpSetR")
 library("ggvenn")
 library("here")
 library("sessioninfo")
@@ -77,10 +78,10 @@ names(modeling_results_asd)
 deg_model4 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model4_k12_fdr1.csv"), stringsAsFactors = FALSE)
 deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv"), stringsAsFactors = FALSE)
 asd_deg_List <- list(
-    Model4_Up = deg_model4 |> filter(Regulation == "Upregulated"),
-    Model4_Down = deg_model4 |> filter(Regulation == "Downregulated"),
-    Model6_Up = deg_model6 |> filter(Regulation == "Upregulated"),
-    Model6_Down = deg_model6 |> filter(Regulation == "Downregulated")
+    Model4_Up = deg_model4 |> filter(Regulation == "Upregulated")|> pull(EnsemblID),
+    Model4_Down = deg_model4 |> filter(Regulation == "Downregulated")|> pull(EnsemblID),
+    Model6_Up = deg_model6 |> filter(Regulation == "Upregulated")|> pull(EnsemblID),
+    Model6_Down = deg_model6 |> filter(Regulation == "Downregulated")|> pull(EnsemblID)
 )
 
 # asd_deg_enrichment <- gene_set_enrichment(
@@ -315,6 +316,36 @@ dev.off()
 #
 # view results
 # head(enrich_df)
+# big_sets <- list(
+#     asd_deg_List,
+#     asd_exome_geneList,
+#     lapply(asd_sfari_geneList, na.omit),
+#     lapply(pe_geneList, na.omit),
+#     twas_asd_geneList
+# )
+# group_colors <- c("black", "firebrick1", "darkblue", "darkgreen", "gold")
+# names(group_colors) <- names(big_sets)
+
+#### UpSet plot #####
+deg_sets <- c(
+    asd_deg_List,
+    asd_exome_geneList,
+    asd_sfari_geneList,
+    pe_geneList,
+    twas_asd_geneList
+)
+
+p <- file.path(plot_dir, "UpSet_plot_ASD_DEGs_vs_lit_DEGs.pdf")
+pdf(p, width = 15, height = 10)
+upset_data <- fromList(deg_sets)
+upset(
+    upset_data,
+    sets = rev(names(deg_sets)), #colnames(binary_matrix),
+    keep.order = T,
+    order.by = "freq",
+    #nintersects = 40,
+)
+dev.off()
 
 ## 4 way venn diagrams
 DEG_MolCas_sets <- list(
