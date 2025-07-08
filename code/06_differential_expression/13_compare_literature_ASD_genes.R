@@ -6,6 +6,7 @@ library("readxl")
 library("tidyverse")
 library("tibble")
 library("UpSetR")
+library("ComplexHeatmap")
 library("ggvenn")
 library("here")
 library("sessioninfo")
@@ -342,11 +343,18 @@ pdf(p, width = 15, height = 10)
 upset_data <- fromList(deg_sets)
 upset(
     upset_data,
-    sets = rev(names(deg_sets)), #colnames(binary_matrix),
+    sets = rev(names(deg_sets)), #reverse to get desired order
     keep.order = T,
     order.by = "freq",
     #nintersects = 40,
 )
+dev.off()
+
+## UpSet() from ComplexHeatmap
+a<-make_comb_mat(deg_sets)
+p <- file.path(plot_dir, "UpSet_complex.pdf")
+pdf(p, width = 15, height = 10)
+UpSet(a)
 dev.off()
 
 ## 4 way venn diagrams
