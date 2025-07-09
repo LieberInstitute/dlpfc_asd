@@ -14,16 +14,10 @@ plot_dir <- here("plots", "06_differential_expression", "10_boxplots_cleaningY",
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #load data
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"))
-problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
-pb_data <- spe
-pb_data$Visium_Reagent <- ifelse(spe$sample_id %in% problematic_samples, "lot_2", "lot_1")
-pb_data$Visium_Reagent <- as.factor(pb_data$Visium_Reagent)
-
-# pb_data <- readRDS(here(data_dir,"test_probeset_summed_k12.rds"))
+pb_data <- readRDS(here(data_dir,"test_probeset_summed_k12.rds"))
 dim(pb_data)
 # [1] 16782   192
-# [1] 16782 67821 spot-level
+
 
 counts <- assays(pb_data)$counts
 # Calculate CPM and apply log2 transformation with pseudocount
@@ -34,10 +28,10 @@ log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)
 # Store log2 CPM in the assays list
 assays(pb_data)$log2_cpm <- log2_cpm
 
-table(colData(pb_data)$BayesSpace_PCA_Harmony_k12)
-#table(colData(pb_data)$BayesSpace)
+
+table(colData(pb_data)$BayesSpace)
 domain_of_interest <- "Sp12D08" # all DEGs
-keep <- colData(pb_data)$BayesSpace_PCA_Harmony_k12 == domain_of_interest #BayesSpace
+keep <- colData(pb_data)$BayesSpace == domain_of_interest
 pb_domain <- pb_data[, keep]
 
 ## residualize expression
@@ -50,15 +44,14 @@ pd <- colData(pb_domain)
 pd$age <- as.numeric(pd$age)
 pd$diagnosis <- factor(pd$diagnosis, levels = c("Control", "Autism"))
 pd$sample_id <- as.factor(pd$sample_id)
-mod <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + age, data= pd) #dont use nspots at spot level.
-# mod <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age, data= pd)
+mod <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age, data= pd)
 # desired order of column names
 desired_order <- c("(Intercept)",
                    "diagnosisAutism",
                    "expr_chrM_ratio",
                    "diagnosisAutism:expr_chrM_ratio",
                    "Visium_Reagentlot_2",
-                   #"nspots",
+                   "nspots",
                    "age")
 
 # Reorder the columns of the model matrix
@@ -73,10 +66,8 @@ deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv
 # #"ACAP3" #intersect_up6_down4
 
 # Set PDF output path
-# plot_path <- file.path(plot_dir, "spot_level_model4_Sp12D08_DEGs_fdr1.pdf")
-# pdf(plot_path, width = 8, height = 8) #(6,4) for DEGs
-plot_path <- file.path(plot_dir, "model4_gene_plots_by_sample_4x4.pdf")
-pdf(plot_path, width = 10, height = 10)
+plot_path <- file.path(plot_dir, "model4_Sp12D08_DEGs_fdr1.pdf")
+pdf(plot_path, width = 6, height = 4)
 
 # Clean expression matrix only once
 y_clean <- cleaningY(gexprs, mod, P = n_terms_protect)
@@ -112,10 +103,6 @@ for (i in seq_len(nrow(deg_model4))) {
     p_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Pr(>|t|)"]
     t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
 
-    # # FDR adjustment across total tested genes
-    # fdr_beta1 <- p.adjust(p_beta1, method = "BH", n = nrow(deg_model6))
-    # fdr_beta3 <- p.adjust(p_beta3, method = "BH", n = nrow(deg_model6))
-
   # Label text
     label_text <- paste0(
         "intercept: ", round(beta1, 2),
@@ -130,7 +117,7 @@ for (i in seq_len(nrow(deg_model4))) {
 
   # Create plot
     p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
-        geom_point(size = 0.5, alpha = 0.7) + ## size=2 for DEGs 1 for spot-level
+        geom_point(size = 2, alpha = 0.7) +
         geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +  # extend lines across plot
         scale_x_continuous(limits = c(0, max_x)) +
         geom_vline(xintercept = 0, linetype = "dashed", color = "gray30") +
@@ -140,15 +127,14 @@ for (i in seq_len(nrow(deg_model4))) {
             y = min(pd$gene_expr, na.rm = TRUE) - 4,
             label = label_text,
             hjust = 0,
-            size = 3 ## 3for DEGs and spot plots, 2 for facet
+            size = 3
         )+
         labs( ##add Slope Difference for model6, Intercept for model4
             title = paste("Gene:", gene_name, "(",regulation,": Intercept)"),
             y = "Gene Expression (log2 CPM) \n - Covariates",
             x = "Mitochondrial Expression Ratio"
         ) +
-        theme_bw() #+
-        #facet_wrap(~ sample_id, ncol = 4)
+        theme_bw()
 
     # Print to PDF
     print(p)
