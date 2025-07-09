@@ -5,6 +5,7 @@ library("clusterProfiler")
 library("enrichplot")
 library("org.Hs.eg.db")
 library("ggplot2")
+library("rrvgo")
 library("here")
 library("sessioninfo")
 
@@ -177,6 +178,58 @@ for (ont_type in c("BP", "MF", "CC")) {
     pdf(file.path(plot_dir, sprintf('GO_treemap_%s_model6.pdf', ont_type)))
     print(treemapPlot(reduced_terms))
     dev.off()
+}
+
+## Loop through each group- up, down, all in the 3 GO Ontology types
+for (grp in unique(go_model4$group)) {
+    for (ont_type in c("BP", "MF", "CC")) {
+        go_df <- subset(go_model4, group == grp & ONTOLOGY == ont_type)
+
+        # Skip if not enough terms
+        if (nrow(go_df) < 2) {
+            message(sprintf("Skipping %s - %s: only %d GO terms", grp, ont_type, nrow(go_df)))
+            next
+        }
+
+        # Ensure unique GO terms
+        go_df <- go_df[!duplicated(go_df$ID), ]
+
+        # Calculate similarity matrix
+        sim_matrix <- calculateSimMatrix(
+            go_df$ID,
+            orgdb = "org.Hs.eg.db",
+            ont = ont_type,
+            method = "Rel")
+
+        # Prepare scores
+        scores <- -log10(go_df$qvalue)
+        names(scores) <- go_df$ID
+
+        # Reduce redundancy
+        reduced_terms <- reduceSimMatrix(
+            sim_matrix,
+            scores,
+            threshold = 0.7,
+            orgdb = "org.Hs.eg.db")
+
+        # Skip if completely empty
+        if (nrow(reduced_terms) == 0) {
+            message(sprintf("Skipping %s - %s: no GO terms after redundancy reduction", grp, ont_type))
+            next
+        }
+
+        # Try plotting
+        pdf(file.path(plot_dir, sprintf('GO_treemap_%s_%s_model4.pdf', grp, ont_type)))
+        plot_success <- try({
+            treemapPlot(reduced_terms)
+            title(sprintf("GO Treemap: %s (%s)", toupper(grp), ont_type))
+        }, silent = TRUE)
+        dev.off()
+
+        if (inherits(plot_success, "try-error")) {
+            message(sprintf("Plot failed for %s - %s", grp, ont_type))
+        }
+    }
 }
 
 
