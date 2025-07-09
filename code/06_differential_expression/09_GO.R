@@ -136,6 +136,8 @@ message("Saved GO_ALL as .rds")
 
 
 ##### treemaps #####
+message("Make Treemaps")
+message("Read GO results")
 go_model4 <- read.csv(
     file = here(data_dir, "filtered_model4_k12_GO_fdr2_q0.05.csv"),
     stringsAsFactors = FALSE
@@ -147,7 +149,7 @@ go_model6 <- read.csv(
 
 ## Adapted from https://github.com/LieberInstitute/Habenula_Pilot/blob/b7b670eafbd10093f94dafc62c787199d1fbd719/code/19_wgcna/02_plots.R#L160-L179
 
-# Loop through the 3 GO Ontology types
+message("Loop through the 3 GO Ontology types")
 for (ont_type in c("BP", "MF", "CC")) {
     # Subset the GO data by ontology
     go_df <- subset(go_model6, ONTOLOGY == ont_type)
@@ -180,7 +182,7 @@ for (ont_type in c("BP", "MF", "CC")) {
     dev.off()
 }
 
-## Loop through each group- up, down, all in the 3 GO Ontology types
+message("Loop through each group- up, down, all in the 3 GO Ontology types")
 for (grp in unique(go_model4$group)) {
     for (ont_type in c("BP", "MF", "CC")) {
         go_df <- subset(go_model4, group == grp & ONTOLOGY == ont_type)
