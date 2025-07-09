@@ -213,8 +213,8 @@ df_cluster_marker <- read_excel(here(file_path,"Data_S1_CELLTYPE-SPECIFIC_RAW_DE
 # use package nme to avoid conflicts
 df_cluster_marker <- df_cluster_marker |> dplyr::rename(gene_name = gene, cell_type = `CELL TYPE`)
 df_de_genes <- df_cluster_marker |>
-    dplyr::filter(FDR_pVal_ASD_vs_CTL < 0.05 & abs(logFC_ASD_vs_CTL) >= 0.2) |>
-    distinct(gene_name, .keep_all = TRUE)
+    dplyr::filter(FDR_pVal_ASD_vs_CTL < 0.05 & abs(logFC_ASD_vs_CTL) >= 0.2 & pVal_ASD_vs_CTL < 0.001) |>
+    distinct(gene_name, .keep_all = TRUE) ## additional criteria from github
 
 spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
@@ -224,11 +224,22 @@ spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
 ))
 
 rowdata_df <- as.data.frame(rowData(spe))
+# remove invalid gene names (dates, numbers)
+df_de_genes <- df_de_genes |>
+    filter(!grepl("^[0-9/]+$", gene_name))
+# remove isoforms
+df_de_genes$gene_name <- gsub("\\..*", "", df_de_genes$gene_name)
+df_de_genes <- df_de_genes |>
+    distinct(gene_name, .keep_all = TRUE)
+
 df_de_genes <- df_de_genes |> mutate(Regulation = ifelse(logFC_ASD_vs_CTL > 0, "Upregulated",
                              ifelse(logFC_ASD_vs_CTL < 0, "Downregulated", NA)))
+
 # Match gene names and get corresponding gene IDs
 df_de_genes_matched <- df_de_genes |>
     left_join(rowdata_df[, c("gene_name", "gene_id")], by = "gene_name")
+
+length(df_de_genes_matched|>pull(gene_id)|>unique()) #3928
 
 Mol_Cascades <- list(
     Mol_Cas_Up = df_de_genes_matched |> filter(Regulation == "Upregulated") |> pull(gene_id),
@@ -353,12 +364,13 @@ dev.off()
 ## UpSet() from ComplexHeatmap
 a<-make_comb_mat(deg_sets)
 set_group_index <- c(
-  rep(1, 4),  # first 4 sets belong to group 1 (black)
-  rep(2, 6),  # next 6 sets group 2 (firebrick1)
-  rep(3, 3),  # next 3 sets group 3 (darkblue)
-  rep(4, 2),          # next 2 set group 4 (darkgreen)
-  rep(5, 2)           # next 2 set group 5 (gold)
+    rep(1, 4), # first 4 sets belong to group 1 (black)
+    rep(2, 6), # next 6 sets group 2 (firebrick1)
+    rep(3, 3), # next 3 sets group 3 (darkblue)
+    rep(4, 2), # next 2 set group 4 (darkgreen)
+    rep(5, 2)           # next 2 set group 5 (gold)
 )
+
 group_colors <- c("black", "firebrick1", "darkblue","gold", "darkgreen")
 set_colors <- group_colors[set_group_index]
 p <- file.path(plot_dir, "UpSet_complex.pdf")
