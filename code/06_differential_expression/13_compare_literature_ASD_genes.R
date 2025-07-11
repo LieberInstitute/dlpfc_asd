@@ -242,8 +242,8 @@ df_de_genes_matched <- df_de_genes |>
 length(df_de_genes_matched|>pull(gene_id)|>unique()) #3928
 
 Mol_Cascades <- list(
-    Mol_Cas_Up = df_de_genes_matched |> filter(Regulation == "Upregulated") |> pull(gene_id),
-    Mol_Cas_Down = df_de_genes_matched |> filter(Regulation == "Downregulated") |> pull(gene_id)
+    Mol_Cas_Up = df_de_genes_matched |> filter(Regulation == "Upregulated") |> pull(gene_id)|>unique(),
+    Mol_Cas_Down = df_de_genes_matched |> filter(Regulation == "Downregulated") |> pull(gene_id)|>unique()
 )
 
 Mol_cascades_enrichment <- gene_set_enrichment(
@@ -278,15 +278,45 @@ en_re <- enrichment_results |>
     mutate(test = layer_combo) |>
     select(-layer_combo)
 
+## add bar plot annotations for number of enriched genes from layers
+sig_genes <- sig_genes_extract(
+    #n=100,
+    modeling_results = modeling_results_asd,
+    model_type = names(modeling_results_asd)[2],
+    reverse = FALSE,#default
+    sce_layer = fetch_data(type = "sce_layer")
+)
+# join and replace the 'test' column
+sig_gene_labels <- sig_genes |>
+    left_join(lookup, by = c("test" = "cluster")) |>
+    mutate(test = layer_combo) |>
+    select(-layer_combo)
+
+sig_gene_labels <- sig_gene_labels[sig_gene_labels$fdr < 0.1, ]
+n_sig_model <- as.list(table(sig_gene_labels$test)) #for row barplots
+
 ## use spatialLIBD::gene_set_enrichment_plot()
 unique(enrichment_results$ID)
-p <- gene_set_enrichment_plot(enrichment = en_re)
+nested_list = list(
+	asd_sfari_geneList,
+	asd_exome_geneList,
+    pe_geneList,
+	twas_asd_geneList,
+    Mol_Cascades
+)
+flat_list <- unlist(nested_list, recursive = FALSE)
+p <- gene_set_enrichment_plot(
+    enrichment = en_re,
+    plot_SetSize_bar = TRUE,
+    gene_list_length = lapply(flat_list, length),
+   # model_sig_length = n_sig_model ##error
+)
 class(p)
 # [1] "Heatmap"
 # attr(,"package")
 # [1] "ComplexHeatmap"
-plot_file <- file.path(plot_dir, "asd_enrichment_OR.pdf")
-pdf(file = plot_file, width = 6, height = 6)
+plot_file <- file.path(plot_dir, "asd_enrichment_OR2.pdf")
+pdf(file = plot_file, width = 8, height = 8)
 print(p)
 dev.off()
 
@@ -328,6 +358,8 @@ dev.off()
 #
 # view results
 # head(enrich_df)
+
+
 # big_sets <- list(
 #     asd_deg_List,
 #     asd_exome_geneList,
@@ -339,22 +371,29 @@ dev.off()
 # names(group_colors) <- names(big_sets)
 
 #### UpSet plot #####
+# deg_sets <- c(
+#     asd_exome_geneList,
+#     lapply(asd_sfari_geneList, na.omit),
+#     lapply(pe_geneList, na.omit),
+#     twas_asd_geneList,
+#     asd_deg_List
+# )
 deg_sets <- c(
     asd_deg_List,
-    asd_exome_geneList,
     lapply(asd_sfari_geneList, na.omit),
+    asd_exome_geneList,
     lapply(pe_geneList, na.omit),
     twas_asd_geneList
 )
 #check if any NA still exists
 any(sapply(deg_sets, function(x) any(is.na(x)))) #FALSE
-
+# p <- file.path(plot_dir, "try.pdf")
 p <- file.path(plot_dir, "UpSet_plot_ASD_DEGs_vs_lit_DEGs.pdf")
 pdf(p, width = 15, height = 10)
 upset_data <- fromList(deg_sets)
 upset(
     upset_data,
-    sets = rev(names(deg_sets)), #reverse to get desired order
+    sets = rev(names(deg_sets)), #reverse to get desired order #names(deg_sets)
     keep.order = T,
     order.by = "freq",
     #nintersects = 40,
@@ -373,6 +412,7 @@ set_group_index <- c(
 
 group_colors <- c("black", "firebrick1", "darkblue","gold", "darkgreen")
 set_colors <- group_colors[set_group_index]
+set_names=names(deg_sets)
 p <- file.path(plot_dir, "UpSet_complex.pdf")
 pdf(p, width = 15, height = 10)
 UpSet(a,set_order = set_names, top_annotation = upset_top_annotation(a, add_numbers = TRUE),
@@ -405,6 +445,58 @@ p <- ggvenn(
     )
 plot_file <- file.path(plot_dir, "deg_Mol_Cas_4way_model4_fdr1.png")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
+
+
+# deg_sets_lit <- c(
+#     lapply(asd_sfari_geneList, na.omit),
+#     asd_exome_geneList,
+#     lapply(pe_geneList, na.omit),
+#     twas_asd_geneList
+# )
+# names(deg_sets_lit) <- make.names(names(deg_sets_lit), unique = TRUE)
+# pdf("venn_lit_plots.pdf", width = 10, height = 10)
+#
+# for (deg_name in names(asd_deg_List)) {
+#   for (ext_name in names(deg_sets_lit)) {
+#     venn_data <- list(
+#       ASD_DEG = asd_deg_List[[deg_name]],
+#       Literature = deg_sets_lit[[ext_name]]
+#     )
+#     p <- ggvenn(venn_data, show_percentage = FALSE) +
+#       ggtitle(paste(deg_name, "vs", ext_name))
+#     print(p)
+#   }
+# }
+#
+# dev.off()
+#
+# pdf("venn_model4_model6_vs_literature.pdf", width = 10, height = 10)
+# # Model 4: compare Up and Down together with each literature list
+# for (ext_name in names(deg_sets_lit)) {
+#   venn_data <- list(
+#     Model4_Up = asd_deg_List$Model4_Up,
+#     Model4_Down = asd_deg_List$Model4_Down,
+#     Literature = deg_sets_lit[[ext_name]]
+#   )
+#   p <- ggvenn(venn_data, show_percentage = FALSE) +
+#     ggtitle(paste("Model4_Up/Down vs", ext_name))
+#   print(p)
+# }
+#
+# # Model 6: compare Up and Down together with each literature list
+# for (ext_name in names(deg_sets_lit)) {
+#   venn_data <- list(
+#     Model6_Up = asd_deg_List$Model6_Up,
+#     Model6_Down = asd_deg_List$Model6_Down,
+#     Literature = deg_sets_lit[[ext_name]]
+#   )
+#   p <- ggvenn(venn_data, show_percentage = FALSE) +
+#     ggtitle(paste("Model6_Up/Down vs", ext_name))
+#   print(p)
+# }
+#
+# dev.off()
+
 
 #############
 
