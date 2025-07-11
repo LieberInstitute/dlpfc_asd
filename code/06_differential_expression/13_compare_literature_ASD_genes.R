@@ -446,59 +446,9 @@ p <- ggvenn(
 plot_file <- file.path(plot_dir, "deg_Mol_Cas_4way_model4_fdr1.png")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
-
-# deg_sets_lit <- c(
-#     lapply(asd_sfari_geneList, na.omit),
-#     asd_exome_geneList,
-#     lapply(pe_geneList, na.omit),
-#     twas_asd_geneList
-# )
-# names(deg_sets_lit) <- make.names(names(deg_sets_lit), unique = TRUE)
-# pdf("venn_lit_plots.pdf", width = 10, height = 10)
-#
-# for (deg_name in names(asd_deg_List)) {
-#   for (ext_name in names(deg_sets_lit)) {
-#     venn_data <- list(
-#       ASD_DEG = asd_deg_List[[deg_name]],
-#       Literature = deg_sets_lit[[ext_name]]
-#     )
-#     p <- ggvenn(venn_data, show_percentage = FALSE) +
-#       ggtitle(paste(deg_name, "vs", ext_name))
-#     print(p)
-#   }
-# }
-#
-# dev.off()
-#
-# pdf("venn_model4_model6_vs_literature.pdf", width = 10, height = 10)
-# # Model 4: compare Up and Down together with each literature list
-# for (ext_name in names(deg_sets_lit)) {
-#   venn_data <- list(
-#     Model4_Up = asd_deg_List$Model4_Up,
-#     Model4_Down = asd_deg_List$Model4_Down,
-#     Literature = deg_sets_lit[[ext_name]]
-#   )
-#   p <- ggvenn(venn_data, show_percentage = FALSE) +
-#     ggtitle(paste("Model4_Up/Down vs", ext_name))
-#   print(p)
-# }
-#
-# # Model 6: compare Up and Down together with each literature list
-# for (ext_name in names(deg_sets_lit)) {
-#   venn_data <- list(
-#     Model6_Up = asd_deg_List$Model6_Up,
-#     Model6_Down = asd_deg_List$Model6_Down,
-#     Literature = deg_sets_lit[[ext_name]]
-#   )
-#   p <- ggvenn(venn_data, show_percentage = FALSE) +
-#     ggtitle(paste("Model6_Up/Down vs", ext_name))
-#   print(p)
-# }
-#
-# dev.off()
+##### #TODO:plot for OR plot of ASD DEGs vs literature
 
 
-#############
 
 
 
