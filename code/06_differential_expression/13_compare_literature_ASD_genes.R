@@ -395,50 +395,56 @@ deg_sets <- c(
     lapply(pe_geneList, na.omit),
     twas_asd_geneList
 )
+# Initialize an empty list to store problems
+problems <- list()
 
-### diagnose errors
-bad_vec <- deg_sets_clean[["Gene_SFARI_all"]]
-# Check for problems:
-table(is.na(bad_vec))         # Any NA values?
-any(bad_vec == "")            # Any empty strings?
-length(bad_vec)
-length(unique(bad_vec))      # Check if duplicates exist
-bad_vec <- bad_vec[bad_vec != ""]        # Remove empty strings
-bad_vec <- unique(bad_vec)               # Remove duplicates
-attributes(bad_vec) <- NULL              # Drop leftover attributes (e.g., from na.omit)
-deg_sets_clean[["Gene_SFARI_all"]] <- bad_vec
+# Loop through each gene set
+for (nm in names(deg_sets)) {
+    x <- deg_sets[[nm]]
 
-for (i in seq_along(deg_sets_clean)) {
-    cat("Testing set:", names(deg_sets_clean)[i], "\n")
-    test_list <- deg_sets_clean[1:i]
-    tryCatch({
-        make_comb_mat(test_list)
-    }, error = function(e) {
-        message("⚠️ Error with set: ", names(deg_sets_clean)[i])
-        message(e$message)
-        stop("Stopped at problematic set.")
-    })
-}for (i in seq_along(deg_sets_clean)) {
-    cat("Testing set:", names(deg_sets_clean)[i], "\n")
-    test_list <- deg_sets_clean[1:i]
-    tryCatch({
-        make_comb_mat(test_list)
-    }, error = function(e) {
-        message("Error with set: ", names(deg_sets_clean)[i])
-        message(e$message)
-        stop("Stopped at problematic set.")
-    })
+    # Basic checks
+    has_na <- any(is.na(x))
+    has_empty <- any(x == "")
+    is_not_vector <- !is.vector(x)
+    has_attr <- length(attributes(x)) > 0
+    is_duplicate <- length(unique(x)) < length(x)
+
+    # Store if any issue is found
+    if (has_na ||
+            has_empty || is_not_vector || has_attr || is_duplicate) {
+        problems[[nm]] <- list(
+            has_na = has_na,
+            has_empty = has_empty,
+            is_not_vector = is_not_vector,
+            has_attr = has_attr,
+            is_duplicate = is_duplicate,
+            original_length = length(x),
+            unique_length = length(unique(x))
+        )
+    }
 }
 
+# View all problematic set names
+names(problems) ## these are genes with NA
+# [1] "Gene_SFARI_all"       "Gene_SFARI_high"      "Gene_SFARI_syndromic"
+# [4] "DE_PE_ASD.Up"         "DE_PE_ASD.Down"
+
+deg_sets_clean <- lapply(deg_sets, function(x) {
+  x <- as.character(x)
+  x <- x[!is.na(x) & x != ""]   # Remove NA and empty strings
+  x <- unique(x)                # Keep unique genes
+  attributes(x) <- NULL         # Drop leftover attributes
+  x
+})
+
 #check if any NA still exists
-any(sapply(deg_sets, function(x) any(is.na(x)))) #FALSE
-# p <- file.path(plot_dir, "try.pdf")
+any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
 p <- file.path(plot_dir, "UpSet_plot_ASD_DEGs_vs_lit_DEGs.pdf")
 pdf(p, width = 15, height = 10)
-upset_data <- fromList(deg_sets)
+upset_data <- fromList(deg_sets_clean)
 upset(
     upset_data,
-    sets = rev(names(deg_sets)), #reverse to get desired order #names(deg_sets)
+    sets = rev(names(deg_sets_clean)), #reverse to get desired order #names(deg_sets)
     keep.order = T,
     order.by = "freq",
     #nintersects = 40,
