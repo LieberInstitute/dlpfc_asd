@@ -396,6 +396,40 @@ deg_sets <- c(
     twas_asd_geneList
 )
 
+### diagnose errors
+bad_vec <- deg_sets_clean[["Gene_SFARI_all"]]
+# Check for problems:
+table(is.na(bad_vec))         # Any NA values?
+any(bad_vec == "")            # Any empty strings?
+length(bad_vec)
+length(unique(bad_vec))      # Check if duplicates exist
+bad_vec <- bad_vec[bad_vec != ""]        # Remove empty strings
+bad_vec <- unique(bad_vec)               # Remove duplicates
+attributes(bad_vec) <- NULL              # Drop leftover attributes (e.g., from na.omit)
+deg_sets_clean[["Gene_SFARI_all"]] <- bad_vec
+
+for (i in seq_along(deg_sets_clean)) {
+    cat("Testing set:", names(deg_sets_clean)[i], "\n")
+    test_list <- deg_sets_clean[1:i]
+    tryCatch({
+        make_comb_mat(test_list)
+    }, error = function(e) {
+        message("⚠️ Error with set: ", names(deg_sets_clean)[i])
+        message(e$message)
+        stop("Stopped at problematic set.")
+    })
+}for (i in seq_along(deg_sets_clean)) {
+    cat("Testing set:", names(deg_sets_clean)[i], "\n")
+    test_list <- deg_sets_clean[1:i]
+    tryCatch({
+        make_comb_mat(test_list)
+    }, error = function(e) {
+        message("Error with set: ", names(deg_sets_clean)[i])
+        message(e$message)
+        stop("Stopped at problematic set.")
+    })
+}
+
 #check if any NA still exists
 any(sapply(deg_sets, function(x) any(is.na(x)))) #FALSE
 # p <- file.path(plot_dir, "try.pdf")
