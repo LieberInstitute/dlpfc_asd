@@ -131,14 +131,24 @@ asd_exome_enrichment <- gene_set_enrichment(
 ###############
 #### SFARI #####
 ###############
+### SFARI 2019 ###
+# asd_sfari <- read.csv(
+#     file.path(
+#         dir_pilot,
+#         "gene_sets/SFARI-Gene_genes_01-03-2020release_02-04-2020export.csv"
+#     ),
+#     as.is = TRUE
+# )
 
+### SFARI 2025 ###
 asd_sfari <- read.csv(
-    file.path(
-        dir_pilot,
-        "gene_sets/SFARI-Gene_genes_01-03-2020release_02-04-2020export.csv"
-    ),
-    as.is = TRUE
+    here(
+        "processed-data",
+        "06_differential_expression",
+        "SFARI-Gene_genes_07-08-2025release_07-15-2025export.csv"
+    )
 )
+
 colnames(asd_sfari)
 ## get gene names
 asd_sfari_geneList <- list(
@@ -385,6 +395,7 @@ deg_sets <- c(
     lapply(pe_geneList, na.omit),
     twas_asd_geneList
 )
+
 #check if any NA still exists
 any(sapply(deg_sets, function(x) any(is.na(x)))) #FALSE
 # p <- file.path(plot_dir, "try.pdf")
