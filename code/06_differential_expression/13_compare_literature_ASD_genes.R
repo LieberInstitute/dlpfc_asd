@@ -452,11 +452,11 @@ upset(
 dev.off()
 
 ## UpSet() from ComplexHeatmap
-a<-make_comb_mat(deg_sets)
+a<-make_comb_mat(deg_sets_clean)
 set_group_index <- c(
     rep(1, 4), # first 4 sets belong to group 1 (black)
-    rep(2, 6), # next 6 sets group 2 (firebrick1)
-    rep(3, 3), # next 3 sets group 3 (darkblue)
+    rep(2, 3), # next 3 sets group 2 (firebrick1)
+    rep(3, 6), # next 6 sets group 3 (darkblue)
     rep(4, 2), # next 2 set group 4 (darkgreen)
     rep(5, 2)           # next 2 set group 5 (gold)
 )
