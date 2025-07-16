@@ -439,6 +439,8 @@ deg_sets_clean <- lapply(deg_sets, function(x) {
 
 #check if any NA still exists
 any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
+
+#### UpSet plot ####
 p <- file.path(plot_dir, "UpSet_plot_ASD_DEGs_vs_lit_DEGs.pdf")
 pdf(p, width = 15, height = 10)
 upset_data <- fromList(deg_sets_clean)
@@ -469,6 +471,41 @@ pdf(p, width = 15, height = 10)
 UpSet(a,set_order = set_names, top_annotation = upset_top_annotation(a, add_numbers = TRUE),
     right_annotation = upset_right_annotation(a, add_numbers = TRUE,gp = gpar(fill = set_colors)))
 dev.off()
+
+##### update csv with genes in the literature or not #####
+deg_table <- read.csv(file = here("processed-data", "06_differential_expression","09_GO", "test_probeset","redefine_models", "DEG_summary_with_categories.csv"))
+head(deg_table)
+
+# cleaned list without NA or empty characters
+asd_sfari_geneList <- list(
+  SFARI_all      = deg_sets_clean[["Gene_SFARI_all"]],
+  SFARI_high     = deg_sets_clean[["Gene_SFARI_high"]],
+  SFARI_syndromic= deg_sets_clean[["Gene_SFARI_syndromic"]]
+)
+
+pe_geneList <- list(
+  PE_Up   = deg_sets_clean[["DE_PE_ASD.Up"]],
+  PE_Down = deg_sets_clean[["DE_PE_ASD.Down"]]
+)
+
+twas_asd_geneList <- list(
+  TWAS_Down = deg_sets_clean[["TWAS_PE_ASD.Down"]]
+)
+
+##check for the presence of DEGs
+deg_table$SFARI_all       <- deg_table$EnsemblID %in% asd_sfari_geneList$SFARI_all
+deg_table$SFARI_high      <- deg_table$EnsemblID %in% asd_sfari_geneList$SFARI_high
+deg_table$SFARI_syndromic <- deg_table$EnsemblID %in% asd_sfari_geneList$SFARI_syndromic
+
+deg_table$PE_Up           <- deg_table$EnsemblID %in% pe_geneList$PE_Up
+deg_table$PE_Down         <- deg_table$EnsemblID %in% pe_geneList$PE_Down
+
+deg_table$TWAS_Down       <- deg_table$EnsemblID %in% twas_asd_geneList$TWAS_Down
+
+write.csv(deg_table, "updated_ASD_DEGs_lit_genes.csv", row.names = FALSE) # fix locastion
+
+
+
 
 ## 4 way venn diagrams
 DEG_MolCas_sets <- list(
