@@ -163,6 +163,89 @@ p <- ggplot(as.data.frame(colData(pb_domain)),
 
 dev.off()
 
+#############################################################
+head(pd$expr_chrM)
+# [1] 2143 2027 3103 1256 1195 1547
+class(pd$expr_chrM)
+# [1] "numeric"
+
+# Clean expression matrix only once
+y_clean <- cleaningY(gexprs, mod, P = n_terms_protect)
+
+plot_path <- file.path(plot_dir, "MT_UMI_spot_level_model4_Sp12D08_DEGs_fdr1.pdf")
+pdf(plot_path, width = 8, height = 8)
+
+# Loop through DEGs
+for (i in seq_len(nrow(deg_model4))) {
+    gene_name <- trimws(deg_model4$gene_name[i])
+    regulation <- trimws(deg_model4$Regulation[i])
+
+    gene_id <- which(rowData(pb_domain)$gene_name == gene_name)
+    if (length(gene_id) == 0) {
+        message("Gene not found: ", dQuote(gene_name))
+        next
+    }
+
+    # Extract gene expression
+    gene_expr <- y_clean[gene_id, ]
+
+    # Add to metadata
+    pd$gene_expr <- gene_expr
+    pd$expr_chrM_ratio <- mod[, "expr_chrM_ratio"]# not used here
+    pd$diagnosis <- factor(pd$diagnosis)
+
+    # Fit model
+    fit_gene <- lm(gene_expr ~ diagnosis * expr_chrM, data = pd)
+    summary_fit <- summary(fit_gene)
+
+    # Extract coefficients and p-values
+    beta1 <- summary_fit$coefficients["diagnosisAutism", "Estimate"]
+    p_beta1 <- summary_fit$coefficients["diagnosisAutism", "Pr(>|t|)"]
+    t_beta1 <- summary_fit$coefficients["diagnosisAutism", "t value"]
+    beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM", "Estimate"]
+    p_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM", "Pr(>|t|)"]
+    t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM", "t value"]
+
+
+  # Label text
+    label_text <- paste0(
+        "intercept: ", signif(beta1, 2),
+        ", p_val = ", signif(p_beta1, 2),
+        ", t = ", signif(t_beta1, 2),"\n",
+        "slope diff: ", signif(beta3, 2),
+        ", p_val = ", signif(p_beta3, 2),
+        ", t = ", signif(t_beta3, 2)
+    )
+
+    max_x <- max(pd$expr_chrM, na.rm = TRUE)
+
+  # Create plot
+    p <- ggplot(pd, aes(x = expr_chrM, y = gene_expr, color = diagnosis)) +
+        geom_point(size = 0.5, alpha = 0.7) + ## size= 1 for spot-level
+        geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +  # extend lines across plot
+        scale_x_continuous(limits = c(0, max_x)) +
+        geom_vline(xintercept = 0, linetype = "dashed", color = "gray30") +
+        annotate(
+            "text",
+            x = 0.01,
+            y = min(pd$gene_expr, na.rm = TRUE) - 4,
+            label = label_text,
+            hjust = 0,
+            size = 3 ## 3for spot plots, 2 for facet
+        )+
+        labs( ##add Slope Difference for model6, Intercept for model4
+            title = paste("Gene:", gene_name, "(",regulation,": Intercept )"),
+            y = "Gene Expression (log2 CPM) \n - Covariates",
+            x = "expr_chrM (Total Mitochondrial UMIs)"
+        ) +
+        theme_bw()
+
+    print(p)
+}
+
+dev.off()
+
+
 #### Reproducibility information ####
 print("Reproducibility information:")
 Sys.time()
