@@ -147,6 +147,22 @@ for (i in seq_len(nrow(deg_model4))) {
 
 dev.off()
 
+
+########### check expr_chrM vs expr_chrM_ratio :Sp12D08 #############
+plot_path <- file.path(plot_dir, "spot_level_expr_chrM_vs_expr_chrM_ratio.pdf")
+pdf(plot_path, width = 8, height = 8)
+p <- ggplot(as.data.frame(colData(pb_domain)),
+    aes(x = expr_chrM_ratio, y = expr_chrM, color = diagnosis)) +
+    geom_point(size = 1) +
+    geom_smooth(method = "lm", se = FALSE) +
+    labs(title = "Mitochondrial Expression Ratio vs Total Mitochondrial UMIs",
+        x = "expr_chrM_ratio (Mito UMI / Total UMI)",
+        y = "expr_chrM (Total Mitochondrial UMIs)") +
+    theme_bw()
+    print(p)
+
+dev.off()
+
 #### Reproducibility information ####
 print("Reproducibility information:")
 Sys.time()
