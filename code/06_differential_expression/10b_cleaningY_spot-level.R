@@ -121,6 +121,7 @@ for (i in seq_len(nrow(deg_model4))) {
 
   # Create plot
     p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
+        scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
         geom_point(size = 0.5, alpha = 0.7) + ## size= 1 for spot-level
         geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +  # extend lines across plot
         scale_x_continuous(limits = c(0, max_x)) +
@@ -221,6 +222,7 @@ for (i in seq_len(nrow(deg_model4))) {
 
   # Create plot
     p <- ggplot(pd, aes(x = expr_chrM, y = gene_expr, color = diagnosis)) +
+        scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
         geom_point(size = 0.5, alpha = 0.7) + ## size= 1 for spot-level
         geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +  # extend lines across plot
         scale_x_continuous(limits = c(0, max_x)) +
