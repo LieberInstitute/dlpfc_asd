@@ -1,4 +1,5 @@
-01_spaceranger/*
+01_spaceranger
+01b_spaceranger_clean_probeset
 images/*
 *.tif
 *.rda
