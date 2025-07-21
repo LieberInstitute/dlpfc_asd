@@ -1,8 +1,8 @@
 **** Job starts ****
-Fri Jul 18 05:18:06 PM EDT 2025
+Mon Jul 21 09:55:58 AM EDT 2025
 **** JHPCE info ****
 User: neagles
-Job id: 19975075
+Job id: 19994494
 Job name: 02_spaceranger_segment
 Hostname: 
 Task id: 18
@@ -15,9 +15,22 @@ Currently Loaded Modules:
 
  
 
-Processing sample 
-error: invalid value '/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/raw-data/images/.tif' for '--tissue-image <TIF|TIFF|BTF|JPG|JPEG>': No such file or directory
+Processing sample V44T12-380_D1_5311
 
-For more information, try '--help'.
+
+Martian Runtime - v4.0.14
+2025-07-21 09:55:59 [runtime] Reattaching in local mode.
+
+Outputs:
+- nucleus_instance_mask: /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/01b_spaceranger_clean_probeset/segmentation/V44T12-380_D1_5311/outs/nucleus_instance_mask.tiff
+- nucleus_segmentations: /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/01b_spaceranger_clean_probeset/segmentation/V44T12-380_D1_5311/outs/nucleus_segmentations.geojson
+- websummary:            /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/01b_spaceranger_clean_probeset/segmentation/V44T12-380_D1_5311/outs/websummary.html
+
+Pipestance completed successfully!
+
+2025-07-21 09:55:59 Shutting down.
+Saving pipestance info to "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/01b_spaceranger_clean_probeset/segmentation/V44T12-380_D1_5311/V44T12-380_D1_5311.mri.tgz"
+tar: Removing leading `/' from member names
+tar: Removing leading `/' from hard link targets
 **** Job ends ****
-Fri Jul 18 05:18:06 PM EDT 2025
+Mon Jul 21 09:56:00 AM EDT 2025

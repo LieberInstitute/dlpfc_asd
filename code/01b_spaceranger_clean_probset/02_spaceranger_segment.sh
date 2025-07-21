@@ -5,7 +5,7 @@
 #SBATCH --job-name=02_spaceranger_segment
 #SBATCH -o logs/02_spaceranger_segment_%a.txt
 #SBATCH -e logs/02_spaceranger_segment_%a.txt
-#SBATCH --array=1-18%5
+#SBATCH --array=18
 
 echo "**** Job starts ****"
 date
