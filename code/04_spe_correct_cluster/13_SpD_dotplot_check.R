@@ -38,7 +38,7 @@ rowData(spe)$sex_check <- sex_check_tb$sex_check[match(rownames(spe), sex_check_
 table(rowData(spe)$sex_check)
 
 sex_colors <- c(M = "blue", F = "red")
-pdf(here(plot_dir, sprintf("Visium_sample_dotplot_Sex_genes.pdf")))
+pdf(here(plot_dir, sprintf("Cytassist_sample_dotplot_sex_genes.pdf")))
 spe |>
     scDotPlot(features = unlist(sex_check),
               group = "sample_id",
