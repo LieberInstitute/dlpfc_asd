@@ -137,3 +137,37 @@ table_model4 <- table(expr_chrM = results$sign_chrM, expr_chrM_ratio = results$s
 
 cat("2x2 table comparing diagnosis effect sign (model4) with expr_chrM vs expr_chrM_ratio:\n")
 print(table_model4)
+
+########################################
+####### write to the txt file ##########
+########################################
+output_file <- "model4_combined_2x2_gene_results.txt"
+con <- file(output_file, open = "wt")
+
+write_block <- function(df, group_name) {
+  writeLines(paste0("\n### Group: ", group_name, " ###\n"), con)
+
+  if (nrow(df) == 0) {
+    writeLines("No genes in this category.\n", con)
+  } else {
+    # Write the table with tab delimiter, no row names
+    write.table(df, con, sep = "\t", row.names = FALSE, quote = FALSE)
+    writeLines("\n", con)
+  }
+}
+
+# Select columns
+cols_to_keep <- c("gene", "logFC_chrM", "logFC_chrMratio", "pval_chrM", "pval_chrMratio")
+
+# Subset and add group column for reporting (no group column in final output)
+negative_chrM_positive_ratio_report <- negative_chrM_positive_ratio[, cols_to_keep, drop = FALSE]
+positive_chrM_negative_ratio_report <- positive_chrM_negative_ratio[, cols_to_keep, drop = FALSE]
+chrM_TRUE_chrMratio_FALSE_report <- chrM_TRUE_chrMratio_FALSE[, cols_to_keep, drop = FALSE]
+chrM_FALSE_chrMratio_TRUE_report <- chrM_FALSE_chrMratio_TRUE[, cols_to_keep, drop = FALSE]
+
+write_block(negative_chrM_positive_ratio_report, "neg_chrM_pos_ratio")
+write_block(positive_chrM_negative_ratio_report, "pos_chrM_neg_ratio")
+write_block(chrM_TRUE_chrMratio_FALSE_report, "sig_chrM_only")
+write_block(chrM_FALSE_chrMratio_TRUE_report, "sig_ratio_only")
+
+close(con)
