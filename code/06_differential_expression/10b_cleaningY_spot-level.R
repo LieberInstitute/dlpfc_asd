@@ -66,14 +66,14 @@ n_terms_protect = 4 #preserve the first 4 columns, cleanout the VisiumReagent, a
 deg_model4 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model4_k12_fdr1.csv"), stringsAsFactors = FALSE)
 deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv"), stringsAsFactors = FALSE)
 
+# Clean expression matrix only once
+y_clean <- cleaningY(gexprs, mod, P = n_terms_protect)
+
 # Set PDF output path
 plot_path <- file.path(plot_dir, "spot_level_model4_Sp12D08_DEGs_fdr1.pdf")
 pdf(plot_path, width = 8, height = 8) #(6,4) for DEGs
 # plot_path <- file.path(plot_dir, "model4_gene_plots_by_sample_4x4.pdf")
 # pdf(plot_path, width = 10, height = 10)
-
-# Clean expression matrix only once
-y_clean <- cleaningY(gexprs, mod, P = n_terms_protect)
 
 # Loop through DEGs
 for (i in seq_len(nrow(deg_model4))) {
@@ -148,8 +148,9 @@ for (i in seq_len(nrow(deg_model4))) {
 
 dev.off()
 
-
+#####################################################################
 ########### check expr_chrM vs expr_chrM_ratio :Sp12D08 #############
+#####################################################################
 plot_path <- file.path(plot_dir, "spot_level_expr_chrM_vs_expr_chrM_ratio.pdf")
 pdf(plot_path, width = 8, height = 8)
 p <- ggplot(as.data.frame(colData(pb_domain)),
@@ -164,6 +165,8 @@ p <- ggplot(as.data.frame(colData(pb_domain)),
 
 dev.off()
 
+#############################################################
+######### spot level expr_chrM regression plots #############
 #############################################################
 head(pd$expr_chrM)
 # [1] 2143 2027 3103 1256 1195 1547
