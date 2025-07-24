@@ -18,10 +18,15 @@ nuclear_path = here(
     'outs', 'nucleus_segmentations.geojson'
 )
 
-sample_id = list(pd.read_csv(sample_path, header = None, sep = '\t').iloc[:,0])[0]
+sample_ids = list(pd.read_csv(sample_path, header = None, sep = '\t').iloc[:,0])
+
+#   Fill in paths for this particular sample
+sample_id = sample_ids[0]
+tissue_positions_path = str(tissue_positions_path).format(sample_id)
+nuclear_path = str(nuclear_path).format(sample_id)
 
 #   Read in Visium spots as a GeoDataFrame consisting of Points
-spot_df = pd.read_csv(str(tissue_positions_path).format(sample_id))
+spot_df = pd.read_csv(tissue_positions_path)
 spot_gdf = gpd.GeoDataFrame(
     spot_df,
     #   Careful here-- need to verify this is the correct orientation!
@@ -30,4 +35,4 @@ spot_gdf = gpd.GeoDataFrame(
     )
 )
 
-nuc_gdf = gpd.read_file(str(nuclear_path).format(sample_id))
+nuc_gdf = gpd.read_file(nuclear_path)
