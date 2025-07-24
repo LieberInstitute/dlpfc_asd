@@ -288,3 +288,11 @@ write_block(chrM_TRUE_chrMratio_FALSE_report, "sig_chrM_only")
 write_block(chrM_FALSE_chrMratio_TRUE_report, "sig_ratio_only")
 
 close(con)
+
+
+#### Reproducibility information ####
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
