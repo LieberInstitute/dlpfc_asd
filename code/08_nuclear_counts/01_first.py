@@ -6,7 +6,6 @@ import json
 import os
 import matplotlib.pyplot as plt
 import tifffile
-from shapely.geometry import box
 
 sample_path = here(
     'code', '01b_spaceranger_clean_probset', 'sample-list-21-03.txt'
@@ -25,6 +24,7 @@ nuclear_path = here(
 )
 image_path = here('raw-data', 'images', '{}.tif')
 plot_dir = here('plots', '08_nuclear_counts')
+box_len = 1000 # number of pixels for the edge of a subregion segmentation plot
 
 os.makedirs(plot_dir, exist_ok = True)
 
@@ -69,8 +69,12 @@ plt.gca().invert_yaxis()
 plt.savefig(os.path.join(plot_dir, f'alignment_check_{sample_id}.png'))
 plt.close('all')
 
-box_len = 1000
-start = (22000, 11000)
+#   Define a subregion for plotting, centered at the center of all Visium spots
+spot_bounds = spot_gdf.total_bounds
+start = (
+    int((spot_bounds[2] + spot_bounds[0] + box_len) / 2),
+    int((spot_bounds[3] + spot_bounds[1] + box_len) / 2)
+)
 
 #   Read in the full-res H&E image and subset image, spots, and nuclei to a
 #   small region
