@@ -28,6 +28,40 @@ box_len = 1000 # number of pixels for the edge of a subregion segmentation plot
 
 os.makedirs(plot_dir, exist_ok = True)
 
+################################################################################
+#   Functions
+################################################################################
+
+def overlay_plot(img, spot_gdf, nuc_gdf, start, box_len, plot_path):
+    #   Subset image, spots, and nuclei to a small region
+    img_small = np.flipud(
+        img[start[1]:(start[1] + box_len), start[0]:(start[0] + box_len), :]
+    )
+    spot_gdf_small = spot_gdf.cx[
+        start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
+    ]
+    nuc_gdf_small = nuc_gdf.cx[
+        start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
+    ]
+
+    #   Overlay H&E, spots, and segmentations for a small region
+    fig, ax = plt.subplots()
+    spot_gdf_small['geometry'].plot(ax = ax, facecolor = 'none')
+    nuc_gdf_small['geometry'].plot(
+        ax = ax, facecolor = 'none', edgecolor = 'blue'
+    )
+    plt.imshow(
+        img_small,
+        extent = (start[0], start[0] + box_len, start[1], start[1] + box_len)
+    )
+    plt.gca().invert_yaxis()
+    plt.savefig(plot_path)
+    plt.close('all')
+
+################################################################################
+#   Main
+################################################################################
+
 sample_ids = list(pd.read_csv(sample_path, header = None, sep = '\t').iloc[:,0])
 
 #   Fill in paths for this particular sample
@@ -41,7 +75,6 @@ image_path = str(image_path).format(sample_id)
 spot_df = pd.read_csv(tissue_positions_path)
 spot_gdf = gpd.GeoDataFrame(
     spot_df,
-    #   Careful here-- need to verify this is the correct orientation!
     geometry = gpd.points_from_xy(
         spot_df['pxl_col_in_fullres'], spot_df['pxl_row_in_fullres']
     )
@@ -76,49 +109,27 @@ start = (
     int((spot_bounds[3] + spot_bounds[1] + box_len) / 2)
 )
 
-#   Read in the full-res H&E image and subset image, spots, and nuclei to a
-#   small region
 img = tifffile.imread(image_path)
-img_small = np.flipud(
-    img[start[1]:(start[1] + box_len), start[0]:(start[0] + box_len), :]
-)
-spot_gdf_small = spot_gdf.cx[
-    start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
-]
-nuc_gdf_small = nuc_gdf.cx[
-    start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
-]
 
-#   Overlay H&E, spots, and segmentations for a small region
-fig, ax = plt.subplots()
-spot_gdf_small['geometry'].plot(ax = ax, facecolor = 'none')
-nuc_gdf_small['geometry'].plot(ax = ax, facecolor = 'none', edgecolor = 'blue')
-plt.imshow(img_small, extent = (start[0], start[0] + box_len, start[1], start[1] + box_len))
-plt.gca().invert_yaxis()
-plt.savefig(os.path.join(plot_dir, f'segmentation_check_{sample_id}.png'))
-plt.close('all')
+overlay_plot(
+    img = img,
+    spot_gdf = spot_gdf,
+    nuc_gdf = nuc_gdf,
+    start = start,
+    box_len = box_len,
+    plot_path = os.path.join(plot_dir, f'segmentation_check_{sample_id}.png')
+)
 
 join_gdf = gpd.sjoin(nuc_gdf, spot_gdf, how = 'right', predicate = 'within')
 spot_gdf['num_nuclei'] = join_gdf.groupby(join_gdf.index).size()
 
-start = spot_gdf.loc[spot_gdf['num_nuclei'] == 5, :].iloc[[0], :].total_bounds[:2].astype(int)
-box_len = int(np.ceil(scale_factors['spot_diameter_fullres']))
-
-img_small = np.flipud(
-    img[start[1]:(start[1] + box_len), start[0]:(start[0] + box_len), :]
+#   To verify counting of nuclei per spot worked, examine the first spot with
+#   5 reported nuclei
+overlay_plot(
+    img = img,
+    spot_gdf = spot_gdf,
+    nuc_gdf = nuc_gdf,
+    start = spot_gdf.loc[spot_gdf['num_nuclei'] == 5, :].iloc[[0], :].total_bounds[:2].astype(int),
+    box_len = int(np.ceil(scale_factors['spot_diameter_fullres'])),
+    plot_path = os.path.join(plot_dir, f'5_nucleus_spot_{sample_id}.png')
 )
-spot_gdf_small = spot_gdf.cx[
-    start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
-]
-nuc_gdf_small = nuc_gdf.cx[
-    start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
-]
-
-#   Overlay H&E, spots, and segmentations for a small region
-fig, ax = plt.subplots()
-spot_gdf_small['geometry'].plot(ax = ax, facecolor = 'none')
-nuc_gdf_small['geometry'].plot(ax = ax, facecolor = 'none', edgecolor = 'blue')
-plt.imshow(img_small, extent = (start[0], start[0] + box_len, start[1], start[1] + box_len))
-plt.gca().invert_yaxis()
-plt.savefig(os.path.join(plot_dir, f'5_nucleus_spot_{sample_id}.png'))
-plt.close('all')
