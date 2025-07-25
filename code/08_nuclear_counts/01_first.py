@@ -1,9 +1,12 @@
 from pyhere import here
 import pandas as pd
+import numpy as np
 import geopandas as gpd
 import json
 import os
 import matplotlib.pyplot as plt
+import tifffile
+from shapely.geometry import box
 
 sample_path = here(
     'code', '01b_spaceranger_clean_probset', 'sample-list-21-03.txt'
@@ -20,6 +23,7 @@ nuclear_path = here(
     'processed-data', '01b_spaceranger_clean_probeset', 'segmentation', '{}',
     'outs', 'nucleus_segmentations.geojson'
 )
+image_path = here('raw-data', 'images', '{}.tif')
 plot_dir = here('plots', '08_nuclear_counts')
 
 os.makedirs(plot_dir, exist_ok = True)
@@ -31,6 +35,7 @@ sample_id = sample_ids[0]
 tissue_positions_path = str(tissue_positions_path).format(sample_id)
 nuclear_path = str(nuclear_path).format(sample_id)
 scale_factors_path = str(scale_factors_path).format(sample_id)
+image_path = str(image_path).format(sample_id)
 
 #   Read in Visium spots as a GeoDataFrame consisting of Points
 spot_df = pd.read_csv(tissue_positions_path)
@@ -62,6 +67,31 @@ spot_gdf['geometry'].plot(ax = ax, facecolor = 'none')
 nuc_gdf['geometry'].plot(ax = ax, facecolor = 'blue', edgecolor = 'blue')
 plt.gca().invert_yaxis()
 plt.savefig(os.path.join(plot_dir, f'alignment_check_{sample_id}.png'))
+plt.close('all')
+
+box_len = 1000
+start = (22000, 11000)
+
+#   Read in the full-res H&E image and subset image, spots, and nuclei to a
+#   small region
+img = tifffile.imread(image_path)
+img_small = np.flipud(
+    img[start[1]:(start[1] + box_len), start[0]:(start[0] + box_len), :]
+)
+spot_gdf_small = spot_gdf.cx[
+    start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
+]
+nuc_gdf_small = nuc_gdf.cx[
+    start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
+]
+
+#   Overlay H&E, spots, and segmentations for a small region
+fig, ax = plt.subplots()
+spot_gdf_small['geometry'].plot(ax = ax, facecolor = 'none')
+nuc_gdf_small['geometry'].plot(ax = ax, facecolor = 'none', edgecolor = 'blue')
+plt.imshow(img_small, extent = (start[0], start[0] + box_len, start[1], start[1] + box_len))
+plt.gca().invert_yaxis()
+plt.savefig(os.path.join(plot_dir, f'segmentation_check_{sample_id}.png'))
 plt.close('all')
 
 a = gpd.sjoin(spot_gdf, nuc_gdf, how = 'inner', predicate = 'intersects')
