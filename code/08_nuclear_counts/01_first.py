@@ -27,7 +27,9 @@ out_path = here('processed-data', '08_nuclear_counts', '{}.csv.gz')
 image_path = here('raw-data', 'images', '{}.tif')
 plot_dir = here('plots', '08_nuclear_counts')
 
-os.makedirs(plot_dir, exist_ok = True)
+os.makedirs(os.path.join(plot_dir, 'segmentation_check'), exist_ok = True)
+os.makedirs(os.path.join(plot_dir, 'alignment_check'), exist_ok = True)
+os.makedirs(os.path.join(plot_dir, '5_nucleus_spot'), exist_ok = True)
 os.makedirs(out_path.parent, exist_ok = True)
 
 ################################################################################
@@ -102,7 +104,7 @@ fig, ax = plt.subplots()
 spot_gdf['geometry'].plot(ax = ax, facecolor = 'none')
 nuc_gdf['geometry'].plot(ax = ax, facecolor = 'blue', edgecolor = 'blue')
 plt.gca().invert_yaxis()
-plt.savefig(os.path.join(plot_dir, f'alignment_check_{sample_id}.png'))
+plt.savefig(os.path.join(plot_dir, 'alignment_check', f'{sample_id}.png'))
 plt.close('all')
 
 #   Define a subregion for plotting, centered at the center of all Visium spots
@@ -114,13 +116,14 @@ start = (
 
 img = tifffile.imread(image_path)
 
+
 overlay_plot(
     img = img,
     spot_gdf = spot_gdf,
     nuc_gdf = nuc_gdf,
     start = start,
     box_len = 1000,
-    plot_path = os.path.join(plot_dir, f'segmentation_check_{sample_id}.png')
+    plot_path = os.path.join(plot_dir, 'segmentation_check', f'{sample_id}.png')
 )
 
 #   Spatial join, counting number of nuclei fully within each spot, and touching
@@ -144,7 +147,7 @@ overlay_plot(
             .astype(int)
     ),
     box_len = int(np.ceil(scale_factors['spot_diameter_fullres'])),
-    plot_path = os.path.join(plot_dir, f'5_nucleus_spot_{sample_id}.png')
+    plot_path = os.path.join(plot_dir, '5_nucleus_spot', f'{sample_id}.png')
 )
 
 #   Clean up and export nuclei counts
