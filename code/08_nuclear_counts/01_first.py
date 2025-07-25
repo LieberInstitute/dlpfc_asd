@@ -98,4 +98,27 @@ plt.gca().invert_yaxis()
 plt.savefig(os.path.join(plot_dir, f'segmentation_check_{sample_id}.png'))
 plt.close('all')
 
-a = gpd.sjoin(spot_gdf, nuc_gdf, how = 'inner', predicate = 'intersects')
+join_gdf = gpd.sjoin(nuc_gdf, spot_gdf, how = 'right', predicate = 'within')
+spot_gdf['num_nuclei'] = join_gdf.groupby(join_gdf.index).size()
+
+start = spot_gdf.loc[spot_gdf['num_nuclei'] == 5, :].iloc[[0], :].total_bounds[:2].astype(int)
+box_len = int(np.ceil(scale_factors['spot_diameter_fullres']))
+
+img_small = np.flipud(
+    img[start[1]:(start[1] + box_len), start[0]:(start[0] + box_len), :]
+)
+spot_gdf_small = spot_gdf.cx[
+    start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
+]
+nuc_gdf_small = nuc_gdf.cx[
+    start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
+]
+
+#   Overlay H&E, spots, and segmentations for a small region
+fig, ax = plt.subplots()
+spot_gdf_small['geometry'].plot(ax = ax, facecolor = 'none')
+nuc_gdf_small['geometry'].plot(ax = ax, facecolor = 'none', edgecolor = 'blue')
+plt.imshow(img_small, extent = (start[0], start[0] + box_len, start[1], start[1] + box_len))
+plt.gca().invert_yaxis()
+plt.savefig(os.path.join(plot_dir, f'5_nucleus_spot_{sample_id}.png'))
+plt.close('all')
