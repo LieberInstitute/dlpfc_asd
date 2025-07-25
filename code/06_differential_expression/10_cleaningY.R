@@ -117,6 +117,7 @@ for (i in seq_len(nrow(deg_model4))) {
 
   # Create plot
     p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
+        scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
         geom_point(size = 2, alpha = 0.7) +
         geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +  # extend lines across plot
         scale_x_continuous(limits = c(0, max_x)) +
@@ -148,6 +149,7 @@ plot_path <- file.path(plot_dir, "pseudobulk_level_expr_chrM_vs_expr_chrM_ratio.
 pdf(plot_path, width = 8, height = 8)
 p <- ggplot(as.data.frame(colData(pb_domain)),
     aes(x = expr_chrM_ratio, y = expr_chrM, color = diagnosis)) +
+    scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
     geom_point(size = 1) +
     geom_text_repel(aes(label = sample_id), size = 3) +
     geom_smooth(method = "lm", se = FALSE) +
