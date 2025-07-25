@@ -110,8 +110,8 @@ plt.close('all')
 #   Define a subregion for plotting, centered at the center of all Visium spots
 spot_bounds = spot_gdf.total_bounds
 start = (
-    int((spot_bounds[2] + spot_bounds[0] + box_len) / 2),
-    int((spot_bounds[3] + spot_bounds[1] + box_len) / 2)
+    int((spot_bounds[2] + spot_bounds[0] + 1000) / 2),
+    int((spot_bounds[3] + spot_bounds[1] + 1000) / 2)
 )
 
 img = tifffile.imread(image_path)
@@ -155,6 +155,6 @@ spot_gdf['key'] = spot_gdf['barcode'] + '_' + sample_id
 spot_gdf = spot_gdf.loc[
     : , ['key', 'num_nuclei_within', 'num_nuclei_intersect']
 ]
-spot_gdf.to_csv(index = False)
+spot_gdf.to_csv(out_path, index = False)
 
 session_info.show()
