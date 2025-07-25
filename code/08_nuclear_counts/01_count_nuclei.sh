@@ -25,7 +25,7 @@ module load visium_hd/1.0
 ## List current modules for reproducibility
 module list
 
-python 01_bin2cell.py
+python 01_count_nuclei.py
 
 echo "**** Job ends ****"
 date

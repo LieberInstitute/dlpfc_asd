@@ -69,7 +69,7 @@ def overlay_plot(img, spot_gdf, nuc_gdf, start, box_len, plot_path):
 sample_ids = list(pd.read_csv(sample_path, header = None, sep = '\t').iloc[:,0])
 
 #   Fill in paths for this particular sample
-sample_id = sample_ids[0]
+sample_id = sample_ids[int(os.getenv('SLURM_ARRAY_TASK_ID')) - 1]
 tissue_positions_path = str(tissue_positions_path).format(sample_id)
 nuclear_path = str(nuclear_path).format(sample_id)
 scale_factors_path = str(scale_factors_path).format(sample_id)
