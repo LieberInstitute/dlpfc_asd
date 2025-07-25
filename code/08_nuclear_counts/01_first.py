@@ -6,6 +6,7 @@ import json
 import os
 import matplotlib.pyplot as plt
 import tifffile
+import session_info
 
 sample_path = here(
     'code', '01b_spaceranger_clean_probset', 'sample-list-21-03.txt'
@@ -145,3 +146,12 @@ overlay_plot(
     box_len = int(np.ceil(scale_factors['spot_diameter_fullres'])),
     plot_path = os.path.join(plot_dir, f'5_nucleus_spot_{sample_id}.png')
 )
+
+#   Clean up and export nuclei counts
+spot_gdf['key'] = spot_gdf['barcode'] + '_' + sample_id
+spot_gdf = spot_gdf.loc[
+    : , ['key', 'num_nuclei_within', 'num_nuclei_intersect']
+]
+spot_gdf.to_csv(index = False)
+
+session_info.show()
