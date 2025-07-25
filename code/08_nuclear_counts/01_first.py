@@ -22,11 +22,12 @@ nuclear_path = here(
     'processed-data', '01b_spaceranger_clean_probeset', 'segmentation', '{}',
     'outs', 'nucleus_segmentations.geojson'
 )
+out_path = here('processed-data', '08_nuclear_counts', '{}.csv.gz')
 image_path = here('raw-data', 'images', '{}.tif')
 plot_dir = here('plots', '08_nuclear_counts')
-box_len = 1000 # number of pixels for the edge of a subregion segmentation plot
 
 os.makedirs(plot_dir, exist_ok = True)
+os.makedirs(out_path.parent, exist_ok = True)
 
 ################################################################################
 #   Functions
@@ -43,7 +44,7 @@ def overlay_plot(img, spot_gdf, nuc_gdf, start, box_len, plot_path):
     nuc_gdf_small = nuc_gdf.cx[
         start[0]:(start[0] + box_len), start[1]:(start[1] + box_len)
     ]
-
+    
     #   Overlay H&E, spots, and segmentations for a small region
     fig, ax = plt.subplots()
     spot_gdf_small['geometry'].plot(ax = ax, facecolor = 'none')
@@ -70,6 +71,7 @@ tissue_positions_path = str(tissue_positions_path).format(sample_id)
 nuclear_path = str(nuclear_path).format(sample_id)
 scale_factors_path = str(scale_factors_path).format(sample_id)
 image_path = str(image_path).format(sample_id)
+out_path = str(out_path).format(sample_id)
 
 #   Read in Visium spots as a GeoDataFrame consisting of Points
 spot_df = pd.read_csv(tissue_positions_path)
@@ -116,12 +118,16 @@ overlay_plot(
     spot_gdf = spot_gdf,
     nuc_gdf = nuc_gdf,
     start = start,
-    box_len = box_len,
+    box_len = 1000,
     plot_path = os.path.join(plot_dir, f'segmentation_check_{sample_id}.png')
 )
 
+#   Spatial join, counting number of nuclei fully within each spot, and touching
+#   each spot, repectively
 join_gdf = gpd.sjoin(nuc_gdf, spot_gdf, how = 'right', predicate = 'within')
-spot_gdf['num_nuclei'] = join_gdf.groupby(join_gdf.index).size()
+spot_gdf['num_nuclei_within'] = join_gdf.groupby(join_gdf.index).size()
+join_gdf = gpd.sjoin(nuc_gdf, spot_gdf, how = 'right', predicate = 'intersects')
+spot_gdf['num_nuclei_intersect'] = join_gdf.groupby(join_gdf.index).size()
 
 #   To verify counting of nuclei per spot worked, examine the first spot with
 #   5 reported nuclei
@@ -129,7 +135,13 @@ overlay_plot(
     img = img,
     spot_gdf = spot_gdf,
     nuc_gdf = nuc_gdf,
-    start = spot_gdf.loc[spot_gdf['num_nuclei'] == 5, :].iloc[[0], :].total_bounds[:2].astype(int),
+    start = (
+        spot_gdf
+            .loc[spot_gdf['num_nuclei_within'] == 5, :]
+            .iloc[[0], :]
+            .total_bounds[:2]
+            .astype(int)
+    ),
     box_len = int(np.ceil(scale_factors['spot_diameter_fullres'])),
     plot_path = os.path.join(plot_dir, f'5_nucleus_spot_{sample_id}.png')
 )
