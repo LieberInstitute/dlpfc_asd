@@ -43,3 +43,12 @@ which(duplicated(df_sham_ecs_human_orthologs))
 #integer(0)
 
 ######### check logical(0)  ## previously it was rat dataset
+
+### save data
+vec <- df_sham_ecs_human_orthologs  # character vector
+
+# Convert to a data.frame with column name
+df <- data.frame(Human_Ensembl_ID = vec) ### 724
+#colnames(df_sham_ecs_human_orthologs) <- "Human_Ensembl_ID"
+write.csv(df_sham_ecs_human_orthologs, here(file_path,"df_sham_ecs_human_orthologs.csv"), row.names = FALSE)
+
