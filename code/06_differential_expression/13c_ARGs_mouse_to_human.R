@@ -1,0 +1,45 @@
+#Adapted from https://github.com/LieberInstitute/fentanyl_rat_hb_amy/blob/ee08aa4967030cfbec11542031d679d097776ee2/code/07_MAGMA/02_Input_Gene_Sets_prep.R
+##Data prep file
+
+library("spatialLIBD")
+library("readxl")
+library("SummarizedExperiment")
+library("biomaRt")
+library("here")
+library("sessioninfo")
+
+##########################################
+### Sham vs ECS: Erik Nelson paper ###
+##########################################
+
+file_path <- here("processed-data", "06_differential_expression")
+df_sham_ecs <- read_excel(here(file_path,"hipo23548-sup-0010-tables2.xlsx"))
+names(df_sham_ecs)[1] <- "gene_symbol"
+
+## Set up marts for mouse and human
+
+## Function to get orthologs genes of rat genes in human
+human_orthologs <- function(de_genes_list){
+
+    ## Mart
+    mart <- useMart('ENSEMBL_MART_ENSEMBL', dataset='rnorvegicus_gene_ensembl')
+    human_rat_ids <- getBM(values  = de_genes_list,
+                           mart = mart,
+                           attributes = c("ensembl_gene_id", "hsapiens_homolog_ensembl_gene", "hsapiens_homolog_associated_gene_name"),
+                           filters = "ensembl_gene_id", )
+    return(human_rat_ids)
+}
+
+## Confirm rat genome version used
+ensembl <- useMart("ensembl")
+subset(listDatasets(ensembl), dataset=="rnorvegicus_gene_ensembl")
+#                      dataset                            description version
+# 166 rnorvegicus_gene_ensembl Norway rat - BN/NHsdMcwi genes (GRCr8)   GRCr8
+
+## Get human orthologs of rat DEGs:
+df_sham_ecs_human_orthologs <- human_orthologs(de_genes_list = df_sham_ecs$ID)[,'hsapiens_homolog_ensembl_gene']
+df_sham_ecs_human_orthologs <- df_sham_ecs_human_orthologs[df_sham_ecs_human_orthologs!='']
+which(duplicated(df_sham_ecs_human_orthologs))
+#integer(0)
+
+######### check logical(0)
