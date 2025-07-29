@@ -262,6 +262,30 @@ Mol_cascades_enrichment <- gene_set_enrichment(
     model_type = "enrichment"
 )
 
+##########################################
+### Sham vs ECS: Erik Nelson paper ###
+##########################################
+# these are mouse ensembl ids
+file_path <- here("processed-data", "06_differential_expression")
+df_sham_ecs <- read.csv(here(file_path,"df_sham_ecs_human_orthologs.csv"))
+df_sham_ecs_geneList <- list(Sham_vs_ECS=df_sham_ecs$Human_Ensembl_ID|> unique())
+df_sham_ecs_enrichment <- gene_set_enrichment(
+    gene_list = df_sham_ecs_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
+
+##########################################
+### ARG list from Tyssowki et al 2018 ###
+##########################################
+df_tyssowki_args <- read.csv(here(file_path, "df_tyssowki_human_orthologs.csv"))
+df_tyssowki_args_geneList <- list(Tyssowki_2018=df_tyssowki_args$Human_Ensembl_ID|> unique())
+df_tyssowki_args_enrichment <- gene_set_enrichment(
+    gene_list = df_tyssowki_args_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
+
 ###############
 ### combine ###
 ###############
@@ -275,6 +299,8 @@ enrichment_results = bind_rows(
     #bs2_geneList,
     #ds_geneList,
 	twas_asd_enrichment,
+    df_sham_ecs_enrichment,
+    df_tyssowki_args_enrichment,
     Mol_cascades_enrichment
 ) ##include all domains
 
@@ -312,13 +338,15 @@ nested_list = list(
 	asd_exome_geneList,
     pe_geneList,
 	twas_asd_geneList,
+    df_sham_ecs_geneList,
+    df_tyssowki_args_geneList,
     Mol_Cascades
 )
 flat_list <- unlist(nested_list, recursive = FALSE)
 p <- gene_set_enrichment_plot(
     enrichment = en_re,
     plot_SetSize_bar = TRUE,
-    gene_list_length = lapply(flat_list, length),
+    gene_list_length = lapply(flat_list, length)
    # model_sig_length = n_sig_model ##error
 )
 class(p)
@@ -393,7 +421,9 @@ deg_sets <- c(
     lapply(asd_sfari_geneList, na.omit),
     asd_exome_geneList,
     lapply(pe_geneList, na.omit),
-    twas_asd_geneList
+    twas_asd_geneList,
+    df_sham_ecs_geneList,
+    df_tyssowki_args_geneList
 )
 # Initialize an empty list to store problems
 problems <- list()
@@ -460,10 +490,12 @@ set_group_index <- c(
     rep(2, 3), # next 3 sets group 2 (firebrick1)
     rep(3, 6), # next 6 sets group 3 (darkblue)
     rep(4, 2), # next 2 set group 4 (darkgreen)
-    rep(5, 2)           # next 2 set group 5 (gold)
+    rep(5, 2),           # next 2 set group 5 (gold)
+    rep(6, 1),
+    rep(7,1)
 )
 
-group_colors <- c("black", "firebrick1", "darkblue","gold", "darkgreen")
+group_colors <- c("black", "firebrick1", "darkblue","gold", "darkgreen", "skyblue", "darkorange")
 set_colors <- group_colors[set_group_index]
 set_names=names(deg_sets)
 p <- file.path(plot_dir, "UpSet_complex.pdf")
