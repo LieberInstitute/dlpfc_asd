@@ -71,7 +71,21 @@ head(df_arg_tyssowki)
 # nrow(df_arg_tyssowki)
 # [1] 82
 
+# Extract gene symbols
+gene_symbols <- unique(df_arg_tyssowki$`Gene Name`) #82
 
+# Connect to mouse mart
+mouse_mart <- useMart("ensembl", dataset = "mmusculus_gene_ensembl")
+
+# Map gene symbols to Ensembl IDs
+gene_symbol_to_ensembl <- getBM(
+    attributes = c("external_gene_name", "ensembl_gene_id"),
+    filters = "external_gene_name",
+    values = gene_symbols,
+    mart = mouse_mart
+)
+
+mouse_ensembl_ids <- unique(gene_symbol_to_ensembl$ensembl_gene_id) ## 78
 
 #### Reproducibility information ####
 print("Reproducibility information:")
