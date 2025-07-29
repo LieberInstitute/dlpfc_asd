@@ -36,7 +36,7 @@ subset(listDatasets(ensembl), dataset=="mmusculus_gene_ensembl")
 #                    dataset          description version
 # 107 mmusculus_gene_ensembl Mouse genes (GRCm39)  GRCm39
 
-## Get human orthologs of rat DEGs:
+## Get human orthologs of mouse DEGs:
 df_sham_ecs_human_orthologs <- human_orthologs(de_genes_list = df_sham_ecs$ID)[,'hsapiens_homolog_ensembl_gene']
 df_sham_ecs_human_orthologs <- df_sham_ecs_human_orthologs[df_sham_ecs_human_orthologs!='']
 which(duplicated(df_sham_ecs_human_orthologs))
@@ -85,7 +85,23 @@ gene_symbol_to_ensembl <- getBM(
     mart = mouse_mart
 )
 
+# Just the unique Ensembl IDs
 mouse_ensembl_ids <- unique(gene_symbol_to_ensembl$ensembl_gene_id) ## 78
+
+# human orthologs
+## Get human orthologs of Tyssowki ARGs:
+df_tyssowki_human_orthologs <- human_orthologs(de_genes_list = mouse_ensembl_ids)[,'hsapiens_homolog_ensembl_gene']
+df_tyssowki_human_orthologs <- df_tyssowki_human_orthologs[df_tyssowki_human_orthologs!='']
+which(duplicated(df_tyssowki_human_orthologs))
+#integer(0)
+
+### save data
+vec <- df_tyssowki_human_orthologs  # character vector
+
+# Convert to a data.frame with column name
+df <- data.frame(Human_Ensembl_ID = vec) ### 724
+#colnames(df_sham_ecs_human_orthologs) <- "Human_Ensembl_ID"
+write.csv(df_tyssowki_human_orthologs, here(file_path,"df_tyssowki_human_orthologs.csv"), row.names = FALSE)
 
 #### Reproducibility information ####
 print("Reproducibility information:")
