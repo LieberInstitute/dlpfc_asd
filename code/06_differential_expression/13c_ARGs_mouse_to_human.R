@@ -23,11 +23,11 @@ human_orthologs <- function(de_genes_list){
 
     ## Mart
     mart <- useMart('ENSEMBL_MART_ENSEMBL', dataset='mmusculus_gene_ensembl') #rnorvegicus_gene_ensembl
-    human_rat_ids <- getBM(values  = de_genes_list,
+    human_mouse_ids <- getBM(values  = de_genes_list,
                            mart = mart,
                            attributes = c("ensembl_gene_id", "hsapiens_homolog_ensembl_gene", "hsapiens_homolog_associated_gene_name"),
                            filters = "ensembl_gene_id", )
-    return(human_rat_ids)
+    return(human_mouse_ids)
 }
 
 ## Confirm rat genome version used
@@ -51,4 +51,35 @@ vec <- df_sham_ecs_human_orthologs  # character vector
 df <- data.frame(Human_Ensembl_ID = vec) ### 724
 #colnames(df_sham_ecs_human_orthologs) <- "Human_Ensembl_ID"
 write.csv(df_sham_ecs_human_orthologs, here(file_path,"df_sham_ecs_human_orthologs.csv"), row.names = FALSE)
+
+
+
+##########################################
+### ARG list from Tyssowki et al 2018 ###
+##########################################
+df_arg_tyssowki <- read_excel(here(file_path,"mmc4.xlsx"), sheet = 3)
+head(df_arg_tyssowki)
+# # A tibble: 6 × 2
+#   `Gene Name` `Probe number`
+#   <chr>       <chr>
+# 1 Grasp       Mm00517139_m1
+# 2 Alpk1       Mm01319946_m1
+# 3 Cort        Mm00432631_m1
+# 4 Rab39       Mm00616162_m1
+# 5 Trpc6       Mm01176083_m1
+# 6 Nptx2       Mm00479438_m1 ## need ensembl ids
+# nrow(df_arg_tyssowki)
+# [1] 82
+
+
+
+#### Reproducibility information ####
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
+
+
+
 
