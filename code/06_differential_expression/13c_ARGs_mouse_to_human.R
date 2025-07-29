@@ -50,7 +50,7 @@ vec <- df_sham_ecs_human_orthologs  # character vector
 # Convert to a data.frame with column name
 df <- data.frame(Human_Ensembl_ID = vec) ### 724
 write.csv(
-    df_sham_ecs_human_orthologs,
+    df,
     here(file_path, "df_sham_ecs_human_orthologs.csv"),
     row.names = FALSE
 )
@@ -103,9 +103,9 @@ which(duplicated(df_tyssowki_human_orthologs))
 vec <- df_tyssowki_human_orthologs  # character vector
 
 # Convert to a data.frame with column name
-df <- data.frame(Human_Ensembl_ID = vec) ### 78
+df <- data.frame(Human_Ensembl_ID = vec) ### 76
 write.csv(
-    df_tyssowki_human_orthologs,
+    df,
     here(file_path, "df_tyssowki_human_orthologs.csv"),
     row.names = FALSE
 )
