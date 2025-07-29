@@ -49,14 +49,18 @@ vec <- df_sham_ecs_human_orthologs  # character vector
 
 # Convert to a data.frame with column name
 df <- data.frame(Human_Ensembl_ID = vec) ### 724
-#colnames(df_sham_ecs_human_orthologs) <- "Human_Ensembl_ID"
-write.csv(df_sham_ecs_human_orthologs, here(file_path,"df_sham_ecs_human_orthologs.csv"), row.names = FALSE)
+write.csv(
+    df_sham_ecs_human_orthologs,
+    here(file_path, "df_sham_ecs_human_orthologs.csv"),
+    row.names = FALSE
+)
 
 
 
 ##########################################
 ### ARG list from Tyssowki et al 2018 ###
 ##########################################
+## use sheet 3 gene names
 df_arg_tyssowki <- read_excel(here(file_path,"mmc4.xlsx"), sheet = 3)
 head(df_arg_tyssowki)
 # # A tibble: 6 × 2
@@ -99,9 +103,12 @@ which(duplicated(df_tyssowki_human_orthologs))
 vec <- df_tyssowki_human_orthologs  # character vector
 
 # Convert to a data.frame with column name
-df <- data.frame(Human_Ensembl_ID = vec) ### 724
-#colnames(df_sham_ecs_human_orthologs) <- "Human_Ensembl_ID"
-write.csv(df_tyssowki_human_orthologs, here(file_path,"df_tyssowki_human_orthologs.csv"), row.names = FALSE)
+df <- data.frame(Human_Ensembl_ID = vec) ### 78
+write.csv(
+    df_tyssowki_human_orthologs,
+    here(file_path, "df_tyssowki_human_orthologs.csv"),
+    row.names = FALSE
+)
 
 #### Reproducibility information ####
 print("Reproducibility information:")
