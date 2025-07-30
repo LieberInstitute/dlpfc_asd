@@ -95,6 +95,99 @@ asd_sfari_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_k12), f
     return(result)
 }))
 
+asd_exome_enrichment_DE_up <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+    gene_list = asd_exome_geneList,
+    de_results = de_results_6_k12,
+    domain = domain#"Sp12D08"
+)
+    return(result)
+}))
+asd_exome_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+    gene_list = asd_exome_geneList,
+    de_results = de_results_6_k12,
+    domain = domain,
+    reverse = TRUE
+)
+    return(result)
+}))
+
+pe_enrichment_DE_up <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+    gene_list = pe_geneList,
+    de_results = de_results_6_k12,
+    domain = domain
+)
+    return(result)
+}))
+pe_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+    gene_list = pe_geneList,
+    de_results = de_results_6_k12,
+    domain = domain,
+    reverse = TRUE
+)
+    return(result)
+}))
+
+## warning Gene list with n < 25 may have insufficent power for enrichment analysis
+twas_asd_enrichment_DE_up <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+    gene_list = twas_asd_geneList,
+    de_results = de_results_6_k12,
+    domain = "Sp12D08"
+)
+    return(result)
+}))
+
+twas_asd_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+    gene_list = twas_asd_geneList,
+    de_results = de_results_6_k12,
+    domain = domain,
+    reverse = TRUE
+)
+    return(result)
+}))
+
+df_sham_ecs_enrichment_DE_up <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+    gene_list = df_sham_ecs_geneList,
+    de_results = de_results_6_k12,
+    domain = domain
+)
+    return(result)
+}))
+df_sham_ecs_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+    gene_list = df_sham_ecs_geneList,
+    de_results = de_results_6_k12,
+    domain = domain,
+    reverse = TRUE
+)
+    return(result)
+}))
+
+df_tyssowki_args_enrichment_DE_up <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+    gene_list = df_tyssowki_args_geneList,
+    de_results = de_results_6_k12,
+    domain = domain
+)
+    return(result)
+}))
+df_tyssowki_args_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+    gene_list = df_tyssowki_args_geneList,
+    de_results = de_results_6_k12,
+    domain = domain,
+    reverse = TRUE
+)
+    return(result)
+}))
+
+
 # ## using source code from https://github.com/LieberInstitute/spatialLIBD/blob/devel/R/gene_set_enrichment.R to print the 2x2 tables used for calculating odds ratio
 # my_gene_set_enrichment <- function(
 #     gene_list,
