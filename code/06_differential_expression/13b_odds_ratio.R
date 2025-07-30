@@ -188,6 +188,62 @@ df_tyssowki_args_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_
 }))
 
 
+DE_enrichment_results = bind_rows(
+	asd_sfari_enrichment_DE_up,
+    asd_sfari_enrichment_DE_down,
+	asd_exome_enrichment_DE_up,
+    asd_exome_enrichment_DE_down,
+    pe_enrichment_DE_up,
+    pe_enrichment_DE_down,
+	#twas_asd_enrichment_DE_up, ## check for duplicacy
+    #twas_asd_enrichment_DE_down,
+    df_sham_ecs_enrichment_DE_up,
+    df_sham_ecs_enrichment_DE_down,
+    df_tyssowki_args_enrichment_DE_up,
+    df_tyssowki_args_enrichment_DE_down
+)
+# create a lookup table with just the mapping
+lookup <- hp_k12 |>
+    select(cluster, layer_combo)
+
+# join and replace the 'test' column
+DE_en_re <- DE_enrichment_results |>
+    left_join(lookup, by = c("test" = "cluster")) |>
+    mutate(test = layer_combo) |>
+    select(-layer_combo)
+
+unique(DE_enrichment_results$ID)
+
+nested_list = list(
+	asd_sfari_geneList,
+	asd_exome_geneList,
+    pe_geneList,
+	#twas_asd_geneList, ## check for duplicacy
+    df_sham_ecs_geneList,
+    df_tyssowki_args_geneList#,
+    #Mol_Cascades
+)
+flat_list <- unlist(nested_list, recursive = FALSE)
+
+p_up <- gene_set_enrichment_plot(
+    enrichment = filter(DE_en_re, DEG_regulation == "upregulated"),
+    plot_SetSize_bar = TRUE,
+    gene_list_length = lapply(flat_list, length)
+)
+
+p_down <- gene_set_enrichment_plot(
+    enrichment = filter(DE_en_re, DEG_regulation == "downregulated"),
+    plot_SetSize_bar = TRUE,
+    gene_list_length = lapply(flat_list, length)
+)
+
+plot_file <- file.path(plot_dir, "DE_asd_enrichment_OR.pdf")
+pdf(file = plot_file, width = 8, height = 8)
+print(p_up)
+print(p_down)
+dev.off()
+
+
 # ## using source code from https://github.com/LieberInstitute/spatialLIBD/blob/devel/R/gene_set_enrichment.R to print the 2x2 tables used for calculating odds ratio
 # my_gene_set_enrichment <- function(
 #     gene_list,
