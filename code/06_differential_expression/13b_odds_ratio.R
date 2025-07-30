@@ -13,7 +13,7 @@ colnames(de_results_6_k12$Sp12D08)
 gene_set_enrichment_DE <- function(gene_list,
     fdr_cut = 0.1,
     de_results,
-    domain = "Sp12D08",
+    domain, # = "Sp12D08",
     reverse = FALSE) {
     if (!domain %in% names(de_results)) {
         stop("Selected domain not found in de_results list")
@@ -70,12 +70,30 @@ gene_set_enrichment_DE <- function(gene_list,
     return(enrichTab)
 }
 
-# to look at just 1 domain of interest:
-gene_set_enrichment_DE(
-    gene_list = asd_sfari_geneList,
-    de_results = de_results_6_k12,
-    domain = "Sp12D08"
-)
+# # to look at just 1 domain of interest:
+# gene_set_enrichment_DE(
+#     gene_list = asd_sfari_geneList,
+#     de_results = de_results_6_k12,
+#     domain = "Sp12D08"
+# )
+asd_sfari_enrichment_DE_up <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+        gene_list = asd_sfari_geneList,
+        de_results = de_results_6_k12,
+        domain = domain#Sp12D08"
+    )
+    return(result)
+}))
+
+asd_sfari_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+        gene_list = asd_sfari_geneList,
+        de_results = de_results_6_k12,
+        domain = domain,#Sp12D08",
+        reverse = TRUE
+    )
+    return(result)
+}))
 
 # ## using source code from https://github.com/LieberInstitute/spatialLIBD/blob/devel/R/gene_set_enrichment.R to print the 2x2 tables used for calculating odds ratio
 # my_gene_set_enrichment <- function(
