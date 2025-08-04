@@ -1,10 +1,10 @@
 **** Job starts ****
-Thu Jul 31 06:01:15 PM EDT 2025
+Fri Aug  1 01:52:36 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 21153647
+Job id: 21163064
 Job name: 01_prep_reference_RCTD
-Node name: compute-161
+Node name: compute-163
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.5
@@ -146,7 +146,7 @@ The following object is masked from ‘package:rhdf5’:
     h5ls
 
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
-2025-07-31 18:01:23.245194 - Load sn ref data
+2025-08-01 13:52:45.104828 - Load sn ref data
 DataFrame with 36601 rows and 7 columns
               source     type         gene_id gene_version   gene_name
             <factor> <factor>     <character>  <character> <character>
@@ -187,10 +187,8 @@ AC007325.2  protein_coding           6269.42
 [31] "cellType_layer"        "layer_annotation"      "nUMI"                 
 table: cellType_broad_hc
 
-     Astro  EndoMural MicroOligo      Oligo        OPC      Excit      Inhib 
-      3557       1330       5541      33716       1791      21233      10413 
-      drop 
-        23 
+    Astro EndoMural     Micro     Oligo       OPC     Excit     Inhib Ambiguous 
+     3979      2157      1601     10894      1940     24809     11067     21157 
 table: cellType_layer
 
        Astro    EndoMural        Micro        Oligo          OPC   Excit_L2/3 
@@ -199,7 +197,13 @@ table: cellType_layer
        10459         3043         2388         2505         2487         1792 
  Excit_ambig        Inhib 
         2053        11067 
-2025-07-31 18:01:31.967634 - Load DLPFC ASD spe data
+table: layer_annotation
+
+    L1    L1*  L1/WM     L2    L2*   L2/3     L3   L3/4  L3/4* L3/4/5     L4 
+  6136     66   3541   1192   1932   5448  10459   1310   1567   3043   3655 
+ L4/5*     L5   L5/6     L6     WM 
+   420   2505   2487   1792  10894 
+2025-08-01 13:52:54.479436 - Load DLPFC ASD spe data
                    pxl_col_in_fullres pxl_row_in_fullres
 AACACGTGCATCGCAC-1           24380.07          29313.955
 AACACTTGGCAAGGAA-1           14704.45          19272.220
@@ -235,17 +239,35 @@ ENSG00000198786 protein_coding MT-ND5; ENSG00000198..
 ENSG00000198695 protein_coding MT-ND6; ENSG00000198..
 ENSG00000198727 protein_coding MT-CYB; ENSG00000198..
 [1] 16782 67821
-2025-07-31 18:02:49.876451 - Prep RCDT (broad) data
+length common genes:
+[1] 16782
+2025-08-01 13:54:18.130497 - Prep RCDT (broad) data
 Number of cells in reference: 49677
-Number of genes in reference: 36591
+Number of genes in reference: 36601
 
     Astro EndoMural     Micro     Oligo       OPC     Excit     Inhib Ambiguous 
      3979      2157      1601     10000      1940     10000     10000     10000 
 Getting regression differentially expressed genes: 
-Error in getInitialGeneList(spatial_counts, cell_type_info, MIN_OBS) : 
-  getInitialGeneList: 0 common genes between SpatialRNA and Reference objects. Please check for gene list nonempty intersection.
-Calls: createRctd ... filterPixelsAndGetVars -> getDeGenes -> getInitialGeneList
-In addition: Warning messages:
+Astro found DE genes: 244
+EndoMural found DE genes: 288
+Micro found DE genes: 356
+Oligo found DE genes: 285
+OPC found DE genes: 232
+Excit found DE genes: 177
+Inhib found DE genes: 215
+Ambiguous found DE genes: 209
+Total DE genes: 1697
+Getting bulk differentially expressed genes: 
+Astro found DE genes: 458
+EndoMural found DE genes: 560
+Micro found DE genes: 701
+Oligo found DE genes: 500
+OPC found DE genes: 400
+Excit found DE genes: 441
+Inhib found DE genes: 419
+Ambiguous found DE genes: 558
+Total DE genes: 2970
+Warning messages:
 1: In getCounts(spatial_experiment, spatial_name) :
   Multiple assays in spatial_experiment. Choosing 'counts' assay.
 2: In getCounts(reference_experiment, ref_name) :
@@ -262,4 +284,17 @@ In addition: Warning messages:
   sparse->dense coercion: allocating vector of size 2.7 GiB
 8: In asMethod(object) :
   sparse->dense coercion: allocating vector of size 2.7 GiB
+Warning message:
+In saveRDS(rctd_data_broad, file = here(data_dir, "rctd_data_broad.rds")) :
+  Object contains out-of-memory data so cannot be serialized reliably.
+  See '?containsOutOfMemoryData'.
+2025-08-01 14:00:07.675337 - Prep RCDT (layer) data
+Error in checkCellTypes(cell_types) : 
+  Reference: levels(cell_types) contains a cell type with name containing prohibited character /. Please rename this cell type.
+Calls: createRctd ... summarizedExperimentToReference -> createReference -> checkCellTypes
+In addition: Warning messages:
+1: In getCounts(spatial_experiment, spatial_name) :
+  Multiple assays in spatial_experiment. Choosing 'counts' assay.
+2: In getCounts(reference_experiment, ref_name) :
+  Multiple assays in reference_experiment. Choosing 'counts' assay.
 Execution halted
