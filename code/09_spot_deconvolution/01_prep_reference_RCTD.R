@@ -28,10 +28,14 @@ sce <- "/dcs04/lieber/lcolladotor/deconvolution_LIBD4030/DLPFC_snRNAseq/processe
 load(sce)
 # ref_path <-"/dcs04/lieber/lcolladotor/deconvolution_LIBD4030/DLPFC_snRNAseq/processed-data/sce/sce_DLPFC_annotated/sce_DLPFC_annotated"
 # sce <- HDF5Array::loadHDF5SummarizedExperiment(ref_path)
+
+message("Dimension refeerence: ", dim(sce))
+
 # Row names should be unique gene names
 rowData(sce)
-sce <- sce[!duplicated(rownames(sce)), ]
-stopifnot(!any(duplicated(rownames(sce)))) # duplicated
+rownames(sce) <- rowData(sce)$gene_id ## change to gene_ids. previously gene_name
+#sce <- sce[!duplicated(rownames(sce)), ]
+stopifnot(!any(duplicated(rownames(sce)))) # not duplicated now
 
 # column names should be unique cell barcodes
 #colnames(sce) <- sce$Barcode ## causing duplicates
@@ -60,11 +64,13 @@ colnames(colData(sce))
 
 #table(sce$cell_type_anno)
 message("table: cellType_broad_hc")
-table(sce$cellType_broad_k)
+table(sce$cellType_broad_hc)
 
 message("table: cellType_layer")
 table(sce$cellType_layer)
 
+message("table: layer_annotation")
+table(sce$layer_annotation)
 
 ## query data
 # a spatial transcriptomics dataset, which contains pixels for deconvolution- DLPFC_ASD
@@ -91,6 +97,10 @@ stopifnot(!any(duplicated(colnames(spe))))
 
 # Examine pixels. (optional)
 print(dim(assay(spe)))
+
+common_genes <- intersect(rownames(spe), rownames(sce))
+message("length common genes:")
+length(common_genes)
 
 #### prep RTCD data ####
 message(Sys.time(), " - Prep RCDT (broad) data")
