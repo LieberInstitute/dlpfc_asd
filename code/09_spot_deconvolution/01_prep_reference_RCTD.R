@@ -78,8 +78,23 @@ table(sce1$cellType_broad_hc)
 message("Dimensions after dropping ambigiuous cell types:")
 dim(sce1)
 
-message("table: cellType_layer")
-table(sce$cellType_layer)
+message("\n table: cellType_layer")
+table(sce$cellType_layer, useNA = "always")
+ #       Astro    EndoMural        Micro        Oligo          OPC   Excit_L2/3
+ #        3979         2157         1601        10894         1940           82
+ #    Excit_L3 Excit_L3/4/5     Excit_L4     Excit_L5   Excit_L5/6     Excit_L6
+ #       10459         3043         2388         2505         2487         1792
+ # Excit_ambig        Inhib         <NA>
+ #        2053        11067        21157 <- same as ambibuous ccelltype in broad
+
+# sce2 <- sce[, sce$cellType_layer != "Excit_ambig"] ## error for NAs
+# message("After dropping ambiguous cell types table: cellType_layer")
+# table(sce2$cellType_layer)
+# message("Dimensions after dropping Excit_ambig cell types:")
+# dim(sce2)
+message("\n table: cellType_layer after dropping ambiguous cell types")
+table(sce1$cellType_layer, useNA = "always")
+
 
 message("\n table: layer_annotation")
 table(sce$layer_annotation)
