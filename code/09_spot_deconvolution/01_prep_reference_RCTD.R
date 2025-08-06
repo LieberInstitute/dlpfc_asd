@@ -72,11 +72,11 @@ colnames(colData(sce))
 #table(sce$cell_type_anno)
 message("table: cellType_broad_hc")
 table(sce$cellType_broad_hc)
-sce1 <- sce[, sce$cellType_broad_hc != "Ambiguous"]
+sce_filtered <- sce[, sce$cellType_broad_hc != "Ambiguous"]
 message("After droppinf ambiguous cell types table: cellType_broad_hc")
-table(sce1$cellType_broad_hc)
+table(sce_filtered$cellType_broad_hc)
 message("Dimensions after dropping ambigiuous cell types:")
-dim(sce1)
+dim(sce_filtered)
 
 message("\n table: cellType_layer")
 table(sce$cellType_layer, useNA = "always")
@@ -93,11 +93,14 @@ table(sce$cellType_layer, useNA = "always")
 # message("Dimensions after dropping Excit_ambig cell types:")
 # dim(sce2)
 message("\n table: cellType_layer after dropping ambiguous cell types")
-table(sce1$cellType_layer, useNA = "always")
+table(sce_filtered$cellType_layer, useNA = "always")
 
+message("modify celltype names: change '/' to '_'")
+levels(sce_filtered$cellType_layer) <- gsub("/", "_", levels(sce_filtered$cellType_layer))
+levels(sce_filtered$cellType_layer)
 
 message("\n table: layer_annotation")
-table(sce$layer_annotation)
+table(sce$layer_annotation, useNA = "always")
 
 ## query data
 # a spatial transcriptomics dataset, which contains pixels for deconvolution- DLPFC_ASD
@@ -125,19 +128,19 @@ stopifnot(!any(duplicated(colnames(spe))))
 # Examine pixels. (optional)
 print(dim(assay(spe)))
 
-common_genes <- intersect(rownames(spe), rownames(sce))
+common_genes <- intersect(rownames(spe), rownames(sce_filtered))
 message("length common genes:")
 length(common_genes)
 
 #### prep RTCD data ####
 message(Sys.time(), " - Prep RCDT (broad) data")
-rctd_data_broad <- createRctd(spe, sce, UMI_min = 2, cell_type_col = "cellType_broad_hc")
+rctd_data_broad <- createRctd(spe, sce_filtered, UMI_min = 2, cell_type_col = "cellType_broad_hc")
 
 # Save the RCTD object to file
 saveRDS(rctd_data_broad, file = here(data_dir, "rctd_data_broad.rds"))
 
 message(Sys.time(), " - Prep RCDT (layer) data")
-rctd_data_layer <- createRctd(spe, sce, UMI_min = 2, cell_type_col = "cellType_layer")
+rctd_data_layer <- createRctd(spe, sce_filtered, UMI_min = 2, cell_type_col = "cellType_layer")
 
 # Save the RCTD object to file
 saveRDS(rctd_data_layer, file = here(data_dir, "rctd_data_layer.rds"))
