@@ -137,13 +137,13 @@ message(Sys.time(), " - Prep RCDT (broad) data")
 rctd_data_broad <- createRctd(spe, sce_filtered, UMI_min = 2, cell_type_col = "cellType_broad_hc")
 
 # Save the RCTD object to file
-saveRDS(rctd_data_broad, file = here(data_dir, "rctd_data_broad.rds"))
+saveRDS(rctd_data_broad, file = here(data_dir, "rctd_data_cellType_broad_hc.rds"))
 
 message(Sys.time(), " - Prep RCDT (layer) data")
 rctd_data_layer <- createRctd(spe, sce_filtered, UMI_min = 2, cell_type_col = "cellType_layer")
 
 # Save the RCTD object to file
-saveRDS(rctd_data_layer, file = here(data_dir, "rctd_data_layer.rds"))
+saveRDS(rctd_data_layer, file = here(data_dir, "rctd_data_cellType_layer.rds"))
 
 
 ## Reproducibility information
