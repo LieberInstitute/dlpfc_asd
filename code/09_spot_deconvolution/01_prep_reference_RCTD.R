@@ -3,6 +3,7 @@
 # https://github.com/LieberInstitute/spatial_hpc/blob/5027b4ffbdb01566189f5674917e3b2539d79068/code/spot_deconvo/RCTD/02_prepare_myRCTD.R
 
 #### load libraries ####
+library("spatialLIBD")
 library("ggplot2")
 library("SpatialExperiment")
 library("SummarizedExperiment")
@@ -24,12 +25,18 @@ if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 # an annotated reference dataset, which is used to learn cell type profiles-
 # could be snRNA-seq, scRNA-seq or Cell type-specific bulk RNA sequencing
 message(Sys.time(), " - Load sn ref data")
-sce <- "/dcs04/lieber/lcolladotor/deconvolution_LIBD4030/DLPFC_snRNAseq/processed-data/sce/sce_DLPFC.Rdata"
-load(sce)
+# sce <- "/dcs04/lieber/lcolladotor/deconvolution_LIBD4030/DLPFC_snRNAseq/processed-data/sce/sce_DLPFC.Rdata"
+# load(sce)
 # ref_path <-"/dcs04/lieber/lcolladotor/deconvolution_LIBD4030/DLPFC_snRNAseq/processed-data/sce/sce_DLPFC_annotated/sce_DLPFC_annotated"
 # sce <- HDF5Array::loadHDF5SummarizedExperiment(ref_path)
+sce_path_zip <- fetch_data("spatialDLPFC_snRNAseq")
+sce_path <- unzip(sce_path_zip, exdir = tempdir())
+sce <- HDF5Array::loadHDF5SummarizedExperiment(
+    file.path(tempdir(), "sce_DLPFC_annotated")
+    )
 
-message("Dimension refeerence: ", dim(sce))
+message("Dimension reference: ")
+dim(sce)
 
 # Row names should be unique gene names
 rowData(sce)
@@ -65,11 +72,16 @@ colnames(colData(sce))
 #table(sce$cell_type_anno)
 message("table: cellType_broad_hc")
 table(sce$cellType_broad_hc)
+sce1 <- sce[, sce$cellType_broad_hc != "Ambiguous"]
+message("After droppinf ambiguous cell types table: cellType_broad_hc")
+table(sce1$cellType_broad_hc)
+message("Dimensions after dropping ambigiuous cell types:")
+dim(sce1)
 
 message("table: cellType_layer")
 table(sce$cellType_layer)
 
-message("table: layer_annotation")
+message("\n table: layer_annotation")
 table(sce$layer_annotation)
 
 ## query data
