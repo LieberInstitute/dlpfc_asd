@@ -112,7 +112,8 @@ spe_rctd$num_nuclei_intersect <- nuc_count[spe_rctd$key2, "num_nuclei_intersect"
 
 pd <- colData(spe_rctd) |> as.data.frame()
 
-a <- pd |>
+message("summary by SpD")
+pd |>
     group_by(BayesSpace_PCA_Harmony_k12) |>
     summarise(
         median_nuc = median(num_nuclei_within),
@@ -125,6 +126,55 @@ a <- pd |>
     ) |>
     rename(SpD = BayesSpace_PCA_Harmony_k12)
 
-print(a, n = Inf, width = Inf)
-print(as.data.frame(a))
+# print(a, n = Inf, width = Inf)
+# print(as.data.frame(a))
 
+message("summary across all SpDs by sample id")
+pd |>
+    group_by(sample_id) |>
+    summarise(
+        median_nuc = median(num_nuclei_within),
+        n_0_nuc = sum(num_nuclei_within == 0),
+        p_0_nuc = n_0_nuc / n(),
+        q95 = quantile(num_nuclei_within, 0.95),
+        n_30_nuc = sum(num_nuclei_within > 30),
+        p_30_nuc = n_30_nuc / n(),
+        max = max(num_nuclei_within)
+    )
+
+message("summary for Sp12D08 by sample id")
+pd |>
+  filter(BayesSpace_PCA_Harmony_k12 == "Sp12D08") |>
+  group_by(sample_id) |>
+  summarise(
+    median_nuc = median(num_nuclei_within),
+    n_0_nuc = sum(num_nuclei_within == 0),
+    p_0_nuc = n_0_nuc / n(),
+    q95 = quantile(num_nuclei_within, 0.95),
+    n_30_nuc = sum(num_nuclei_within > 30),
+    p_30_nuc = n_30_nuc / n(),
+    max = max(num_nuclei_within)
+  )
+
+## add cell count assays based on nuc counts
+assay(spe_rctd, "cell_counts") <- assay(spe_rctd, "weights") * spe_rctd$num_nuclei_within
+# assay(spe_rctd, "cell_counts")[1:7, 1:5]
+
+
+message("check major cell type")
+which.max(assay(spe_rctd, "weights")[, 1]) ## Excit, 6
+
+major_cell_index <- apply(assay(spe_rctd, "weights"), 2, which.max)
+spe_rctd$major_cell <- rownames(spe_rctd)[major_cell_index]
+
+message("major cells table:")
+table(spe_rctd$major_cell)
+
+message(Sys.time(), " - Save Data")
+saveRDS(spe_rctd, file = here(data_dir, sprintf("spe_RCTD-%s.rds", cell_type_col)))
+
+# spe_rctd <- readRDS(here(data_dir, sprintf("spe_RCTD-%s.rds", cell_type_col)))
+library("Polychrome")
+# domain_colors_k12 <- setNames(
+#     Polychrome::palette36.colors(length(domain_names_k12)),
+#     domain_names_k12)
