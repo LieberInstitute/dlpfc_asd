@@ -32,7 +32,7 @@ cell_type_broad_levels <- cell_type_broad_levels[cell_type_broad_levels != "Othe
 #      3979      2157      1601     10894      1940     24809     11067     21157
 
 #### load results ####
-
+cell_type_col <-"cellType_broad_hc"
 rctd_fn <- list.files(here("processed-data", "09_spot_deconvolution", "02_run_RCTD", cell_type_col), full.names = TRUE)
 names(rctd_fn) <- gsub(sprintf("RCTD_%s-|.rds", cell_type_col), "", basename(rctd_fn))
 
@@ -70,22 +70,60 @@ map(rctd_assays, dim)
 
 
 #### Load HD5F spe  ####
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here::here("processed-data", "spe_objects", "spe_ERC_annotated"))
-message("spots failed RCDT: ", ncol(spe) - nrow(rcdt_colData)) #40
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
+    "processed-data",
+    "04_spe_correct_cluster",
+    "test_probeset",
+    "spe_ASD"
+))
+message("spots failed RCDT: ", ncol(spe) - nrow(rcdt_colData)) #1
 
 spe <- spe[,rownames(rcdt_colData)]
 
 
 #### replace our assays with RCDT results ####
-rcdt_spe <- SpatialExperiment(sample_id = spe$sample_id,
+spe_rctd <- SpatialExperiment(sample_id = spe$sample_id,
                   colData = cbind(colData(spe), rcdt_colData),
                   assays = rctd_assays,
                   spatialCoords = spatialCoords(spe),
                   imgData = imgData(spe)
                   )
 
-assay(rcdt_spe, "cell_counts") <- ceiling(assay(rcdt_spe, "weights") * rcdt_spe$CNmask_dark_blue)
-assay(rcdt_spe, "cell_counts")[1:5, 1:5]
+#### Add updated cell counts ####
+nuc_count_fn <- list.files(here("processed-data","08_nuclear_counts"), pattern = ".csv.gz", full.names = TRUE)
+
+nuc_count <- map_dfr(nuc_count_fn, ~read.csv(gzfile(.x), row.names = 1))
+dim(nuc_count)
+head(nuc_count)
+
+# match key
+spe_rctd$key2 <- sub("_Br[0-9]+$", paste0("_", spe$spaceranger_id), spe$key)
+
+table(spe_rctd$key2 %in% rownames(nuc_count))
+#  TRUE 
+# 67820 
+
+spe_rctd$num_nuclei_within <- nuc_count[spe_rctd$key2, "num_nuclei_within"]
+spe_rctd$num_nuclei_intersect <- nuc_count[spe_rctd$key2, "num_nuclei_intersect"]
+
+pd <- colData(spe_rctd) |> as.data.frame()
+
+a <- pd |>
+    group_by(BayesSpace_PCA_Harmony_k12) |>
+    summarise(
+        median_nuc = median(num_nuclei_within),
+        n_0_nuc = sum(num_nuclei_within == 0),
+        p_0_nuc = n_0_nuc / n(),
+        q59 = quantile(num_nuclei_within, 0.90),
+        n_30_nuc = sum(num_nuclei_within > 30),
+        p_30_nuc = n_30_nuc / n(),
+        max = max(num_nuclei_within)
+    ) |>
+    rename(SpD = BayesSpace_PCA_Harmony_k12)
+
+print(a, n = Inf, width = Inf)
+print(as.data.frame(a))
+View(a)
 
 #### Visulize cell type weights ####
 
