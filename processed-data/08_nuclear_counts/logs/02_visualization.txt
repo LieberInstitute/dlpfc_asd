@@ -1,10 +1,10 @@
 **** Job starts ****
-Wed Jul 30 11:04:43 AM EDT 2025
+Thu Aug  7 02:59:02 PM EDT 2025
 **** JHPCE info ****
 User: neagles
-Job id: 21097184
+Job id: 21263109
 Job name: 02_visualization
-Node name: compute-093
+Node name: compute-168
 Task id: 
 Loading conda_R/4.5
 
@@ -25,6 +25,26 @@ here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 ✖ dplyr::filter() masks stats::filter()
 ✖ dplyr::lag()    masks stats::lag()
 ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+Max nuclei counted in each sample:
+# A tibble: 16 × 3
+   sample_id max_within max_intersect
+   <chr>          <dbl>         <dbl>
+ 1 Br1204            44            51
+ 2 Br2239            26            35
+ 3 Br2371            48            56
+ 4 Br2701            34            41
+ 5 Br2708            87           104
+ 6 Br5311            51            65
+ 7 Br5558            35            40
+ 8 Br5572            37            41
+ 9 Br5586            40            45
+10 Br6197            33            40
+11 Br6279           113           131
+12 Br8007            44            55
+13 Br8218            50            67
+14 Br8469            58            70
+15 Br8545           112           134
+16 Br8580            47            60
 null device 
           1 
 null device 
@@ -39,7 +59,7 @@ null device
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-07-30
+ date     2025-08-07
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -81,6 +101,7 @@ null device
  tidyverse    * 2.0.0   2023-02-22 [2] CRAN (R 4.5.0)
  timechange     0.3.0   2024-01-18 [2] CRAN (R 4.5.0)
  tzdb           0.5.0   2025-03-15 [2] CRAN (R 4.5.0)
+ utf8           1.2.5   2025-05-01 [2] CRAN (R 4.5.0)
  vctrs          0.6.5   2023-12-01 [2] CRAN (R 4.5.0)
  vroom          1.6.5   2023-12-05 [2] CRAN (R 4.5.0)
  withr          3.0.2   2024-10-28 [2] CRAN (R 4.5.0)
@@ -92,4 +113,4 @@ null device
 
 ──────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Wed Jul 30 11:04:50 AM EDT 2025
+Thu Aug  7 02:59:05 PM EDT 2025
