@@ -1,10 +1,10 @@
 **** Job starts ****
-Sun Aug  3 10:29:41 AM EDT 2025
+Wed Aug  6 05:03:09 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 21188140
+Job id: 21249838
 Job name: 02_run_RCTD
-Node name: compute-161
+Node name: compute-163
 Task id: 14
 Unloading conda_R/4.4.x
 Loading conda_R/4.5
@@ -149,31 +149,34 @@ here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 $ARGS
 character(0)
 
+$cell_type_col
+[1] "cellType_broad_hc"
+
 $sample
 [1] "Br8545"
 
-2025-08-03 10:31:09.910925 - Load Data
+2025-08-06 17:04:26.009965 - Load Data
 Subset to sample_id = Br8545, ncol = 4494
-n cell types: 8
-2025-08-03 10:31:10.020861 - Run RCDT
+n cell types: 7
+2025-08-06 17:04:26.100318 - Run RCDT
 fitBulk: decomposing bulk
 chooseSigma: using initial Q_mat with sigma = 1
-Likelihood value: 1430210.581824
+Likelihood value: 1252217.80470857
 Sigma value: 0.84
-Likelihood value: 1403031.15868868
+Likelihood value: 1228971.11654685
 Sigma value: 0.69
-Likelihood value: 1381247.78145277
+Likelihood value: 1210253.75341618
 Sigma value: 0.61
-Likelihood value: 1371727.05092549
+Likelihood value: 1201948.6029289
 Sigma value: 0.53
-Likelihood value: 1364115.25189756
+Likelihood value: 1195117.08019972
 Sigma value: 0.45
-Likelihood value: 1358829.27200394
+Likelihood value: 1190030.13222109
 Sigma value: 0.37
-Likelihood value: 1356333.30397697
-Sigma value: 0.35
-Likelihood value: 1356200.98892503
-Sigma value: 0.35
+Likelihood value: 1186973.44729607
+Sigma value: 0.32
+Likelihood value: 1186215.34819868
+Sigma value: 0.31
 Warning message:
 In getCounts(spatial_experiment, spatial_name) :
   Multiple assays in spatial_experiment. Choosing 'counts' assay.
@@ -428,11 +431,11 @@ In getCounts(spatial_experiment, spatial_name) :
 [1489] "sample01" "sample01" "sample01" "sample01" "sample01" "sample01"
 [1495] "sample01" "sample01" "sample01" "sample01" "sample01" "sample01"
  [ reached 'max' / getOption("max.print") -- omitted 2994 entries ]
-2025-08-03 10:44:30.63374 - Done.. saving results
+2025-08-06 17:19:54.34275 - Done.. saving results
 [1] "Reproducibility information:"
-[1] "2025-08-03 10:44:33 EDT"
+[1] "2025-08-06 17:19:56 EDT"
     user   system  elapsed 
-1420.597   55.512  891.010 
+1707.625   45.258 1006.112 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -443,7 +446,7 @@ In getCounts(spatial_experiment, spatial_name) :
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-08-03
+ date     2025-08-06
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -540,4 +543,4 @@ In getCounts(spatial_experiment, spatial_name) :
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Sun Aug  3 10:44:33 AM EDT 2025
+Wed Aug  6 05:19:56 PM EDT 2025
