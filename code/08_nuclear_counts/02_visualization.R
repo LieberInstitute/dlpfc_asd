@@ -48,17 +48,38 @@ for (sample_id in sample_ids) {
 count_df = do.call(rbind, count_df_list) |>
     mutate(sample_id = paste0('Br', str_extract(sample_id, '[0-9]{4}$')))
 
-message('Max nuclei counted in each sample:')
-count_df |>
-    group_by(sample_id) |>
-    summarize(
-        max_within = max(num_nuclei_within),
-        max_intersect = max(num_nuclei_intersect)
-    ) |>
-    print(n = length(sample_ids))
-
 #   Boxplots for both types of nuclear counts
 sample_boxplot(count_df, 'num_nuclei_within', 'nuclei_within_boxplot.pdf')
 sample_boxplot(count_df, 'num_nuclei_intersect', 'nuclei_intersect_boxplot.pdf')
+
+#   Compute some summary statistics by sample for plotting
+count_df = count_df |>
+    pivot_longer(
+        cols = matches('^num_nuclei'), names_to = 'predicate',
+        values_to = 'num_nuclei', names_prefix = 'num_nuclei_'
+    ) |>
+    group_by(sample_id, predicate) |>
+    summarize(
+        max_nuclei = max(num_nuclei), prop_zero_nuclei = mean(num_nuclei == 0)
+    )
+
+#   Boxplot of max nuclei present in each sample
+p = ggplot(count_df, aes(x = predicate, y = max_nuclei)) +
+    geom_boxplot() +
+    theme_bw(base_size = 20) +
+    labs(x = 'Nuclear Count Type', y = 'Max Nuclei Count')
+pdf(file.path(plot_dir, 'max_nuclei_boxplot.pdf'))
+print(p)
+dev.off()
+
+#   Boxplot of proportion of zero nuclei present in each sample
+p = ggplot(count_df, aes(x = predicate, y = prop_zero_nuclei)) +
+    geom_boxplot() +
+    coord_cartesian(ylim = c(0, 1)) +
+    theme_bw(base_size = 20) +
+    labs(x = 'Nuclear Count Type', y = 'Proportion of Zero Nuclei')
+pdf(file.path(plot_dir, 'prop_zero_nuclei_boxplot.pdf'))
+print(p)
+dev.off()
 
 session_info()
