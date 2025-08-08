@@ -178,3 +178,100 @@ library("Polychrome")
 # domain_colors_k12 <- setNames(
 #     Polychrome::palette36.colors(length(domain_names_k12)),
 #     domain_names_k12)
+
+
+### classify neuropil and non-neuropil ####
+##look at DEGs gene expression at Sp12D08
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
+deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv"), stringsAsFactors = FALSE)
+
+counts <- assays(spe)$counts
+log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)
+
+# match key
+spe$key2 <- sub("_Br[0-9]+$", paste0("_", spe$spaceranger_id), spe$key)
+
+table(spe$key2 %in% rownames(nuc_count))
+#  TRUE
+# 67820
+
+spe$num_nuclei_within <- nuc_count[spe$key2, "num_nuclei_within"]
+spe$num_nuclei_intersect <- nuc_count[spe$key2, "num_nuclei_intersect"]
+
+domain_of_interest <- "Sp12D08" # all DEGs
+keep <- colData(spe)$BayesSpace_PCA_Harmony_k12 == domain_of_interest
+spe_domain <- spe[, keep]
+
+## residualize expression
+gexprs = assays(spe_domain)$log2_cpm #gene expression for domain 8
+
+pd <- colData(spe_domain) |> as.data.frame()
+neuropil_threshold <- 0
+
+pd <- pd |>
+  mutate(neuropil_status = ifelse(num_nuclei_within <= neuropil_threshold,
+                                  "Neuropil",
+                                  "Non-neuropil"))
+
+##check
+pd <- pd[match(colnames(gexprs), rownames(pd)), ]
+#table(colnames(gexprs)==rownames(pd)) ##TRUE
+
+
+deg_ids <- deg_model6$EnsemblID
+deg_ids <- deg_ids[deg_ids %in% rownames(gexprs)]  # check- to keep only those present in gexprs
+
+deg_expr <- gexprs[deg_ids, ]
+
+
+expr_df <- deg_expr |>
+    as.data.frame() |>
+    rownames_to_column("gene_id") |>
+    pivot_longer(-gene_id, names_to = "spot_id", values_to = "expression") |>
+    left_join(pd |> rownames_to_column("spot_id") |> select(spot_id, neuropil_status),
+        by = "spot_id") |>
+    left_join(deg_model6 |> select(EnsemblID, gene_name),
+        by = c("gene_id" = "EnsemblID"))
+
+
+pdf("deg_neuropil_vs_non.pdf", width = 6, height = 4)  # set page size
+for (g in unique(expr_df$gene_name)) {
+    regulation <- deg_model6$Regulation[deg_model6$gene_name == g]
+    p <- ggplot(filter(expr_df, gene_name == g),
+              aes(x = neuropil_status, y = expression, fill = neuropil_status)) +
+    geom_boxplot(outlier.shape = NA) +
+    geom_jitter(width = 0.2, alpha = 0.4) +
+    scale_fill_manual(values = c("Neuropil" = "orange", "Non-neuropil" = "skyblue")) +
+    theme_bw() +
+    labs(title = paste0("Expression of ", g, "(",regulation,") in Sp12D08"),
+         x = NULL, y = "Gene Expression (log2cpm)")
+    print(p)  # each print() is a new page in the PDF
+}
+dev.off()
+
+pdf("deg_neuropil_vs_non_violin.pdf", width = 6, height = 4)  # set page size
+for (g in unique(expr_df$gene_name)) {
+    regulation <- deg_model6$Regulation[deg_model6$gene_name == g]
+    p <- ggplot(filter(expr_df, gene_name == g),
+              aes(x = neuropil_status, y = expression, fill = neuropil_status)) +
+    geom_violin(trim = FALSE) +
+    geom_jitter(width = 0.2, alpha = 0.4) +
+    scale_fill_manual(values = c("Neuropil" = "orange", "Non-neuropil" = "skyblue")) +
+    theme_bw() +
+    labs(title = paste0("Expression of ", g, "(",regulation,") in Sp12D08"),
+         x = NULL, y = "Gene Expression (log2cpm)")
+    print(p)  # each print() is a new page in the PDF
+}
+dev.off()
+# #"C1QC", "ATAD3B". "MSL3"
+# expr_df |>
+#   filter(gene_name == "HINT1") |>
+#   group_by(neuropil_status) |>
+#   summarise(
+#     min = min(expression),
+#     q1 = quantile(expression, 0.25),
+#     median = median(expression),
+#     q3 = quantile(expression, 0.75),
+#     max = max(expression),
+#     n = n()
+#   )
