@@ -2,6 +2,9 @@
 ## utility file for 13_compare_literature_ASD_genes.R to get OR for ASD DEGs
 
 ##explore DE results from scran::pseudoBulkDGE()
+input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset", "redefine_models")
+de_results_file_6_k12 <- file.path(input_dir, paste0("de_results_6_k12.rds"))
+de_results_6_k12 <- readRDS(de_results_file_6_k12)
 de_results_6_k12 ## Model 6 interaction coefficent: diagnosis*expr_chrM_ratio
 # List of length 12
 # names(12): Sp12D01 Sp12D02 Sp12D03 Sp12D04 ... Sp12D09 Sp12D10 Sp12D11 Sp12D12
