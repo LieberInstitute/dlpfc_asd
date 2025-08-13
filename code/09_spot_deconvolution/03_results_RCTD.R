@@ -112,7 +112,7 @@ spe_rctd$num_nuclei_intersect <- nuc_count[spe_rctd$key2, "num_nuclei_intersect"
 
 pd <- colData(spe_rctd) |> as.data.frame()
 
-message("summary by SpD")
+message("summary by SpD: nuclei_within")
 pd |>
     group_by(BayesSpace_PCA_Harmony_k12) |>
     summarise(
@@ -144,17 +144,45 @@ pd |>
 
 message("summary for Sp12D08 by sample id")
 pd |>
-  filter(BayesSpace_PCA_Harmony_k12 == "Sp12D08") |>
-  group_by(sample_id) |>
-  summarise(
-    median_nuc = median(num_nuclei_within),
-    n_0_nuc = sum(num_nuclei_within == 0),
-    p_0_nuc = n_0_nuc / n(),
-    q95 = quantile(num_nuclei_within, 0.95),
-    n_30_nuc = sum(num_nuclei_within > 30),
-    p_30_nuc = n_30_nuc / n(),
-    max = max(num_nuclei_within)
-  )
+    filter(BayesSpace_PCA_Harmony_k12 == "Sp12D08") |>
+    group_by(sample_id) |>
+    summarise(
+        median_nuc = median(num_nuclei_within),
+        n_0_nuc = sum(num_nuclei_within == 0),
+        p_0_nuc = n_0_nuc / n(),
+        q95 = quantile(num_nuclei_within, 0.95),
+        n_30_nuc = sum(num_nuclei_within > 30),
+        p_30_nuc = n_30_nuc / n(),
+        max = max(num_nuclei_within)
+    )
+
+message("summary by SpD: nuclei_intersect")
+pd |>
+    group_by(BayesSpace_PCA_Harmony_k12) |>
+    summarise(
+        median_nuc = median(num_nuclei_intersect),
+        n_0_nuc = sum(num_nuclei_intersect == 0),
+        p_0_nuc = n_0_nuc / n(),
+        q95 = quantile(num_nuclei_intersect, 0.95),
+        n_30_nuc = sum(num_nuclei_intersect > 30),
+        p_30_nuc = n_30_nuc / n(),
+        max = max(num_nuclei_intersect)
+    ) |>
+    rename(SpD = BayesSpace_PCA_Harmony_k12)
+
+message("summary for nuclei_intersect- Sp12D08 by sample id")
+pd |>
+    filter(BayesSpace_PCA_Harmony_k12 == "Sp12D08") |>
+    group_by(sample_id) |>
+    summarise(
+        median_nuc = median(num_nuclei_intersect),
+        n_0_nuc = sum(num_nuclei_intersect == 0),
+        p_0_nuc = n_0_nuc / n(),
+        q95 = quantile(num_nuclei_intersect, 0.95),
+        n_30_nuc = sum(num_nuclei_intersect > 30),
+        p_30_nuc = n_30_nuc / n(),
+        max = max(num_nuclei_intersect)
+    )
 
 ## add cell count assays based on nuc counts
 assay(spe_rctd, "cell_counts") <- assay(spe_rctd, "weights") * spe_rctd$num_nuclei_within
@@ -208,6 +236,15 @@ gexprs = assays(spe_domain)$log2_cpm #gene expression for domain 8
 pd <- colData(spe_domain) |> as.data.frame()
 neuropil_threshold <- 0
 
+# Subset the spe_domain object to neuropil and non-neuropil
+spe_neuropil <- spe_domain[, spe_domain$num_nuclei_intersect <= neuropil_threshold]
+dim(spe_neuropil)
+spe_non_neuropil <- spe_domain[, spe_domain$num_nuclei_intersect > neuropil_threshold]
+dim(spe_non_neuropil)
+# save to file
+saveHDF5SummarizedExperiment(spe_neuropil, dir = here(data_dir, "spe_neuropil_SpD8"), replace = TRUE)
+saveHDF5SummarizedExperiment(spe_non_neuropil, dir = here(data_dir, "spe_non_neuropil_SpD8"), replace = TRUE)
+
 pd <- pd |>
   mutate(neuropil_status = ifelse(num_nuclei_within <= neuropil_threshold,
                                   "Neuropil",
@@ -240,7 +277,7 @@ for (g in unique(expr_df$gene_name)) {
     p <- ggplot(filter(expr_df, gene_name == g),
               aes(x = neuropil_status, y = expression, fill = neuropil_status)) +
     geom_boxplot(outlier.shape = NA) +
-    geom_jitter(width = 0.2, alpha = 0.4) +
+    geom_jitter(width = 0.2, alpha = 0.4, size = 0.4) +
     scale_fill_manual(values = c("Neuropil" = "orange", "Non-neuropil" = "skyblue")) +
     theme_bw() +
     labs(title = paste0("Expression of ", g, "(",regulation,") in Sp12D08"),
@@ -255,7 +292,7 @@ for (g in unique(expr_df$gene_name)) {
     p <- ggplot(filter(expr_df, gene_name == g),
               aes(x = neuropil_status, y = expression, fill = neuropil_status)) +
     geom_violin(trim = FALSE) +
-    geom_jitter(width = 0.2, alpha = 0.4) +
+    geom_jitter(width = 0.2, alpha = 0.4, size = 0.4) +
     scale_fill_manual(values = c("Neuropil" = "orange", "Non-neuropil" = "skyblue")) +
     theme_bw() +
     labs(title = paste0("Expression of ", g, "(",regulation,") in Sp12D08"),
@@ -275,3 +312,26 @@ dev.off()
 #     max = max(expression),
 #     n = n()
 #   )
+
+expr_df_long <- expr_df |>
+  left_join(pd |> rownames_to_column("spot_id") |> select(spot_id, sample_id, diagnosis), by = "spot_id")
+
+pdf("deg_neuropil_vs_non_sample.pdf", width = 8, height = 4)  # set page size
+for (g in unique(expr_df$gene_name)) {
+  # Get regulation info for this gene (handle multiple matches safely)
+    regulation <- deg_model6$Regulation[deg_model6$gene_name == g]
+
+    p <- ggplot(filter(long, gene_name == g),
+              aes(x = sample_id, y = expression, fill = neuropil_status)) +
+    geom_boxplot(outlier.shape = NA, position = position_dodge(width = 0.8)) +
+    geom_jitter(position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.8),
+                alpha = 0.4, size = 0.4) +
+    scale_fill_manual(values = c("Neuropil" = "orange", "Non-neuropil" = "skyblue")) +
+    theme_minimal() +
+    labs(title = paste0("Expression of ", g, " (", regulation, ") in Sp12D08"),
+         x = "Sample ID", y = "Gene Expression (log2cpm)") +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+    print(p)
+}
+dev.off()
