@@ -150,31 +150,28 @@ threshold = c(0.1)#0.2
 
 # Function to extract gene names based on the threshold
 extract_gene_names <- function(de_results, threshold, domain) {
-  is_de <- decideTestsPerLabel(de_results, threshold = threshold)
+    is_de <- decideTestsPerLabel(de_results, threshold = threshold)
 
-  # Get DE gene rownames
-  genes_up <- na.omit(rownames(is_de)[is_de[, domain] == 1])
-  genes_down <- na.omit(rownames(is_de)[is_de[, domain] == -1])
+    # Get DE gene rownames
+    genes_up <- na.omit(rownames(is_de)[is_de[, domain] == 1])
+    genes_down <- na.omit(rownames(is_de)[is_de[, domain] == -1])
 
-  # Extract full statistics for selected genes
-  stats_df <- de_results[[domain]]
+    # Extract full statistics for selected genes
+    stats_df <- de_results[[domain]]
 
-  # Create dataframes for upregulated and downregulated genes
-  gene_stats_up <- stats_df[genes_up, c("gene_name", "F", "logFC", "PValue", "FDR")]
-  gene_stats_down <- stats_df[genes_down, c("gene_name", "F", "logFC", "PValue", "FDR")]
+    # Create dataframes for upregulated and downregulated genes
+    gene_stats_up <- stats_df[genes_up, c("gene_name", "F", "logFC", "PValue", "FDR")]
+    gene_stats_down <- stats_df[genes_down, c("gene_name", "F", "logFC", "PValue", "FDR")]
 
-  # Add EnsemblID as a column
-  gene_stats_up$EnsemblID <- rownames(gene_stats_up)
-  gene_stats_down$EnsemblID <- rownames(gene_stats_down)
+    # Add EnsemblID as a column
+    gene_stats_up$EnsemblID <- rownames(gene_stats_up)
+    gene_stats_down$EnsemblID <- rownames(gene_stats_down)
 
-  # Reorder columns
-  gene_stats_up <- gene_stats_up[, c("EnsemblID", "gene_name", "F", "logFC", "PValue", "FDR")]
-  gene_stats_down <- gene_stats_down[, c("EnsemblID", "gene_name", "F", "logFC", "PValue", "FDR")]
+    # Reorder columns
+    gene_stats_up <- gene_stats_up[, c("EnsemblID", "gene_name", "F", "logFC", "PValue", "FDR")]
+    gene_stats_down <- gene_stats_down[, c("EnsemblID", "gene_name", "F", "logFC", "PValue", "FDR")]
 
-  return(list(
-    up = gene_stats_up,
-    down = gene_stats_down
-  ))
+    return(list(up = gene_stats_up, down = gene_stats_down))
 }
 
 # Extract gene names
@@ -186,16 +183,16 @@ genes_6_k16 <- extract_gene_names(de_results_6_k16, threshold = threshold, domai
 
 # Combine results into a data frame
 combine_results <- function(genes_up_df, genes_down_df, model, k_value) {
-  genes_up_df$Regulation <- "Upregulated"
-  genes_down_df$Regulation <- "Downregulated"
+    genes_up_df$Regulation <- "Upregulated"
+    genes_down_df$Regulation <- "Downregulated"
 
-  combined <- rbind(genes_up_df, genes_down_df)
-  combined$Model <- model
-  combined$KValue <- k_value
+    combined <- rbind(genes_up_df, genes_down_df)
+    combined$Model <- model
+    combined$KValue <- k_value
 
-  # Reorder columns
-  combined <- combined[, c("Model", "KValue", "Regulation", "EnsemblID", "gene_name", "F", "logFC", "PValue", "FDR")]
-  return(combined)
+    # Reorder columns
+    combined <- combined[, c("Model", "KValue", "Regulation", "EnsemblID", "gene_name", "F", "logFC", "PValue", "FDR")]
+    return(combined)
 }
 
 # Combine results
@@ -206,8 +203,8 @@ gene_names_model6_k16 <- combine_results(genes_6_k16$up, genes_6_k16$down, "6", 
 
 # Function to save gene names to CSV
 save_gene_names_to_csv <- function(data, filename) {
-  file_path <- file.path(data_dir, filename)
-  write.csv(data, file = file_path, row.names = FALSE)
+    file_path <- file.path(data_dir, filename)
+    write.csv(data, file = file_path, row.names = FALSE)
 }
 #
 # Save results for k=12 Sp12D04 and k=16 Sp16D07, models 5 and 7
