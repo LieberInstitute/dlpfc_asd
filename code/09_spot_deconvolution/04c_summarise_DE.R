@@ -2,6 +2,9 @@ library("spatialLIBD")
 library("scran")
 library("edgeR")
 library("tidyr")
+library("dplyr")
+library("ggvenn")
+library("ggplot2")
 library("here")
 library("sessioninfo")
 
@@ -9,6 +12,9 @@ library("sessioninfo")
 cell_type_col <- "cellType_broad_hc"
 data_dir <- here("processed-data", "09_spot_deconvolution", "03_results_RCTD", cell_type_col)
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+
+plot_dir <- here("plots", "09_spot_deconvolution", "03_results_RCTD", cell_type_col)
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 de_neu_6 <- readRDS(file.path(data_dir,"de_neuropil_6_k12.rds"))
 # de_neu_6
@@ -89,3 +95,35 @@ data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summar
 deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr2.csv"), stringsAsFactors = FALSE)
 
 non_neu_degs_model6 <- as.data.frame(non_neu_gene_names_model6_k12)
+
+
+################### Create 4-way venn diagram Sp12D8 DEGs #####################
+gene_sets <- list(
+    non_neu_Up = non_neu_degs_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+    non_neu_Down = non_neu_degs_model6 |> filter(Regulation == "Downregulated") |> pull(gene_name),
+    Model6_Up = deg_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+    Model6_Down = deg_model6 |> filter(Regulation == "Downregulated") |> pull(gene_name)
+)
+
+p <- ggvenn(
+    gene_sets,
+    fill_alpha = 0.3,# default is 0.5
+    text_size = 4,
+    stroke_size = 0.5,
+    set_name_size = 4,
+    show_percentage = FALSE
+) +
+    coord_cartesian(clip = 'off') +
+    theme_void() +
+    theme(
+        plot.margin = margin(50, 100, 100, 50),
+        legend.position = "none",
+        panel.background = element_rect(fill = "white", color = NA),
+        plot.background = element_rect(fill = "white", color = NA)
+    )
+plot_file <- file.path(plot_dir, "Sp12D08_gene_sets_4way_venn_fdr2.png")
+ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
+
+
+################# scatter plots ########################
+## neuropil vs non-neuropil
