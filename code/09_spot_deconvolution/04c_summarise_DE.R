@@ -82,3 +82,10 @@ save_gene_names_to_csv(non_neu_gene_names_model6_k12, "non_neu_DEG_names_model6_
 # [1] "DFrame"
 # attr(,"package")
 # [1] "S4Vectors"
+
+
+##Compare to DEGs
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
+deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr2.csv"), stringsAsFactors = FALSE)
+
+non_neu_degs_model6 <- as.data.frame(non_neu_gene_names_model6_k12)
