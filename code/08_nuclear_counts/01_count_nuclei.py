@@ -30,6 +30,7 @@ plot_dir = here('plots', '08_nuclear_counts')
 os.makedirs(os.path.join(plot_dir, 'segmentation_check'), exist_ok = True)
 os.makedirs(os.path.join(plot_dir, 'alignment_check'), exist_ok = True)
 os.makedirs(os.path.join(plot_dir, '5_nucleus_spot'), exist_ok = True)
+os.makedirs(os.path.join(plot_dir, 'many_nuclei_spot'), exist_ok = True)
 os.makedirs(out_path.parent, exist_ok = True)
 
 ################################################################################
@@ -169,6 +170,23 @@ overlay_plot(
     ),
     box_len = int(np.ceil(scale_factors['spot_diameter_fullres'])),
     plot_path = os.path.join(plot_dir, '5_nucleus_spot', f'{sample_id}.png')
+)
+
+#   Check spots with very many nuclei. What do they look like?
+large_num_nuclei = int(spot_gdf['num_nuclei_within'].quantile(0.995))
+overlay_plot(
+    img = img,
+    spot_gdf = spot_gdf,
+    nuc_gdf = nuc_gdf,
+    start = (
+        spot_gdf
+            .loc[spot_gdf['num_nuclei_within'] == large_num_nuclei, :]
+            .iloc[[0], :]
+            .total_bounds[:2]
+            .astype(int)
+    ),
+    box_len = int(np.ceil(scale_factors['spot_diameter_fullres'])),
+    plot_path = os.path.join(plot_dir, 'many_nuclei_spot', f'{sample_id}.png')
 )
 
 #   Clean up and export nuclei counts
