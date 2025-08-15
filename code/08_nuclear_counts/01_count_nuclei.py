@@ -63,6 +63,22 @@ def overlay_plot(img, spot_gdf, nuc_gdf, start, box_len, plot_path):
     plt.savefig(plot_path)
     plt.close('all')
 
+def join_and_count(nuc_gdf, spot_gdf, predicate, col_name):
+    join_gdf = gpd.sjoin(
+        nuc_gdf, spot_gdf, how = 'right', predicate = predicate
+    )
+    spot_gdf[col_name] = (
+        join_gdf
+            .dropna()
+            .groupby(join_gdf.dropna().index)
+            .size()
+    )
+    spot_gdf[col_name] = (
+        spot_gdf[col_name]
+            .fillna(0)
+            .astype(int)
+    )
+
 ################################################################################
 #   Main
 ################################################################################
@@ -127,32 +143,19 @@ overlay_plot(
     plot_path = os.path.join(plot_dir, 'segmentation_check', f'{sample_id}.png')
 )
 
-#   Spatial join, counting number of nuclei fully within each spot, and touching
-#   each spot, repectively
-join_gdf = gpd.sjoin(nuc_gdf, spot_gdf, how = 'right', predicate = 'within')
-spot_gdf['num_nuclei_within'] = (
-    join_gdf
-        .dropna()
-        .groupby(join_gdf.dropna().index)
-        .size()
+#   Spatial join, counting number of nuclei fully within each spot, touching
+#   each spot, and having centroids within each spot, repectively
+join_and_count(
+    nuc_gdf, spot_gdf, predicate='within', col_name='num_nuclei_within'
 )
-spot_gdf['num_nuclei_within'] = (
-    spot_gdf['num_nuclei_within']
-        .fillna(0)
-        .astype(int)
+join_and_count(
+    nuc_gdf, spot_gdf, predicate='intersects', col_name='num_nuclei_intersect'
 )
 
-join_gdf = gpd.sjoin(nuc_gdf, spot_gdf, how = 'right', predicate = 'intersects')
-spot_gdf['num_nuclei_intersect'] = (
-    join_gdf
-        .dropna()
-        .groupby(join_gdf.dropna().index)
-        .size()
-)
-spot_gdf['num_nuclei_intersect'] = (
-    spot_gdf['num_nuclei_intersect']
-        .fillna(0)
-        .astype(int)
+nuc_gdf['centroid'] = nuc_gdf['geometry'].centroid
+join_and_count(
+    nuc_gdf.set_geometry('centroid'), spot_gdf, predicate='within',
+    col_name='num_nuclei_centroid_within'
 )
 
 #   To verify counting of nuclei per spot worked, examine the first spot with
