@@ -1,8 +1,8 @@
 **** Job starts ****
-Thu Aug  7 02:50:01 PM EDT 2025
+Mon Aug 18 01:16:09 PM EDT 2025
 **** JHPCE info ****
 User: neagles
-Job id: 21263092
+Job id: 21519034
 Job name: 01_count_nuclei
 Node name: compute-093
 Task id: 14
@@ -27,6 +27,6 @@ tifffile            2024.7.24
 Python 3.9.20 | packaged by conda-forge | (main, Sep 30 2024, 17:49:10) [GCC 13.3.0]
 Linux-5.14.0-427.13.1.el9_4.x86_64-x86_64-with-glibc2.34
 -----
-Session information updated at 2025-08-07 14:53
+Session information updated at 2025-08-18 13:22
 **** Job ends ****
-Thu Aug  7 02:53:53 PM EDT 2025
+Mon Aug 18 01:22:24 PM EDT 2025

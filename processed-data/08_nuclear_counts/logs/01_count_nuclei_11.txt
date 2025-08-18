@@ -1,10 +1,10 @@
 **** Job starts ****
-Thu Aug  7 02:48:46 PM EDT 2025
+Mon Aug 18 01:14:24 PM EDT 2025
 **** JHPCE info ****
 User: neagles
-Job id: 21263088
+Job id: 21519023
 Job name: 01_count_nuclei
-Node name: compute-168
+Node name: compute-093
 Task id: 11
 Loading LIBD SLURM module for visium_hd/1.0
 Loading LIBD SLURM module for htslib/1.18
@@ -27,6 +27,6 @@ tifffile            2024.7.24
 Python 3.9.20 | packaged by conda-forge | (main, Sep 30 2024, 17:49:10) [GCC 13.3.0]
 Linux-5.14.0-427.13.1.el9_4.x86_64-x86_64-with-glibc2.34
 -----
-Session information updated at 2025-08-07 14:50
+Session information updated at 2025-08-18 13:18
 **** Job ends ****
-Thu Aug  7 02:50:58 PM EDT 2025
+Mon Aug 18 01:18:52 PM EDT 2025
