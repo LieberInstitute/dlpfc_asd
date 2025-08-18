@@ -158,6 +158,20 @@ join_and_count(
     col_name='num_nuclei_centroid_within'
 )
 
+#   Calculate the proportion of spot area covered by nuclei
+over_gdf = gpd.overlay(nuc_gdf, spot_gdf, how = 'intersection')
+over_gdf["intersection_area"] = over_gdf.geometry.area
+over_area_gdf = (
+    over_gdf
+        .groupby("barcode")
+        ["intersection_area"]
+        .sum()
+        .reset_index()
+)
+spot_gdf = spot_gdf.merge(over_area_gdf, on="barcode", how="left")
+spot_gdf["nuclear_coverage"] = (spot_gdf["intersection_area"] / spot_gdf.geometry.area).fillna(0)
+assert all(spot_gdf.loc[spot_gdf['num_nuclei_intersect'] == 0, 'nuclear_coverage'] == 0)
+
 #   To verify counting of nuclei per spot worked, examine the first spot with
 #   5 reported nuclei
 overlay_plot(
@@ -195,7 +209,11 @@ overlay_plot(
 #   Clean up and export nuclei counts
 spot_gdf['key'] = spot_gdf['barcode'] + '_' + sample_id
 spot_gdf = spot_gdf.loc[
-    : , ['key', 'num_nuclei_within', 'num_nuclei_intersect']
+    : ,
+    [
+        'key', 'num_nuclei_within', 'num_nuclei_intersect',
+        'num_nuclei_centroid_within', 'nuclear_coverage'
+    ]
 ]
 spot_gdf.to_csv(out_path, index = False)
 
