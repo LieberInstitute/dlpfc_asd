@@ -70,8 +70,8 @@ combine_results <- function(genes_up_df, genes_down_df, model, k_value) {
 }
 
 # Combine results
-neu_gene_names_model6_k12 <- combine_results(neu_genes_6_k12$up, neu_genes_6_k12$down, "6", 12)
-non_neu_gene_names_model6_k12 <- combine_results(non_neu_genes_6_k12$up, non_neu_genes_6_k12$down, "6", 12)
+#neu_gene_names_model6_k12 <- combine_results(neu_genes_6_k12$up, neu_genes_6_k12$down, "6", 12) #error- 0elements
+non_neu_gene_names_model6_k12 <- combine_results(non_neu_genes_6_k12$up, non_neu_genes_6_k12$down, "6", 12) #947 DEGs
 
 
 # Function to save gene names to CSV
