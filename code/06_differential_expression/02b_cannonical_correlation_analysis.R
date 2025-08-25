@@ -1,5 +1,9 @@
 library("variancePartition")
 library("pheatmap")
+library("dplyr")
+library("ggplot2")
+library("ggpubr")
+library("ggrepel")
 library("here")
 
 #### Set up dirs ####
@@ -9,45 +13,52 @@ plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis",
 #### load data ####
 pb_data <- readRDS(here(data_dir,"test_probeset_summed_k12.rds"))
 colData(pb_data)
-
+pb_data$expr_chrM_ratio <- scale(pb_data$expr_chrM_ratio)
+pb_data$nspots <- scale(pb_data$nspots)
+pb_data$sum_umi <- scale(pb_data$sum_umi)
+pb_data$age <- scale(pb_data$age)
+pb_data$pmi <- scale(pb_data$pmi)
 ## Plot heatmap of correlations
 ## Define all variables to examine; remove those with single values
-formula <- ~ diagnosis + Visium_Reagent + round + nspots + expr_chrM_ratio + age + pmi + sum_umi + diagnosis * expr_chrM_ratio
+formula <- ~ diagnosis + Visium_Reagent + round + slide + nspots + expr_chrM_ratio + age + pmi + sum_umi + diagnosis * expr_chrM_ratio
 
 ## Measure correlations
 CCA <- canCorPairs(formula, colData(pb_data))
 
 CCA
-#                              diagnosis Visium_Reagent      round       nspots
-# diagnosis                 1.0000000000    0.000000000 0.13944334 0.0005561154
-# Visium_Reagent            0.0000000000    1.000000000 0.63828474 0.0587002989
-# round                     0.1394433378    0.638284739 1.00000000 0.0395810760
-# nspots                    0.0005561154    0.058700299 0.03958108 1.0000000000
-# expr_chrM_ratio           0.2925688029    0.426829605 0.33516822 0.3870500859
-# age                       0.2940297470    0.033543429 0.40615434 0.0093222400
-# pmi                       0.0820095952    0.002761929 0.50698899 0.0131382522
-# sum_umi                   0.0726412996    0.243615891 0.27534772 0.6651582599
-# diagnosis:expr_chrM_ratio 0.8886291040    0.157929336 0.27073708 0.1506402466
-#                           expr_chrM_ratio        age         pmi     sum_umi
-# diagnosis                      0.29256880 0.29402975 0.082009595 0.072641300
-# Visium_Reagent                 0.42682960 0.03354343 0.002761929 0.243615891
-# round                          0.33516822 0.40615434 0.506988992 0.275347721
-# nspots                         0.38705009 0.00932224 0.013138252 0.665158260
-# expr_chrM_ratio                1.00000000 0.26550982 0.340095886 0.240444856
-# age                            0.26550982 1.00000000 0.715976623 0.089723795
-# pmi                            0.34009589 0.71597662 1.000000000 0.003959146
-# sum_umi                        0.24044486 0.08972380 0.003959146 1.000000000
-# diagnosis:expr_chrM_ratio      0.01747653 0.35896662 0.068659604 0.004299245
-#                           diagnosis:expr_chrM_ratio
-# diagnosis                               0.888629104
-# Visium_Reagent                          0.157929336
-# round                                   0.270737076
-# nspots                                  0.150640247
-# expr_chrM_ratio                         0.017476532
-# age                                     0.358966620
-# pmi                                     0.068659604
-# sum_umi                                 0.004299245
-# diagnosis:expr_chrM_ratio               1.000000000
+#                              diagnosis Visium_Reagent      round        slide
+# diagnosis                 1.000000e+00    0.000000000 0.13944334 2.828602e-16
+# Visium_Reagent            0.000000e+00    1.000000000 0.63828474 1.000000e+00
+# round                     1.394433e-01    0.638284739 1.00000000 9.603240e-01
+# slide                     2.828602e-16    1.000000000 0.96032402 1.000000e+00
+# nspots                    5.561154e-04    0.058700299 0.03958108 9.669110e-02
+# expr_chrM_ratio           2.925688e-01    0.426829605 0.33516822 5.616501e-01
+# age                       2.940297e-01    0.033543429 0.40615434 5.973799e-01
+# pmi                       8.200960e-02    0.002761929 0.50698899 8.429917e-01
+# sum_umi                   7.264130e-02    0.243615891 0.27534772 3.528204e-01
+# diagnosis:expr_chrM_ratio 2.350258e-01    0.334707172 0.31234701 4.352217e-01
+#                                 nspots expr_chrM_ratio        age         pmi
+# diagnosis                 0.0005561154       0.2925688 0.29402975 0.082009595
+# Visium_Reagent            0.0587002989       0.4268296 0.03354343 0.002761929
+# round                     0.0395810760       0.3351682 0.40615434 0.506988992
+# slide                     0.0966911005       0.5616501 0.59737987 0.842991727
+# nspots                    1.0000000000       0.3870501 0.00932224 0.013138252
+# expr_chrM_ratio           0.3870500859       1.0000000 0.26550982 0.340095886
+# age                       0.0093222400       0.2655098 1.00000000 0.715976623
+# pmi                       0.0131382522       0.3400959 0.71597662 1.000000000
+# sum_umi                   0.6651582599       0.2404449 0.08972380 0.003959146
+# diagnosis:expr_chrM_ratio 0.3180810165       0.6567990 0.13792014 0.028210622
+#                               sum_umi diagnosis:expr_chrM_ratio
+# diagnosis                 0.072641300                0.23502583
+# Visium_Reagent            0.243615891                0.33470717
+# round                     0.275347721                0.31234701
+# slide                     0.352820448                0.43522173
+# nspots                    0.665158260                0.31808102
+# expr_chrM_ratio           0.240444856                0.65679901
+# age                       0.089723795                0.13792014
+# pmi                       0.003959146                0.02821062
+# sum_umi                   1.000000000                0.14476737
+# diagnosis:expr_chrM_ratio 0.144767367                1.00000000
 
 ## Heatmap
 png(filename = here(plot_dir, "CCA_k12.png"), width = 12, height = 8, units = "in", res = 300)
@@ -59,4 +70,43 @@ pheatmap(
     cellwidth = 15,  # use numbers not unit()
     cellheight = 15  # same
 )
+dev.off()
+
+plot_data <- as.data.frame(colData(pb_data)) |>
+  select(sample_id, age, diagnosis, BayesSpace, nspots, sum_umi, expr_chrM_ratio, pmi)
+
+plot_data_summary <- plot_data |>
+  select(sample_id, age, diagnosis, expr_chrM_ratio, pmi) |>
+  distinct(sample_id, .keep_all = TRUE)
+
+pdf(here(plot_dir, "age_vs_pmi_by_diagnosis.pdf"), width = 8, height = 6)
+ggplot(plot_data_summary, aes(x = age, y = pmi, color = diagnosis)) +
+  geom_point(size = 3, alpha = 0.8) +
+  #geom_smooth(method = "lm", se = TRUE, aes(fill = diagnosis), alpha = 0.2) +
+  stat_smooth(method = "lm", geom = "line", alpha = 0.6, linewidth = 0.6, span = 0.25, color = "orangered3") +
+  geom_text_repel(aes(label = sample_id), size = 3, max.overlaps = 15) +
+  scale_color_manual(values = c("Control" = "blue", "Autism" = "red")) +
+  #scale_fill_manual(values = c("Control" = "blue", "Autism" = "red")) +
+  labs(subtitle = paste0("Corr: ", signif(CCA["age", "pmi"], digits = 3)), x = "Age", y = "PMI", color = "Diagnosis") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+dev.off()
+
+
+plot_data_summary$diagnosis_expr_chrM_ratio <- model.matrix(~ diagnosis * expr_chrM_ratio, data = plot_data_summary)[, "diagnosisAutism:expr_chrM_ratio"]
+
+pdf(here(plot_dir, "diagnosis_vs_diagexprchrMratio.pdf"), width = 8, height = 6)
+ggplot(plot_data_summary, aes(x = diagnosis, y = diagnosis_expr_chrM_ratio, color = diagnosis)) +
+  geom_boxplot(size = 0.25, width = 0.32, color = "black", outlier.color = NA) +
+  geom_jitter(width = 0.15, alpha = 1, size = 1.5) +
+  geom_text_repel(aes(label = sample_id), size = 3, max.overlaps = 15) +
+  scale_color_manual(values = c("Control" = "blue", "Autism" = "red")) +
+  labs(
+    subtitle = paste0("Corr: ", signif(CCA["diagnosis", "diagnosis:expr_chrM_ratio"], digits = 3)),
+    x = "Diagnosis",
+    y = "diagnosis:expr_chrM_ratio",
+    color = "Diagnosis"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
 dev.off()
