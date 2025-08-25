@@ -1,10 +1,10 @@
 **** Job starts ****
-Tue Apr 29 05:54:18 PM EDT 2025
+Wed Apr 30 05:28:13 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 16429193
+Job id: 16442860
 Job name: 01_prep_data
-Node name: compute-156
+Node name: compute-169
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.4
@@ -137,10 +137,10 @@ The following object is masked from ‘package:rhdf5’:
     h5ls
 
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
-2025-04-29 17:54:30.199672 - Load HDF5 SPE
+2025-04-30 17:28:30.380399 - Load HDF5 SPE
 2.95 GB
 [1] "counts"    "logcounts"
-2025-04-29 17:56:29.364519 - Convert Assays
+2025-04-30 17:31:00.723433 - Convert Assays
 5.49 GB
 class: SpatialExperiment 
 dim: 16782 67821 
@@ -151,8 +151,8 @@ rownames(16782): ENSG00000187634 ENSG00000188976 ... ENSG00000198695
 rowData names(7): source type ... gene_type gene_search
 colnames(67821): AACACGTGCATCGCAC-1 AACACTTGGCAAGGAA-1 ...
   TGTTGGATGGACTTCT-1.15 TGTTGGCCAGACCTAC-1.15
-colData names(74): sample_id in_tissue ... BayesSpace_PCA_Harmony_k27
-  BayesSpace_PCA_Harmony_k28
+colData names(75): sample_id in_tissue ... BayesSpace_PCA_Harmony_k28
+  Visium_Reagent
 reducedDimNames(10): 10x_pca 10x_tsne ... UMAP.HARMONY TSNE.HARMONY
 mainExpName: NULL
 altExpNames(0):
@@ -160,19 +160,19 @@ spatialCoords names(2) : pxl_col_in_fullres pxl_row_in_fullres
 imgData names(4): sample_id image_id data scaleFactor
 Load modeling and pseudobulked results from registartion_wrapper()
 Add Anova results to modeling_results
-2025-04-29 18:00:15.775974 create model matrix
-2025-04-29 18:00:15.864931 run duplicateCorrelation()
-2025-04-29 18:00:15.878913 The estimated correlation is: 0
+2025-04-30 17:40:00.627462 create model matrix
+2025-04-30 17:40:00.739945 run duplicateCorrelation()
+2025-04-30 17:40:00.764116 The estimated correlation is: 0
 Warning message:
 In limma::duplicateCorrelation(logcounts(sce_pseudo), registration_model,  :
   Block factor already encoded in the design matrix: setting intrablock correlation to zero.
-2025-04-29 18:00:15.957075 computing F-statistics
+2025-04-30 17:40:00.860801 computing F-statistics
 nrow significant genes:
-[1] 1053618
+[1] 1812790
 [1] "Reproducibility information:"
-[1] "2025-04-29 18:00:20 EDT"
+[1] "2025-04-30 17:41:37 EDT"
    user  system elapsed 
-221.651  18.736 361.212 
+624.158  30.476 803.198 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.4.0 Patched (2024-05-22 r86590)
@@ -183,7 +183,7 @@ nrow significant genes:
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-04-29
+ date     2025-04-30
  pandoc   3.1.13 @ /jhpce/shared/community/core/conda_R/4.4/bin/pandoc
 
 ─ Packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -339,4 +339,4 @@ nrow significant genes:
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Tue Apr 29 06:00:21 PM EDT 2025
+Wed Apr 30 05:41:39 PM EDT 2025
