@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "count_nuclei_package"
+version = "0.1.0"
+description = "A package for counting nuclei in spatial transcriptomics images."
+authors = [
+    { name="LieberInstitute", email="info@libd.org" }
+]
+license = { file = "LICENSE" }
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "numpy",
+    "pandas",
+    "geopandas",
+    "matplotlib",
+    "tifffile",
+    "pyhere",
+    "session_info"
+]
+
+[project.scripts]
+count-nuclei = "count_nuclei_package.main:main"
