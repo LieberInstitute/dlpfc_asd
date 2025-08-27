@@ -1,7 +1,7 @@
 ## October 2024, Louise Huuki-Myers
 ## Extract layer marker genes from previous studies in easy to access + annotated table
 
-library("spatialLIBD") 
+library("spatialLIBD")
 library("tidyverse")
 library("here")
 
@@ -38,7 +38,7 @@ spatialDLPFC_k9_top100 <- sig_genes_extract(
     model_type = "enrichment",
     reverse = FALSE,
     sce_layer = fetch_data(type = "spatialDLPFC_Visium_pseudobulk")
-) 
+)
 
 dlpfc_anno <- read.csv(here("processed-data", "02a_marker_genes", "spatialDLPFC_Data", "bayesSpace_layer_annotations.csv")) |>
     dplyr::filter(bayesSpace == "k09") |>
@@ -70,12 +70,12 @@ dlpfc_layer_markers <- read_csv(here(data_dir, "dlpfc_layers_top100.csv")) |>
     mutate(layer_combo = ifelse(is.na(SpD), layer, paste0(layer, " ~ ", SpD)))
 
 dlpfc_layer_markers |>
-    filter(top == 1, layer == "Layer1") 
+    filter(top == 1, layer == "Layer1")
 
 # # A tibble: 3 × 8
 #   ensembl         gene    Source       layer   top marker_anno SpD   layer_combo
-#   <chr>           <chr>   <chr>        <chr> <dbl> <chr>       <chr> <chr>      
-# 1 ENSG00000125144 MT1G    HumanPilot   Laye…     1 Layer1      NA    Layer1     
+#   <chr>           <chr>   <chr>        <chr> <dbl> <chr>       <chr> <chr>
+# 1 ENSG00000125144 MT1G    HumanPilot   Laye…     1 Layer1      NA    Layer1
 # 2 ENSG00000184113 CLDN5   spatialDLPFC Laye…     1 Sp09D01 ~ … Sp09… Layer1 ~ S…
 # 3 ENSG00000228253 MT-ATP8 spatialDLPFC Laye…     1 Sp09D02 ~ … Sp09… Layer1 ~ S…
 
@@ -87,19 +87,19 @@ dlpfc_layer_markers |>
 # Check the effect of each condition
 temp <- dlpfc_layer_markers |> filter(top <= 25)
 temp <- temp |> filter(gene %in% rownames(spe))
-temp <- temp |> filter(Source == "HumanPilot")
+temp <- temp |> filter(Source == "spatialDLPFC")
 
 
 
 markers_top25 <- dlpfc_layer_markers |>
     mutate(Layer = ifelse(is.na(SpD), layer, paste0(layer,"-", SpD))) |>
-    filter(top <= 25, gene %in% rownames(spe), Source == "HumanPilot") |>
+    filter(top <= 25, gene %in% rownames(spe), Source == "spatialDLPFC") |>
     group_by(Source, Layer, marker_anno) |>
     summarise(genes = list(gene),
               n = n())
 
 pmap(markers_top25, function(Source, Layer, marker_anno, genes, n){
-    
+
     filename = sprintf("spe_asd_top25_%s-%s.pdf", Layer, Source)
     message(sprintf("\n%s - %s: %s genes\n", Layer, Source, n))
     message(paste(genes, collapse = ", "))

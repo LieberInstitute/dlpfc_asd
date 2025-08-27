@@ -20,41 +20,23 @@ cell_group <- "broad" # "broad" or "layer"
 
 #  Paths
 sce_in <- "/dcs04/lieber/lcolladotor/deconvolution_LIBD4030/DLPFC_snRNAseq/processed-data/sce/sce_DLPFC.Rdata"
-spe_IF_in <- here(
-    "processed-data", "rdata", "spe_IF", "01_build_spe_IF", "spe.rds"
-)
-spe_nonIF_in <- here(
-    "processed-data", "rdata", "spe", "01_build_spe",
-    "spe_filtered_final_with_clusters.Rdata"
-)
 
-nonIF_id_path <- here("processed-data", "spot_deconvo", "nonIF_ID_table.csv")
+spe_nonIF_in <- "/dcs04/lieber/lcolladotor/spatialDLPFC_LIBD4035/spatialDLPFC/processed-data/rdata/spe/01_build_spe/spe_filtered_final_with_clusters.Rdata"
+
+nonIF_id_path <- here("processed-data","08_nuclear_counts")# "spot_deconvo", "nonIF_ID_table.csv")
 nonIF_counts_path <- here(
-    "processed-data", "rerun_spaceranger", "{sample_id}", "outs", "spatial",
+    "processed-data", "01b_spaceranger_clean_probeset", "{sample_id}", "outs", "spatial",
     "tissue_spot_counts.csv"
 )
 
-sce_out <- here(
-    "processed-data", "spot_deconvo", "05-shared_utilities",
-    paste0("sce_", cell_group, ".h5ad")
-)
-sce_r_out <- here(
-    "processed-data", "spot_deconvo", "05-shared_utilities",
-    paste0("sce_", cell_group, ".rds")
-)
-spe_IF_out <- here(
-    "processed-data", "spot_deconvo", "05-shared_utilities", "IF", "spe.h5ad"
-)
 spe_nonIF_out <- here(
-    "processed-data", "spot_deconvo", "05-shared_utilities", "nonIF", "spe.h5ad"
+    "processed-data", "08_spot_deconvo", "nonIF", "spe.h5ad"
 )
-sample_IF_out <- here(
-    "processed-data", "spot_deconvo", "05-shared_utilities", "IF", "sample_ids.txt"
-)
+
 sample_nonIF_out <- here(
-    "processed-data", "spot_deconvo", "05-shared_utilities", "nonIF", "sample_ids.txt"
+    "raw-data", "sample_info", "sample_ids.txt"
 )
-marker_object_out <- here(
+marker_object_out <- here("dcs04","lieber","lcolladotor","spatialDLPFC_LIBD4035","spatialDLPFC",
     "processed-data", "spot_deconvo", "05-shared_utilities",
     paste0("marker_stats_", cell_group, ".rds")
 )
@@ -66,7 +48,7 @@ if (cell_group == "broad") {
 }
 
 #  Make sure output directories exist
-dir.create(dirname(spe_IF_out), recursive = TRUE, showWarnings = FALSE)
+#dir.create(dirname(spe_IF_out), recursive = TRUE, showWarnings = FALSE)
 dir.create(dirname(spe_nonIF_out), recursive = TRUE, showWarnings = FALSE)
 
 ###############################################################################
@@ -100,8 +82,8 @@ write_anndata <- function(sce, out_path) {
 ###############################################################################
 
 #   Load objects
-load(sce_in, verbose = TRUE)
-spe_IF <- readRDS(spe_IF_in)
+# load(sce_in, verbose = TRUE)
+# spe_IF <- readRDS(spe_IF_in)
 load(spe_nonIF_in, verbose = TRUE)
 spe_nonIF <- spe
 rm(spe)

@@ -92,7 +92,7 @@ pdf(here(plot_dir, "BayesSpace_Markers_asd_qplot.pdf"))
 qPlot(spe)
 dev.off()
 
-# slurmjobs::job_single('05_BayesSpace_Marker', create_shell = TRUE, memory = '25G', command = "Rscript 05_BayesSpace_Marker.R")
+# slurmjobs::job_single('05_BayesSpace_Marker', create_shell = TRUE, memory = '25G', command = "Rscript 05_BayesSpace_Marker_16.R")
 
 ## Reproducibility information
 print("Reproducibility information:")

@@ -6,7 +6,7 @@
 #SBATCH -o logs/05_qvalue.txt
 #SBATCH -e logs/05_qvalue.txt
 #SBATCH --mail-type=ALL
-#SBATCH --array=7,12,28
+
 
 set -e
 
