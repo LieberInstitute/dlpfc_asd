@@ -1,4 +1,5 @@
 
+import argparse
 from pyhere import here
 import pandas as pd
 import numpy as np
@@ -11,44 +12,62 @@ import session_info
 
 from .utils import overlay_plot, join_and_count
 
-sample_path = here(
-    'code', '01b_spaceranger_clean_probset', 'sample-list-21-03.txt'
+################################################################################
+#   Parse arguments
+################################################################################
+
+parser = argparse.ArgumentParser(
+    description="Count nuclei and related metrics within Visium spots."
 )
-tissue_positions_path = here(
-    'processed-data', '01b_spaceranger_clean_probeset', '{}', 'outs',
-    'spatial', 'tissue_positions.csv'
+parser.add_argument(
+    '--spatial_dir', type=str, required=True,
+    help='Path to the spatial output directory, created by spaceranger count, containing tissue_positions.csv and scalefactors_json.json'
 )
-scale_factors_path = here(
-    'processed-data', '01b_spaceranger_clean_probeset', '{}', 'outs',
-    'spatial', 'scalefactors_json.json'
+parser.add_argument(
+    '--nuclear_path', type=str, required=True,
+    help='Path to the nuclear segmentations .geojson file created by spaceranger segment'
 )
-nuclear_path = here(
-    'processed-data', '01b_spaceranger_clean_probeset', 'segmentation', '{}',
-    'outs', 'nucleus_segmentations.geojson'
+parser.add_argument(
+    '--image_path', type=str, required=True,
+    help='Path to the raw image .tif file used both for spaceranger segment and spaceranger count'
 )
-out_path = here('processed-data', '08_nuclear_counts', '{}.csv.gz')
-image_path = here('raw-data', 'images', '{}.tif')
-plot_dir = here('plots', '08_nuclear_counts')
+parser.add_argument(
+    '--output_dir', type=str, required=True,
+    help='Output directory for spot-level results'
+)
+parser.add_argument(
+    '--plot_dir', type=str, required=False,
+    help='Directory to save plots (defaults to output_dir if not specified)'
+)
+parser.add_argument(
+    '--sample_id', type=str, required=True,
+    help='Sample ID associated with the Visium data'
+)
+
+args = parser.parse_args()
+
+# Set plot_dir to output_dir if not specified
+if args.plot_dir is None:
+    args.plot_dir = args.output_dir
+
+# Set up file paths
+tissue_positions_path = os.path.join(args.spatial_dir, 'tissue_positions.csv')
+scale_factors_path = os.path.join(args.spatial_dir, 'scalefactors_json.json')
+nuclear_path = args.nuclear_path
+image_path = args.image_path
+out_path = os.path.join(args.output_dir, f'{args.sample_id}.csv.gz')
+plot_dir = args.plot_dir
+sample_id = args.sample_id
 
 os.makedirs(os.path.join(plot_dir, 'segmentation_check'), exist_ok = True)
 os.makedirs(os.path.join(plot_dir, 'alignment_check'), exist_ok = True)
 os.makedirs(os.path.join(plot_dir, '5_nucleus_spot'), exist_ok = True)
 os.makedirs(os.path.join(plot_dir, 'many_nuclei_spot'), exist_ok = True)
-os.makedirs(out_path.parent, exist_ok = True)
+os.makedirs(args.output_dir, exist_ok = True)
 
 ################################################################################
 #   Main
 ################################################################################
-
-sample_ids = list(pd.read_csv(sample_path, header = None, sep = '\t').iloc[:,0])
-
-#   Fill in paths for this particular sample
-sample_id = sample_ids[int(os.getenv('SLURM_ARRAY_TASK_ID')) - 1]
-tissue_positions_path = str(tissue_positions_path).format(sample_id)
-nuclear_path = str(nuclear_path).format(sample_id)
-scale_factors_path = str(scale_factors_path).format(sample_id)
-image_path = str(image_path).format(sample_id)
-out_path = str(out_path).format(sample_id)
 
 #   Read in Visium spots as a GeoDataFrame consisting of Points
 spot_df = pd.read_csv(tissue_positions_path)
@@ -89,7 +108,6 @@ start = (
 )
 
 img = tifffile.imread(image_path)
-
 
 overlay_plot(
     img = img,
