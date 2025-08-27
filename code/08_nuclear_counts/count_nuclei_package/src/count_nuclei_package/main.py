@@ -16,31 +16,32 @@ from .utils import overlay_plot, join_and_count
 #   Parse arguments
 ################################################################################
 
+
 parser = argparse.ArgumentParser(
     description="Count nuclei and related metrics within Visium spots."
 )
 parser.add_argument(
-    '--spatial_dir', type=str, required=True,
+    '-s', '--spatial_dir', type=str, required=True,
     help='Path to the spatial output directory, created by spaceranger count, containing tissue_positions.csv and scalefactors_json.json'
 )
 parser.add_argument(
-    '--nuclear_path', type=str, required=True,
+    '-n', '--nuclear_path', type=str, required=True,
     help='Path to the nuclear segmentations .geojson file created by spaceranger segment'
 )
 parser.add_argument(
-    '--image_path', type=str, required=True,
+    '-i', '--image_path', type=str, required=True,
     help='Path to the raw image .tif file used both for spaceranger segment and spaceranger count'
 )
 parser.add_argument(
-    '--output_dir', type=str, required=True,
+    '-o', '--output_dir', type=str, required=True,
     help='Output directory for spot-level results'
 )
 parser.add_argument(
-    '--plot_dir', type=str, required=False,
+    '-p', '--plot_dir', type=str, required=False,
     help='Directory to save plots (defaults to output_dir if not specified)'
 )
 parser.add_argument(
-    '--sample_id', type=str, required=True,
+    '-S', '--sample_id', type=str, required=True,
     help='Sample ID associated with the Visium data'
 )
 
