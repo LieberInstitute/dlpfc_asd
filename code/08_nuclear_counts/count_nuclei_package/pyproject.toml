@@ -1,13 +1,13 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools >= 77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "count_nuclei_package"
-version = "0.1.0"
-description = "A package for counting nuclei in spatial transcriptomics images."
+version = "0.0.1"
+description = "A package for counting nuclei in Visium spots"
 authors = [
-    { name="LieberInstitute", email="info@libd.org" }
+    { name="Nicholas J. Eagles", email="nickeagles77@gmail.com" }
 ]
 license = { file = "LICENSE" }
 readme = "README.md"
@@ -21,6 +21,3 @@ dependencies = [
     "pyhere",
     "session_info"
 ]
-
-[project.scripts]
-count-nuclei = "count_nuclei_package.main:main"
