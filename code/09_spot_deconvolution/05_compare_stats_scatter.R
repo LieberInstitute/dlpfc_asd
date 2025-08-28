@@ -9,17 +9,15 @@ library("here")
 compare_two_dge <- function(dge_x, dge_y,
                             label_x, label_y,
                             id_col = "EnsemblID",
-                            stat_col = "F", #"logFC",
+                            stat_col = "logFC", 
                             fdr_col  = "FDR",
-                            fdr_cut  = 0.2) {
-    library(dplyr)
-    library(ggplot2)
+                            fdr_cut  = 0.2,
+                            top_n = 30) {
 
-    # Convert to plain data.frame
     dx <- as.data.frame(dge_x)
     dy <- as.data.frame(dge_y)
 
-    # Fallbacks if id_col isn’t present
+    # Handle ID column fallback
     if (!(id_col %in% names(dx)) || !(id_col %in% names(dy))) {
         if ("gene_name" %in% names(dx) && "gene_name" %in% names(dy)) {
             id_col <- "gene_name"
@@ -29,34 +27,40 @@ compare_two_dge <- function(dge_x, dge_y,
         }
     }
 
-    # Minimal columns + renaming
+    keep_name <- "gene_name" %in% names(dx)
+
     sx <- dx |>
-        select(all_of(c(id_col, stat_col, fdr_col))) |>
+        select(all_of(c(id_col, stat_col, fdr_col, if (keep_name) "gene_name"))) |>
         rename_with(~"id", all_of(id_col)) |>
         rename_with(~"stat_x", all_of(stat_col)) |>
         rename_with(~"fdr_x", all_of(fdr_col))
 
     sy <- dy |>
-        select(all_of(c(id_col, stat_col, fdr_col))) |>
+        select(all_of(c(id_col, stat_col, fdr_col, if (keep_name) "gene_name"))) |>
         rename_with(~"id", all_of(id_col)) |>
         rename_with(~"stat_y", all_of(stat_col)) |>
         rename_with(~"fdr_y", all_of(fdr_col))
 
-    # Join common genes
     m <- inner_join(sx, sy, by = "id") |>
         filter(is.finite(stat_x), is.finite(stat_y))
+    
+    if (!"gene_name" %in% names(m)) {
+        m$gene_name <- m$id
+    }
 
-    # Significance classes
     lab_x <- sprintf("%s FDR<%.2g", label_x, fdr_cut)
     lab_y <- sprintf("%s FDR<%.2g", label_y, fdr_cut)
+
+    # DE classification
     m <- m |>
         mutate(
-            DE_class = case_when(
-                fdr_x < fdr_cut & fdr_y < fdr_cut ~ "sig_both",
-                fdr_x < fdr_cut ~ lab_x,
-                fdr_y < fdr_cut ~ lab_y,
-                TRUE ~ "None"
-            )
+          diff_diag = abs(stat_x - stat_y),
+          DE_class = case_when(
+            fdr_x < fdr_cut & fdr_y < fdr_cut ~ "sig_both",
+            fdr_x < fdr_cut ~ lab_x,
+            fdr_y < fdr_cut ~ lab_y,
+            TRUE ~ "None"
+          )
         )
 
     # Spearman correlation
@@ -66,10 +70,17 @@ compare_two_dge <- function(dge_x, dge_y,
                     formatC(cor_res$p.value, format = "g", digits = 2),
                     nrow(m))
 
-    # Colors
     pal <- c("sig_both" = "purple", "None" = "grey70")
     pal[lab_x] <- "blue"
     pal[lab_y] <- "red"
+
+    # Select farthest points
+    top_red <- m |>
+        filter(DE_class != "None") |>           # exclude grey points
+        arrange(desc(diff_diag)) |>
+        head(top_n)
+
+    label_col <- if (keep_name) "gene_name" else "id"
 
     # Plot
     p <- ggplot(m, aes(x = stat_x, y = stat_y, color = DE_class)) +
@@ -81,7 +92,13 @@ compare_two_dge <- function(dge_x, dge_y,
         labs(title = sprintf("%s vs %s", label_x, label_y),
              x = sprintf("%s (%s)", stat_col, label_x),
              y = sprintf("%s (%s)", stat_col, label_y)) +
-        theme_bw() + theme(legend.position = "bottom")
+        theme_bw() + theme(legend.position = "bottom") +
+        ggrepel::geom_text_repel(
+            data = top_red,
+            aes(label = .data[[label_col]]),
+            size = 2.5,
+            max.overlaps = 10
+        )
 
     list(plot = p, cor = cor_res, data = m)
 }
@@ -123,6 +140,8 @@ ggsave(filename = here(plot_dir, "neuropil_vs_non_neuropil_F_scatter_fdr2.png"),
 
 ggsave(filename = here(plot_dir, "non_neuropil_vs_global_F_scatter_fdr2.png"),
        plot = res_non_vs_global$plot, width = 7, height = 6, dpi = 300)
+
 # Correlation results
 res_neu_vs_global$cor
 res_neu_vs_non$cor
+
