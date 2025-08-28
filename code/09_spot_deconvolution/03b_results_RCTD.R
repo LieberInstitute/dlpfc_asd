@@ -1,0 +1,122 @@
+## Script for cell tye proportions
+# RCTD returns a SpatialExperiment object containing:
+# Three assays (one in full mode):
+# weights: Cell type proportions restricted according to the specified mode
+# weights_unconfident: Cell type proportions restricted according to the specified mode, including unconfident predictions (not available in full mode)
+# weights_full: Unrestricted cell type proportions (not available in full mode, use weights instead)
+# NOTE: Weights are transposed compared to the output of the original dmcable/spacexr package on GitHub.
+
+#### set up ####
+library("ggplot2")
+library("SpatialExperiment")
+library("spacexr")
+library("HDF5Array")
+library("here")
+library("sessioninfo")
+library("spatialLIBD")
+library("tidyverse")
+library("scatterpie")
+library("patchwork")
+
+cell_type_col <- "cellType_broad_hc"
+# cell_type_col <- "cellType_layer"
+
+plot_dir <- here("plots", "09_spot_deconvolution", "03b_results_RCTD", cell_type_col)
+if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+
+data_dir <- here("processed-data", "09_spot_deconvolution", "03_results_RCTD", cell_type_col)
+if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+
+#### load results ####
+rctd_fn <- list.files(here("processed-data", "09_spot_deconvolution", "02_run_RCTD", cell_type_col), full.names = TRUE)
+names(rctd_fn) <- gsub(sprintf("RCTD_%s-|.rds", cell_type_col), "", basename(rctd_fn))
+
+rctd_data <- map(rctd_fn, function(fn){
+
+    rctd_data <- readRDS(fn)
+
+    return(list(coldata = colData(rctd_data), assays = assays(rctd_data)))
+
+})
+
+# rctd_data[[1]]$assays$weights[1:5,1:5]
+
+##transpose to datatype
+rctd_data <- list_transpose(rctd_data)
+names(rctd_data)
+
+## merge coldata
+rcdt_colData <- do.call("rbind", rctd_data$coldata)
+
+rcdt_colData$sample_id <- NULL
+
+dim(rcdt_colData)
+head(rcdt_colData)
+
+## merge assays
+rctd_assays <- rctd_data$assays
+# unique((rctd_data$assays))
+# [[1]]
+# List of length 3
+# names(3): weights weights_unconfident weights_full
+
+rctd_assays <- list("weights" = map(rctd_data$assays, ~.x$"weights"),
+                    "weights_unconfident" = map(rctd_data$assays, ~.x$"weights_unconfident"),
+                    "weights_full" = map(rctd_data$assays, ~.x$"weights_full"))
+
+rctd_assays <- map(rctd_assays, ~do.call(cbind, .x))
+map(rctd_assays, dim)
+
+#### Load HD5F spe  ####
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
+    "processed-data",
+    "04_spe_correct_cluster",
+    "test_probeset",
+    "spe_ASD"
+))
+message("spots failed RCDT: ", ncol(spe) - nrow(rcdt_colData)) #1
+
+spe <- spe[,rownames(rcdt_colData)]
+message("Dimension spe after drppoing failed RCTD spots:")
+dim(spe)
+
+#### replace our assays with RCDT results ####
+message("replace spe assays with RCDT results")
+spe_rctd <- SpatialExperiment(sample_id = spe$sample_id,
+                  colData = cbind(colData(spe), rcdt_colData),
+                  assays = rctd_assays,
+                  spatialCoords = spatialCoords(spe),
+                  imgData = imgData(spe)
+                  )
+
+
+# Extract weights (broad or layer)
+weights <- assays(spe_rctd)$weights
+head(weights)
+weights_df <- as.data.frame(as.matrix(weights)) |>
+    rownames_to_column(var = "cell_type") |>
+    pivot_longer(cols = -cell_type,
+        names_to = "spot_id",
+        values_to = "proportion")
+
+head(weights_df)
+
+#mere with spot/sample data
+coldata_df <- as.data.frame(colData(spe_rctd)) |>
+    rownames_to_column("spot_id")
+
+weights_df <- weights_df |>
+    left_join(coldata_df, by = "spot_id")
+
+p <- file.path(plot_dir,"celltype_proportions_plots.pdf")
+pdf(p, width = 12, height = 8)
+
+weights_df |>
+    ggplot(aes(x = spot_id, y = proportion)) +
+    geom_col() +
+    facet_wrap( ~ cell_type, scales = "free_y") +
+    theme_bw() +
+    theme(axis.text.x = element_blank(), axis.ticks.x = element_blank()) +
+    ylab("Proportion") +
+    xlab("Spots")
+dev.off()
