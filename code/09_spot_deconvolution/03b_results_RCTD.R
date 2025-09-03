@@ -153,5 +153,45 @@ ggsave(filename = here(plot_dir, "barplot_celltype_proportions_by_sample.png"),
 ggsave(filename = here(plot_dir, "boxplot_celltype_proportions_by_sample.png"),
        plot = p_box, width = 15, height = 6, dpi = 300)
 
+class(weights_df$BayesSpace_PCA_Harmony_k12)
+#[1] "factor"
+
+# Split data by cell type
+p <- lapply(split(weights_df, weights_df$cell_type), function(df) {
+    ggplot(df,
+        aes(x = BayesSpace_PCA_Harmony_k12, y = proportion, fill = BayesSpace_PCA_Harmony_k12)) +
+        geom_boxplot(outlier.size = 0.3, alpha = 0.7) +
+        theme_bw() +
+        theme(axis.text.x = element_text(angle = 45, hjust = 1),
+            legend.position = "none") +
+        ylab("RCTD cell type proportion") +
+        xlab("BayesSpace domain") +
+        ggtitle(unique(df$cell_type))   # <-- add title from cell type
+})
+p_pw <- patchwork::wrap_plots(p, ncol = 3)  # 3 plots per row
+
+ggsave(filename = here(plot_dir, "boxplot_celltype_proportions_by_domain.png"),
+       plot = p_pw, width = 10, height = 10, dpi = 300)
+
+
+# Split data by cell type and make violin plots
+p_violin <- lapply(split(weights_df, weights_df$cell_type), function(df) {
+    ggplot(df, aes(x = BayesSpace_PCA_Harmony_k12, y = proportion, fill = BayesSpace_PCA_Harmony_k12)) +
+        geom_violin(trim = FALSE, alpha = 0.6) +          # violin plot
+        geom_boxplot(width = 0.15, outlier.size = 0.3,    # overlay boxplot for median/IQR
+                 position = position_dodge(width = 0.9),
+                 alpha = 0.8, color = "black") +
+        theme_bw() +
+        theme(axis.text.x = element_text(angle = 45, hjust = 1),
+            legend.position = "none") +
+        ylab("RCTD cell type proportion") +
+        xlab("BayesSpace domain") +
+        ggtitle(unique(df$cell_type))   # add cell type name
+})
+
+# Arrange with patchwork (3 per row)
+p_violin_pw <- wrap_plots(p_violin, ncol = 2)
+ggsave(filename = here(plot_dir, "violin_celltype_proportions_by_domain.png"),
+       plot = p_violin_pw, width = 15, height = 15, dpi = 300)
 
 
