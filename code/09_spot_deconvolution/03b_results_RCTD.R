@@ -75,7 +75,7 @@ spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "spe_ASD"
 ))
 message("spots failed RCDT: ", ncol(spe) - nrow(rcdt_colData)) #1
-
+#0 for layer level
 spe <- spe[,rownames(rcdt_colData)]
 message("Dimension spe after drppoing failed RCTD spots:")
 dim(spe)
@@ -108,15 +108,50 @@ coldata_df <- as.data.frame(colData(spe_rctd)) |>
 weights_df <- weights_df |>
     left_join(coldata_df, by = "spot_id")
 
-p <- file.path(plot_dir,"celltype_proportions_plots.pdf")
-pdf(p, width = 12, height = 8)
+# p <- file.path(plot_dir,"celltype_proportions_plots.pdf")
+# pdf(p, width = 12, height = 8)
+# 
+# weights_df |>
+#     ggplot(aes(x = spot_id, y = proportion)) +
+#     geom_col() +
+#     facet_wrap( ~ cell_type, scales = "free_y") +
+#     theme_bw() +
+#     theme(axis.text.x = element_blank(), axis.ticks.x = element_blank()) +
+#     ylab("Proportion") +
+#     xlab("Spots")
+# dev.off()
 
-weights_df |>
-    ggplot(aes(x = spot_id, y = proportion)) +
-    geom_col() +
-    facet_wrap( ~ cell_type, scales = "free_y") +
+
+# make tidy weights_df 
+# cell_type, spot_id, proportion, sample_id already merged in
+sample_props <- weights_df |>
+    group_by(sample_id, cell_type) |>
+    summarize(mean_prop = mean(proportion, na.rm = TRUE), .groups = "drop")
+
+# Barplot (mean proportion per sample, per cell type)
+p_bar <- sample_props |>
+    ggplot(aes(x = cell_type, y = mean_prop, fill = sample_id)) +
+    geom_col(position = "dodge") +
     theme_bw() +
-    theme(axis.text.x = element_blank(), axis.ticks.x = element_blank()) +
-    ylab("Proportion") +
-    xlab("Spots")
-dev.off()
+    theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+    ylab("Mean cell type proportion per spot") +
+    xlab("Cell type")
+
+# Boxplot (distribution of spot-level proportions, grouped by sample) 
+p_box <- weights_df |>
+    ggplot(aes(x = cell_type, y = proportion, fill = sample_id)) +
+    geom_boxplot(outlier.size = 0.3, alpha = 0.7) +
+    theme_bw() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+    ylab("Spot-level proportion") +
+    xlab("Cell type")
+
+# Save plots 
+ggsave(filename = here(plot_dir, "barplot_celltype_proportions_by_sample.png"),
+       plot = p_bar, width = 7, height = 6, dpi = 300)
+
+ggsave(filename = here(plot_dir, "boxplot_celltype_proportions_by_sample.png"),
+       plot = p_box, width = 15, height = 6, dpi = 300)
+
+
+
