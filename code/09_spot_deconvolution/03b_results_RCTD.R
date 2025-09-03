@@ -108,6 +108,13 @@ coldata_df <- as.data.frame(colData(spe_rctd)) |>
 weights_df <- weights_df |>
     left_join(coldata_df, by = "spot_id")
 
+# summary(weights_df$proportion)
+#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+# 0.00000 0.00000 0.00000 0.07083 0.00000 1.00000 
+# 
+# max(weights_df$proportion, na.rm = TRUE)
+# [1] 1
+
 # p <- file.path(plot_dir,"celltype_proportions_plots.pdf")
 # pdf(p, width = 12, height = 8)
 # 
@@ -193,5 +200,38 @@ p_violin <- lapply(split(weights_df, weights_df$cell_type), function(df) {
 p_violin_pw <- wrap_plots(p_violin, ncol = 2)
 ggsave(filename = here(plot_dir, "violin_celltype_proportions_by_domain.png"),
        plot = p_violin_pw, width = 15, height = 15, dpi = 300)
+
+
+class(weights_df$diagnosis)
+#[1] "character"
+
+# make diagnosis a factor
+weights_df$diagnosis <- factor(weights_df$diagnosis, levels = c("Control", "Autism"))
+
+# Custom color scale
+diag_colors <- c("Control" = "#619CFF", "Autism" = "#F8766D")
+
+# Make violin+boxplot per cell type
+plots <- lapply(split(weights_df, weights_df$cell_type), function(df) {
+    ggplot(df, aes(x = diagnosis, y = proportion, fill = diagnosis)) +
+        geom_violin(trim = FALSE, alpha = 0.6) +
+        geom_boxplot(width = 0.2, outlier.size = 0.3, 
+            alpha = 0.8, color = "black") +
+        scale_fill_manual(values = diag_colors) +
+        #scale_y_continuous(limits = c(0, 1))+#coord_cartesian(ylim = c(0, 1)) + 
+        theme_bw() +
+        theme(axis.text.x = element_text(angle = 45, hjust = 1),
+            legend.position = "none") +
+        ylab("Proportion") +
+        xlab("") +
+        ggtitle(unique(df$cell_type))
+})
+
+# Arrange with patchwork (3 per row)
+plots_pw <- wrap_plots(plots, ncol = 3) +
+    plot_annotation(title = "Cell type proportions by diagnosis")
+
+ggsave(filename = here(plot_dir, "celltype_proportions_by_diagnosis.png"),
+       plot = plots_pw, width = 15, height = 25, dpi = 300)
 
 
