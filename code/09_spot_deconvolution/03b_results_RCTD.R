@@ -371,7 +371,6 @@ pb <- pb[, keep]
 # # build hierarchical tree from pseudobulk
 #hcl <- buildClusterTreeFromPB(pb)   # returns hclust object # error
 
-
 # counts_pb: cell types x samples
 dist_celltype <- dist(counts_pb)  # Euclidean distance between cell types
 hcl_celltype <- hclust(dist_celltype, method = "complete") # or "average", "ward.D2"
@@ -381,4 +380,71 @@ hcl_celltype$labels #7 cell tyes
 # # Perform multivariate test across the hierarchy
 # res <- treeTest(fit, cobj, hcl_celltype, coef = "diagnosisAutism")
 res <- treeTest(fit, cobj, hcl_celltype, coef = "diagnosisAutism:expr_chrM_ratio")
+
+### plots
+p_tree_test <- plotTreeTest(res)
+# Tree plot with customized legend
+p_tree <- plotTreeTestBeta(res) +
+    theme(
+        axis.text.y = element_text(size = 12),
+        axis.text.x = element_text(size = 12),
+        legend.position = "bottom",
+        legend.box = "vertical"
+    )
+
+# Forest plot for the same results
+# p_forest <- plotForest(res, hide = FALSE) +
+#     theme(legend.position = "bottom", legend.box = "vertical") ##error: treetype missing
+
+# 1) Build a forest-data.frame from your res object
+# `res@phylo$tip.label` are tip labels (cell types)
+phy <- res@phylo
+tip_labels <- phy$tip.label
+n_tips <- length(tip_labels)
+
+# res@data is a tibble-like; coerce to data.frame for safe indexing
+res_df <- as.data.frame(res@data)
+
+# Keep only leaf (tip) nodes and map node -> tip label
+# tip nodes numbered 1..n_tips (standard phylo convention)
+forest_df <- res_df |>
+    mutate(node = as.integer(node)) |>
+    filter(node >= 1 & node <= n_tips) |>
+    mutate(label = tip_labels[node]) |> 
+    # compute 95% CI (optional; change multiplier for different intervals)
+    mutate(ci_low = beta - 1.96 * se,
+        ci_high = beta + 1.96 * se,
+        sig = ifelse(FDR < 0.05, "FDR<0.05", "ns"))
+
+# 2) Order factor exactly as tree tip order so forest aligns with tree
+forest_df$label <- factor(forest_df$label, levels = tip_labels)
+
+# 3) Make the forest ggplot (horizontal)
+p_forest <- ggplot(forest_df, aes(x = label, y = beta, color = sig)) +
+    geom_pointrange(aes(ymin = ci_low, ymax = ci_high), fatten = 1.2) +
+    geom_hline(yintercept = 0,linetype = "dashed", color = "grey50") +
+    coord_flip() +
+    scale_color_manual(values = c("FDR<0.05" = "red", "ns" = "black")) +
+    theme_bw() +
+    theme(
+        axis.title.y = element_blank(),
+        axis.text.y = element_text(size = 12),
+        axis.text.x = element_text(size = 12),
+        legend.position = "bottom",
+        axis.text = element_text(size = 10)
+    ) +
+    ylab("Estimated coefficient (beta)")
+
+
+# Combine plots side by side or stacked
+p_combined <- p_tree | p_forest  # side by side
+# p_tree | p_forest   # stacked vertically
+
+# Save plots
+# ggsave(filename = here(plot_dir, "tree_test.pdf"),
+#        plot = p_tree, width = 15, height = 25, dpi = 300)
+
+ggsave(filename = here(plot_dir, "i_tree_forest.pdf"),
+       plot = p_combined, width = 15, height = 10, dpi = 300)
+
 
