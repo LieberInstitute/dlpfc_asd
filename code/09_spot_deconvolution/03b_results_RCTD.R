@@ -301,3 +301,45 @@ topTable(fit, coef = "diagnosisAutism:expr_chrM_ratio", number = Inf)
 results <- fit$coefficients |>
     as.data.frame() |>
     rownames_to_column("cell_type")
+
+# ==============================
+# Summarize variance contribution ##error
+# ==============================
+# form_vp <- ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | Visium_Reagent)
+# form_vp <- ~ (1 | diagnosis) + (1 | Visium_Reagent) + expr_chrM_ratio
+# varPart <- variancePartition::fitExtractVarPartModel(
+#     exprObj = cobj, #t(counts_mat),
+#     formula = form_vp,#as.formula(form_vp),
+#     data = colData(spe_rctd)
+# )
+# Plot variance fractions
+# fig.vp <- plotPercentBars(vp)
+
+# ==============================
+# save outputs
+# ==============================
+saveRDS(fit, file = here("processed-data", "crumblr_fit.rds"))
+saveRDS(results, file = here("processed-data", "crumblr_results_celltype.rds"))
+# saveRDS(var_summary, file = here("processed-data", "crumblr_varPart.rds")) ##incorrect
+
+# ==============================
+# crumblr: visualize cell type proportions
+# ==============================
+prop_mat <- counts_mat / rowSums(counts_mat)
+cluster_id <- apply(prop_mat, 1, function(x) {
+    if (all(is.na(x)) || sum(x, na.rm = TRUE) == 0) {
+        return("None")   # explicit label for zero/empty spots
+        }
+    dominant <- names(x)[x > 0]
+    if (length(dominant) == 0) {
+        return("None")
+        }
+    paste(dominant, collapse = ",")
+})
+
+spe_rctd$cluster_id <- cluster_id
+
+table(unlist(strsplit(spe_rctd$cluster_id, ",")))
+total_counts <- rowSums(counts_mat)
+sum(total_counts == 0)
+sum(table(spe_rctd$cluster_id)) == ncol(spe_rctd)
