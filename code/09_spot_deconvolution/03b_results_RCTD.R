@@ -370,3 +370,15 @@ pb <- pb[, keep]
 # 
 # # build hierarchical tree from pseudobulk
 #hcl <- buildClusterTreeFromPB(pb)   # returns hclust object # error
+
+
+# counts_pb: cell types x samples
+dist_celltype <- dist(counts_pb)  # Euclidean distance between cell types
+hcl_celltype <- hclust(dist_celltype, method = "complete") # or "average", "ward.D2"
+# check labels
+hcl_celltype$labels #7 cell tyes
+# 
+# # Perform multivariate test across the hierarchy
+# res <- treeTest(fit, cobj, hcl_celltype, coef = "diagnosisAutism")
+res <- treeTest(fit, cobj, hcl_celltype, coef = "diagnosisAutism:expr_chrM_ratio")
+
