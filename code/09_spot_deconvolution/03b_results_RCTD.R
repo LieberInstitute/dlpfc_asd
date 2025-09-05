@@ -343,3 +343,30 @@ table(unlist(strsplit(spe_rctd$cluster_id, ",")))
 total_counts <- rowSums(counts_mat)
 sum(total_counts == 0)
 sum(table(spe_rctd$cluster_id)) == ncol(spe_rctd)
+
+# pseudobulk object for gene expression
+assay(spe_rctd, "counts_mat") <- t(counts_mat) 
+# Aggregate counts by sample_id and cluster_id (cell types)
+pb <- aggregateToPseudoBulk(
+    x = spe_rctd,
+    assay = "counts_mat",          # or "counts" if you have raw counts
+    sample_id = "sample_id",    # column in colData
+    cluster_id = "cluster_id",  # just added to colData
+    fun = "sum"                 # sum = typical pseudobulk aggregation
+)
+pb ## None -> 0 counts included
+counts_pb <- assay(pb)
+keep <- colSums(counts_pb) > 0
+counts_pb <- counts_pb[, keep]
+pb <- pb[, keep]
+
+# # Get index of max weight per spot
+# max_idx <- max.col(counts_mat, ties.method = "first")  # returns column index per row (spot)
+# # Map to cell type names
+# cell_type_per_spot <- cell_types[max_idx]
+# 
+# # Assign to colData
+# spe_rctd$cluster_id <- cell_type_per_spot. ###only 5 out 7
+# 
+# # build hierarchical tree from pseudobulk
+#hcl <- buildClusterTreeFromPB(pb)   # returns hclust object # error
