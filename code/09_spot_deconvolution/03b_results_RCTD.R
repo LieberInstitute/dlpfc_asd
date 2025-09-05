@@ -235,3 +235,69 @@ ggsave(filename = here(plot_dir, "celltype_proportions_by_diagnosis.png"),
        plot = plots_pw, width = 15, height = 25, dpi = 300)
 
 
+########################################################################
+library("crumblr")
+library("variancePartition")
+library("dreamlet")
+# ==============================
+# Load nuclei counts
+# ==============================
+nuc_count_fn <- list.files(here("processed-data","08_nuclear_counts"), pattern = ".csv.gz", full.names = TRUE)
+nuc_count <- map_dfr(nuc_count_fn, ~read.csv(gzfile(.x), row.names = 1))
+
+# Match nuclei counts to RCTD spots
+spe_rctd$key2 <- sub("_Br[0-9]+$", paste0("_", spe_rctd$spaceranger_id), spe_rctd$key)
+stopifnot(all(spe_rctd$key2 %in% rownames(nuc_count)))
+
+# Add nuclei counts to spe_rctd
+spe_rctd$num_nuclei_within <- nuc_count[spe_rctd$key2, "num_nuclei_within"]
+spe_rctd$num_nuclei_intersect <- nuc_count[spe_rctd$key2, "num_nuclei_intersect"]
+
+# ==============================
+# Generate integer cell counts per spot
+# ==============================
+cell_types <- rownames(assays(spe_rctd)$weights)
+spots <- colnames(spe_rctd)
+
+counts_mat <- sapply(cell_types, function(ct) {
+    round(assays(spe_rctd)$weights[ct, ] * spe_rctd$num_nuclei_intersect)
+}) ## crumblr cannot handle sparse matrix; round-to make sure integer counts for crumblr
+
+dim(counts_mat) 
+rownames(counts_mat) <- spots
+counts_mat <- as.data.frame(counts_mat)
+
+# add Visium_Reagent to spe_rctd
+problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
+spe_rctd$Visium_Reagent <- ifelse(spe_rctd$sample_id %in% problematic_samples, "lot_2", "lot_1")
+spe_rctd$Visium_Reagent <- as.factor(spe_rctd$Visium_Reagent)
+spe_rctd$diagnosis <- factor(spe_rctd$diagnosis, levels = c("Control", "Autism"))
+
+# ==============================
+# Run CRUMBLR
+# ==============================
+# Create crumblr object
+cobj <- crumblr(counts_mat)
+dim(cobj) # 7 67820
+
+# Model formula ## not using nspots
+form <- ~ diagnosis * expr_chrM_ratio + Visium_Reagent
+
+# Fit linear mixed model using dream()
+fit <- dream(cobj, formula = form, data = colData(spe_rctd)) 
+##age error:Design matrix is singular, covariates are very correlated
+
+class(fit)
+dim(fit$coefficients)   # genes × covariates
+head(fit$coefficients)  # preview top rows
+summary(fit) 
+## Differential testing
+fit <- eBayes(fit)
+# Extract results for each cell type
+topTable(fit, coef = "diagnosisAutism", number = Inf)
+topTable(fit, coef = "diagnosisAutism:expr_chrM_ratio", number = Inf)
+
+# # Extract results
+results <- fit$coefficients |>
+    as.data.frame() |>
+    rownames_to_column("cell_type")
