@@ -210,21 +210,49 @@ weights_df$diagnosis <- factor(weights_df$diagnosis, levels = c("Control", "Auti
 
 # Custom color scale
 diag_colors <- c("Control" = "#619CFF", "Autism" = "#F8766D")
+# library("ggpubr")
+# # Compute pairwise stats per cell type for Bonferroni adjustment
+# stat_list <- compare_means(
+#     proportion ~ diagnosis,
+#     group.by = "cell_type",
+#     data = weights_df,
+#     p.adjust.method = "bonferroni",
+#     method = "t.test"
+# ) ## does not give t-statistics
 
-# Make violin+boxplot per cell type
+# Compute t-statistic and adjusted p-value per cell type
+stat_df <- weights_df |>
+    group_by(cell_type) |>
+    summarize(t_test = list(t.test(proportion ~ diagnosis)), .groups = "drop") |>
+    mutate(
+        t_stat = sapply(t_test, function(x)
+            x$statistic),
+        p_value = sapply(t_test, function(x)
+            x$p.value)
+    ) |>
+    mutate(
+        p_adj = p.adjust(p_value, method = "bonferroni"),
+        label = paste0("t=", round(t_stat, 2), ", p=", signif(p_adj, 3))
+    )
+
+# Merge labels back for plotting
+weights_df <- weights_df |>
+  left_join(stat_df |> select(cell_type, label), by = "cell_type")
+
+# Make violin+boxplots per cell type with t-stat and adjusted p
 plots <- lapply(split(weights_df, weights_df$cell_type), function(df) {
+    label <- unique(df$label)
     ggplot(df, aes(x = diagnosis, y = proportion, fill = diagnosis)) +
         geom_violin(trim = FALSE, alpha = 0.6) +
-        geom_boxplot(width = 0.2, outlier.size = 0.3, 
-            alpha = 0.8, color = "black") +
+        geom_boxplot(width = 0.2, outlier.size = 0.3, alpha = 0.8, color = "black") +
         scale_fill_manual(values = diag_colors) +
-        #scale_y_continuous(limits = c(0, 1))+#coord_cartesian(ylim = c(0, 1)) + 
         theme_bw() +
         theme(axis.text.x = element_text(angle = 45, hjust = 1),
-            legend.position = "none") +
+              legend.position = "none") +
         ylab("Proportion") +
         xlab("") +
-        ggtitle(unique(df$cell_type))
+        ggtitle(unique(df$cell_type)) +
+        annotate("text", x = 1.5, y = max(df$proportion, na.rm = TRUE) + 0.2, label = label)
 })
 
 # Arrange with patchwork (3 per row)
