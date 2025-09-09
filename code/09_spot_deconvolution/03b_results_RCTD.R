@@ -268,6 +268,52 @@ p_GM <- plot_by_region("GM")
 ggsave(here(plot_dir,"celltype_proportions_WM.png"), p_WM, width=15, height=25, dpi=300)
 ggsave(here(plot_dir,"celltype_proportions_GM.png"), p_GM, width=15, height=25, dpi=300)
 
+# Filter only Sp12D08
+df_sp08 <- weights_df |> filter(BayesSpace_PCA_Harmony_k12 == "Sp12D08")
+
+# Compute t-test per cell type
+ttest_res <- df_sp08 |>
+    group_by(cell_type) |>
+    summarize(t_test = list(t.test(proportion ~ diagnosis)), .groups = "drop") |>
+    mutate(
+        t_stat = map_dbl(t_test, ~ .$statistic),
+        p_value = map_dbl(t_test, ~ .$p.value),
+        p_adj = p.adjust(p_value, method = "bonferroni"),
+        label = paste0("t=", round(t_stat, 2), "\n", "p=", signif(p_adj, 3))
+    )
+
+# stat_test <- compare_means(
+#     proportion ~ diagnosis,
+#     data = df_sp08,
+#     group.by = "cell_type",
+#     method = "t.test",
+#     p.adjust.method = "bonferroni"
+# ) same p-adjsted values from ttest_res
+
+# Make violin + boxplots per cell type
+plots <- lapply(split(df_sp08, df_sp08$cell_type), function(df) {
+    lbl <- ttest_res |> filter(cell_type == unique(df$cell_type))
+    ggplot(df, aes(x = diagnosis, y = proportion, fill = diagnosis)) +
+        geom_violin(trim = FALSE, alpha = 0.6) +
+        geom_boxplot(width = 0.2, outlier.size = 0.3, alpha = 0.8, color = "black") +
+        scale_fill_manual(values = diag_colors) +
+        theme_bw() +
+        theme(axis.text.x = element_text(angle = 45, hjust = 1),
+            legend.position = "none") +
+        ylab("Proportion") +
+        xlab("") +
+        ggtitle(unique(df$cell_type))+
+        annotate("text", x = 1.5, y = max(df$proportion, na.rm = TRUE) + 0.05, label = lbl$label)
+})
+
+# Combine plots
+plots_sp08 <- wrap_plots(plots, ncol = 3) +
+  plot_annotation(title = "Cell type proportions by diagnosis (Sp12D08)")
+
+# Save
+ggsave(here(plot_dir, "celltype_proportions_Sp12D08.png"), 
+       plot = plots_sp08, width = 15, height = 25, dpi = 300)
+
 
 ########################################################################
 library("crumblr")
