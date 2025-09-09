@@ -10,17 +10,17 @@ library("scater")
 # code adapted from https://github.com/LieberInstitute/Habenula_Visium/blob/devel/code/02_build_spe/02_scran_exploratory_QCs.R
 
 ## Create directory plots
-dir_plots <- here::here("plots", "02_build_spe", "02_scran_exploratory_QC", "test_probeset")
+dir_plots <- here::here("plots", "02_build_spe", "02_scran_exploratory_QC", "final_dataset")
 if (!dir.exists(dir_plots)) {
     dir.create(dir_plots, showWarnings = FALSE, recursive = TRUE)
 }
 
 ## Set directory data
-dir_rdata <- here("processed-data", "02_build_spe")
+dir_rdata <- here("processed-data", "02_build_spe", "final_dataset")
 
 ## set path to raw and pre-filtered data
-spe_in_path <- here("processed-data", "02_build_spe", "new_probeset_file_spe.rds")
-raw_in_path <- here("processed-data", "02_build_spe", "spe_raw.rds")
+spe_in_path <- here(dir_rdata, "final_spe.rds")
+raw_in_path <- here(dir_rdata, "spe_raw.rds")
 
 ## load Datasets
 spe_raw <- readRDS(raw_in_path)
