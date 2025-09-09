@@ -12,7 +12,7 @@ library("dplyr")
 # })
 
 ## Create output directories
-dir_rdata <- here::here("processed-data", "02_build_spe")
+dir_rdata <- here::here("processed-data", "02_build_spe", "final_dataset")
 if (!dir.exists(dir_rdata)) {
   dir.create(dir_rdata, showWarnings = FALSE, recursive = TRUE)
 }
@@ -45,7 +45,7 @@ as.character(sample_info$sample_id <- paste(sample_info$slide, sample_info$array
 as.data.frame(sample_info)
 
 
-sample_info$sample_path <- file.path(here::here("processed-data", "01b_spaceranger_clean_probeset"), sample_info$sample_id, "outs")
+sample_info$sample_path <- file.path(here::here("processed-data", "01c_spaceranger_final_dataset"), sample_info$sample_id, "outs")
 
 
 ## Build basic SPE
@@ -56,7 +56,7 @@ spe <- read10xVisiumWrapper(
   type = "sparse",
   data = "raw",
   images = c("lowres", "hires", "detected", "aligned"),
-  reference_gtf = "/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2020-A/genes/genes.gtf",
+  reference_gtf = "/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2024-A/genes/genes.gtf",
   load = TRUE)
 
 
@@ -257,7 +257,7 @@ dim(spe)
 lobstr::obj_size(spe)
 # 5.96 GB
 
-saveRDS(spe, file.path(dir_rdata, "new_probeset_file_spe.rds"))
+saveRDS(spe, file.path(dir_rdata, "final_spe.rds"))
 
 # ====================================================================
 
