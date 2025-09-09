@@ -220,47 +220,53 @@ diag_colors <- c("Control" = "#619CFF", "Autism" = "#F8766D")
 #     method = "t.test"
 # ) ## does not give t-statistics
 
-# Compute t-statistic and adjusted p-value per cell type
-stat_df <- weights_df |>
-    group_by(cell_type) |>
-    summarize(t_test = list(t.test(proportion ~ diagnosis)), .groups = "drop") |>
-    mutate(
-        t_stat = sapply(t_test, function(x)
-            x$statistic),
-        p_value = sapply(t_test, function(x)
-            x$p.value)
-    ) |>
-    mutate(
-        p_adj = p.adjust(p_value, method = "bonferroni"),
-        label = paste0("t=", round(t_stat, 2), ", p=", signif(p_adj, 3))
-    )
-
-# Merge labels back for plotting
+# Add region info
 weights_df <- weights_df |>
-  left_join(stat_df |> select(cell_type, label), by = "cell_type")
+    mutate(region = ifelse(BayesSpace_PCA_Harmony_k12 %in% c("Sp12D09","Sp12D12"), "WM", "GM"))
 
-# Make violin+boxplots per cell type with t-stat and adjusted p
-plots <- lapply(split(weights_df, weights_df$cell_type), function(df) {
-    label <- unique(df$label)
-    ggplot(df, aes(x = diagnosis, y = proportion, fill = diagnosis)) +
-        geom_violin(trim = FALSE, alpha = 0.6) +
-        geom_boxplot(width = 0.2, outlier.size = 0.3, alpha = 0.8, color = "black") +
-        scale_fill_manual(values = diag_colors) +
-        theme_bw() +
-        theme(axis.text.x = element_text(angle = 45, hjust = 1),
-              legend.position = "none") +
-        ylab("Proportion") +
-        xlab("") +
-        ggtitle(unique(df$cell_type)) +
-        annotate("text", x = 1.5, y = max(df$proportion, na.rm = TRUE) + 0.2, label = label)
-})
+# Function to create plots per region
+plot_by_region <- function(region_name) {
+    
+    df_region <- weights_df |> filter(region == region_name)
+  
+    # Compute t-test per cell type
+    ttest_res <- df_region |>
+        group_by(cell_type) |>
+        summarize(t_test = list(t.test(proportion ~ diagnosis)), .groups = "drop") |>
+        mutate(
+            t_stat = map_dbl(t_test, ~ .$statistic),
+            p_value = map_dbl(t_test, ~ .$p.value),
+            p_adj = p.adjust(p_value, method = "bonferroni"),
+            label = paste0("t=", round(t_stat, 2), "\n", "p=", signif(p_adj, 3))
+        )
+  
+    # Make violin+boxplots per cell type
+    plots <- lapply(split(df_region, df_region$cell_type), function(df) {
+        lbl <- ttest_res |> filter(cell_type == unique(df$cell_type))
+        ggplot(df, aes(x = diagnosis, y = proportion, fill = diagnosis)) +
+            geom_violin(trim = FALSE, alpha = 0.6) +
+            geom_boxplot(width = 0.2, outlier.size = 0.3, alpha = 0.8, color = "black") +
+            scale_fill_manual(values = diag_colors) +
+            theme_bw() +
+            theme(axis.text.x = element_text(angle = 45, hjust = 1),
+                legend.position = "none") +
+            ylab("Proportion") +
+            xlab("")+
+            ggtitle(unique(df$cell_type)) +
+            annotate("text", x = 1.5, y = max(df$proportion, na.rm = TRUE) + 0.05,label = lbl$label)
+    })
+  
+    wrap_plots(plots, ncol = 3) +
+        plot_annotation(title = paste0("Cell type proportions by diagnosis (", region_name, ")"))
+}
 
-# Arrange with patchwork (3 per row)
-plots_pw <- wrap_plots(plots, ncol = 3) +
-    plot_annotation(title = "Cell type proportions by diagnosis")
+# Separate plots
+p_WM <- plot_by_region("WM")
+p_GM <- plot_by_region("GM")
 
-ggsave(filename = here(plot_dir, "celltype_proportions_by_diagnosis.png"),
-       plot = plots_pw, width = 15, height = 25, dpi = 300)
+# Save
+ggsave(here(plot_dir,"celltype_proportions_WM.png"), p_WM, width=15, height=25, dpi=300)
+ggsave(here(plot_dir,"celltype_proportions_GM.png"), p_GM, width=15, height=25, dpi=300)
 
 
 ########################################################################
