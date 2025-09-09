@@ -3,8 +3,8 @@
 #SBATCH --mem=25G
 #SBATCH --job-name=03_SpotSweeper
 #SBATCH -c 1
-#SBATCH -o logs/03_SpotSweeper.txt
-#SBATCH -e logs/03_SpotSweeper.txt
+#SBATCH -o logs/final_dataset/03_SpotSweeper.txt
+#SBATCH -e logs/final_dataset/03_SpotSweeper.txt
 #SBATCH --mail-type=ALL
 
 set -e
@@ -20,7 +20,7 @@ echo "Node name: ${SLURMD_NODENAME}"
 echo "Task id: ${SLURM_ARRAY_TASK_ID}"
 
 ## Load the R module
-module load conda_R/4.4
+module load conda_R/4.5
 
 ## List current modules for reproducibility
 module list

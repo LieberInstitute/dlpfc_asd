@@ -1,10 +1,10 @@
 #!/bin/bash
 #SBATCH -p shared
 #SBATCH --mem=25G
-#SBATCH --job-name=new_probset_file_build_spe
+#SBATCH --job-name=final_build_spe
 #SBATCH -c 1
-#SBATCH -o logs/new_probset_file_build_spe.txt
-#SBATCH -e logs/new_probset_file_build_spe.txt
+#SBATCH -o logs/final_dataset/01_build_spe.txt
+#SBATCH -e logs/final_dataet/01_build_spe.txt
 #SBATCH --mail-type=ALL
 
 set -e
@@ -20,7 +20,7 @@ echo "Node name: ${SLURMD_NODENAME}"
 echo "Task id: ${SLURM_ARRAY_TASK_ID}"
 
 ## Load the R module
-module load conda_R/4.4.x
+module load conda_R/4.5.x
 
 ## List current modules for reproducibility
 module list
