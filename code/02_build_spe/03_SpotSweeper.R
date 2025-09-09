@@ -8,15 +8,15 @@ library("ggpubr")
 
 ## code adapted from https://github.com/LieberInstitute/LFF_spatial_ERC/blob/ad7546fddf48d4047bbc95ab7c980961ac0a3549/code/02_build_spe/04_SpotSweeper.R
 
-plot_dir <- here("plots", "02_build_spe", "03_SpotSweeper", "test_probeset")
+plot_dir <- here("plots", "02_build_spe", "03_SpotSweeper", "final_dataset")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-data_dir <- here("processed-data", "02_build_spe", "03_SpotSweeper", "test_probeset")
+data_dir <- here("processed-data", "02_build_spe", "03_SpotSweeper", "final_dataset")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 
 set.seed(20241105)
-spe <- readRDS(here("processed-data", "02_build_spe", "spe_raw.rds"))
+spe <- readRDS(here("processed-data", "02_build_spe", "final_dataset", "spe_raw.rds"))
 
 ## Remove spots without counts
 if (any(colSums(counts(spe)) == 0)) {
@@ -143,7 +143,7 @@ artifact_df <- purrr::map_dfr(unique(spe$sample_id), function(samp){
     spe_temp <- findArtifacts(spe[,spe$sample_id == samp],
                               mito_percent = "expr_chrM_ratio",
                               mito_sum = "expr_chrM",
-                              n_rings = 5,
+                              n_order = 5,
                               name = "artifact"
     )
 
@@ -169,36 +169,36 @@ plot_all_spot_sweep <- function(spe, sample = unique(spe$sample_id)[1]){
     spe <- spe[,spe$sample_id == sample]
 
     # library size
-    p1 <- plotQC(spe,
+    p1 <- plotQCmetrics(spe,
                  metric = "sum_umi_log",
                  outliers = "sum_umi_outliers", point_size = point_size
     ) +
         ggtitle(paste(sample, "Sum UMI"))
 
     # unique genes
-    p2 <- plotQC(spe,
+    p2 <- plotQCmetrics(spe,
                  metric = "sum_gene_log",
                  outliers = "sum_gene_outliers", point_size = point_size
     ) +
         ggtitle("Sum Genes")
 
     # mitochondrial percent
-    p3 <- plotQC(spe,
+    p3 <- plotQCmetrics(spe,
                  metric = "expr_chrM_ratio",
                  outliers = "expr_chrM_ratio_outliers", point_size = point_size
     ) +
         ggtitle("ChrM Ratio")
 
     # all local outliers
-    p4 <- plotQC(spe,
+    p4 <- plotQCmetrics(spe,
                  metric = "sum_umi_log",
                  outliers = "local_outliers", point_size = point_size, stroke = 0.75
     ) +
         ggtitle("All Local Outliers")
 
     ## artifact
-    p5 <- plotQC(spe,
-                 metric = "sum_umi_log",
+    p5 <- plotQCmetrics(spe,
+                 metric = "expr_chrM_ratio",
                  outliers = "artifact", point_size = point_size, stroke = 0.75
     ) +
          ggtitle("Artifact")
