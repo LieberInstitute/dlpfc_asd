@@ -40,13 +40,15 @@ table(rowData(spe)$sex_check)
 sex_colors <- c(M = "blue", F = "red")
 pdf(here(plot_dir, sprintf("Cytassist_sample_dotplot_sex_genes.pdf")))
 spe |>
-    scDotPlot(features = unlist(sex_check),
-              group = "sample_id",
+    scDotPlot(features = unlist(sex_check), # uses the rowData
+              group = "sample_id", # uses the colData
               groupAnno = "sex",
               featureAnno = "sex_check",
-              scale = TRUE,
+              #scale = TRUE, # for z-score scaled expression
               annoColors = list("sex" = sex_colors),
               clusterRows = FALSE,
               groupLegends = FALSE
               )
 dev.off()
+
+
