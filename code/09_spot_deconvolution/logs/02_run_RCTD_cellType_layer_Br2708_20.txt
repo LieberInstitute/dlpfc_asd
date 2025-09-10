@@ -1,10 +1,10 @@
 **** Job starts ****
-Wed Aug  6 05:20:09 PM EDT 2025
+Wed Sep 10 03:58:40 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 21249903
+Job id: 22232713
 Job name: 02_run_RCTD
-Node name: compute-155
+Node name: compute-157
 Task id: 20
 Unloading conda_R/4.4.x
 Loading conda_R/4.5
@@ -155,28 +155,28 @@ $cell_type_col
 $sample
 [1] "Br2708"
 
-2025-08-06 17:21:34.915271 - Load Data
+2025-09-10 15:59:58.707416 - Load Data
 Subset to sample_id = Br2708, ncol = 3808
 n cell types: 14
-2025-08-06 17:21:35.024271 - Run RCDT
+2025-09-10 15:59:58.807599 - Run RCDT
 fitBulk: decomposing bulk
 chooseSigma: using initial Q_mat with sigma = 1
-Likelihood value: 2258036.81046462
+Likelihood value: 2262236.64746764
 Sigma value: 0.84
-Likelihood value: 2206144.75061254
+Likelihood value: 2210828.32732505
 Sigma value: 0.69
-Likelihood value: 2162087.25257561
+Likelihood value: 2167379.358907
 Sigma value: 0.61
-Likelihood value: 2141527.0019468
+Likelihood value: 2147213.37859523
 Sigma value: 0.53
-Likelihood value: 2123845.86875341
+Likelihood value: 2129975.06585241
 Sigma value: 0.45
-Likelihood value: 2109868.71344314
+Likelihood value: 2116479.59185623
 Sigma value: 0.37
-Likelihood value: 2100580.78262912
+Likelihood value: 2107695.54131831
+Sigma value: 0.31
+Likelihood value: 2104854.69247649
 Sigma value: 0.3
-Likelihood value: 2097178.39646725
-Sigma value: 0.29
 Warning message:
 In getCounts(spatial_experiment, spatial_name) :
   Multiple assays in spatial_experiment. Choosing 'counts' assay.
@@ -431,11 +431,11 @@ In getCounts(spatial_experiment, spatial_name) :
 [1489] "sample01" "sample01" "sample01" "sample01" "sample01" "sample01"
 [1495] "sample01" "sample01" "sample01" "sample01" "sample01" "sample01"
  [ reached 'max' / getOption("max.print") -- omitted 2308 entries ]
-2025-08-06 17:38:57.949842 - Done.. saving results
+2025-09-10 16:15:53.388915 - Done.. saving results
 [1] "Reproducibility information:"
-[1] "2025-08-06 17:39:01 EDT"
+[1] "2025-09-10 16:15:56 EDT"
     user   system  elapsed 
-1920.221   55.364 1131.044 
+1756.285   47.579 1035.221 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -446,7 +446,7 @@ In getCounts(spatial_experiment, spatial_name) :
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-08-06
+ date     2025-09-10
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -543,4 +543,4 @@ In getCounts(spatial_experiment, spatial_name) :
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Wed Aug  6 05:39:01 PM EDT 2025
+Wed Sep 10 04:15:56 PM EDT 2025
