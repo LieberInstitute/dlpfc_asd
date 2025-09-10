@@ -1,8 +1,8 @@
 **** Job starts ****
-Wed Aug  6 02:01:38 PM EDT 2025
+Wed Sep 10 03:12:48 PM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 21248142
+Job id: 22231263
 Job name: 01_prep_reference_RCTD
 Node name: compute-163
 Task id: 
@@ -147,8 +147,8 @@ The following object is masked from ‘package:rhdf5’:
     h5ls
 
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
-2025-08-06 14:01:54.708987 - Load sn ref data
-2025-08-06 14:01:56.495003 loading file /users/mbarse/.cache/R/BiocFileCache/33740c5f7c8ba3_sce_DLPFC_annotated.zip%3Fdl%3D1
+2025-09-10 15:13:04.197628 - Load sn ref data
+2025-09-10 15:13:05.380111 loading file /users/mbarse/.cache/R/BiocFileCache/33740c5f7c8ba3_sce_DLPFC_annotated.zip%3Fdl%3D1
 Dimension reference: 
 [1] 36601 77604
 DataFrame with 36601 rows and 7 columns
@@ -228,7 +228,7 @@ modify celltype names: change '/' to '_'
   6136     66   3541   1192   1932   5448  10459   1310   1567   3043   3655 
  L4/5*     L5   L5/6     L6     WM   <NA> 
    420   2505   2487   1792  10894  21157 
-2025-08-06 14:02:15.230818 - Load DLPFC ASD spe data
+2025-09-10 15:13:23.945397 - Load DLPFC ASD spe data
                    pxl_col_in_fullres pxl_row_in_fullres
 AACACGTGCATCGCAC-1           24380.07          29313.955
 AACACTTGGCAAGGAA-1           14704.45          19272.220
@@ -266,65 +266,63 @@ ENSG00000198727 protein_coding MT-CYB; ENSG00000198..
 [1] 16782 67821
 length common genes:
 [1] 16782
-2025-08-06 14:03:43.937262 - Prep RCDT (broad) data
-Number of cells in reference: 39677
+2025-09-10 15:15:08.484358 - Prep RCDT (broad) data
+Number of cells in reference: 56447
 Number of genes in reference: 36601
 
     Astro EndoMural     Micro     Oligo       OPC     Excit     Inhib 
-     3979      2157      1601     10000      1940     10000     10000 
+     3979      2157      1601     10894      1940     24809     11067 
 Getting regression differentially expressed genes: 
 Astro found DE genes: 247
 EndoMural found DE genes: 280
 Micro found DE genes: 350
-Oligo found DE genes: 287
+Oligo found DE genes: 288
 OPC found DE genes: 218
 Excit found DE genes: 235
 Inhib found DE genes: 224
 Total DE genes: 1585
 Getting bulk differentially expressed genes: 
-Astro found DE genes: 445
+Astro found DE genes: 444
 EndoMural found DE genes: 551
-Micro found DE genes: 674
-Oligo found DE genes: 501
-OPC found DE genes: 380
-Excit found DE genes: 521
-Inhib found DE genes: 437
+Micro found DE genes: 672
+Oligo found DE genes: 499
+OPC found DE genes: 378
+Excit found DE genes: 522
+Inhib found DE genes: 435
 Total DE genes: 2745
 Warning messages:
 1: In getCounts(spatial_experiment, spatial_name) :
   Multiple assays in spatial_experiment. Choosing 'counts' assay.
 2: In getCounts(reference_experiment, ref_name) :
   Multiple assays in reference_experiment. Choosing 'counts' assay.
-3: In maybeDownsample(reference, n_max_cells) :
-  Reference: number of cells per cell type is 24809, larger than maximum allowable of 10000. Downsampling number of cells to: 10000
-4: In asMethod(object) :
+3: In asMethod(object) :
   sparse->dense coercion: allocating vector of size 1.1 GiB
+4: In asMethod(object) :
+  sparse->dense coercion: allocating vector of size 3.0 GiB
 5: In asMethod(object) :
-  sparse->dense coercion: allocating vector of size 2.7 GiB
+  sparse->dense coercion: allocating vector of size 6.8 GiB
 6: In asMethod(object) :
-  sparse->dense coercion: allocating vector of size 2.7 GiB
-7: In asMethod(object) :
-  sparse->dense coercion: allocating vector of size 2.7 GiB
+  sparse->dense coercion: allocating vector of size 3.0 GiB
 Warning message:
-In saveRDS(rctd_data_broad, file = here(data_dir, "rctd_data_broad.rds")) :
+In saveRDS(rctd_data_broad, file = here(data_dir, "rctd_data_cellType_broad_hc.rds")) :
   Object contains out-of-memory data so cannot be serialized reliably.
   See '?containsOutOfMemoryData'.
-2025-08-06 14:09:36.256104 - Prep RCDT (layer) data
-Number of cells in reference: 54027
+2025-09-10 15:22:27.310061 - Prep RCDT (layer) data
+Number of cells in reference: 56447
 Number of genes in reference: 36601
 
        Astro    EndoMural        Micro        Oligo          OPC   Excit_L2_3 
-        3979         2157         1601        10000         1940           82 
+        3979         2157         1601        10894         1940           82 
     Excit_L3 Excit_L3_4_5     Excit_L4     Excit_L5   Excit_L5_6     Excit_L6 
-       10000         3043         2388         2505         2487         1792 
+       10459         3043         2388         2505         2487         1792 
  Excit_ambig        Inhib 
-        2053        10000 
+        2053        11067 
 Getting regression differentially expressed genes: 
 Astro found DE genes: 274
 EndoMural found DE genes: 325
 Micro found DE genes: 393
-Oligo found DE genes: 312
-OPC found DE genes: 235
+Oligo found DE genes: 313
+OPC found DE genes: 236
 Excit_L2_3 found DE genes: 39
 Excit_L3 found DE genes: 40
 Excit_L3_4_5 found DE genes: 374
@@ -333,47 +331,45 @@ Excit_L5 found DE genes: 60
 Excit_L5_6 found DE genes: 70
 Excit_L6 found DE genes: 97
 Excit_ambig found DE genes: 232
-Inhib found DE genes: 140
+Inhib found DE genes: 139
 Total DE genes: 1947
 Getting bulk differentially expressed genes: 
 Astro found DE genes: 501
 EndoMural found DE genes: 665
-Micro found DE genes: 768
-Oligo found DE genes: 558
+Micro found DE genes: 769
+Oligo found DE genes: 560
 OPC found DE genes: 441
-Excit_L2_3 found DE genes: 170
-Excit_L3 found DE genes: 160
-Excit_L3_4_5 found DE genes: 805
-Excit_L4 found DE genes: 531
+Excit_L2_3 found DE genes: 169
+Excit_L3 found DE genes: 159
+Excit_L3_4_5 found DE genes: 804
+Excit_L4 found DE genes: 530
 Excit_L5 found DE genes: 181
-Excit_L5_6 found DE genes: 204
+Excit_L5_6 found DE genes: 202
 Excit_L6 found DE genes: 275
 Excit_ambig found DE genes: 533
 Inhib found DE genes: 285
-Total DE genes: 3438
+Total DE genes: 3439
 Warning messages:
 1: In getCounts(spatial_experiment, spatial_name) :
   Multiple assays in spatial_experiment. Choosing 'counts' assay.
 2: In getCounts(reference_experiment, ref_name) :
   Multiple assays in reference_experiment. Choosing 'counts' assay.
-3: In maybeDownsample(reference, n_max_cells) :
-  Reference: number of cells per cell type is 11067, larger than maximum allowable of 10000. Downsampling number of cells to: 10000
-4: In asMethod(object) :
+3: In asMethod(object) :
   sparse->dense coercion: allocating vector of size 1.1 GiB
+4: In asMethod(object) :
+  sparse->dense coercion: allocating vector of size 3.0 GiB
 5: In asMethod(object) :
-  sparse->dense coercion: allocating vector of size 2.7 GiB
+  sparse->dense coercion: allocating vector of size 2.9 GiB
 6: In asMethod(object) :
-  sparse->dense coercion: allocating vector of size 2.7 GiB
-7: In asMethod(object) :
-  sparse->dense coercion: allocating vector of size 2.7 GiB
+  sparse->dense coercion: allocating vector of size 3.0 GiB
 Warning message:
-In saveRDS(rctd_data_layer, file = here(data_dir, "rctd_data_layer.rds")) :
+In saveRDS(rctd_data_layer, file = here(data_dir, "rctd_data_cellType_layer.rds")) :
   Object contains out-of-memory data so cannot be serialized reliably.
   See '?containsOutOfMemoryData'.
 [1] "Reproducibility information:"
-[1] "2025-08-06 14:15:51 EDT"
-   user  system elapsed 
-781.504  55.915 852.266 
+[1] "2025-09-10 15:29:30 EDT"
+    user   system  elapsed 
+ 912.923   56.007 1001.047 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -384,7 +380,7 @@ In saveRDS(rctd_data_layer, file = here(data_dir, "rctd_data_layer.rds")) :
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-08-06
+ date     2025-09-10
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -552,4 +548,4 @@ In saveRDS(rctd_data_layer, file = here(data_dir, "rctd_data_layer.rds")) :
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Wed Aug  6 02:15:52 PM EDT 2025
+Wed Sep 10 03:29:31 PM EDT 2025
