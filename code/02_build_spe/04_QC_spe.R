@@ -7,18 +7,18 @@ library("sessioninfo")
 library("patchwork")
 library("ggridges")
 
-## https://github.com/LieberInstitute/LFF_spatial_ERC/blob/ad7546fddf48d4047bbc95ab7c980961ac0a3549/code/02_build_spe/05_QC_spe.R
+## Adapted from https://github.com/LieberInstitute/LFF_spatial_ERC/blob/ad7546fddf48d4047bbc95ab7c980961ac0a3549/code/02_build_spe/05_QC_spe.R
 
 
 #### set up dirs, load spe ####
-plot_dir <- here("plots", "02_build_spe", "04_QC_spe", "test_probeset")
+plot_dir <- here("plots", "02_build_spe", "04_QC_spe", "final_dataset")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-data_dir <- here("processed-data", "02_build_spe", "04_QC_spe", "test_probeset")
+data_dir <- here("processed-data", "02_build_spe", "04_QC_spe", "final_dataset")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 ## load spe
-spe <- readRDS(here("processed-data", "02_build_spe", "02_probe_test_spe_raw_qc.rds"))
+spe <- readRDS(here(data_dir, "02_final_spe_raw_qc.rds"))
 colnames(colData(spe))
 dim(spe)
 
@@ -119,7 +119,7 @@ spotsweeper_data <- read.csv(
         "processed-data",
         "02_build_spe",
         "03_SpotSweeper",
-        "test_probeset",
+        "final_dataset",
         "SpotSweeper_data_all_both_dir.csv"
     ),
     row.names = 1
@@ -408,14 +408,14 @@ dim(spe_filtered)
 message("QCed total spots: ", ncol(spe))
 
 message(Sys.time(), "- Save QCed SPE")
-saveRDS(spe_filtered, file = here("processed-data", "02_build_spe", "04_QC_probe_test_spe.rds"))
+saveRDS(spe_filtered, file = here(data_dir, "04_QC_final_spe.rds"))
 
 ## Drop images we don't really use in the app
 imgData(spe) <- imgData(spe)[
     !imgData(spe)$image_id %in% c("hires", "detected", "aligned"),]
 
 message(Sys.time(), "- Save Raw SPE with QC for spatialLIBD app:")
-saveRDS(spe, file = here("processed-data", "02_build_spe", "QC_probe_test_spe_raw_app.rds"))
+saveRDS(spe, file = here(data_dir, "QC_final_spe_raw_app.rds"))
 unique(spe$ManualAnnotation)
 
 #==============================================================

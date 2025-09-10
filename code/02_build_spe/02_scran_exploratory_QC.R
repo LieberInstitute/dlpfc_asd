@@ -334,7 +334,7 @@ original_rownames <- rownames(colData(spe_raw))
 rownames(colData(spe_raw_qc)) <- original_rownames
 
 ## Save object with metrics_qc()
-saveRDS(spe_raw_qc, file.path(dir_rdata, "02_probe_test_spe_raw_qc.rds"))
+saveRDS(spe_raw_qc, file.path(dir_rdata, "02_final_spe_raw_qc.rds"))
 message("Dimension of spe_raw_qc")
 dim(spe_raw_qc)
 
