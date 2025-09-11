@@ -2,10 +2,9 @@
 #SBATCH --mem=80G
 #SBATCH -n 8
 #SBATCH --job-name=asd-dlpfc-spaceranger-final-dataset
-#SBATCH -o logs/asd-dlpfc-spaceranger-250912_%a.o.txt
-#SBATCH --array=1-16
+#SBATCH -o logs/asd-dlpfc-spaceranger-250908_%a.o.txt
+#SBATCH --array=1-10
 
-# -9
 
 echo "**** Job starts ****"
 date
@@ -18,14 +17,14 @@ echo "Hostname: ${SLURM_NODENAME}"
 echo "Task id: ${SLURM_ARRAY_TASK_ID}"
 
 ## load SpaceRanger
-module load spaceranger/3.0.0
+module load spaceranger/4.0.1
 
 ## List current modules for reproducibility
 module list
 
 ## Locate file
-SAMPLE=$(awk 'BEGIN {FS="\t"} {print $1}' sample-list-09-12.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
-IMGCYT=$(awk 'BEGIN {FS="\t"} {print $2}' sample-list-09-12.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
+SAMPLE=$(awk 'BEGIN {FS="\t"} {print $1}' sample-list-25-09-08.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
+IMGCYT=$(awk 'BEGIN {FS="\t"} {print $2}' sample-list-25-09-08.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
 # SAMPLE=$(awk "NR==${SLURM_ARRAY_TASK_ID}" 03_24-09_samples-list.txt)
 echo "Processing sample ${SAMPLE}"
 date
@@ -52,7 +51,7 @@ spaceranger count \
     --id=${SAMPLE} \
     --transcriptome=/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2024-A \
     --fastqs=${FASTQPATH} \
-    --probe-set=/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/Visium_Human_Transcriptome_Probe_Set_v2.0_GRCh38-2024-A.csv \
+    --probe-set=/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/Visium_Human_Transcriptome_Probe_Set_v2.1.0_GRCh38-2024-A.csv \
     --slide=${SLIDE} \
     --area=${CAPTUREAREA} \
     --cytaimage=/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/raw-data/images/${IMGCYT}.tif \
