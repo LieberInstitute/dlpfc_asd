@@ -26,10 +26,13 @@ demo_info <- demo_info[order(demo_info$BrNum), ]
 
 
 ## Define some info for the samples
-load(here::here("code", "99_REDCap", "REDCap_AUT.rda"))
+# load(here::here("code", "99_REDCap", "REDCap_AUT.rda"))
 
-sample_info <- data.frame(slide = as.factor(REDCap_AUT$slide))
-sample_info$array <- as.factor(REDCap_AUT$array)
+## get sample info from spaceranger params
+spaceranger_params <- read.csv(here("code", "01c_spaceranger_final_dataset", "spaceranger_parameters.csv"))
+
+sample_info <- data.frame(slide = as.factor(spaceranger_params$slide))
+sample_info$array <- as.factor(spaceranger_params$array)
 
 ## Combine sample and demo info
 sample_info$brain_id <- as.character(demo_info$BrNum) #gsub("Br", "", as.factor(demo_info$BrNum))
