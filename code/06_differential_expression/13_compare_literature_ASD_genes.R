@@ -15,6 +15,7 @@ library("sessioninfo")
 # load directories with our DEGs csv
 data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
 dir_pilot <- "/dcs04/lieber/lcolladotor/with10x_LIBD001/HumanPilot/Analysis/Layer_Guesses/"
+dir_lit <- here("processed-data","06_differential_expression", "literature_files")
 plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset", "redefine_models")
@@ -141,13 +142,7 @@ asd_exome_enrichment <- gene_set_enrichment(
 # )
 
 ### SFARI 2025 ###
-asd_sfari <- read.csv(
-    here(
-        "processed-data",
-        "06_differential_expression",
-        "SFARI-Gene_genes_07-08-2025release_07-15-2025export.csv"
-    )
-)
+asd_sfari <- read.csv(here(dir_lit, "SFARI-Gene_genes_07-08-2025release_07-15-2025export.csv"))
 
 colnames(asd_sfari)
 ## get gene names
@@ -217,15 +212,17 @@ twas_asd_enrichment <- gene_set_enrichment(
 ##########################################
 ### DEGs from Molecular Cascades paper ###
 ##########################################
-file_path <- here("processed-data", "06_differential_expression", "05_qvalue")
-df_cluster_marker <- read_excel(here(file_path,"Data_S1_CELLTYPE-SPECIFIC_RAW_DEG.xlsx"), skip =1)
+df_cluster_marker <- read.csv(here(dir_lit,"DATA_S1_CELLTYPE_DEG_FILTERED.csv"))
 # correct column names
 # use package nme to avoid conflicts
-df_cluster_marker <- df_cluster_marker |> dplyr::rename(gene_name = gene, cell_type = `CELL TYPE`)
+df_cluster_marker <- df_cluster_marker |> dplyr::rename(gene_name = gene, cell_type = `CELL.TYPE`)
+df_cluster_marker |> count(cell_type)
+# paper_counts <- read_xlsx(here(dir_lit, "recount_DEG.xlsx"))
+# paper_counts <- paper_counts |> dplyr::rename(cell_type = `CELL TYPE`)
 df_de_genes <- df_cluster_marker |>
     dplyr::filter(FDR_pVal_ASD_vs_CTL < 0.05 & abs(logFC_ASD_vs_CTL) >= 0.2 & pVal_ASD_vs_CTL < 0.001) |>
     distinct(gene_name, .keep_all = TRUE) ## additional criteria from github
-
+df_de_genes |> count(cell_type)
 spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
@@ -250,6 +247,7 @@ df_de_genes_matched <- df_de_genes |>
     left_join(rowdata_df[, c("gene_name", "gene_id")], by = "gene_name")
 
 length(df_de_genes_matched|>pull(gene_id)|>unique()) #3928
+#df_de_genes_matched |> pull(gene_id)->unique()->count(cell_type)
 
 Mol_Cascades <- list(
     Mol_Cas_Up = df_de_genes_matched |> filter(Regulation == "Upregulated") |> pull(gene_id)|>unique(),
@@ -266,8 +264,7 @@ Mol_cascades_enrichment <- gene_set_enrichment(
 ### Sham vs ECS: Erik Nelson paper ###
 ##########################################
 # these are mouse ensembl ids
-file_path <- here("processed-data", "06_differential_expression")
-df_sham_ecs <- read.csv(here(file_path,"df_sham_ecs_human_orthologs.csv"))
+df_sham_ecs <- read.csv(here(dir_lit,"df_sham_ecs_human_orthologs_v100.csv"))
 df_sham_ecs_geneList <- list(Sham_vs_ECS=df_sham_ecs$Human_Ensembl_ID|> unique())
 df_sham_ecs_enrichment <- gene_set_enrichment(
     gene_list = df_sham_ecs_geneList,
@@ -278,7 +275,7 @@ df_sham_ecs_enrichment <- gene_set_enrichment(
 ##########################################
 ### ARG list from Tyssowki et al 2018 ###
 ##########################################
-df_tyssowki_args <- read.csv(here(file_path, "df_tyssowki_human_orthologs.csv"))
+df_tyssowki_args <- read.csv(here(dir_lit, "df_tyssowki_human_orthologs_v100.csv"))
 df_tyssowki_args_geneList <- list(Tyssowki_2018=df_tyssowki_args$Human_Ensembl_ID|> unique())
 df_tyssowki_args_enrichment <- gene_set_enrichment(
     gene_list = df_tyssowki_args_geneList,
@@ -353,7 +350,7 @@ class(p)
 # [1] "Heatmap"
 # attr(,"package")
 # [1] "ComplexHeatmap"
-plot_file <- file.path(plot_dir, "asd_enrichment_OR2.pdf")
+plot_file <- file.path(plot_dir, "update_asd_enrichment_OR.pdf")
 pdf(file = plot_file, width = 8, height = 8)
 print(p)
 dev.off()
@@ -423,7 +420,8 @@ deg_sets <- c(
     lapply(pe_geneList, na.omit),
     twas_asd_geneList,
     df_sham_ecs_geneList,
-    df_tyssowki_args_geneList
+    df_tyssowki_args_geneList, 
+    Mol_Cascades
 )
 # Initialize an empty list to store problems
 problems <- list()
@@ -471,7 +469,7 @@ deg_sets_clean <- lapply(deg_sets, function(x) {
 any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
 
 #### UpSet plot ####
-p <- file.path(plot_dir, "UpSet_plot_ASD_DEGs_vs_lit_DEGs.pdf")
+p <- file.path(plot_dir, "update_UpSet_plot_ASD_DEGs_vs_lit_DEGs.pdf")
 pdf(p, width = 15, height = 10)
 upset_data <- fromList(deg_sets_clean)
 upset(
@@ -492,16 +490,29 @@ set_group_index <- c(
     rep(4, 2), # next 2 set group 4 (darkgreen)
     rep(5, 2),           # next 2 set group 5 (gold)
     rep(6, 1),
-    rep(7,1)
+    rep(7, 1), 
+    rep(8, 2)
 )
 
-group_colors <- c("black", "firebrick1", "darkblue","gold", "darkgreen", "skyblue", "darkorange")
+group_colors <- c("black", "firebrick1", "darkblue","gold", "darkgreen", "skyblue", "darkorange", "lightgreen")
 set_colors <- group_colors[set_group_index]
 set_names=names(deg_sets)
-p <- file.path(plot_dir, "UpSet_complex.pdf")
-pdf(p, width = 15, height = 10)
-UpSet(a,set_order = set_names, top_annotation = upset_top_annotation(a, add_numbers = TRUE),
-    right_annotation = upset_right_annotation(a, add_numbers = TRUE,gp = gpar(fill = set_colors)))
+top_anno <- upset_top_annotation(
+    a,
+    add_numbers = TRUE
+)
+
+right_anno <- upset_right_annotation(
+    a,
+    add_numbers = TRUE,
+    gp = gpar(fill = set_colors, fontsize = 10), # bar fill + number font
+    axis_param = list(gp = gpar(fontsize = 8))
+)
+
+p <- file.path(plot_dir, "update_UpSet_complex.pdf")
+pdf(p, width = 20, height = 8)
+UpSet(a,set_order = set_names, top_annotation = top_anno,
+    right_annotation = right_anno, pt_size = unit(2, "mm"))
 dev.off()
 
 ##### update csv with genes in the literature or not #####
@@ -537,12 +548,10 @@ deg_table$TWAS_Down       <- deg_table$EnsemblID %in% twas_asd_geneList$TWAS_Dow
 write.csv(deg_table, "updated_ASD_DEGs_lit_genes.csv", row.names = FALSE) # fix locastion
 
 
-
-
 ## 4 way venn diagrams
 DEG_MolCas_sets <- list(
-    Model4_Up = deg_model4 |> filter(Regulation == "Upregulated") |> pull(gene_name),
-    Model4_Down = deg_model4 |> filter(Regulation == "Downregulated") |> pull(gene_name),
+    Model6_Up = deg_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+    Model6_Down = deg_model6 |> filter(Regulation == "Downregulated") |> pull(gene_name),
     Mol_Cas_Up = df_de_genes |> filter(Regulation == "Upregulated") |> pull(gene_name),
     Mol_Cas_Down = df_de_genes |> filter(Regulation == "Downregulated") |> pull(gene_name)
 )
@@ -563,13 +572,10 @@ p <- ggvenn(
         panel.background = element_rect(fill = "white", color = NA),
         plot.background = element_rect(fill = "white", color = NA)
     )
-plot_file <- file.path(plot_dir, "deg_Mol_Cas_4way_model4_fdr1.png")
+plot_file <- file.path(plot_dir, "deg_Mol_Cas_4way_model6_fdr1.png")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
 ##### #TODO:plot for OR plot of ASD DEGs vs literature
-
-
-
 
 
 #### Reproducibility information ####
