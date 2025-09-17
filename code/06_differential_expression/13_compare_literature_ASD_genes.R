@@ -52,8 +52,9 @@ hp_k12 <- hp_k12 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep 
 # 11 Sp12D09             good            WM                 WM   WM~Sp12D09
 # 12 Sp12D12             good            WM                 WM   WM~Sp12D12
 
-## gene universe:
 # use spatialLIBD::gene_set_enrichment(): https://github.com/LieberInstitute/spatialLIBD/pull/44
+# alternative greater
+
 modeling_results_asd <- readRDS(
     here(
         "processed-data",
@@ -65,14 +66,6 @@ modeling_results_asd <- readRDS(
     ))
 # modeling_results_asd
 names(modeling_results_asd)
-
-# de_results_4_k12 <- readRDS( file.path(input_dir, paste0("de_results_4_k12.rds")))
-# de_results_6_k12 <- readRDS( file.path(input_dir, paste0("de_results_6_k12.rds")))
-# de_results_4_k12_D08 <- de_results_4_k12$Sp12D08
-# de_results_6_k12_D08 <- de_results_6_k12$Sp12D08
-# gene_universe_4_k12_D08 <- de_results_4_k12_D08[!is.na(de_results_4_k12_D08$PValue), ]$gene_id
-# gene_universe_6_k12_D08 <- de_results_6_k12_D08[!is.na(de_results_6_k12_D08$PValue), ]$gene_id
-#length(unique(gene_universe_4_k12_D08)) = length(unique(gene_universe_6_k12_D08)) =11448
 
 #########################################
 ## read ASD DEGs at FDR 10% in Sp12D08 ##
@@ -355,55 +348,6 @@ pdf(file = plot_file, width = 8, height = 8)
 print(p)
 dev.off()
 
-# # filter each gene set to only include genes in the universe
-# geneList_present <- lapply(geneList, function(g) {
-#   g <- g[!is.na(g)]
-#   intersect(g, gene_universe_6_k12_D08)
-# })
-#
-# deg_genes <- deg_model6$EnsemblID
-# # Gene universe: all tested genes for Sp12D08 with non-NA PValue
-# gene_universe <- gene_universe_6_k12_D08
-#
-# # creating named logical vector indicating DEG status for each gene in universe
-# gene_status <- setNames(rep(FALSE, length(gene_universe)), gene_universe)
-# gene_status[deg_genes] <- TRUE
-#
-#
-# # build 2x2 contingency tables and run Fisher's tests
-# tabList <- lapply(geneList_present, function(g) {
-#   table(
-#     Set = factor(names(gene_status) %in% g, levels = c(FALSE, TRUE)),
-#     DEG = factor(gene_status, levels = c(FALSE, TRUE))
-#   )
-# })
-#
-# enrichList <- lapply(tabList, fisher.test)
-#
-# # Extract odds ratios, p-values, and number of DE genes per gene set
-# enrich_df <- data.frame(
-#   OR     = sapply(enrichList, function(x) x$estimate),
-#   Pval   = sapply(enrichList, function(x) x$p.value),
-#   NumSig = sapply(tabList, function(tbl) tbl[2, 2])
-# )
-#
-# rownames(enrich_df) <- names(geneList_present)
-# enrich_df$log2OR <- log2(enrich_df$OR)
-# enrich_df$Layer  <- "L4/5"
-#
-# view results
-# head(enrich_df)
-
-
-# big_sets <- list(
-#     asd_deg_List,
-#     asd_exome_geneList,
-#     lapply(asd_sfari_geneList, na.omit),
-#     lapply(pe_geneList, na.omit),
-#     twas_asd_geneList
-# )
-# group_colors <- c("black", "firebrick1", "darkblue", "darkgreen", "gold")
-# names(group_colors) <- names(big_sets)
 
 #### UpSet plot #####
 # deg_sets <- c(
