@@ -123,54 +123,15 @@ write.csv(
     here(file_path, "df_tyssowki_human_orthologs_v100.csv"),
     row.names = FALSE
 )
-#======================================================
-# 
-# ##########################################
-# ### Sham vs ECS: Erik Nelson paper ###
-# ##########################################
-# df_sham_ecs <- read_excel(here(file_path, "hipo23548-sup-0010-tables2.xlsx"))
-# names(df_sham_ecs)[1] <- "gene_symbol"   # keep for reference
-# # This has a column with Mouse ensembl ids
-# mouse_ids_nelson <- df_sham_ecs$ID # Ensembl IDs are in the "ID" column
-# 
-# # Map directly to human orthologs
-# nelson_human <- human_orthologs(mouse_ids_nelson, mouse_mart, human_mart)
-# 
-# # Save
-# write.csv(
-#     nelson_human,
-#     here(file_path, "df_sham_ecs_human_orthologs_v100.csv"),
-#     row.names = FALSE
-# )
-# 
-# ##########################################
-# ### ARG list from Tyssowki et al 2018 ###
-# ##########################################
-# df_arg_tyssowki <- read_excel(here(file_path, "mmc4.xlsx"), sheet = 3)
-# gene_symbols <- unique(df_arg_tyssowki$`Gene Name`)
-# 
-# # First map symbols to mouse Ensembl IDs
-# gene_symbol_to_ensembl <- getBM(
-#     attributes = c("external_gene_name", "ensembl_gene_id"),
-#     filters = "external_gene_name",
-#     values = gene_symbols,
-#     mart = mouse_mart
-# )
-# mouse_ids_tyssowki <- unique(gene_symbol_to_ensembl$ensembl_gene_id)
-# 
-# # Map to human orthologs
-# tyssowki_human <- human_orthologs(mouse_ids_tyssowki, mouse_mart, human_mart)
-# 
-# # Save
-# write.csv(
-#     tyssowki_human,
-#     here(file_path, "df_tyssowki_human_orthologs_v100.csv"),
-#     row.names = FALSE
-# )
 
 
 #### Reproducibility information ####
 print("Reproducibility information:")
 Sys.time()
 proc.time()
-options(widt
+options(width = 120)
+session_info()
+
+
+
+
