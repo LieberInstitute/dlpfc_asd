@@ -70,6 +70,10 @@ human_orthologs <- function(mouse_ids,
     human_mouse_ids <- subset(human_mouse_ids,
                               hsapiens_homolog_ensembl_gene != "")
 
+    # Rename for output
+    names(human_mouse_ids)[names(human_mouse_ids) == "hsapiens_homolog_ensembl_gene"] <- "Human_Ensembl_ID"
+
+    
     return(human_mouse_ids)
 }
 
