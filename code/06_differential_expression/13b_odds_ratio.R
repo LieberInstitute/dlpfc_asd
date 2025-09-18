@@ -3,6 +3,8 @@
 
 ##explore DE results from scran::pseudoBulkDGE()
 input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset", "redefine_models")
+dir_lit <- here("processed-data","06_differential_expression", "literature_files")
+
 de_results_file_6_k12 <- file.path(input_dir, paste0("de_results_6_k12.rds"))
 de_results_6_k12 <- readRDS(de_results_file_6_k12)
 de_results_6_k12 ## Model 6 interaction coefficent: diagnosis*expr_chrM_ratio
@@ -132,14 +134,14 @@ pe_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_k12), function
     reverse = TRUE
 )
     return(result)
-}))
+})) 
 
 ## warning Gene list with n < 25 may have insufficent power for enrichment analysis
 twas_asd_enrichment_DE_up <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
     result <- gene_set_enrichment_DE(
     gene_list = twas_asd_geneList,
     de_results = de_results_6_k12,
-    domain = "Sp12D08"
+    domain = domain #"Sp12D08"
 )
     return(result)
 }))
@@ -190,6 +192,24 @@ df_tyssowki_args_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_
     return(result)
 }))
 
+Mol_Cascades_enrichment_DE_up <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+        gene_list = Mol_Cascades,
+        de_results = de_results_6_k12,
+        domain = domain#Sp12D08"
+    )
+    return(result)
+}))
+
+Mol_Cascades_enrichment_DE_down <- do.call(rbind, lapply(names(de_results_6_k12), function(domain) {
+    result <- gene_set_enrichment_DE(
+        gene_list = Mol_Cascades,
+        de_results = de_results_6_k12,
+        domain = domain,#Sp12D08",
+        reverse = TRUE
+    )
+    return(result)
+}))
 
 DE_enrichment_results = bind_rows(
 	asd_sfari_enrichment_DE_up,
@@ -203,7 +223,9 @@ DE_enrichment_results = bind_rows(
     df_sham_ecs_enrichment_DE_up,
     df_sham_ecs_enrichment_DE_down,
     df_tyssowki_args_enrichment_DE_up,
-    df_tyssowki_args_enrichment_DE_down
+    df_tyssowki_args_enrichment_DE_down,
+    #Mol_Cascades_enrichment_DE_up,
+    #Mol_Cascades_enrichment_DE_down
 )
 # create a lookup table with just the mapping
 lookup <- hp_k12 |>
@@ -223,7 +245,7 @@ nested_list = list(
     pe_geneList,
 	#twas_asd_geneList, ## check for duplicacy
     df_sham_ecs_geneList,
-    df_tyssowki_args_geneList#,
+    df_tyssowki_args_geneList #,
     #Mol_Cascades
 )
 flat_list <- unlist(nested_list, recursive = FALSE)
@@ -240,12 +262,13 @@ p_down <- gene_set_enrichment_plot(
     gene_list_length = lapply(flat_list, length)
 )
 
-plot_file <- file.path(plot_dir, "DE_asd_enrichment_OR.pdf")
+plot_file <- file.path(plot_dir, "update_DE_asd_enrichment_OR.pdf")
 pdf(file = plot_file, width = 8, height = 8)
 print(p_up)
 print(p_down)
 dev.off()
 
+###########################################################################
 
 # ## using source code from https://github.com/LieberInstitute/spatialLIBD/blob/devel/R/gene_set_enrichment.R to print the 2x2 tables used for calculating odds ratio
 # my_gene_set_enrichment <- function(
