@@ -2,8 +2,8 @@
 #SBATCH --mem=80G
 #SBATCH -n 8
 #SBATCH --job-name=asd-dlpfc-spaceranger
-#SBATCH -o logs/asd-dlpfc-spaceranger-250711_%a.o.txt
-#SBATCH --array=1-2
+#SBATCH -o logs/asd-dlpfc-spaceranger-250922_%a.o.txt
+#SBATCH --array=1-4
 
 # -9
 
@@ -24,8 +24,8 @@ module load spaceranger/3.0.0
 module list
 
 ## Locate file
-SAMPLE=$(awk 'BEGIN {FS="\t"} {print $1}' 08_sample-list-25-07.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
-IMGCYT=$(awk 'BEGIN {FS="\t"} {print $2}' 08_sample-list-25-07.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
+SAMPLE=$(awk 'BEGIN {FS="\t"} {print $1}' 09_sample-list-25-09.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
+IMGCYT=$(awk 'BEGIN {FS="\t"} {print $2}' 09_sample-list-25-09.txt | awk "NR==${SLURM_ARRAY_TASK_ID}")
 # SAMPLE=$(awk "NR==${SLURM_ARRAY_TASK_ID}" 03_24-09_samples-list.txt)
 echo "Processing sample ${SAMPLE}"
 date
