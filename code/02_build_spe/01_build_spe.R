@@ -18,37 +18,51 @@ if (!dir.exists(dir_rdata)) {
 }
 
 
-## Read demographics file
+message("Reading demographics file")
 demo_info <- read.csv(file.path(here::here("raw-data", "sample_info", "demo-info.csv")), header = TRUE, stringsAsFactors = FALSE)
-demo_info <- subset(demo_info, select = c("BrNum", "Dx", "Ancestry", "Sex", "Age", "PMI"))
-demo_info <- data.frame(demo_info)
-demo_info <- demo_info[order(demo_info$BrNum), ]
-
-
-## Define some info for the samples
-# load(here::here("code", "99_REDCap", "REDCap_AUT.rda"))
 
 ## get sample info from spaceranger params
+message("Reading spaceranger params")
 spaceranger_params <- read.csv(here("code", "01c_spaceranger_final_dataset", "spaceranger_parameters.csv"))
 
-sample_info <- data.frame(slide = as.factor(spaceranger_params$slide))
-sample_info$array <- as.factor(spaceranger_params$array)
+message("Preparing to merge sample_info and demo_info")
+# Add a merge key: last 4 characters of BrNum and sample_id
+demo_info$merge_id <- substr(demo_info$BrNum, nchar(demo_info$BrNum)-3, nchar(demo_info$BrNum))
+spaceranger_params$merge_id <- substr(
+    spaceranger_params$sample_id,
+    nchar(spaceranger_params$sample_id) - 3,
+    nchar(spaceranger_params$sample_id)
+)
 
-## Combine sample and demo info
-sample_info$brain_id <- as.character(demo_info$BrNum) #gsub("Br", "", as.factor(demo_info$BrNum))
-sample_info$diagnosis <- as.character(demo_info$Dx)
-sample_info$race <- as.character(demo_info$Ancestry)
-sample_info$sex <- as.character(demo_info$Sex)
-sample_info$age <- as.character(demo_info$Age)
-sample_info$pmi <- as.character(demo_info$PMI)
+# Build sample_info from spaceranger_params
+sample_info <- data.frame(
+    slide = as.factor(spaceranger_params$slide),
+    array = as.factor(spaceranger_params$array),
+    sample_id = spaceranger_params$sample_id,
+   # sample_path = spaceranger_params$read_paths,#these are FASTQ path
+    merge_id = spaceranger_params$merge_id
+)
 
+# Merge with demo_info by merge_id
+sample_info <- merge(
+    sample_info,
+    demo_info[, c("merge_id", "BrNum", "Dx", "Ancestry", "Sex", "Age", "PMI")],
+    by = "merge_id",
+    all.x = TRUE
+)
 
-as.character(sample_info$sample_id <- paste(sample_info$slide, sample_info$array, gsub("Br", "", as.factor(demo_info$BrNum)), sep = "_"))
+# Rename columns for clarity
+colnames(sample_info) <- c("merge_id", "slide", "array", "sample_id",
+                           "brain_id", "diagnosis", "race", "sex", "age", "pmi")
 
-as.data.frame(sample_info)
-
-
+# drop merge_id 
+sample_info$merge_id <- NULL
 sample_info$sample_path <- file.path(here::here("processed-data", "01c_spaceranger_final_dataset"), sample_info$sample_id, "outs")
+
+sample_info
+#as.character(sample_info$sample_id <- paste(sample_info$slide, sample_info$array, gsub("Br", "", as.factor(demo_info$BrNum)), sep = "_"))
+
+#sample_info$sample_path <- file.path(here::here("processed-data", "01c_spaceranger_final_dataset"), sample_info$sample_id, "outs")
 
 
 ## Build basic SPE
@@ -59,7 +73,7 @@ spe <- read10xVisiumWrapper(
   type = "sparse",
   data = "raw",
   images = c("lowres", "hires", "detected", "aligned"),
-  reference_gtf = "/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2024-A/genes/genes.gtf",
+  reference_gtf = "/dcs04/lieber/lcolladotor/annotationFiles_LIBD001/10x/refdata-gex-GRCh38-2024-A/genes/genes.gtf.gz",
   load = TRUE)
 
 
@@ -160,8 +174,11 @@ rowRanges(spe)
 
 
 #adjusting column names for better readability
-colnames(sample_info)[9] <- "spaceranger_id"
-colnames(sample_info)[3] <-"sample_id"
+# Rename sample_id → spaceranger_id
+sample_info$spaceranger_id <- sample_info$sample_id
+
+# Rename brain_id → sample_id
+sample_info$sample_id <- sample_info$brain_id
 
 
 # Add the study design info
