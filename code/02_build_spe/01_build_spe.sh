@@ -4,7 +4,7 @@
 #SBATCH --job-name=final_build_spe
 #SBATCH -c 1
 #SBATCH -o logs/final_dataset/01_build_spe.txt
-#SBATCH -e logs/final_dataet/01_build_spe.txt
+#SBATCH -e logs/final_dataset/01_build_spe.txt
 #SBATCH --mail-type=ALL
 
 set -e
