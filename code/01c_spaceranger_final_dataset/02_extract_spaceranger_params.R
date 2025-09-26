@@ -22,7 +22,7 @@ invocation_files <- invocation_files[file.exists(invocation_files)]
 
 # Check assumptions
 stopifnot(length(invocation_files) == length(unique(invocation_files)))
-stopifnot(length(invocation_files) == 12)  ## 12 till 2025-09-15
+stopifnot(length(invocation_files) == 16)  
 
 # Extract relevant SpaceRanger parameters
 df <- do.call(rbind, lapply(invocation_files, function(i) {
