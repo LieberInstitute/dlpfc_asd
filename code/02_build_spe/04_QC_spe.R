@@ -18,7 +18,7 @@ data_dir <- here("processed-data", "02_build_spe", "04_QC_spe", "final_dataset")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 ## load spe
-spe <- readRDS(here(data_dir, "02_final_spe_raw_qc.rds"))
+spe <- readRDS(here("processed-data", "02_build_spe","final_dataset", "02_final_spe_raw_qc.rds"))
 colnames(colData(spe))
 dim(spe)
 
