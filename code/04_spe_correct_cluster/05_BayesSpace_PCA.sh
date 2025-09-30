@@ -1,15 +1,15 @@
 #!/bin/bash
 #SBATCH -p katun
-#SBATCH --mem=20G
+#SBATCH --mem=25G
 #SBATCH --job-name=05_BayesSpace
 #SBATCH -c 1
 #SBATCH -o /dev/null
 #SBATCH -e /dev/null
 #SBATCH --mail-type=ALL
-#SBATCH --array=4
+#SBATCH --array=2-28
 
 ## Explicitly pipe script output to a log
-log_path=logs/test_probeset/05_BayesSpace_k${SLURM_ARRAY_TASK_ID}_pca.txt
+log_path=logs/final_dataset/05_BayesSpace_k${SLURM_ARRAY_TASK_ID}_pca.txt
 
 {
 set -e
@@ -25,7 +25,7 @@ echo "Node name: ${SLURMD_NODENAME}"
 echo "Task id: ${SLURM_ARRAY_TASK_ID}"
 
 ## Load the R module
-module load conda_R/4.4.x
+module load conda_R/4.5
 
 
 ## List current modules for reproducibility
