@@ -40,7 +40,7 @@ message("Load spe from:", opt$spe)
 message("Dimension Reduction:", dimred)
 message("Output name:", name)
 
-spe_hdf5_path <- here("processed-data", "04_spe_correct_cluster", "test_probeset", opt$spe)
+spe_hdf5_path <- here("processed-data", "04_spe_correct_cluster", "final_dataset", opt$spe)
 stopifnot(file.exists(spe_hdf5_path))
 
 ## Choose k
@@ -63,10 +63,10 @@ stopifnot(dimred %in% reducedDimNames(spe))
 set.seed(20241120)
 
 ## Create output directories
-dir_plots <- here("plots", "04_spe_correct_cluster", "test_probeset", "05_BayesSpace", paste0("clusters_BayesSpace-", name), paste0(name, "_k", k_nice))
+dir_plots <- here("plots", "04_spe_correct_cluster", "final_dataset", "05_BayesSpace", paste0("clusters_BayesSpace-", name), paste0(name, "_k", k_nice))
 if(!dir.exists(dir_plots)) dir.create(dir_plots, showWarnings = FALSE, recursive = TRUE)
 
-dir_rdata <- here("processed-data", "04_spe_correct_cluster", "test_probeset", "05_BayesSpace", paste0("clusters_BayesSpace-", name))
+dir_rdata <- here("processed-data", "04_spe_correct_cluster", "final_dataset", "05_BayesSpace", paste0("clusters_BayesSpace-", name))
 if(!dir.exists(dir_rdata)) dir.create(dir_rdata, showWarnings = FALSE, recursive = TRUE)
 
 ## Set the BayesSpace metadata using code from
