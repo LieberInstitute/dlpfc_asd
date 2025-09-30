@@ -14,30 +14,32 @@ library("purrr")
 library("scry")
 library("HDF5Array")
 
-plot_dir <- here("plots", "04_spe_correct_cluster", "01_preprocess_spe", "test_probeset")
+plot_dir <- here("plots", "04_spe_correct_cluster", "01_preprocess_spe", "final_dataset")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 data_dir <- here("processed-data", "02_build_spe")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-spe <- readRDS(here("processed-data", "02_build_spe", "04_QC_probe_test_spe.rds"))
-message("Dimension of QC'd test probeset spe object is : ")
+spe <- readRDS(here("processed-data", "02_build_spe", "04_QC_spe", "final_dataset", "04_QC_final_spe.rds"))
+message("Dimension of QC'd final dataset spe object is : ")
 dim(spe)
 #[1] 18514 47637
 
-message("\nAdding round variable: \n")
-round1_ids <- c("Br5558", "Br6197", "Br8218", "Br5572", "Br2701", "Br2239", "Br5586", "Br8545", "Br8580")
+message("\nAdding round variable for final dataset: \n")
+round1_ids <- c("Br8218", "Br5572", "Br2701", "Br2239", "Br8580")
 round2_ids <- c("Br1204", "Br6279", "Br8469", "Br2708", "Br8007")
-round3_ids <- c("Br2371", "Br5311")
+round3_ids <- c("Br2371", "Br5311") ## from lot2
+round4_ids <- c("Br6197", "Br5586", "Br5558", "Br8545") ## from lot2
 
 col_data <- as.data.frame(colData(spe))
 
 col_data <- col_data |>
-  mutate(round = case_when(
-    sample_id %in% round1_ids ~ "round1",
-    sample_id %in% round2_ids ~ "round2",
-    sample_id %in% round3_ids ~ "round3",
-    TRUE ~ NA_character_  # Assign NA to unmatched sample_ids
+    mutate(round = case_when(
+        sample_id %in% round1_ids ~ "round1",
+        sample_id %in% round2_ids ~ "round2",
+        sample_id %in% round3_ids ~ "round3",
+        sample_id %in% round4_ids ~ "round4",
+        TRUE ~ NA_character_  # Assign NA to unmatched sample_ids
   ))
 
 colData(spe) <- DataFrame(col_data)
@@ -128,11 +130,20 @@ dev.off()
 
 ## Select top 10% and 20% HVGs
 top.hvgs <- map(c(p1 = 0.1, p2 = 0.2), ~getTopHVGs(dec, prop = .x))
+message("length of top hvgs:")
 lengths(top.hvgs)
 
 
 (top.hvgs.length <- map_int(top.hvgs, length))
-save(top.hvgs, file = here(data_dir, "top_hvgs_test_probeset.Rdata"))
+save(
+    top.hvgs,
+    file = here(
+        "processed-data",
+        "04_spe_correct_cluster",
+        "final_dataset",
+        "top_hvgs_final_dataset.Rdata"
+    )
+)
 
 #### Reduced Dims ####
 num_reduced_dims <- 50
@@ -221,7 +232,7 @@ reducedDim(spe, "PCA") <- NULL
 message(Sys.time(), " - Saving HDF5 SPE")
 saveHDF5SummarizedExperiment(
     spe,
-    dir = here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_postQC"),
+    dir = here("processed-data", "04_spe_correct_cluster", "final_dataset", "spe_postQC"),
     replace = TRUE
 )
 
