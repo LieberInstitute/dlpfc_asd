@@ -1,10 +1,10 @@
 **** Job starts ****
-Tue Sep 23 11:29:06 PM EDT 2025
+Mon Sep 29 09:57:26 AM EDT 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 22709840
+Job id: 22882205
 Job name: 04_QC_spe
-Node name: compute-115
+Node name: compute-168
 Task id: 
 Unloading conda_R/4.4.x
 Loading conda_R/4.5
@@ -173,7 +173,7 @@ Picking joint bandwidth of 0.0045
 Picking joint bandwidth of 1420
 Picking joint bandwidth of 319
 Picking joint bandwidth of 0.0045
-2025-09-23 23:37:30.481423- Add Spot Sweeper Data
+2025-09-29 09:59:45.388787- Add Spot Sweeper Data
                    sample_id                       key array_row array_col
 AACACGTGCATCGCAC-1    Br1204 AACACGTGCATCGCAC-1_Br1204        76        22
 AACACTTGGCAAGGAA-1    Br1204 AACACTTGGCAAGGAA-1_Br1204        47        71
@@ -231,52 +231,48 @@ dimensions of pd after adding SpotSweeper data
 [47] "ss_qc_anno"                      "drop"                           
   ManualAnnotation     n
 1               NA 79871
-2025-09-23 23:37:31.821279- Add Manual Discard Annotation
+2025-09-29 09:59:45.778871- Add Manual Discard Annotation
   sample_id ManualAnnotation   n
 1    Br2708   Manual Discard 901
-2    Br5558   Manual Discard 109
-3    Br8007   Manual Discard 741
-4    Br8218   Manual Discard 864
-5    Br8469   Manual Discard 484
-6    Br8580   Manual Discard 278
+2    Br8007   Manual Discard 741
+3    Br8218   Manual Discard 864
+4    Br8469   Manual Discard 484
+5    Br8580   Manual Discard 278
 Joining with `by = join_by(sample_id, key)`
   ManualAnnotation     n
-1   Manual Discard  3377
-2             <NA> 76494
+1   Manual Discard  3268
+2             <NA> 76603
 [1] NA                "None"            "scran-edge-high" "ss-outliers"    
 [5] "scran-discard"   "scran-edge-low"  "manual-discard" 
       qc_anno_all in_tissue     n
-1            None      TRUE 64935
-2  manual-discard     FALSE    40
-3  manual-discard      TRUE  3337
-4   scran-discard      TRUE  3232
-5 scran-edge-high      TRUE  1631
-6  scran-edge-low      TRUE   443
-7     ss-outliers      TRUE   235
-8            <NA>     FALSE  6018
+1            None      TRUE 64972
+2  manual-discard      TRUE  3268
+3   scran-discard      TRUE  3255
+4 scran-edge-high      TRUE  1638
+5  scran-edge-low      TRUE   445
+6     ss-outliers      TRUE   235
+7            <NA>     FALSE  6058
    drop     n    percent
 1 FALSE 73544 99.6355656
 2  TRUE   269  0.3644344
   in_tissue     qc_anno_all     n
-1     FALSE  manual-discard    40
-2     FALSE            <NA>  6018
-3      TRUE            None 64935
-4      TRUE  manual-discard  3337
-5      TRUE   scran-discard  3232
-6      TRUE scran-edge-high  1631
-7      TRUE  scran-edge-low   443
-8      TRUE     ss-outliers   235
-   in_tissue ManualAnnotation scran_qc_anno  ss_qc_anno  drop     n
-1      FALSE   Manual Discard          <NA>        <NA>    NA    40
-2      FALSE             <NA>          <NA>        <NA>    NA  6018
-3       TRUE   Manual Discard scran-discard     ss-None FALSE  2636
-4       TRUE   Manual Discard scran-discard ss-outliers  TRUE    32
-5       TRUE   Manual Discard    scran-None     ss-None FALSE   667
-6       TRUE   Manual Discard    scran-None ss-outliers  TRUE     2
-7       TRUE             <NA> scran-discard     ss-None FALSE  3691
-8       TRUE             <NA> scran-discard ss-outliers  TRUE    87
-9       TRUE             <NA>    scran-None     ss-None FALSE 66550
-10      TRUE             <NA>    scran-None ss-outliers  TRUE   148
+1     FALSE            <NA>  6058
+2      TRUE            None 64972
+3      TRUE  manual-discard  3268
+4      TRUE   scran-discard  3255
+5      TRUE scran-edge-high  1638
+6      TRUE  scran-edge-low   445
+7      TRUE     ss-outliers   235
+  in_tissue ManualAnnotation scran_qc_anno  ss_qc_anno  drop     n
+1     FALSE             <NA>          <NA>        <NA>    NA  6058
+2      TRUE   Manual Discard scran-discard     ss-None FALSE  2611
+3      TRUE   Manual Discard scran-discard ss-outliers  TRUE    32
+4      TRUE   Manual Discard    scran-None     ss-None FALSE   623
+5      TRUE   Manual Discard    scran-None ss-outliers  TRUE     2
+6      TRUE             <NA> scran-discard     ss-None FALSE  3716
+7      TRUE             <NA> scran-discard ss-outliers  TRUE    87
+8      TRUE             <NA>    scran-None     ss-None FALSE 66594
+9      TRUE             <NA>    scran-None ss-outliers  TRUE   148
 [[1]]
 
 [[2]]
@@ -314,7 +310,7 @@ null device
 Saving 7 x 5 in image
 
 Br1204 Br2239 Br2371 Br2701 Br2708 Br5311 Br5558 Br5572 Br5586 Br6197 Br6279 
-  4276   4049   4884   3949   3875   4292   4440   4817   4870   4640   4785 
+  4276   4049   4884   3949   3875   4292   4509   4817   4870   4640   4785 
 Br8007 Br8218 Br8469 Br8545 Br8580 
   4009   3587   4457   4906   4640 
 `summarise()` has grouped output by 'sample_id'. You can override using the
@@ -323,9 +319,9 @@ Joining with `by = join_by(sample_id, metric)`
 # A tibble: 3 × 2
   metric          `mean(diff)`
   <chr>                  <dbl>
-1 expr_chrM_ratio    -0.000551
-2 sum_gene          126.      
-3 sum_umi           458.      
+1 expr_chrM_ratio    -0.000533
+2 sum_gene          125.      
+3 sum_umi           456.      
 QCed total spots: 79871
 QCed spot summary: 
 
@@ -358,15 +354,15 @@ Br5586 Br2371 Br8545 Br8580 Br8469
 [41] "local_outliers"                  "scran_qc_anno"                  
 [43] "ss_qc_anno"                      "qc_anno_all"                    
 [45] "drop"                           
-[1] 18019 68610
+[1] 18019 68672
 QCed total spots: 79871
-2025-09-23 23:38:20.355275- Save QCed SPE
-2025-09-23 23:50:17.649017- Save Raw SPE with QC for spatialLIBD app:
+2025-09-29 10:00:07.994168- Save QCed SPE
+2025-09-29 10:05:26.923075- Save Raw SPE with QC for spatialLIBD app:
 [1] NA               "Manual Discard"
 [1] "Reproducibility information:"
-[1] "2025-09-23 23:55:51 EDT"
-    user   system  elapsed 
-1577.744   13.707 1602.812 
+[1] "2025-09-29 10:08:55 EDT"
+   user  system elapsed 
+677.300   6.882 687.927 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -377,7 +373,7 @@ QCed total spots: 79871
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-09-23
+ date     2025-09-29
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -552,4 +548,4 @@ QCed total spots: 79871
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Tue Sep 23 11:55:52 PM EDT 2025
+Mon Sep 29 10:08:55 AM EDT 2025
