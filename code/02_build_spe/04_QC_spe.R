@@ -176,6 +176,9 @@ manual_annotations <- list.files(
     select(sample_id, spot_name, ManualAnnotation) |>
     as.data.frame()
 
+manual_annotations <- manual_annotations |>
+    filter(sample_id != "Br5558")         ## no ManualAnnotation in the final dataset
+
 manual_annotations |> count(sample_id, ManualAnnotation)
 #   sample_id ManualAnnotation   n
 # 1    Br2708   Manual Discard 901
