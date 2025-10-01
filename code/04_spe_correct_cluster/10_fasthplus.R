@@ -10,7 +10,7 @@ library("here")
 library("sessioninfo")
 library("getopt")
 
-data_dir <- here("processed-data", "04_spe_correct_cluster", "test_probeset", "10_fasthplus")
+data_dir <- here("processed-data", "04_spe_correct_cluster", "final_dataset", "10_fasthplus")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 # Import command-line parameters
@@ -35,7 +35,7 @@ message("Runnign fast h+ on: ", cluster_k)
 
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "final_dataset", "spe_ASD"))
 stopifnot(cluster_k %in% colnames(colData(spe)))
 
 # hpb estimate. t = pre-bootstrap sample size, D = reduced dimensions matrix, L = cluster labels, r = number of bootstrap iterations

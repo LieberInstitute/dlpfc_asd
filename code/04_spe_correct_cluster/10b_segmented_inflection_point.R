@@ -12,15 +12,15 @@ library("here")
 library("sessioninfo")
 
 
-data_dir <- here("processed-data", "04_spe_correct_cluster", "test_probeset", "10_fasthplus")
+data_dir <- here("processed-data", "04_spe_correct_cluster", "final_dataset", "10_fasthplus")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "04_spe_correct_cluster", "test_probeset", "10_fasthplus")
+plot_dir <- here("plots", "04_spe_correct_cluster", "final_dataset", "10_fasthplus")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "final_dataset", "spe_ASD"))
 
 
 fasthplus <- read.csv(file = here(data_dir, "fasthplus_results-BayesSpace_PCA_Harmony.csv"))
@@ -91,10 +91,10 @@ ggplot(data = fasthplus, aes(x = k, y = fasthplus, group = 1)) +
     geom_line() +
     geom_point() +
     theme_bw(base_size = 20) +
-    geom_vline(xintercept = 12, color = "red", linewidth = 0.75) +
-    annotate(geom = "text", label = "k = 12", x = 14, y = 0.3, color = "red", size = 5) +
-    geom_vline(xintercept = 22, color = "gray", linewidth = 0.75, linetype = "dotted") +
-    annotate(geom = "text", label = "k = 22", x = 24, y = 0.3, color = "gray", size = 5)
+    geom_vline(xintercept = 10, color = "red", linewidth = 0.75) +
+    annotate(geom = "text", label = "k = 10", x = 14, y = 0.3, color = "red", size = 5) +
+    geom_vline(xintercept = 26, color = "gray", linewidth = 0.75, linetype = "dotted") +
+    annotate(geom = "text", label = "k = 26", x = 24, y = 0.3, color = "gray", size = 5)
 dev.off()
 
 

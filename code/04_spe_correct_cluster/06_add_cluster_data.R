@@ -12,7 +12,7 @@ library("tidyverse")
 
 ## Load the data
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_postQC"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "final_dataset", "spe_postQC"))
 
 #### Add any missing colData ###
 
@@ -21,7 +21,7 @@ bayes_cluster_fn <- list.files(
     here(
         "processed-data",
         "04_spe_correct_cluster",
-        "test_probeset",
+        "final_dataset",
         "05_BayesSpace",
         "clusters_BayesSpace-PCA_Harmony",
         "clusters_BayesSpace"
@@ -74,7 +74,7 @@ colnames(colData(spe))
 message(Sys.time(), " - Saving HDF5 SPE")
 saveHDF5SummarizedExperiment(
     spe,
-    dir = here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"),
+    dir = here("processed-data", "04_spe_correct_cluster", "final_dataset", "spe_ASD"),
     replace = TRUE
 )
 
@@ -86,3 +86,4 @@ Sys.time()
 proc.time()
 options(width = 120)
 session_info()
+
