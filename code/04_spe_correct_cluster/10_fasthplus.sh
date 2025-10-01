@@ -13,7 +13,7 @@
 cluster=BayesSpace_PCA_Harmony
 
 ## Explicitly pipe script output to a log
-log_path=logs/test_probeset/10_fasthplus_${cluster}_k${SLURM_ARRAY_TASK_ID}.txt
+log_path=logs/final_dataset/10_fasthplus_${cluster}_k${SLURM_ARRAY_TASK_ID}.txt
 
 {
 set -e
@@ -29,7 +29,7 @@ echo "Node name: ${SLURMD_NODENAME}"
 echo "Task id: ${SLURM_ARRAY_TASK_ID}"
 
 ## Load the R module
-module load conda_R/4.4.x
+module load conda_R/4.5
 
 ## List current modules for reproducibility
 module list

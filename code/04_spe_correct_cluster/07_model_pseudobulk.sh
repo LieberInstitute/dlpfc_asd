@@ -9,7 +9,7 @@
 #SBATCH --array=2-28%10
 
 ## Explicitly pipe script output to a log
-log_path=logs/test_probeset/07_model_pseudobulk_k${SLURM_ARRAY_TASK_ID}.txt
+log_path=logs/final_dataset/07_model_pseudobulk_k${SLURM_ARRAY_TASK_ID}.txt
 
 {
 set -e
@@ -25,7 +25,7 @@ echo "Node name: ${SLURMD_NODENAME}"
 echo "Task id: ${SLURM_ARRAY_TASK_ID}"
 
 ## Load the R module
-module load conda_R/4.4.x
+module load conda_R/4.5
 
 ## List current modules for reproducibility
 module list
