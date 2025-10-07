@@ -19,7 +19,7 @@ if (!dir.exists(plot_dir)) {
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
 spe_test <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "test_probeset", "spe_ASD"))
-spe_old <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
+spe_final <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "final_dataset", "spe_ASD"))
 
 ## Explore spatialDLPFC data
 spatial_dlpfc_dir <- here("/dcs04/lieber/lcolladotor/spatialDLPFC_LIBD4035/spatialDLPFC")
@@ -35,9 +35,9 @@ bayes_layers <-
         )
     )) |>
     select(Annotation = bayesSpace, layer_long = cluster, layer_combo) |>
-    filter(Annotation %in% c("k09", "k16", "k28"))
+    filter(Annotation %in% c("k09", "k16", "k28"))#k12 not present in this
 
-## Read the layers test_probeset k=9'
+## Read the layers test_probeset k=9
 bayes_layers_test_probeset <-
     get(load(
         here(
@@ -49,12 +49,13 @@ bayes_layers_test_probeset <-
         )
     ))
 
-## Read the layers old data k=9'
-bayes_layers_old_probeset <-
+## Read the layers final data k=9
+bayes_layers_final_dataset <-
     get(load(
         here(
             "processed-data",
             "04_spe_correct_cluster",
+            "final_dataset",
             "08_spatial_registration_DLPFC",
             "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
         )
@@ -91,18 +92,18 @@ extract_annotations <- function(bayes_layers_probeset) {
 }
 
 # Apply function to both probesets
-old_annotations <- extract_annotations(bayes_layers_old_probeset)
+final_annotations <- extract_annotations(bayes_layers_final_dataset)
 test_annotations <- extract_annotations(bayes_layers_test_probeset)
 
 # Extract final data frames
-humanpilot_df_old <- old_annotations$humanpilot_df
-spatialDLPFC_df_old <- old_annotations$spatialDLPFC_df
+humanpilot_df_final <- final_annotations$humanpilot_df
+spatialDLPFC_df_final <- final_annotations$spatialDLPFC_df
 humanpilot_df_test <- test_annotations$humanpilot_df
 spatialDLPFC_df_test <- test_annotations$spatialDLPFC_df
 
 # removing rownames
-rownames(humanpilot_df_old) <- NULL
-rownames(spatialDLPFC_df_old) <- NULL
+rownames(humanpilot_df_final) <- NULL
+rownames(spatialDLPFC_df_final) <- NULL
 rownames(humanpilot_df_test) <- NULL
 rownames(spatialDLPFC_df_test) <- NULL
 
@@ -119,11 +120,19 @@ humanpilot_df_test <- humanpilot_df_test |>
 
 #######################################################################
 # Define the custom order for layer_label_simple for ordered k12 k16 plot
-layer_order <- c("L1", "L2", "L2/1", "L3", "L4", "L5", "L5/4", "L6", "WM")
+layer_order <- c("L1", "L2", "L2/1", "L3", "L4", "L5/4", "L5", "L6", "WM")
 
 # Process the data
 humanpilot_df_test <- humanpilot_df_test |>
     filter(k %in% c("k09", "k12", "k16")) |>
+    select(Annotation = k, layer_long = cluster, layer_label_simple) |>
+    mutate(layer_label_simple = factor(layer_label_simple, levels = layer_order)) |>
+    arrange(layer_label_simple) |>
+    mutate(layer_combo = paste(layer_long, layer_label_simple, sep = "~"))
+
+# Process the data
+humanpilot_df_final <- humanpilot_df_final |>
+    filter(k %in% c("k09", "k10", "k12")) |>
     select(Annotation = k, layer_long = cluster, layer_label_simple) |>
     mutate(layer_label_simple = factor(layer_label_simple, levels = layer_order)) |>
     arrange(layer_label_simple) |>
@@ -147,7 +156,7 @@ Sp12_order <- humanpilot_df_test |>
     (`[[`)("layer_combo") |>
     as.character()
 
-Sp16_order <- humanpilot_df_test |>
+Sp09_order <- humanpilot_df_test |>
     filter(Annotation == "k16") |>
     select(layer_combo) |>
     (`[[`)("layer_combo") |>
@@ -219,86 +228,86 @@ dev.off()
 ################################################################################
 ## jaccardnplot between cluster domains in old and new spe
 # Extract cluster assignments along with keys
-df_old <- data.frame(
-    key = colData(spe_old)$key,
-    cluster_old = colData(spe_old)$BayesSpace_PCA_Harmony_k09
+df_final <- data.frame(
+    key = colData(spe_final)$key,
+    cluster_final = colData(spe_final)$BayesSpace_PCA_Harmony_k09
 )
 
 df_test <- data.frame(
     key = colData(spe_test)$key,
-    cluster_test = colData(spe_test)$BayesSpace_PCA_Harmony_k09
+    cluster_test = colData(spe_test)$BayesSpace_PCA_Harmony_k12
 )
 
 # Merge by key (only keep spots that exist in both)
-merged <- inner_join(df_old, df_test, by = "key")
+merged <- inner_join(df_final, df_test, by = "key")
 
 # Now generate Jaccard matrix
-jacc.mat_k09 <- linkClustersMatrix(merged$cluster_old, merged$cluster_test)
+jacc.mat_k09_k12 <- linkClustersMatrix(merged$cluster_final, merged$cluster_test)
 
 # Optional: replace 0s with NA for better heatmap visuals
-jacc.mat_k09[jacc.mat_k09 == 0] <- NA
+jacc.mat_k09_k12[jacc.mat_k09_k12 == 0] <- NA
+#k12
+Sp12_order <- humanpilot_df_test |>
+    filter(Annotation == "k12") |>
+    select(layer_combo) |>
+    (`[[`)("layer_combo") |>
+    as.character()
 
-# Define order and labels using humanpilot_df_old_probeset and humanpilot_df_test_probeset
-# Define correct orders based on layer_long
-old_order_map <- humanpilot_df_old |>
+Sp09_order <- humanpilot_df_final |>
+    filter(Annotation == "k09") |>
+    select(layer_combo) |>
+    (`[[`)("layer_combo") |>
+    as.character()
+
+# Extract the domain names (like L1~Sp12D11) from the layer_combo
+domain_names_k12 <- humanpilot_df_test |>
+    filter(Annotation == "k12") |>
+    arrange(layer_long) |>
+    pull(layer_combo)
+
+###k16
+domain_names_k09 <- humanpilot_df_final |>
     filter(Annotation == "k09") |>
     arrange(layer_long) |>
-    pull(layer_label_simple)
+    pull(layer_combo)
 
-test_order_map <- humanpilot_df_test |>
-    filter(Annotation == "k09") |>
-    arrange(layer_long) |>
-    mutate(layer_label_simple = ifelse(layer_label_simple == "L2/1", "L1/2", layer_label_simple)) |>
-    pull(layer_label_simple)
+rownames(jacc.mat_k09_k12) <- domain_names_k09 #Sp12_order#
+colnames(jacc.mat_k09_k12) <- domain_names_k12#Sp16_order#
 
-# Define correct biological order explicitly
-desired_order <- c("L1", "L1/2", "L2", "L3", "L4", "L5", "L6", "WM")
 
-# Get the correct ordering for the labels (no impact on actual data yet)
-sorted_old_order_map <- old_order_map[order(match(old_order_map, desired_order))]
-sorted_test_order_map <- test_order_map[order(match(test_order_map, desired_order))]
+# Assign colors based on sorted domain names
+domain_colors_k12 <- setNames(
+    Polychrome::palette36.colors(length(domain_names_k12)),
+    domain_names_k12
+)[Sp12_order]
 
-# Now, keep the original order for the data matrix and sort only for plotting
-# Create a sorted version of the data matrix for visualization
-sorted_jacc_mat_k09 <- jacc.mat_k09[match(sorted_old_order_map, old_order_map),
-                                    match(sorted_test_order_map, test_order_map)]
+col_ha <-
+    HeatmapAnnotation(
+        Sp12_test = Sp12_order,
+        col = list(Sp12 = domain_colors_k12),
+        annotation_name_side = "left",
+        show_legend = c(FALSE)
+    )
 
-# Now we have the sorted matrix, but the data is still intact
-# The row and column names can be set as follows
-rownames(sorted_jacc_mat_k09) <- sorted_old_order_map
-colnames(sorted_jacc_mat_k09) <- sorted_test_order_map
 
-# Create color annotations for the sorted labels
-domain_colors_k09_old <- setNames(
-    Polychrome::palette36.colors(length(sorted_old_order_map)),
-    sorted_old_order_map)
+# Assign colors based on sorted domain names
+domain_colors_k09 <- setNames(
+    Polychrome::palette36.colors(length(domain_names_k09)),
+    domain_names_k09
+)[Sp09_order]
 
-domain_colors_k09_test <- setNames(
-    Polychrome::palette36.colors(length(sorted_test_order_map)),
-    sorted_test_order_map
-)
-
-# Create row and column annotations for heatmap
 row_ha <- rowAnnotation(
-    df = data.frame(Old_k09 = sorted_old_order_map),
-    col = list(Old_k09 = domain_colors_k09_old[sorted_old_order_map]),
+    Sp09_final = Sp09_order,
+    col = list(Sp09 = domain_colors_k09),
     show_legend = FALSE
 )
 
-col_ha <- HeatmapAnnotation(
-    df = data.frame(New_k09 = sorted_test_order_map),
-    col = list(New_k09 = domain_colors_k09_test[sorted_test_order_map]),
-    annotation_name_side = "left",
-    show_legend = FALSE
-)
-
-# Create and save the heatmap plot
-pdf(here(plot_dir, "Sp09_old_vs_Sp09_test_probeset.pdf"),
+pdf(here(plot_dir, "Sp09_final_vs_Sp12_test_probeset.pdf"), #Sp09_vs_Sp16_test_probeset.pdf
     height = 8,
     width = 12
 )
 Heatmap(
-    sorted_jacc_mat_k09,
+    jacc.mat_k09_k12[Sp09_order, ][, Sp12_order],
     name = "Correspondence",
     right_annotation = row_ha,
     bottom_annotation = col_ha,
