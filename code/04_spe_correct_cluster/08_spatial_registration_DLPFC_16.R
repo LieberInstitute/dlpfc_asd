@@ -16,14 +16,14 @@ dir_input <- file.path(
 
 data_dir <- here("processed-data",
     "04_spe_correct_cluster",
-    "test_probeset",
+    "final_dataset",
     "08_spatial_registration_DLPFC")
 # if (!dir.exists(data_dir))
 #     dir.create(data_dir, recursive = TRUE)
 
 plot_dir <- here("plots",
     "04_spe_correct_cluster",
-    "test_probeset",
+    "final_dataset",
     "08_spatial_registration_DLPFC")
 # if (!dir.exists(plot_dir))
 #     dir.create(plot_dir, recursive = TRUE)
@@ -57,23 +57,27 @@ modeling_fn <- list.files(
     here(
         "processed-data",
         "04_spe_correct_cluster",
-        "test_probeset",
+        "final_dataset",
         "07_model_pseudobulk",
         "BayesSpace_PCA_Harmony"
     ),
     pattern = "modeling_results",
     full.names = TRUE
 )
-
-names(modeling_fn) <- gsub("modeling_results-|.rds", "", basename(modeling_fn))
+names(modeling_fn) <- basename(modeling_fn) |>
+  sub("^modeling_results-", "", x = _) |>
+  sub("\\.rds$", "", x = _)
+#names(modeling_fn) <- gsub("modeling_results-|.rds", "", basename(modeling_fn))
 
 modeling_fn
+
+modeling_fn_k16 <- modeling_fn["BayesSpace_PCA_Harmony_k16"]
 
 # "/dcs04/lieber/lcolladotor/spatialDLPFC_LIBD4035/spatialDLPFC/processed-data/rdata/spe/08_spatial_registration/bayesSpace_layer_annotations.csv" (2,7,9,16,28)
 
 ## Add spatialDLPFC spatial domain annotations to modeling; use this if k not in c(9,16,28)
 # dlpfc_anno <- read.csv(here(data_dir, "k_10_11_12_bayesSpace_layer_annotations.csv")) |>
-#     dplyr::filter(bayesSpace == "k12") |>
+#     dplyr::filter(bayesSpace == "k10") |>
 #     mutate(layer_combo2 = gsub(" ", "~", layer_combo2))
 
 dlpfc_anno <- read.csv(here(dir_input, "08_spatial_registration", "bayesSpace_layer_annotations.csv")) |>
@@ -88,8 +92,27 @@ pwalk(dlpfc_anno, function(...)
 colnames(layer_modeling_results$spatialDLPFC$enrichment) <- dlpfc_colnames
 head(layer_modeling_results$spatialDLPFC$enrichment)
 
+sort_layers <- function(layer_names) {
+  # Remove 'L' prefix and split by '-'
+  nums <- strcapture(
+    "L(\\d+)(?:-(\\d+))?",  # main and optional sub
+    layer_names,
+    proto = list(main = integer(), sub = integer())
+  )
 
-cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name) {
+  # Replace NA in sub with 0
+  nums$sub[is.na(nums$sub)] <- 0
+
+  # Order by main first, then sub
+  layer_names[order(nums$main, nums$sub)]
+}
+
+# Test:
+# cols <- c("L2", "L2-3", "L3", "L3-4", "L4")
+# sort_layers(cols)
+# > "L2" "L2-3" "L3" "L3-4" "L4"
+
+cor_anno <- map2(modeling_fn_k16, names(modeling_fn_k16), function(fn, name) {
     message(Sys.time(), " - ", name)
 
     asd_modeling_results <- readRDS(fn)
@@ -101,12 +124,14 @@ cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name) {
             model_type = "enrichment",
             top_n = 100
         )
-
-        cor_layer <- cor_layer[, order(colnames(cor_layer))]
+        # Replace / with - in column names
+        colnames(cor_layer) <- gsub("/", "_", colnames(cor_layer))
+        #cor_layer <- cor_layer[, gtools::mixedsort(colnames(cor_layer))]
+        cor_layer <- cor_layer[, sort_layers(colnames(cor_layer))]
         return(cor_layer)
 
     })
-
+    print(cor_layer)
     anno_25 <- map(
         cor_layer,
         ~ annotate_registered_clusters(
@@ -140,9 +165,9 @@ cor_anno <- map2(modeling_fn, names(modeling_fn), function(fn, name) {
 #     ))
 
 
-cor_anno$BayesSpace_PCA_Harmony_k10$cor_layer$spatialDLPFC
+cor_anno$BayesSpace_PCA_Harmony_k16$cor_layer$spatialDLPFC
 
-cor_anno$BayesSpace_PCA_Harmony_k10$layer_anno_1$spatialDLPFC
+cor_anno$BayesSpace_PCA_Harmony_k16$layer_anno_1$spatialDLPFC
 #    cluster layer_confidence                                 layer_label
 # 1  Sp16D01             good                                  L6~Sp16D07
 # 2  Sp16D02             good                       L5~Sp16D04/L5~Sp16D16
