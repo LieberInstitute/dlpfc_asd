@@ -29,10 +29,32 @@ colnames(colData(spe))
 spatialCoords(spe) <- NULL
 imgData(spe) <- NULL
 
+## add lookup table
+bayes_layers_final_dataset <-
+    get(load(
+        here(
+            "processed-data",
+            "04_spe_correct_cluster",
+            "final_dataset",
+            "08_spatial_registration_DLPFC",
+            "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
+        )
+    ))
+library("tidyverse")
+hp_k11 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k11$layer_anno_1$HumanPilot
+hp_k11 <- hp_k11 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
+lookup <- hp_k11 |>
+    select(cluster, layer_combo)
+
+#add HP annotation to colData()
+colData(spe)$SpD_11 <- factor(lookup$layer_combo[
+    match(colData(spe)$BayesSpace_PCA_Harmony_k11, lookup$cluster)
+    ])
+
 message("------------------------------------------------------------")
 
 # Define the k values to process
-k_values <- c(9,16)
+k_values <- c(11)
 problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
 # Iterate over each k value and save the pseudobulk results
 for (k in k_values) {
@@ -44,7 +66,7 @@ for (k in k_values) {
     summed_k <- aggregateAcrossCells(
         spe,
         DataFrame(
-            BayesSpace = spe[[paste0("BayesSpace_PCA_Harmony_k", k_nice)]],
+            BayesSpace = spe[[paste0("SpD_", k_nice)]],#BayesSpace_PCA_Harmony_k
             reg_sample_id = spe$sample_id
         )
     )
@@ -105,6 +127,10 @@ for (k in k_values) {
     summed_k$sample_processing <- ifelse(summed_k$sample_id %in% problematic_samples, "batch_2", "batch_1")
     summed_k$sample_processing <- as.factor(summed_k$sample_processing)
 
+    # #add to colData()
+    # colData(summed_k)[[paste0("SpD_", k_nice)]] <- factor(lookup$layer_combo[
+    #     match(colData(summed_k)[[paste0("SpD_", k_nice)]], lookup$cluster)
+    # ])
     # Save the object
     saveRDS(summed_k, file = here(data_dir, paste0("final_dataset_summed_k", k_nice, ".rds")))
 
@@ -112,7 +138,6 @@ for (k in k_values) {
     message("------------------------------------------------------------")
 
 }
-
 
 
 ####################***pseudobulk at just domain level***#####################
