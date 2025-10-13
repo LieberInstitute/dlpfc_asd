@@ -13,11 +13,11 @@ library("variancePartition")
 #library("lme4")
 library("getopt")
 
-input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
-data_dir <- here("processed-data", "06_differential_expression", "02_covariate_analysis", "test_probeset")
+input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "02_covariate_analysis", "final_dataset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "test_probeset")
+plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "final_dataset")
 
 # Import command-line parameters
 scec <- matrix(
@@ -28,7 +28,7 @@ opt <- getopt(scec)
 print(opt)
 
 #### Load the data ####
-spe_pb <- readRDS(here(input_dir,"test_probeset_summed_k16.rds"))
+spe_pb <- readRDS(here(input_dir,"final_dataset_summed_k11.rds"))
 stopifnot(opt$spd %in% levels(spe_pb$BayesSpace))
 #opt <- list(spd = "Sp12D08")
 
@@ -70,7 +70,7 @@ dim(pd)
 # all(colnames(spe_pb) %in% rownames(pd))
 
 ### Assess correlation between variables formula####
-form <- ~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age + pmi + sum_umi
+form <- ~ diagnosis * expr_chrM_ratio + sample_processing + nspots + age + pmi + sum_umi + slide + round
 
 CCA <- canCorPairs(form, pd)
 CCA
@@ -102,8 +102,8 @@ colnames(spe_pb) <- rownames(pd)
 # pd$diagnosis <- factor(pd$diagnosis)
 
 my_forms <- list(
-    covars = ~ (1 | diagnosis) + (1 | Visium_Reagent) + expr_chrM_ratio + nspots + age + pmi +sum_umi,
-    covars_i = ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | Visium_Reagent) + nspots + age + pmi + sum_umi
+    covars = ~ (1 | diagnosis) + (1 | sample_processing) + expr_chrM_ratio + nspots + age + pmi +sum_umi,
+    covars_i = ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | sample_processing) + nspots + age + pmi + sum_umi
 )
 
 args(variancePartition::fitExtractVarPartModel)
@@ -162,7 +162,7 @@ colnames(spe_pb) <- paste0("PC", sprintf("%02d", seq_len(ncol(spe_pb))))
 reducedDims(spe_pb) <- list(PCA = pca_pseudo)
 
 #
-vars <- c("sample_id", "Visium_Reagent", "diagnosis",
+vars <- c("sample_id", "sample_processing", "diagnosis", "round", "slide",
     "nspots", "expr_chrM_ratio", "age", "pmi", "sum_umi", "diagnosis_exprChrM_ratio")
 ## Obtain percent of variance explained at the gene level
 ## using scater::getVarianceExplained()
@@ -171,8 +171,8 @@ vars <- getVarianceExplained(spe_pb,
 )
 
 ## Now visualize the percent of variance explained across all genes
-plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "test_probeset")
-pdf(file = file.path(plot_dir, paste0(opt$spd,"_test_probeset_spe_pseudo_gene_explanatory_vars.pdf")))
+plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "final_dataset")
+pdf(file = file.path(plot_dir, paste0(opt$spd,"_final_dataset_spe_pseudo_gene_explanatory_vars.pdf")))
 plotExplanatoryVariables(vars)
 dev.off()
 
