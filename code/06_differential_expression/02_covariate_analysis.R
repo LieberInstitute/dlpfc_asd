@@ -10,11 +10,11 @@ library("here")
 library("sessioninfo")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
 #if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 #### Set up dirs ####
-plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "test_probeset")
+plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "final_dataset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
@@ -22,14 +22,14 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 # spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
 
 # Define k values to iterate over
-k_values <- c(7, 9, 12, 16, 28)
+k_values <- c(11)
 
 for (k in k_values) {
 
   k_nice <- sprintf("%02d", k)  # Formatting k as two digits
 
   # Load the data from the .rds file for current value of k
-  data_file <- file.path(data_dir, paste0("test_probeset_summed_k", k_nice, ".rds"))
+  data_file <- file.path(data_dir, paste0("final_dataset_summed_k", k_nice, ".rds"))
 
   if (file.exists(data_file)) {
     # Load the RDS file and extract relevant data

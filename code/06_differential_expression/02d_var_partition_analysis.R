@@ -15,7 +15,7 @@ library("sessioninfo")
 #### Variance Partition data ####
 
 # List and filter Sp12 files
-sp12_files <- list.files(here("processed-data", "06_differential_expression", "02_covariate_analysis", "test_probeset"), pattern = "Sp12", full.names = TRUE)
+sp12_files <- list.files(here("processed-data", "06_differential_expression", "02_covariate_analysis", "final_dataset"), pattern = "Sp12", full.names = TRUE)
 
 # Define a helper to read and label each file
 read_and_label <- function(file) {
@@ -29,7 +29,7 @@ varPart_sp12 <- map_dfr(sp12_files, read_and_label)
 
 varPart_summary <- varPart_sp12 |> filter(metric == "Mean", name != "Residuals")
 
-plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "test_probeset")
+plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "final_dataset")
 
 varPart_heatmap <- function(my_form = "global", my_metric = "Mean"){
 
