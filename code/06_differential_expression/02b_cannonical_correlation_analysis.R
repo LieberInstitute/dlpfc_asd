@@ -7,11 +7,13 @@ library("ggrepel")
 library("here")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
-plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "test_probeset")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "final_dataset")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### load data ####
-pb_data <- readRDS(here(data_dir,"test_probeset_summed_k12.rds"))
+pb_data <- readRDS(here(data_dir,"final_dataset_summed_k09.rds"))
 colData(pb_data)
 pb_data$expr_chrM_ratio <- scale(pb_data$expr_chrM_ratio)
 pb_data$nspots <- scale(pb_data$nspots)
@@ -20,7 +22,7 @@ pb_data$age <- scale(pb_data$age)
 pb_data$pmi <- scale(pb_data$pmi)
 ## Plot heatmap of correlations
 ## Define all variables to examine; remove those with single values
-formula <- ~ diagnosis + Visium_Reagent + round + slide + nspots + expr_chrM_ratio + age + pmi + sum_umi + diagnosis * expr_chrM_ratio
+formula <- ~ diagnosis + sample_processing + round + slide + nspots + expr_chrM_ratio + age + pmi + sum_umi + diagnosis * expr_chrM_ratio
 
 ## Measure correlations
 CCA <- canCorPairs(formula, colData(pb_data))
@@ -61,7 +63,7 @@ CCA
 # diagnosis:expr_chrM_ratio 0.144767367                1.00000000
 
 ## Heatmap
-png(filename = here(plot_dir, "CCA_k12.png"), width = 12, height = 8, units = "in", res = 300)
+png(filename = here(plot_dir, "CCA_k09.png"), width = 12, height = 8, units = "in", res = 300)
 pheatmap(
     CCA,
     color = hcl.colors(50, "YlOrRd", rev = TRUE),
