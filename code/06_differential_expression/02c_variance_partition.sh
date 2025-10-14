@@ -7,15 +7,16 @@
 #SBATCH -o /dev/null
 #SBATCH -e /dev/null
 #SBATCH --mail-type=ALL
-#SBATCH --array=1-16%20
+#SBATCH --array=1-11
 
 ## Define loops and appropriately subset each variable for the array task ID
-all_spd=(Sp16D01 Sp16D02 Sp16D03 Sp16D04 Sp16D05 Sp16D06 Sp16D07 Sp16D08 Sp16D09 Sp16D10 Sp16D11 Sp16D12 Sp16D13 Sp16D14 Sp16D15 Sp16D16)
-#all_spd=(Sp12D01 Sp12D02 Sp12D03 Sp12D04 Sp12D05 Sp12D06 Sp12D07 Sp12D08 Sp12D09 Sp12D10 Sp12D11 Sp12D12)
-spd=${all_spd[$(( $SLURM_ARRAY_TASK_ID / 1 % 16 ))]} #12 16
+#all_spd=(Sp09D01 Sp09D02 Sp09D03 Sp09D04 Sp09D05 Sp09D06 Sp09D07 Sp09D08 Sp09D09)
+#all_spd=(Sp16D01 Sp16D02 Sp16D03 Sp16D04 Sp16D05 Sp16D06 Sp16D07 Sp16D08 Sp16D09 Sp16D10 Sp16D11 Sp16D12 Sp16D13 Sp16D14 Sp16D15 Sp16D16)
+all_spd=(Sp11D01 Sp11D02 Sp11D03 Sp11D04 Sp11D05 Sp11D06 Sp11D07 Sp11D08 Sp11D09 Sp11D10 Sp11D11)
+spd=${all_spd[$(( $SLURM_ARRAY_TASK_ID / 1 % 11 ))]} #12 16
 
 ## Explicitly pipe script output to a log
-log_path=logs/02c_variance_partition_${spd}_${SLURM_ARRAY_TASK_ID}.txt
+log_path=logs/final_dataset/02c_variance_partition_${spd}_${SLURM_ARRAY_TASK_ID}.txt
 
 {
 set -e
@@ -31,7 +32,7 @@ echo "Node name: ${HOSTNAME}"
 echo "Task id: ${SLURM_ARRAY_TASK_ID}"
 
 ## Load the R module
-module load conda_R/4.4.x
+module load conda_R/4.5
 
 ## List current modules for reproducibility
 module list
