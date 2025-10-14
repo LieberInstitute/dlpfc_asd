@@ -8,22 +8,22 @@ library("BayesSpace")
 library("ggplot2")
 library("ggpubr")
 library("ggrepel")
-library("EnhancedVolcano")
+#library("EnhancedVolcano")
 library("dplyr")
 library("here")
 library("sessioninfo")
 
 #### Set up dirs ####
-input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
+input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
 #if (!dir.exists(input_dir)) dir.create(input_dir, recursive = TRUE)
 
-data_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE", "test_probeset", "redefine_models")
+data_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE", "final_dataset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 # plot_dir <- here("plots", "06_differential_expression", "03_pseudoBulkDGE")
 # if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-k_values <- c(7, 9, 12, 16, 28)
+k_values <- c(11)
 
 ##########functions for pseudobulk, saving results and volcano plots##########
 
@@ -58,23 +58,6 @@ run_pseudoBulkDGE <- function(data, design, coef, method) {
 #   return(combined_results)
 # }
 
-## Function to create and save Enhanced Volcano plots
-create_volcano_plots <- function(results, model_name, output_dir) {
-  for (domain in names(results)) {
-    domain_results <- results[[domain]]
-    pdf_file_path <- file.path(output_dir, paste0("volcano_", domain, "_", model_name, ".pdf"))
-
-    pdf(file = pdf_file_path, width = 8, height = 8)
-    plot(EnhancedVolcano(domain_results,
-      lab = domain_results$gene_name,
-      x = 'logFC',
-      y = 'adj.P.Val',
-      title = paste("BayesSpace cluster", domain),
-      subtitle = paste("Diagnosis Autism -", model_name)
-    ))
-    dev.off()
-  }
-}
 
 # Iterate over each k value and process the pseudoBulkDGE analysis
 for (k in k_values) {
@@ -83,58 +66,80 @@ for (k in k_values) {
     message("Processing BayesSpace k=", k_nice)
 
     # Load data for the current k
-    data_file <- file.path(input_dir, paste0("test_probeset_summed_k", k_nice, ".rds"))
+    data_file <- file.path(input_dir, paste0("final_dataset_summed_k", k_nice, ".rds"))
     data <- readRDS(data_file)
 
-    ######### 1: Dx Naive Model #############
-    message("Model 1")
-    de_results_1 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent, "diagnosisAutism", "edgeR")
+    ######## Interaction model Dx * expr_chrM_ratio with other covars: Finalised from test_probeset #############
+    message("voom: no sample procesing")
+    de_results_1 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age, "diagnosisAutism:expr_chrM_ratio", "voom")
     saveRDS(de_results_1, file = here(data_dir, paste0("de_results_1_k", k_nice, ".rds")))
-    # results_1 <- save_filtered_results(de_results_1, "model1", here(data_dir, "model1"))
 
-    ######### 2: Model with age, expr_chrM_ratio and sum_umi covars #############
-    message("Model 2")
-    de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + expr_chrM_ratio + nspots + age, "diagnosisAutism", "edgeR")
+    ######### Model 2 #############
+    message("edgeR: no sample procesing")
+    de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age, "diagnosisAutism:expr_chrM_ratio", "edgeR")
     saveRDS(de_results_2, file = here(data_dir, paste0("de_results_2_k", k_nice, ".rds")))
 
-    ######### 3: Interaction model Dx * expr_chrM_ratio for diagnosisAutism #############
-    message("Model 3")
-    de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent, "diagnosisAutism", "edgeR")
+    ######### Model 3 #############
+    message("voom: Model with pmi and sample processing")
+    de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age +pmi+sample_processing, "diagnosisAutism:expr_chrM_ratio", "voom")
     saveRDS(de_results_3, file = here(data_dir, paste0("de_results_3_k", k_nice, ".rds")))
 
-    ######### 4: Interaction model Dx * expr_chrM_ratio for diagnosisAutism with other covars#############
-    message("Model 4")
-    de_results_4 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age, "diagnosisAutism", "edgeR")
+    ######### Model 4 #############
+    message("edgeR: Model with pmi and sample_processing")
+    de_results_4 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age +pmi+sample_processing, "diagnosisAutism:expr_chrM_ratio", "edgeR")
     saveRDS(de_results_4, file = here(data_dir, paste0("de_results_4_k", k_nice, ".rds")))
 
-    ######### 5: Interaction model Dx * expr_chrM_ratio: Jacqui's suggestion #############
-    message("Model 5")
-    de_results_5 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent, "diagnosisAutism:expr_chrM_ratio", "edgeR")
+    ######### Model 5 #############
+    message("edgeR: Model with sample_processing")
+    de_results_5 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age +pmi+sample_processing, "diagnosisAutism:expr_chrM_ratio", "voom")
     saveRDS(de_results_5, file = here(data_dir, paste0("de_results_5_k", k_nice, ".rds")))
 
-    ######### 6: Interaction model Dx * expr_chrM_ratio with other covars: Jacqui's suggestion #############
-    message("Model 6")
-    de_results_6 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age, "diagnosisAutism:expr_chrM_ratio", "edgeR")
+    ######### Model 6 #############
+    message("edgeR: Model with sample_processing")
+    de_results_6 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age +pmi+sample_processing, "diagnosisAutism:expr_chrM_ratio", "edgeR")
     saveRDS(de_results_6, file = here(data_dir, paste0("de_results_6_k", k_nice, ".rds")))
 
-    ######### 7: Interaction model Dx * expr_chrM_ratio with other covars: Jacqui's suggestion #############
-    message("Model 7")
-    de_results_7 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age +pmi, "diagnosisAutism", "edgeR")
+    ######### Model 7 #############
+    message("voom: no interaction, no sample_processing, no pmi")
+    de_results_7 <- run_pseudoBulkDGE(data, ~ diagnosis + expr_chrM_ratio + nspots + age, "diagnosisAutism", "voom")
     saveRDS(de_results_7, file = here(data_dir, paste0("de_results_7_k", k_nice, ".rds")))
 
-    ######### 8: Interaction model Dx * expr_chrM_ratio with other covars: Jacqui's suggestion #############
-    message("Model 8")
-    de_results_8 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age +pmi, "diagnosisAutism:expr_chrM_ratio", "edgeR")
+    ######### Model 8 #############
+    message("edgeR: no interaction, no sample_processing, no pmi")
+    de_results_8 <- run_pseudoBulkDGE(data, ~ diagnosis + expr_chrM_ratio + nspots + age, "diagnosisAutism", "edgeR")
     saveRDS(de_results_8, file = here(data_dir, paste0("de_results_8_k", k_nice, ".rds")))
-
-    ######### 9: Model with age, expr_chrM_ratio and sum_umi covars #############
-    message("Model 9")
-    de_results_9 <- run_pseudoBulkDGE(data, ~ diagnosis + Visium_Reagent + expr_chrM_ratio + nspots + age +pmi, "diagnosisAutism", "edgeR")
-    saveRDS(de_results_9, file = here(data_dir, paste0("de_results_9_k", k_nice, ".rds")))
+    # results_1 <- save_filtered_results(de_results_1, "model1", here(data_dir, "model1"))
 
 }
 
+save_filtered_results <- function(results, model_name, output_dir, adj_p_cutoff = 0.1) {
+    filtered_list <- list()
 
+    for (domain in names(results)) {
+        filtered_genes <- as.data.frame(results[[domain]]) |>
+            filter(!is.na(adj.P.Val), !is.na(logFC), adj.P.Val < adj_p_cutoff) |>
+            mutate(Regulation = ifelse(
+                logFC > 0,
+                "Upregulated",
+                ifelse(logFC < 0, "Downregulated", "NoChange")
+            )) |>
+            mutate(Regulation = as.character(Regulation)) |>  #enforce character
+            select(gene_name, adj.P.Val, logFC, Regulation, gene_id, AveExpr)
+
+        # ensure it's still a data frame even if empty
+        filtered_list[[domain]] <- as.data.frame(filtered_genes)
+    }
+
+    combined_results <- bind_rows(filtered_list, .id = "BayesSpace_Domain")
+
+    write.csv(combined_results,
+        file = file.path(output_dir, paste0(
+            "voom_combined_", model_name, "_fdr1.csv")), row.names = FALSE)
+
+  #return(combined_results)
+}
+
+save_filtered_results(de_results_1, "model1",data_dir)
 
 #######psuedoBulkDGE at donor level
 # # Load data
