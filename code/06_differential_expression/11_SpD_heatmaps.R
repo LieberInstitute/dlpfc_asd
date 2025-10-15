@@ -8,23 +8,24 @@ library("here")
 library("sessioninfo")
 
 #### Set up dirs ####
-input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
-plot_dir <- here("plots", "06_differential_expression", "11_SpD_heatmaps", "test_probeset")
+input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+plot_dir <- here("plots", "06_differential_expression", "11_SpD_heatmaps", "final_dataset")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### load data ####
 ## load psuedobulked sce data
-spe_pb <- readRDS(here(input_dir,"spe_pseudobulk_only_Sp16D.rds"))
+spe_pb <- readRDS(here(input_dir,"spe_pseudobulk_only_SpD.rds"))
 dim(spe_pb)
 
 rownames(spe_pb) <- rowData(spe_pb)$gene_name
 
-colors_bayesSpace <- Polychrome::palette36.colors(16)
-names(colors_bayesSpace) <- levels(spe_pb$BayesSpace_PCA_Harmony_k16)
+colors_bayesSpace <- Polychrome::palette36.colors(11)
+names(colors_bayesSpace) <- levels(spe_pb$SpD_11)[order(spe_pb$BayesSpace_PCA_Harmony_k11)]
+colors_bayesSpace <- colors_bayesSpace[levels(spe_pb$SpD_11)] #re-order
 
 #### create annotations ####
 spd_row_ha_simple <- rowAnnotation(
-    BayesSpace = colData(spe_pb)$BayesSpace_PCA_Harmony_k16,
+    BayesSpace = colData(spe_pb)$SpD_11,#BayesSpace_PCA_Harmony_k16,
     col = list(BayesSpace = colors_bayesSpace),
     show_annotation_name = FALSE ## to avoid intersection of annotation names
 )
@@ -94,14 +95,34 @@ dev.off()
 
 #### enrichment significant genes ####
 ## load data
-sig_genes_k12 <- readRDS(here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k16.rds"))
-sig_genes_k12_enrichment <- sig_genes_k12[sig_genes_k12$model_type == "enrichment", ]
+sig_genes_k11 <- readRDS(here("processed-data", "04_spe_correct_cluster", "final_dataset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "sig_genes_k11.rds"))
+sig_genes_k11_enrichment <- sig_genes_k11[sig_genes_k11$model_type == "enrichment", ]
 
-top5 <- as.data.frame(sig_genes_k12_enrichment) |>
-  mutate(BayesSpace = factor(test)) |>
-  group_by(BayesSpace) |>
-  slice_head(n = 5) |>
-  ungroup()
+bayes_layers_final_dataset <-
+    get(load(
+        here(
+            "processed-data",
+            "04_spe_correct_cluster",
+            "final_dataset",
+            "08_spatial_registration_DLPFC",
+            "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
+        )
+    ))
+library("tidyverse")
+hp_k11 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k11$layer_anno_1$HumanPilot
+hp_k11 <- hp_k11 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
+lookup <- hp_k11 |> select(cluster, layer_combo)
+
+#add HP annotation to colData()
+sig_genes_k11_enrichment$SpD_11 <- factor(lookup$layer_combo[
+    match(sig_genes_k11_enrichment$test, lookup$cluster)
+    ])
+
+top5 <- as.data.frame(sig_genes_k11_enrichment) |>
+    mutate(BayesSpace = factor(SpD_11)) |>
+    group_by(BayesSpace) |>
+    slice_head(n = 5) |>
+    ungroup()
 
 # # Rename 'stat' column to 't-stat'
 # top15 <- top15 |>
@@ -114,7 +135,7 @@ top5 <- as.data.frame(sig_genes_k12_enrichment) |>
 #           row.names = FALSE)
 
 enrichment_stats_top <- top5 |>
-  mutate(BayesSpace = factor(test)) |>
+  mutate(BayesSpace = factor(SpD_11)) |>
   group_by(BayesSpace) |>
   slice_head(n = 5) |>
   ungroup() |>
@@ -123,14 +144,14 @@ enrichment_stats_top <- top5 |>
 enrichment_stats_top |> count(BayesSpace) |> arrange(n)
 
 ## extract z-scores
-spe_pb_k12 <- readRDS(
+spe_pb_k11 <- readRDS(
     here(
         "processed-data",
         "04_spe_correct_cluster",
-        "test_probeset",
+        "final_dataset",
         "07_model_pseudobulk",
         "BayesSpace_PCA_Harmony",
-        "spe_pseudobulk-BayesSpace_PCA_Harmony_k16.rds"
+        "spe_pseudobulk-BayesSpace_PCA_Harmony_k11.rds"
     )
 )
 # rownames(spe_pb_k12) <- rowData(spe_pb_k12)$gene_name
@@ -138,9 +159,9 @@ spe_pb_k12 <- readRDS(
 # enrich_markers_zscore <- scale(t(logcounts(spe_pb)[rownames(enrichment_stats_top),]))
 
 ## fix error for repeated gene name; 1 gene is common between top5 sig genes in 2 SpDs
-enrichment_stats_top_unique <- enrichment_stats_top |>
-  group_by(gene) |>
-  summarize(BayesSpace = paste(unique(BayesSpace), collapse = " & "), .groups = "drop")
+enrichment_stats_top_unique <- enrichment_stats_top #|>
+  # group_by(gene) |>
+  # summarize(BayesSpace = paste(unique(BayesSpace), collapse = " & "), .groups = "drop")
 
 enrichment_stats_top_unique |> count(BayesSpace) |>arrange(n)
 
@@ -193,11 +214,11 @@ for (dom in domain_order) {
   ordered_gene_list <- c(ordered_gene_list, these_genes)
 }
 
-# Now add the "Multiple" category genes
-multiple_genes <- gene_domain_counts$gene[
-  gene_domains_cleaned == "Multiple"
-]
-ordered_gene_list <- c(ordered_gene_list, multiple_genes)
+# # Now add the "Multiple" category genes
+# multiple_genes <- gene_domain_counts$gene[
+#   gene_domains_cleaned == "Multiple"
+# ]
+# ordered_gene_list <- c(ordered_gene_list, multiple_genes)
 length(ordered_gene_list)  ## check the length
 #[1] 75
 
@@ -205,17 +226,17 @@ length(ordered_gene_list)  ## check the length
 zscore_ordered <- enrich_markers_zscore[, ordered_gene_list]
 gene_domains_cleaned_ordered <- gene_domains_cleaned[ordered_gene_list]
 
-colors_bayesSpace_ext <- c(colors_bayesSpace, "Multiple" = "#999")
+#olors_bayesSpace_ext <- c(colors_bayesSpace, "Multiple" = "#999")
 
 # Update heatmap annotation
 enrich_gene_col_ha <- HeatmapAnnotation(
   BayesSpace = gene_domains_cleaned_ordered,
-  col = list(BayesSpace = colors_bayesSpace_ext),
+  col = list(BayesSpace = colors_bayesSpace),
   show_annotation_name = TRUE
 )
 
 ## plot heatmaps
-pdf(here(plot_dir, "try_ASD_SpD_enrich_gene_heatmap_fixed.pdf"), height = 10, width = 15)
+pdf(here(plot_dir, "ASD_SpD_enrich_gene_heatmap_final.pdf"), height = 10, width = 15)
 Heatmap(
   zscore_ordered,
   name = "Z Score",
