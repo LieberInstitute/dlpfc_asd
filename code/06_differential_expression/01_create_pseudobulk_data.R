@@ -142,61 +142,61 @@ for (k in k_values) {
 
 ####################***pseudobulk at just domain level***#####################
 ## Adapted from https://github.com/LieberInstitute/LFF_spatial_ERC/blob/devel/code/05_spe_correct_cluster/25_SpD_pseudobulk.R
+
+#### Prep for pseudobulk ####
+cluster_var <- 'SpD_11'#'BayesSpace_PCA_Harmony_k12'
+stopifnot(cluster_var %in% colnames(colData(spe)))
+
+table(spe[[cluster_var]])
+# Br1204 Br2239 Br2371 Br2701 Br2708 Br5311 Br5558 Br5572 Br5586 Br6197 Br6279
+#   4171   3954   4731   3840   3808   4219   4060   4627   4639   4363   4633
+# Br8007 Br8218 Br8469 Br8545 Br8580
+#   3845   3496   4371   4494   4570
+class(spe)
+
+## convert to SingleCellExperiment to prevent bug with aggregateAcrossCells
+spatialCoords(spe) <- NULL
+imgData(spe) <- NULL
+
+spe <- as(spe, "SingleCellExperiment")
+# ## add syntacticly valid version of SpD
+# if(cluster_var == "SpD"){
+#     spe$SpD_syn <- factor(gsub("~", "_", spe$SpD), levels = gsub("~", "_", levels(spe$SpD)))
+#     table(spe$SpD_syn)
 #
-# #### Prep for pseudobulk ####
-# cluster_var <- 'BayesSpace_PCA_Harmony_k12'
-# stopifnot(cluster_var %in% colnames(colData(spe)))
-#
-# table(spe[[cluster_var]])
-# # Br1204 Br2239 Br2371 Br2701 Br2708 Br5311 Br5558 Br5572 Br5586 Br6197 Br6279
-# #   4171   3954   4731   3840   3808   4219   4060   4627   4639   4363   4633
-# # Br8007 Br8218 Br8469 Br8545 Br8580
-# #   3845   3496   4371   4494   4570
-# class(spe)
-#
-# ## convert to SingleCellExperiment to prevent bug with aggregateAcrossCells
-# spatialCoords(spe) <- NULL
-# imgData(spe) <- NULL
-#
-# spe <- as(spe, "SingleCellExperiment")
-# # ## add syntacticly valid version of SpD
-# # if(cluster_var == "SpD"){
-# #     spe$SpD_syn <- factor(gsub("~", "_", spe$SpD), levels = gsub("~", "_", levels(spe$SpD)))
-# #     table(spe$SpD_syn)
-# #
-# #     cluster_var <- "SpD_syn"
-# # }
-#
-# #### pseudobulk ####
-# message(Sys.time(), " make pseudobulk object on ", cluster_var)
-# class(spe)
-#
-# spe_pseudo <- scuttle::aggregateAcrossCells(
-#     spe,
-#     ids = spe[[cluster_var]]
-# )
-#
-# message(sprintf("pseudobulk dims: %d row, %d col", nrow(spe_pseudo), ncol(spe_pseudo)))
-#
-# ## Compute the logcounts
-# message(Sys.time(), " - normalize expression")
-# logcounts(spe_pseudo) <- edgeR::cpm(edgeR::calcNormFactors(spe_pseudo),
-#                log = TRUE,
-#                prior.count = 1
-#     )
-#
-# logcounts(spe_pseudo)[1:5,1:5]
-#
-# if(is(spe_pseudo, "SpatialExperiment")) {
-#     ## Drop things we don't need
-#     spatialCoords(spe_pseudo) <- NULL
-#     imgData(spe_pseudo) <- NULL
+#     cluster_var <- "SpD_syn"
 # }
-#
-# message(Sys.time(), " - save data")
-# saveRDS(spe_pseudo, file = here(data_dir, sprintf("spe_pseudobulk_only_SpD.rds")))
-# # spe_pseudo <- readRDS(here(data_dir, sprintf("spe_pseudobulk_only-%s.rds", cluster_var)))
-#
+
+#### pseudobulk ####
+message(Sys.time(), " make pseudobulk object on ", cluster_var)
+class(spe)
+
+spe_pseudo <- scuttle::aggregateAcrossCells(
+    spe,
+    ids = spe[[cluster_var]]
+)
+
+message(sprintf("pseudobulk dims: %d row, %d col", nrow(spe_pseudo), ncol(spe_pseudo)))
+
+## Compute the logcounts
+message(Sys.time(), " - normalize expression")
+logcounts(spe_pseudo) <- edgeR::cpm(edgeR::calcNormFactors(spe_pseudo),
+               log = TRUE,
+               prior.count = 1
+    )
+
+logcounts(spe_pseudo)[1:5,1:5]
+
+if(is(spe_pseudo, "SpatialExperiment")) {
+    ## Drop things we don't need
+    spatialCoords(spe_pseudo) <- NULL
+    imgData(spe_pseudo) <- NULL
+}
+
+message(Sys.time(), " - save data")
+saveRDS(spe_pseudo, file = here(data_dir, sprintf("spe_pseudobulk_only_SpD.rds")))
+# spe_pseudo <- readRDS(here(data_dir, sprintf("spe_pseudobulk_only-%s.rds", cluster_var)))
+
 
 
 
