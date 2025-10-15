@@ -1,11 +1,11 @@
 #!/bin/bash
 #SBATCH -p shared
-#SBATCH --mem=25G
+#SBATCH --mem=50G
 #SBATCH --job-name=01_prep_data
 #SBATCH -c 1
 #SBATCH -t 1-00:00:00
-#SBATCH -o logs/01_prep_data.txt
-#SBATCH -e logs/01_prep_data.txt
+#SBATCH -o logs/01_prep_data_final.txt
+#SBATCH -e logs/01_prep_data_final.txt
 #SBATCH --mail-type=ALL
 
 set -e
@@ -21,7 +21,7 @@ echo "Node name: ${HOSTNAME}"
 echo "Task id: ${SLURM_ARRAY_TASK_ID}"
 
 ## Load the R module
-module load conda_R/4.4
+module load conda_R/4.5
 
 ## List current modules for reproducibility
 module list
