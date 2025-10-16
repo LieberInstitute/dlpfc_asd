@@ -202,111 +202,136 @@ saveRDS(spe_pseudo, file = here(data_dir, sprintf("spe_pseudobulk_only_SpD.rds")
 
 ################***Kristen's suggestion: DE at donor level***##################
 
-# summed_DE <- aggregateAcrossCells(
-#     spe,
-#     DataFrame(
-#         reg_sample_id = spe$sample_id
-#     )
-# )
-# summed_DE
-# dim(summed_DE)
-#
-# # Rename ncells to nspots
-# colData(summed_DE)$nspots <- colData(summed_DE)$ncells
-# colData(summed_DE)$ncells <- NULL  # Remove the old column
-# colnames(summed_DE) <- summed_DE$sample_id
-#
-# summed_DE$diagnosis <- factor(summed_DE$diagnosis, levels = c("Control", "Autism"))
-# colData(summed_DE)$Visium_Reagent <- ifelse(colData(summed_DE)$sample_id %in% problematic_samples, "lot_2", "lot_1")
-# colData(summed_DE)$Visium_Reagent <- as.factor(summed_DE$Visium_Reagent)
-#
-# # Define the k values to process
-# k_values <- c(7, 12)
-#
-# # Loop over each k value and calculate the number of cells per (sample_id + BayesSpace cluster)
-# for (k in k_values) {
-#     k_nice <- sprintf("%02d", k)  # Format k value
-#
-#     # Get BayesSpace cluster assignments for the current k
-#     cluster_ids <- spe[[paste0("BayesSpace_PCA_Harmony_k", k_nice)]]
-#
-#     # Create a data frame with sample_id and cluster_ids
-#     df <- data.frame(sample_id = spe$sample_id, cluster_ids = cluster_ids)
-#
-#     # Create a table between sample_id and cluster_ids
-#     k_table <- table(df$sample_id, df$cluster_ids)
-#
-#     # Add a 'Total' column to the table by summing across rows (sum of cells for each sample_id)
-#     k_table <- cbind(k_table, Total = rowSums(k_table))
-#
-#     # Add a ncells from summed_DE
-#     k_table <- cbind(k_table, nspots = summed_DE$nspots)
-#     k_table_subset <- k_table[colnames(summed_DE), grepl("^Sp", colnames(k_table))]
-#
-#     ## Compute ILR
-#     k_table_ilr <- ilr(k_table_subset)
-#     ## Note that this is basically the same as
-#     ## ilr(k_table_subset / rowSums(k_table_subset))
-#     ##rowSums(k_table_subset / rowSums(k_table_subset))  equal to 1
-#     colnames(k_table_ilr) <- paste0("ILR_SpD", k_nice, "_", seq_len(ncol(k_table_ilr)))
-#
-#     colData(summed_DE) <- cbind(colData(summed_DE), k_table_subset, as.data.frame(k_table_ilr))
-#
-#     # Print the table of cell counts per sample_id and cluster
-#     message("Cell counts per sample_id and cluster for k=", k_nice)
-#     print(k_table)
-#     message("-------------------------------------------------------------")
-# }
+summed_DE <- aggregateAcrossCells(
+    spe,
+    DataFrame(
+        reg_sample_id = spe$sample_id
+    )
+)
+summed_DE
+dim(summed_DE)
+
+# Rename ncells to nspots
+colData(summed_DE)$nspots <- colData(summed_DE)$ncells
+colData(summed_DE)$ncells <- NULL  # Remove the old column
+colnames(summed_DE) <- summed_DE$sample_id
+
+summed_DE$diagnosis <- factor(summed_DE$diagnosis, levels = c("Control", "Autism"))
+colData(summed_DE)$sample_processing <- ifelse(colData(summed_DE)$sample_id %in% problematic_samples, "batch_2", "batch_1")
+colData(summed_DE)$sample_processing <- as.factor(summed_DE$sample_processing)
+
+# Define the k values to process
+k_values <- c(11)
+
+# Loop over each k value and calculate the number of cells per (sample_id + BayesSpace cluster)
+for (k in k_values) {
+    k_nice <- sprintf("%02d", k)  # Format k value
+
+    # Get BayesSpace cluster assignments for the current k
+    cluster_ids <- spe[[paste0("BayesSpace_PCA_Harmony_k", k_nice)]]
+
+    # Create a data frame with sample_id and cluster_ids
+    df <- data.frame(sample_id = spe$sample_id, cluster_ids = cluster_ids)
+
+    # Create a table between sample_id and cluster_ids
+    k_table <- table(df$sample_id, df$cluster_ids)
+
+    # Add a 'Total' column to the table by summing across rows (sum of cells for each sample_id)
+    k_table <- cbind(k_table, Total = rowSums(k_table))
+
+    # Add a ncells from summed_DE
+    k_table <- cbind(k_table, nspots = summed_DE$nspots)
+    k_table_subset <- k_table[colnames(summed_DE), grepl("^Sp", colnames(k_table))]
+
+    ## Compute ILR
+    k_table_ilr <- ilr(k_table_subset)
+    ## Note that this is basically the same as
+    ## ilr(k_table_subset / rowSums(k_table_subset))
+    ##rowSums(k_table_subset / rowSums(k_table_subset))  equal to 1
+    colnames(k_table_ilr) <- paste0("ILR_SpD", k_nice, "_", seq_len(ncol(k_table_ilr)))
+
+    colData(summed_DE) <- cbind(colData(summed_DE), k_table_subset, as.data.frame(k_table_ilr))
+
+    # Print the table of cell counts per sample_id and cluster
+    message("Cell counts per sample_id and cluster for k=", k_nice)
+    print(k_table)
+    message("-------------------------------------------------------------")
+}
 #
 # ## For being able to still use pseudobulkDGE()
 # summed_DE$fake_cluster <- "Donor"
 #
-# ## Compute WM fraction in a k-dependent way
-# summed_DE$WM_fraction_k07 <- summed_DE$Sp07D07 / summed_DE$nspots
-# summed_DE$WM_fraction_k12 <- (summed_DE$Sp12D09 + summed_DE$Sp12D10) / summed_DE$nspots
-#
-# ## Compute Layer 5 fraction in a k-dependent way
-# summed_DE$L5_fraction_k07 <- summed_DE$Sp07D02 / summed_DE$nspots
-# summed_DE$L5_fraction_k12 <- summed_DE$Sp12D02 / summed_DE$nspots ##there is "Sp12D04" = "L4/5"
-#
-# ## Compute Layer 2+3 fraction in a k-dependent way
-# summed_DE$L23_fraction_k07 <- (summed_DE$Sp07D05 + summed_DE$Sp07D06) / summed_DE$nspots
-# summed_DE$L23_fraction_k12 <- (summed_DE$Sp12D05 + summed_DE$Sp12D06 + summed_DE$Sp12D08) / summed_DE$nspots
-#
-# saveRDS(summed_DE, file = here(data_dir, "donor_summed_DE.rds"))
-#
-# # Convert data to long format for ggplot
-# df_long <- data.frame(
-#   sample_id = summed_DE$sample_id,
-#   WM_fraction_k07 = summed_DE$WM_fraction_k07,
-#   WM_fraction_k12 = summed_DE$WM_fraction_k12,
-#   L5_fraction_k07 = summed_DE$L5_fraction_k07,
-#   L5_fraction_k12 = summed_DE$L5_fraction_k12,
-#   L23_fraction_k07 = summed_DE$L23_fraction_k07,
-#   L23_fraction_k12 = summed_DE$L23_fraction_k12
-# ) |>
-# pivot_longer(-sample_id, names_to = "Layer", values_to = "Fraction")
-#
-# df_long <- df_long |>
-#   separate(Layer, into = c("Layer", "k_value"), sep = "_k", remove = FALSE)
-#
-# # Stacked Bar Plot
-# p <- ggplot(df_long, aes(x = sample_id, y = Fraction, fill = Layer)) +
-#   geom_bar(stat = "identity", position = "stack") +
-#   facet_wrap(~ k_value, scales = "free_x") +
-#   theme_bw() +
-#   labs(title = "Layer Composition Across Samples",
-#        x = "Sample ID", y = "Fraction") +
-#   theme(axis.text.x = element_text(angle = 90, hjust = 1))
-# ggsave(p, filename = here(plot_dir,"stacked_barplot.png"))
-#
-# p2 <- ggplot(df_long, aes(x = Layer, y = Fraction, fill = Layer)) +
-#   geom_boxplot(alpha = 0.7) +
-#   facet_wrap(~ k_value) +
-#   theme_bw() +
-#   labs(title = "Distribution of Layer Fractions by k",
-#        x = "Layer", y = "Fraction")
-# ggsave(p2, filename = here(plot_dir, "boxplot.png"))
+## Compute WM fraction in a k-dependent way
+summed_DE$WM_fraction_k11 <- (summed_DE$Sp11D03+summed_DE$Sp11D05)/ summed_DE$nspots
+
+## Compute Layer vasc fraction in a k-dependent way
+summed_DE$vas_fraction_k11 <- summed_DE$Sp11D04/ summed_DE$nspots
+
+## Compute Layer 1 fraction in a k-dependent way
+summed_DE$L1_fraction_k11 <- (summed_DE$Sp11D01+summed_DE$Sp11D08)/ summed_DE$nspots
+
+## Compute Layer 2+3 fraction in a k-dependent way
+summed_DE$L2_fraction_k11 <- summed_DE$Sp11D09/ summed_DE$nspots
+
+## Compute Layer 3 fraction in a k-dependent way
+summed_DE$L3_fraction_k11 <- summed_DE$Sp11D11/ summed_DE$nspots
+
+## Compute Layer 4 fraction in a k-dependent way
+summed_DE$L4_fraction_k11 <- summed_DE$Sp11D02/ summed_DE$nspots
+
+## Compute Layer 5/4 fraction in a k-dependent way
+summed_DE$L5_4_fraction_k11 <- summed_DE$Sp11D07/ summed_DE$nspots
+
+## Compute Layer 5 fraction in a k-dependent way
+summed_DE$L5_fraction_k11 <- summed_DE$Sp11D06/ summed_DE$nspots
+## Compute Layer 6 fraction in a k-dependent way
+summed_DE$L6_fraction_k11 <- summed_DE$Sp11D10/ summed_DE$nspots
+
+
+saveRDS(summed_DE, file = here(data_dir, "donor_summed_DE.rds"))
+
+# Convert data to long format for ggplot
+df_long <- data.frame(
+  sample_id = summed_DE$sample_id,
+  WM_fraction_k11 = summed_DE$WM_fraction_k11 ,
+  L1_vas_fraction_k11 = summed_DE$vas_fraction_k11,
+  L1_fraction_k11 = summed_DE$L1_fraction_k11,
+  L2_fraction_k11 = summed_DE$L2_fraction_k11,
+  L3_fraction_k11 = summed_DE$L3_fraction_k11,
+  L4_fraction_k11 = summed_DE$L4_fraction_k11,
+  L5_4_fraction_k11 = summed_DE$L5_4_fraction_k11,
+  L5_fraction_k11 = summed_DE$L5_fraction_k11,
+  L6_fraction_k11 = summed_DE$L6_fraction_k11
+) |>
+pivot_longer(-sample_id, names_to = "Layer", values_to = "Fraction")
+
+df_long <- df_long |>
+  separate(Layer, into = c("Layer", "k_value"), sep = "_k", remove = FALSE)
+
+library(Polychrome)
+n_layers <- length(unique(df_long$Layer))
+pal <- palette36.colors(n_layers)
+names(pal) <- levels(factor(df_long$Layer))
+# Stacked Bar Plot
+p <- ggplot(df_long, aes(x = sample_id, y = Fraction, fill = Layer)) +
+  geom_bar(stat = "identity", position = "stack") +
+  facet_wrap(~ k_value, scales = "free_x") +
+  theme_bw() +
+  labs(title = "Layer Composition Across Samples",
+       x = "Sample ID", y = "Fraction") +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
+  scale_fill_manual(values = pal)
+ggsave(p, filename = here(plot_dir,"stacked_barplot.png"))
+
+p2 <- ggplot(df_long, aes(x = Layer, y = Fraction, fill = Layer)) +
+  geom_boxplot(alpha = 0.7) +
+  facet_wrap(~ k_value) +
+  theme_bw() +
+  labs(title = "Distribution of Layer Fractions by k",
+       x = "Layer", y = "Fraction")+
+  theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
+  scale_fill_manual(values = pal)
+ggsave(p2, filename = here(plot_dir, "boxplot.png"))
 # slurmjobs::job_single('01_create_pseudobulk_data', create_shell = TRUE, memory = '25G', command = "Rscript 01_create_pseudobulk_data.R")
 
 
