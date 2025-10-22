@@ -3,6 +3,7 @@ library("HDF5Array")
 library("scater")
 library("compositions")
 library("tidyr")
+library("readxl")
 library("here")
 library("sessioninfo")
 
@@ -28,6 +29,12 @@ colnames(colData(spe))
 ## drop image data for pseudobulked objects
 spatialCoords(spe) <- NULL
 imgData(spe) <- NULL
+
+## add RIN information
+asd_demo_info <- read_xlsx(here("raw-data", "sample_info", "ASD_demos.xlsx"))
+
+# match and add the RIN column to colData(spe)
+colData(spe)$RIN <- asd_demo_info$RIN[match(spe$sample_id, asd_demo_info$sample_id)]
 
 ## add lookup table
 bayes_layers_final_dataset <-
