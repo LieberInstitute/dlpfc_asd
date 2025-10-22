@@ -8,10 +8,10 @@ library("purrr")
 library("sessioninfo")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
 #if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "test_probeset")
+plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "final_dataset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 ## Choose k
@@ -20,7 +20,7 @@ k <- as.numeric(
     #   defined one (handle SGE or SLURM)
     paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
 )
-k=7
+k=11
 k_nice <- sprintf("%02d", k)
 message("k:", k_nice)
 
@@ -29,7 +29,7 @@ spe_pseudo <-
     readRDS(
         file.path(
             data_dir,
-            paste0("test_probeset_summed_k", k_nice, ".rds")
+            paste0("final_dataset_summed_k", k_nice, ".rds")
         )
     )
 
@@ -40,6 +40,27 @@ logcounts_pseudobulk <- cpm(calcNormFactors(spe_pseudo), log = TRUE, prior.count
 rownames(logcounts_pseudobulk) <- rownames(assays(spe_pseudo)$counts)
 colnames(logcounts_pseudobulk) <- colnames(assays(spe_pseudo)$counts)
 assays(spe_pseudo)$logcounts <- logcounts_pseudobulk
+
+## add lookup table
+bayes_layers_final_dataset <-
+    get(load(
+        here(
+            "processed-data",
+            "04_spe_correct_cluster",
+            "final_dataset",
+            "08_spatial_registration_DLPFC",
+            "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
+        )
+    ))
+library("tidyverse")
+hp_k11 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k11$layer_anno_1$HumanPilot
+hp_k11 <- hp_k11 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
+lookup <- hp_k11 |>
+    select(cluster, layer_combo)
+#add to colData()
+colData(spe_pseudo)$SpD_11 <- factor(lookup$layer_combo[
+    match(colData(spe_pseudo)$BayesSpace_PCA_Harmony_k11, lookup$cluster)
+    ])
 
 ## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/01_create_pseudobulk_data.R#L138-L156
 ## Explore the resulting data
@@ -61,97 +82,97 @@ colnames(pca_pseudo) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_pseudo))))
 reducedDims(spe_pseudo) <- list(PCA = pca_pseudo)
 
 ## PCA Approach 2
-lot1 <- spe_pseudo[, spe_pseudo$Visium_Reagent == "lot_1"]
-lot2 <- spe_pseudo[, spe_pseudo$Visium_Reagent == "lot_2"]
-pca1 <- prcomp(t(assays(lot1)$logcounts))
+batch_1 <- spe_pseudo[, spe_pseudo$sample_processing == "batch_1"]
+batch_2 <- spe_pseudo[, spe_pseudo$sample_processing == "batch_2"]
+pca1 <- prcomp(t(assays(batch_1)$logcounts))
 message(Sys.time(), " % of variance explained for the top 20 PCs:")
-metadata(lot1)
-metadata(lot1) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca1)[seq_len(20)])
-metadata(lot1)
-pca_lot1 <- pca1$x[, seq_len(20)]
-colnames(pca_lot1) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_lot1))))
-reducedDims(lot1) <- list(PCA = pca_lot1)
+metadata(batch_1)
+metadata(batch_1) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca1)[seq_len(20)])
+metadata(batch_1)
+pca_batch_1 <- pca1$x[, seq_len(20)]
+colnames(pca_batch_1) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_batch_1))))
+reducedDims(batch_1) <- list(PCA = pca_batch_1)
 
-pca2 <- prcomp(t(assays(lot2)$logcounts))
+pca2 <- prcomp(t(assays(batch_2)$logcounts))
 message(Sys.time(), " % of variance explained for the top 20 PCs:")
-metadata(lot2)
-metadata(lot2) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca2)[seq_len(20)])
-metadata(lot2)
-pca_lot2 <- pca2$x[, seq_len(20)]
-colnames(pca_lot2) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_lot2))))
-reducedDims(lot2) <- list(PCA = pca_lot2)
+metadata(batch_2)
+metadata(batch_2) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca2)[seq_len(20)])
+metadata(batch_2)
+pca_batch_2 <- pca2$x[, seq_len(20)]
+colnames(pca_batch_2) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_batch_2))))
+reducedDims(batch_2) <- list(PCA = pca_batch_2)
 
 ################################################################################
 ######                      multiBatchPCA()                              #######
 ################################################################################
 
-## Approach 1
-batch_labels <- spe_pseudo$Visium_Reagent
-multibatch_pca <- multiBatchPCA(
-    spe_pseudo,
-    batch = batch_labels,
-    preserve.single = TRUE,
-    get.variance = TRUE,
-    assay.type="logcounts"
-)
-str(multibatch_pca)
-metadata(multibatch_pca)
-### multibatch_pca has numbers, doesnt have % of variance explained
-var_explained <- multibatch_pca@metadata$var.explained / sum(multibatch_pca@metadata$var.explained) * 100
-metadata(spe_pseudo) <- list("PCA_var_explained" = var_explained[seq_len(20)])
-metadata(spe_pseudo)
-# Access the PCA result from listData (inside the SimpleList object)
-multibatch_pca_result <- multibatch_pca@listData[[1]]
-dim(multibatch_pca_result)
-# Extract the top 20 PCs
-multibatch_pca_pseudo <- multibatch_pca_result[, seq_len(20)]
-
-# Set the column names for the PCs
-colnames(multibatch_pca_pseudo) <- paste0("PC", sprintf("%02d", seq_len(ncol(multibatch_pca_pseudo))))
-head(multibatch_pca_pseudo)
-
-# Store the multiBatchPCA results
-reducedDims(spe_pseudo) <- list(multiBatchPCA = multibatch_pca_pseudo)
-
-
-## Approach 2
-common_genes <- intersect(rownames(lot1), rownames(lot2))
-lot1 <- lot1[common_genes, ]
-lot2 <- lot2[common_genes, ]
-
-# Run multiBatchPCA
-multibatch_pca <- multiBatchPCA(
-    lot1 = lot1,
-    lot2 = lot2,
-    preserve.single = TRUE,
-    get.variance = TRUE,
-    assay.type="logcounts"
-)
-
-# Check the structure of the PCA result
-str(multibatch_pca)
-# Access the PCA results from both lots
-lot1_pca <- multibatch_pca$lot1
-lot2_pca <- multibatch_pca$lot2
-
-# Combine the PCA matrices for both lots (using cbind for columns)
-multibatch_pca_pseudo <- rbind(lot1_pca, lot2_pca)
-
-# Extract the top 20 PCs (ensure to keep the first 20 components from combined PCA result)
-multibatch_pca_pseudo <- multibatch_pca_pseudo[, seq_len(20)]
-
-# Set column names for the PCs
-colnames(multibatch_pca_pseudo) <- paste0("PC", sprintf("%02d", seq_len(ncol(multibatch_pca_pseudo))))
-head(multibatch_pca_pseudo)
-
-# Store the combined PCA results in reducedDims
-reducedDims(spe_pseudo) <- list(multiBatchPCA = multibatch_pca_pseudo)
-
-# Calculate variance explained (as percentage)
-var_explained <- multibatch_pca@metadata$var.explained / sum(multibatch_pca@metadata$var.explained) * 100
-metadata(spe_pseudo) <- list("PCA_var_explained" = var_explained[seq_len(20)])
-
-# Check the metadata
+# ## Approach 1
+# batch_labels <- spe_pseudo$Visium_Reagent
+# multibatch_pca <- multiBatchPCA(
+#     spe_pseudo,
+#     batch = batch_labels,
+#     preserve.single = TRUE,
+#     get.variance = TRUE,
+#     assay.type="logcounts"
+# )
+# str(multibatch_pca)
+# metadata(multibatch_pca)
+# ### multibatch_pca has numbers, doesnt have % of variance explained
+# var_explained <- multibatch_pca@metadata$var.explained / sum(multibatch_pca@metadata$var.explained) * 100
+# metadata(spe_pseudo) <- list("PCA_var_explained" = var_explained[seq_len(20)])
+# metadata(spe_pseudo)
+# # Access the PCA result from listData (inside the SimpleList object)
+# multibatch_pca_result <- multibatch_pca@listData[[1]]
+# dim(multibatch_pca_result)
+# # Extract the top 20 PCs
+# multibatch_pca_pseudo <- multibatch_pca_result[, seq_len(20)]
+#
+# # Set the column names for the PCs
+# colnames(multibatch_pca_pseudo) <- paste0("PC", sprintf("%02d", seq_len(ncol(multibatch_pca_pseudo))))
+# head(multibatch_pca_pseudo)
+#
+# # Store the multiBatchPCA results
+# reducedDims(spe_pseudo) <- list(multiBatchPCA = multibatch_pca_pseudo)
+#
+#
+# ## Approach 2
+# common_genes <- intersect(rownames(lot1), rownames(lot2))
+# lot1 <- lot1[common_genes, ]
+# lot2 <- lot2[common_genes, ]
+#
+# # Run multiBatchPCA
+# multibatch_pca <- multiBatchPCA(
+#     lot1 = lot1,
+#     lot2 = lot2,
+#     preserve.single = TRUE,
+#     get.variance = TRUE,
+#     assay.type="logcounts"
+# )
+#
+# # Check the structure of the PCA result
+# str(multibatch_pca)
+# # Access the PCA results from both lots
+# lot1_pca <- multibatch_pca$lot1
+# lot2_pca <- multibatch_pca$lot2
+#
+# # Combine the PCA matrices for both lots (using cbind for columns)
+# multibatch_pca_pseudo <- rbind(lot1_pca, lot2_pca)
+#
+# # Extract the top 20 PCs (ensure to keep the first 20 components from combined PCA result)
+# multibatch_pca_pseudo <- multibatch_pca_pseudo[, seq_len(20)]
+#
+# # Set column names for the PCs
+# colnames(multibatch_pca_pseudo) <- paste0("PC", sprintf("%02d", seq_len(ncol(multibatch_pca_pseudo))))
+# head(multibatch_pca_pseudo)
+#
+# # Store the combined PCA results in reducedDims
+# reducedDims(spe_pseudo) <- list(multiBatchPCA = multibatch_pca_pseudo)
+#
+# # Calculate variance explained (as percentage)
+# var_explained <- multibatch_pca@metadata$var.explained / sum(multibatch_pca@metadata$var.explained) * 100
+# metadata(spe_pseudo) <- list("PCA_var_explained" = var_explained[seq_len(20)])
+#
+# # Check the metadata
 metadata(spe_pseudo)
 
 
@@ -165,36 +186,46 @@ spe_pseudo <- scater::runPCA(spe_pseudo, name = "runPCA")
 
 vars <- c(
     "sample_id",
-    "Visium_Reagent",
+    "sample_processing",
     "slide",
     "diagnosis",
-    "BayesSpace",
+    "SpD_11",#"BayesSpace",
     "round",
     "nspots",
     "expr_chrM_ratio",
     "age",
-    "pmi"
+    "pmi",
+    "sum_umi"
 )
 
-library(Polychrome)
+library("Polychrome")
 colors_bayesSpace <- Polychrome::palette36.colors(28)
 names(colors_bayesSpace) <- levels(spe_pseudo$BayesSpace)
+# Extract mapping from SpD_21 -> cluster
+layer_to_cluster <- lookup$cluster
+names(layer_to_cluster) <- lookup$layer_combo  # SpD_11 label -> cluster ID
+
+# Assign colors for SpD_11 using the cluster mapping
+colors_spd <- colors_bayesSpace[layer_to_cluster[levels(spe_pseudo$SpD_11)]]
+
+# Name it by SpD_21 levels
+names(colors_spd) <- levels(spe_pseudo$SpD_11)
 
 ## Plot PCs with different colors
 ## Each point here is a sample
-pdf(file = file.path(plot_dir, paste0("lot2_PCA_plot_k",k_nice,"_PC10.pdf")), width = 10, height = 10)
+pdf(file = file.path(plot_dir, paste0("PCA_plot_k",k_nice,"_PC10.pdf")), width = 10, height = 10)
 for (var in vars) {
     p <- plotPCA(
-        lot2, #spe_pseudo,
+        spe_pseudo,#batch_2,
         #dimred = "multiBatchPCA",
         colour_by = var,
         ncomponents = 10, #2
         point_size = 1, #5,
         label_format = c("%s %02i", " (%i%%)"),
-        percentVar = metadata(lot2)$PCA_var_explained
+        percentVar = metadata(spe_pseudo)$PCA_var_explained
     )
-    if (var == "BayesSpace") {
-        p <- p + scale_color_manual("BayesSpace", values = colors_bayesSpace)
+    if (var == "SpD_11") {
+        p <- p + scale_color_manual("SpD_11", values = colors_spd)
     }
     # if (var == "Visium_Reagent") {
     #     p <- p + scale_color_manual("Visium Reagent", values = colors_visium_reagent, aesthetics = "colour")
@@ -211,7 +242,7 @@ vars <- getVarianceExplained(spe_pseudo,
 )
 
 ## Now visualize the percent of variance explained across all genes
-pdf(file = file.path(plot_dir, paste0("test_probeset_spe_pseudo_gene_explanatory_vars_k",k_nice,".pdf")))
+pdf(file = file.path(plot_dir, paste0("final_dataset_spe_pseudo_gene_explanatory_vars_k",k_nice,".pdf")))
 plotExplanatoryVariables(vars)
 dev.off()
 
