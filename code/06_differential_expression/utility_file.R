@@ -5,13 +5,13 @@ data <- readRDS(data_file)
 
 
 
-de_results_1 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age, "diagnosisAutism:expr_chrM_ratio", "voom") ## L3,4,5/4
-de_results_1_2 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age, "diagnosisAutism:expr_chrM_ratio", "edgeR")#0
+de_results_1 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age + RIN, "diagnosisAutism:expr_chrM_ratio", "voom") ## 0.05,0.1,0.2 : L3,4,5/4 and L5(0.1, 0.2)
+de_results_1_2 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age + RIN, "diagnosisAutism:expr_chrM_ratio", "edgeR")#0.2 : L5/4, L5
 # de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age + pmi, "diagnosisAutism:expr_chrM_ratio", "voom")#L3, 4,5
-de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age +pmi+sample_processing, "diagnosisAutism:expr_chrM_ratio", "voom")#0.2 : L3,L5/4, L5
-de_results_2_2 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age +pmi+sample_processing, "diagnosisAutism:expr_chrM_ratio", "edgeR")
-de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis + expr_chrM_ratio + nspots + age, "diagnosisAutism", "edgeR")#0
-de_results_3_2 <- run_pseudoBulkDGE(data, ~ diagnosis + expr_chrM_ratio + nspots + age, "diagnosisAutism", "voom")#0
+de_results_2 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age + RIN +sample_processing, "diagnosisAutism:expr_chrM_ratio", "voom")#0.2 : L5/4
+de_results_2_2 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + nspots + age + RIN +sample_processing, "diagnosisAutism:expr_chrM_ratio", "edgeR")#0
+de_results_3 <- run_pseudoBulkDGE(data, ~ diagnosis + expr_chrM_ratio + nspots + age + RIN, "diagnosisAutism", "edgeR")#0
+de_results_3_2 <- run_pseudoBulkDGE(data, ~ diagnosis + expr_chrM_ratio + nspots + age + RIN, "diagnosisAutism", "voom")#0
 de_results_4 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + sample_processing + nspots + age, "diagnosisAutism:expr_chrM_ratio", "edgeR")#0
 de_results_4_2 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + sample_processing + nspots + age, "diagnosisAutism:expr_chrM_ratio", "voom")
 # de_results_6 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + sum_umi + age, "diagnosisAutism:expr_chrM_ratio", "edgeR")#0
@@ -22,10 +22,10 @@ de_results_4_2 <- run_pseudoBulkDGE(data, ~ diagnosis * expr_chrM_ratio + sample
 # is.de <- decideTestsPerLabel(de_results_2,threshold = 0.2)
 # summarizeTestsPerLabel(is.de)
 
-thresholds <- c(0.1)
+thresholds <- c(0.05, 0.1, 0.2)
 library(tidyverse)
 summary_tbl <- map_dfr(thresholds, ~ {
-    res <- decideTestsPerLabel(de_results_1, threshold = .x)
+    res <- decideTestsPerLabel(de_results_3_2, threshold = .x)
     sum_tbl <- summarizeTestsPerLabel(res)
     sum_tbl |>
         as_tibble(rownames = "label") |>

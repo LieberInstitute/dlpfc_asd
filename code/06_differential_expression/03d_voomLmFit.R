@@ -42,8 +42,7 @@ message(Sys.time(), " - Loop voomlmFit by cluster")
 
 lmf_summary_i <- map_dfr(clusters, function(clus) {
     dge <- sce_pb[, sce_pb$BayesSpace == clus]
-    des <- model.matrix( ~ diagnosis * expr_chrM_ratio + nspots
-        + age, data = colData(dge))
+    des <- model.matrix( ~ diagnosis * expr_chrM_ratio + nspots + age + RIN, data = colData(dge))
     des <- as.data.frame(des)
 
     # filter low expression genes
