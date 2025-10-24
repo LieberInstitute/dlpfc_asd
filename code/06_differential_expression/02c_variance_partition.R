@@ -123,12 +123,34 @@ args(variancePartition::fitExtractVarPartModel)
 
 options(warnPartialMatchArgs = FALSE)
 options(warn = 0)  # Show warnings normally, don't treat them as errors
-
+target_covar <- "sample_processing"
 varPart_summary <- map2_dfr(my_forms, names(my_forms), function(formula, form_name){
 
     message(Sys.time(), " - VarPart: ", form_name)
     formula <- as.formula(formula)
     varPart <- fitExtractVarPartModel(logcounts(spe_pb), formula, pd)
+
+    message("Extract outlier genes for target covariate")
+    if (target_covar %in% colnames(varPart)) {
+        x <- varPart[[target_covar]]
+        stats <- boxplot.stats(x)
+        outliers <- stats$out
+        outlier_genes <- rownames(varPart)[x %in% outliers]
+
+        outlier_df <- tibble(
+            form = form_name,
+            BayesSpace = opt$spd,
+            covariate = target_covar,
+            gene = outlier_genes,
+            var_fraction = x[x %in% outliers]
+        )
+
+        outlier_file <- here(data_dir, sprintf("varPart_outlierGenes_%s_%s_%s.csv",
+                                               target_covar, form_name, opt$spd))
+        write_csv(outlier_df, outlier_file)
+    } else {
+        message("Covariate ", target_covar, " not found in this model")
+    }
 
     varPart_summary <- as.data.frame(apply(varPart, 2, summary)) |>
         rownames_to_column("metric") |>
@@ -151,8 +173,8 @@ head(errors, 10)
 
 ##### plotExplanatoryVariables ###########
 
-# #### getVarianceExplained ####
-# options(width = 400)
+#### getVarianceExplained ####
+options(width = 400)
 as.data.frame(colData(spe_pb))
 pca <- prcomp(t(assays(spe_pb)$logcounts))
 message(Sys.time(), " % of variance explained for the top 20 PCs:")
