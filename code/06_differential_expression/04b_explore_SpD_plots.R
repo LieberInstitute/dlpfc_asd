@@ -86,7 +86,7 @@ vars <- c(
 
 library("Polychrome")
 colors_bayesSpace <- Polychrome::palette36.colors(28)
-names(colors_bayesSpace) <- levels(spe_pseudo$BayesSpace)
+names(colors_bayesSpace) <- levels(spe_pseudo$BayesSpace_PCA_Harmony_k11)
 # Extract mapping from SpD_21 -> cluster
 layer_to_cluster <- lookup$cluster
 names(layer_to_cluster) <- lookup$layer_combo  # SpD_11 label -> cluster ID
