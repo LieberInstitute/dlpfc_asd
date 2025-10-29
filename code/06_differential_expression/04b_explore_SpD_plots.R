@@ -125,6 +125,7 @@ dev.off()
 pca_df <- data.frame(colData(spe_pseudo_sub), reducedDims(spe_pseudo_sub)$PCA)
 
 library(ggplot2)
+library(ggpubr)  # for easy correlation display (stat_cor)
 
 #Boxplot of PC1 (Y) by sample_processing (X)
 p <- ggplot(pca_df,
@@ -133,6 +134,9 @@ p <- ggplot(pca_df,
     theme_minimal() +
     labs(title = "L5/4~Sp11D07 PC1 vs sample_processing", x = "Sample processing", y = "PC1") +
     theme(axis.text.x = element_text(angle = 0, hjust = 1))+
+    stat_compare_means(method = "t.test",
+                     label = "p.format", # p.signif shows *, **, *** depending on p-value
+                     label.y = max(pca_df$PC01) * 1.05)+  # position above the boxplot
     theme_bw()
 ggsave(p, filename = here(plot_dir, "boxplot_PC1_sample_processing.png"))
 
@@ -140,13 +144,18 @@ ggsave(p, filename = here(plot_dir, "boxplot_PC1_sample_processing.png"))
 p2 <- ggplot(pca_df, aes(x = round, y = PC01, fill = round)) +
     geom_boxplot(outlier.shape = 21, alpha = 0.7) +
     labs(title = "L5/4~Sp11D07 PC1 vs round", x = "Round", y = "PC1") +
-    theme_bw()
+    theme_bw()+
+    stat_compare_means(method = "anova", #4 rounsds
+                     label = "p.format", # p.signif shows *, **, *** depending on p-value
+                     label.y = max(pca_df$PC01) * 1.05)  # position above the boxplot
 ggsave(p2, filename = here(plot_dir, "boxplot_PC1_round.png"))
 
 #Scatterplot of PC1 (Y) vs expr_chrM_ratio (X)
 p3 <- ggplot(pca_df, aes(x = expr_chrM_ratio, y = PC01)) +
     geom_point(size = 2, alpha = 0.7) +
     geom_smooth(method = "lm", color = "red", se = TRUE) +
+    stat_cor(method = "pearson", label.x.npc = "left", label.y.npc = "top",
+        size = 4, color = "blue") +   # displays r and p-value
     theme_bw() +
     labs(title = "L5/4~Sp11D07 PC1 vs expr_chrM_ratio", x = "expr_chrM_ratio", y = "PC1")
 ggsave(p3, filename = here(plot_dir, "scatterplot_PC1_expr_chrM_ratio.png"))
@@ -155,6 +164,9 @@ ggsave(p3, filename = here(plot_dir, "scatterplot_PC1_expr_chrM_ratio.png"))
 p4 <- ggplot(pca_df, aes(x = diagnosis, y = PC03, fill = diagnosis)) +
   geom_boxplot(outlier.shape = 21, alpha = 0.7) +
   theme_bw() +
+  stat_compare_means(method = "t.test",
+                     label = "p.format", # p.signif shows *, **, *** depending on p-value
+                     label.y = max(pca_df$PC03) * 1.05)+  # position above the boxplot
   labs(title = "L5/4~Sp11D07 PC3 vs diagnosis",
        x = "Diagnosis",
        y = "PC3")
@@ -171,6 +183,8 @@ for (pc in pcs) {
             ggplot(pca_df, aes(x = !!sym(var), y = !!sym(pc))) +
                 geom_point(size = 2, alpha = 0.7) +
                 geom_smooth(method = "lm", color = "red", se = TRUE) +
+                stat_cor(method = "pearson", label.x.npc = "left", label.y.npc = "top",
+                    size = 4, color = "blue") +   # displays r and p-value
                 theme_bw() +
                 labs(title = paste(pc, "vs", var, "L5/4~Sp11D07"), x = var, y = pc)
         )
