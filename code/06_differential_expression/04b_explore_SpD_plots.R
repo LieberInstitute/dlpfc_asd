@@ -231,8 +231,86 @@ for (dom in domains) {
     }
 }
 
+####################################
+# get p-significant and %variance
+####################################
+# Initialize table to store results
+results_list <- list()
+var_exp_list <- list()
+
+for (dom in domains) {
+    message("Processing domain: ", dom)
+
+    # Subset domain
+    spe_sub <- spe_pseudo[, spe_pseudo$SpD_11 == dom]
+    if (ncol(spe_sub) < 3) next
+
+    # Run PCA
+    pca_sub <- prcomp(t(assays(spe_sub)$logcounts))
+    var_exp <- jaffelab::getPcaVars(pca_sub)[seq_len(10)]
+    pca_coords <- pca_sub$x[, seq_len(10)]
+    colnames(pca_coords) <- pcs
+    var_exp_list[[dom]] <- var_exp  # save variance
+
+    # Combine metadata + PCA
+    pca_df <- data.frame(colData(spe_sub), pca_coords)
+
+    sig_list <- list()
+
+    # ---- Categorical covariates ----
+    for (var in categorical_vars) {
+        if (!var %in% colnames(pca_df)) next
+        n_groups <- length(unique(pca_df[[var]]))
+        test_method <- ifelse(n_groups == 2, "t.test", "anova")
+        sig_pcs <- c()
+
+        for (pc in pcs) {
+            df_tmp <- pca_df[, c(var, pc)]
+            colnames(df_tmp) <- c("covar", "score")
+
+            # Perform test; if it fails, return NA instead of stopping the loop.
+            if (test_method == "t.test") {
+                res <- try(t.test(score ~ covar, data = df_tmp), silent = TRUE)
+                pval <- ifelse(inherits(res, "try-error"), NA, res$p.value)
+            } else { # ANOVA- for round covar
+                res <- try(aov(score ~ covar, data = df_tmp), silent = TRUE)
+                pval <- ifelse(inherits(res, "try-error"), NA, summary(res)[[1]][["Pr(>F)"]][1])
+            }
+
+            if (!is.na(pval) & pval < 0.05) {
+                sig_pcs <- c(sig_pcs, as.character(as.numeric(gsub("PC", "", pc))))
+            }
+        }
+        sig_list[[var]] <- ifelse(length(sig_pcs) == 0, NA, paste(sig_pcs, collapse = ", "))
+    }
+
+    # ---- Continuous covariates ----
+    for (var in continuous_vars) {
+        if (!var %in% colnames(pca_df)) next
+        sig_pcs <- c()
+
+        for (pc in pcs) {
+            res <- try(cor.test(pca_df[[pc]], pca_df[[var]], method = "pearson"), silent = TRUE)
+            pval <- ifelse(inherits(res, "try-error"), NA, res$p.value)
+            if (!is.na(pval) & pval < 0.05) {
+                sig_pcs <- c(sig_pcs, as.character(as.numeric(gsub("PC", "", pc))))
+            }
+        }
+        sig_list[[var]] <- ifelse(length(sig_pcs) == 0, NA, paste(sig_pcs, collapse = ", "))
+    }
+
+    results_list[[dom]] <- sig_list
+}
+
+# ---- Convert results to data.frame ----
+results_df <- bind_rows(results_list, .id = "Domain")
 
 
 
-
-
+####### test example###########
+# x <- c(1, 1, 1)
+# y <- c(1, 1, 1)
+# res <- try(t.test(x, y), silent = TRUE)
+# class(res)   # "try-error", because t.test cannot compute variance
+# inherits(res, "try-error") #TRUE
+# pval <- ifelse(inherits(res, "try-error"), NA, res$p.value) #NA
