@@ -121,75 +121,102 @@ for (var in vars) {
 dev.off()
 
 
-##Extract PC scores and metadata
-pca_df <- data.frame(colData(spe_pseudo_sub), reducedDims(spe_pseudo_sub)$PCA)
+#PCA EDA across all domains
 
 library(ggplot2)
 library(ggpubr)  # for easy correlation display (stat_cor)
 
-#Boxplot of PC1 (Y) by sample_processing (X)
-p <- ggplot(pca_df,
-    aes(x = sample_processing, y = PC01, fill = sample_processing)) +
-    geom_boxplot(outlier.shape = 21, alpha = 0.7) +
-    theme_minimal() +
-    labs(title = "L5/4~Sp11D07 PC1 vs sample_processing", x = "Sample processing", y = "PC1") +
-    theme(axis.text.x = element_text(angle = 0, hjust = 1))+
-    stat_compare_means(method = "t.test",
-                     label = "p.format", # p.signif shows *, **, *** depending on p-value
-                     label.y = max(pca_df$PC01) * 1.05)+  # position above the boxplot
-    theme_bw()
-ggsave(p, filename = here(plot_dir, "boxplot_PC1_sample_processing.png"))
+# define domains
+colData(spe_pseudo)$SpD_11 <- as.character(colData(spe_pseudo)$SpD_11)
+colData(spe_pseudo)$SpD_11 <- factor(gsub("L5/4~Sp11D07", "L5_4~Sp11D07", colData(spe_pseudo)$SpD_11)) #to avoid / naming issue
+domains <- unique(spe_pseudo$SpD_11)
 
-#Boxplot of PC1 (Y) by round (X)
-p2 <- ggplot(pca_df, aes(x = round, y = PC01, fill = round)) +
-    geom_boxplot(outlier.shape = 21, alpha = 0.7) +
-    labs(title = "L5/4~Sp11D07 PC1 vs round", x = "Round", y = "PC1") +
-    theme_bw()+
-    stat_compare_means(method = "anova", #4 rounsds
-                     label = "p.format", # p.signif shows *, **, *** depending on p-value
-                     label.y = max(pca_df$PC01) * 1.05)  # position above the boxplot
-ggsave(p2, filename = here(plot_dir, "boxplot_PC1_round.png"))
-
-#Scatterplot of PC1 (Y) vs expr_chrM_ratio (X)
-p3 <- ggplot(pca_df, aes(x = expr_chrM_ratio, y = PC01)) +
-    geom_point(size = 2, alpha = 0.7) +
-    geom_smooth(method = "lm", color = "red", se = TRUE) +
-    stat_cor(method = "pearson", label.x.npc = "left", label.y.npc = "top",
-        size = 4, color = "blue") +   # displays r and p-value
-    theme_bw() +
-    labs(title = "L5/4~Sp11D07 PC1 vs expr_chrM_ratio", x = "expr_chrM_ratio", y = "PC1")
-ggsave(p3, filename = here(plot_dir, "scatterplot_PC1_expr_chrM_ratio.png"))
-
-#Boxplot of PC3 (Y) by diagnosis (X)
-p4 <- ggplot(pca_df, aes(x = diagnosis, y = PC03, fill = diagnosis)) +
-  geom_boxplot(outlier.shape = 21, alpha = 0.7) +
-  theme_bw() +
-  stat_compare_means(method = "t.test",
-                     label = "p.format", # p.signif shows *, **, *** depending on p-value
-                     label.y = max(pca_df$PC03) * 1.05)+  # position above the boxplot
-  labs(title = "L5/4~Sp11D07 PC3 vs diagnosis",
-       x = "Diagnosis",
-       y = "PC3")
-ggsave(p4, filename = here(plot_dir, "boxplot_PC3_diagnosis.png"))
-
-#Scatterplots of each PC vs continuous covariates (RIN, nspots, age, sum_umi)
-continuous_vars <- c("RIN", "nspots", "age", "sum_umi")
+# Define plot variables
+continuous_vars <- c("RIN", "nspots", "age", "sum_umi", "expr_chrM_ratio")
 pcs <- paste0("PC0", 1:5)
 
-pdf(file.path(plot_dir, "PCA_covariate_scatterplots.pdf"), width = 8, height = 6)
-for (pc in pcs) {
-    for (var in continuous_vars) {
-        print(
-            ggplot(pca_df, aes(x = !!sym(var), y = !!sym(pc))) +
-                geom_point(size = 2, alpha = 0.7) +
-                geom_smooth(method = "lm", color = "red", se = TRUE) +
-                stat_cor(method = "pearson", label.x.npc = "left", label.y.npc = "top",
-                    size = 4, color = "blue") +   # displays r and p-value
-                theme_bw() +
-                labs(title = paste(pc, "vs", var, "L5/4~Sp11D07"), x = var, y = pc)
-        )
+# Loop through each domain
+for (dom in domains) {
+    message("Processing domain: ", dom)
+
+    # Subset to one domain
+    spe_pseudo_sub <- spe_pseudo[, spe_pseudo$SpD_11 == dom]
+
+    # Skip if too few samples
+    if (ncol(spe_pseudo_sub) < 3) {
+        message("Skipping ", dom, " (too few samples)")
+        next
     }
+
+    # Run PCA
+    pca_sub <- prcomp(t(assays(spe_pseudo_sub)$logcounts))
+    metadata(spe_pseudo_sub)$PCA_var_explained <- jaffelab::getPcaVars(pca_sub)[seq_len(10)]
+
+    # Save top 10 PC coordinates
+    pca_coords <- pca_sub$x[, seq_len(10)]
+    colnames(pca_coords) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_coords))))
+    reducedDims(spe_pseudo_sub) <- list(PCA = pca_coords)
+
+    # Extract metadata + PCs into one dataframe
+    pca_df <- data.frame(colData(spe_pseudo_sub), reducedDims(spe_pseudo_sub)$PCA)
+
+    # Create subfolder for domain plots
+    dom_dir <- file.path(plot_dir, gsub("[^A-Za-z0-9_]", "_", dom))
+    dir.create(dom_dir, showWarnings = FALSE, recursive = TRUE)
+
+    ######## Boxplots  #################
+    # 1. PC1 vs sample_processing
+    p1 <- ggplot(pca_df, aes(x = sample_processing, y = PC01, fill = sample_processing)) +
+        geom_boxplot(outlier.shape = 21, alpha = 0.7) +
+        theme_bw() +
+        labs(title = paste0(dom, " PC1 vs sample_processing"), x = "Sample processing", y = "PC1") +
+        stat_compare_means(method = "t.test", label = "p.format",
+                           label.y = max(pca_df$PC01) * 1.05)
+    ggsave(p1, filename = file.path(dom_dir, paste0("boxplot_PC1_sample_processing_", dom, ".png")), width = 6, height = 4)
+
+    # 2. PC1 vs round (ANOVA if >2 groups)
+    p2 <- ggplot(pca_df, aes(x = round, y = PC01, fill = round)) +
+        geom_boxplot(outlier.shape = 21, alpha = 0.7) +
+        theme_bw() +
+        labs(title = paste0(dom, " PC1 vs round"), x = "Round", y = "PC1") +
+        stat_compare_means(method = "anova", label = "p.format",
+                           label.y = max(pca_df$PC01) * 1.05)
+    ggsave(p2, filename = file.path(dom_dir, paste0("boxplot_PC1_round_", dom, ".png")), width = 6, height = 4)
+
+    # 3. PC3 vs diagnosis
+    p3 <- ggplot(pca_df, aes(x = diagnosis, y = PC03, fill = diagnosis)) +
+        geom_boxplot(outlier.shape = 21, alpha = 0.7) +
+        theme_bw() +
+        labs(title = paste0(dom, " PC3 vs diagnosis"), x = "Diagnosis", y = "PC3") +
+        stat_compare_means(method = "t.test", label = "p.format",
+                           label.y = max(pca_df$PC03) * 1.05)
+    ggsave(p3, filename = file.path(dom_dir, paste0("boxplot_PC3_diagnosis_", dom, ".png")), width = 6, height = 4)
+
+    # 4. PC1 vs expr_chrM_ratio scatterplot
+    p4 <- ggplot(pca_df, aes(x = expr_chrM_ratio, y = PC01)) +
+        geom_point(size = 2, alpha = 0.7) +
+        geom_smooth(method = "lm", color = "red", se = TRUE) +
+        stat_cor(method = "pearson", label.x.npc = "left", label.y.npc = "top", size = 4, color = "blue") +
+        theme_bw() +
+        labs(title = paste0(dom, " PC1 vs expr_chrM_ratio"), x = "expr_chrM_ratio", y = "PC1")
+    ggsave(p4, filename = file.path(dom_dir, paste0("scatterplot_PC1_expr_chrM_ratio_", dom, ".png")), width = 6, height = 4)
+
+    ############ Scatterplots: PCs vs continuous vars ################
+    pdf(file.path(dom_dir, paste0("PCA_covariate_scatterplots_", dom, ".pdf")), width = 8, height = 6)
+    for (pc in pcs) {
+        for (var in continuous_vars) {
+            if (!var %in% colnames(pca_df)) next
+            print(
+                ggplot(pca_df, aes(x = !!sym(var), y = !!sym(pc))) +
+                    geom_point(size = 2, alpha = 0.7) +
+                    geom_smooth(method = "lm", color = "red", se = TRUE) +
+                    stat_cor(method = "pearson", label.x.npc = 0.05, label.y.npc = 0.95, size = 4, color = "blue") +
+                    theme_bw() +
+                    labs(title = paste0(dom, " ", pc, " vs ", var), x = var, y = pc)
+            )
+        }
+    }
+    dev.off()
 }
-dev.off()
 
 
