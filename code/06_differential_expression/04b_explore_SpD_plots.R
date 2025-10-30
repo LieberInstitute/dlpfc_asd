@@ -48,7 +48,7 @@ bayes_layers_final_dataset <-
     ))
 library("tidyverse")
 hp_k11 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k11$layer_anno_1$HumanPilot
-hp_k11 <- hp_k11 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
+hp_k11 <- hp_k11   mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
 lookup <- hp_k11 |>
     select(cluster, layer_combo)
 #add to colData()
@@ -120,11 +120,11 @@ for (var in vars) {
 }
 dev.off()
 
-
-#PCA EDA across all domains
-
-library(ggplot2)
-library(ggpubr)  # for easy correlation display (stat_cor)
+################################
+## PCA EDA across all domains
+################################
+library("ggplot2")
+library("ggpubr")  # for easy correlation display (stat_cor)
 
 # define domains
 colData(spe_pseudo)$SpD_11 <- as.character(colData(spe_pseudo)$SpD_11)
@@ -132,91 +132,107 @@ colData(spe_pseudo)$SpD_11 <- factor(gsub("L5/4~Sp11D07", "L5_4~Sp11D07", colDat
 domains <- unique(spe_pseudo$SpD_11)
 
 # Define plot variables
-continuous_vars <- c("RIN", "nspots", "age", "sum_umi", "expr_chrM_ratio")
-pcs <- paste0("PC0", 1:5)
+categorical_vars <- c("diagnosis", "sample_processing", "round")
+continuous_vars  <- c("RIN", "nspots", "age", "sum_umi", "expr_chrM_ratio")
+pcs <- paste0("PC", sprintf("%02d", 1:10))
 
 # Loop through each domain
 for (dom in domains) {
     message("Processing domain: ", dom)
 
-    # Subset to one domain
+    # Subset domain
     spe_pseudo_sub <- spe_pseudo[, spe_pseudo$SpD_11 == dom]
-
-    # Skip if too few samples
-    if (ncol(spe_pseudo_sub) < 3) {
-        message("Skipping ", dom, " (too few samples)")
-        next
-    }
+    if (ncol(spe_pseudo_sub) < 3) next
 
     # Run PCA
     pca_sub <- prcomp(t(assays(spe_pseudo_sub)$logcounts))
     metadata(spe_pseudo_sub)$PCA_var_explained <- jaffelab::getPcaVars(pca_sub)[seq_len(10)]
-
-    # Save top 10 PC coordinates
     pca_coords <- pca_sub$x[, seq_len(10)]
-    colnames(pca_coords) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_coords))))
+    colnames(pca_coords) <- pcs
     reducedDims(spe_pseudo_sub) <- list(PCA = pca_coords)
 
-    # Extract metadata + PCs into one dataframe
+    # Combine metadata + PCA
     pca_df <- data.frame(colData(spe_pseudo_sub), reducedDims(spe_pseudo_sub)$PCA)
 
-    # Create subfolder for domain plots
+    # Reshape PCA to long format
+    pca_long <- pca_df |>
+        pivot_longer(cols = all_of(pcs), names_to = "PC", values_to = "Score")
+
+    # Create domain folder
     dom_dir <- file.path(plot_dir, gsub("[^A-Za-z0-9_]", "_", dom))
     dir.create(dom_dir, showWarnings = FALSE, recursive = TRUE)
 
-    ######## Boxplots  #################
-    # 1. PC1 vs sample_processing
-    p1 <- ggplot(pca_df, aes(x = sample_processing, y = PC01, fill = sample_processing)) +
-        geom_boxplot(outlier.shape = 21, alpha = 0.7) +
-        theme_bw() +
-        labs(title = paste0(dom, " PC1 vs sample_processing"), x = "Sample processing", y = "PC1") +
-        stat_compare_means(method = "t.test", label = "p.format",
-                           label.y = max(pca_df$PC01) * 1.05)
-    ggsave(p1, filename = file.path(dom_dir, paste0("boxplot_PC1_sample_processing_", dom, ".png")), width = 6, height = 4)
+    #################################
+    # BOX PLOTS for categorical vars
+    #################################
+    for (var in categorical_vars) {
+        if (!var %in% colnames(pca_long)) next
 
-    # 2. PC1 vs round (ANOVA if >2 groups)
-    p2 <- ggplot(pca_df, aes(x = round, y = PC01, fill = round)) +
-        geom_boxplot(outlier.shape = 21, alpha = 0.7) +
-        theme_bw() +
-        labs(title = paste0(dom, " PC1 vs round"), x = "Round", y = "PC1") +
-        stat_compare_means(method = "anova", label = "p.format",
-                           label.y = max(pca_df$PC01) * 1.05)
-    ggsave(p2, filename = file.path(dom_dir, paste0("boxplot_PC1_round_", dom, ".png")), width = 6, height = 4)
+        # Choose test method based on group count
+        n_groups <- length(unique(pca_long[[var]]))
+        test_method <- ifelse(n_groups == 2, "t.test", "anova")
 
-    # 3. PC3 vs diagnosis
-    p3 <- ggplot(pca_df, aes(x = diagnosis, y = PC03, fill = diagnosis)) +
-        geom_boxplot(outlier.shape = 21, alpha = 0.7) +
-        theme_bw() +
-        labs(title = paste0(dom, " PC3 vs diagnosis"), x = "Diagnosis", y = "PC3") +
-        stat_compare_means(method = "t.test", label = "p.format",
-                           label.y = max(pca_df$PC03) * 1.05)
-    ggsave(p3, filename = file.path(dom_dir, paste0("boxplot_PC3_diagnosis_", dom, ".png")), width = 6, height = 4)
-
-    # 4. PC1 vs expr_chrM_ratio scatterplot
-    p4 <- ggplot(pca_df, aes(x = expr_chrM_ratio, y = PC01)) +
-        geom_point(size = 2, alpha = 0.7) +
-        geom_smooth(method = "lm", color = "red", se = TRUE) +
-        stat_cor(method = "pearson", label.x.npc = "left", label.y.npc = "top", size = 4, color = "blue") +
-        theme_bw() +
-        labs(title = paste0(dom, " PC1 vs expr_chrM_ratio"), x = "expr_chrM_ratio", y = "PC1")
-    ggsave(p4, filename = file.path(dom_dir, paste0("scatterplot_PC1_expr_chrM_ratio_", dom, ".png")), width = 6, height = 4)
-
-    ############ Scatterplots: PCs vs continuous vars ################
-    pdf(file.path(dom_dir, paste0("PCA_covariate_scatterplots_", dom, ".pdf")), width = 8, height = 6)
-    for (pc in pcs) {
-        for (var in continuous_vars) {
-            if (!var %in% colnames(pca_df)) next
-            print(
-                ggplot(pca_df, aes(x = !!sym(var), y = !!sym(pc))) +
-                    geom_point(size = 2, alpha = 0.7) +
-                    geom_smooth(method = "lm", color = "red", se = TRUE) +
-                    stat_cor(method = "pearson", label.x.npc = 0.05, label.y.npc = 0.95, size = 4, color = "blue") +
-                    theme_bw() +
-                    labs(title = paste0(dom, " ", pc, " vs ", var), x = var, y = pc)
+        p_box <- ggplot(pca_long, aes_string(x = var, y = "Score", fill = var)) +
+            geom_boxplot(outlier.shape = 21, alpha = 0.7) +
+            stat_compare_means(method = test_method, label = "p.format", size = 3) +
+            facet_wrap(~ PC, ncol = 5, scales = "free_y") +
+            labs(
+                title = paste0(dom, " — PCA vs ", var),
+                x = var,
+                y = "PC score"
+            ) +
+            theme_bw(base_size = 12) +
+            theme(
+                axis.text.x = element_text(angle = 45, hjust = 1),
+                strip.background = element_rect(fill = "gray90"),
+                plot.title = element_text(size = 14, face = "bold")
             )
-        }
+
+        ggsave(
+            file.path(dom_dir, paste0("boxplot_", var, "_10PCs_", dom, ".png")),
+            plot = p_box,
+            width = 14, height = 8, dpi = 300
+        )
     }
-    dev.off()
+
+    ####################################
+    # SCATTER PLOTS for continuous vars
+    ####################################
+    for (var in continuous_vars) {
+        if (!var %in% colnames(pca_long)) next
+
+        p_scat <- ggplot(pca_long, aes_string(x = var, y = "Score")) +
+            geom_point(size = 2, alpha = 0.6) +
+            geom_smooth(method = "lm", color = "red", se = TRUE) +
+            stat_cor(
+                method = "pearson",
+                label.x.npc = 0.05,
+                label.y.npc = 0.95,
+                size = 3,
+                color = "blue"
+            ) +
+            facet_wrap(~ PC, ncol = 5, scales = "free_y") +
+            labs(
+                title = paste0(dom, " — PCs vs ", var),
+                x = var,
+                y = "PC score"
+            ) +
+            theme_bw(base_size = 12) +
+            theme(
+                strip.background = element_rect(fill = "gray90"),
+                plot.title = element_text(size = 14, face = "bold")
+            )
+
+        ggsave(
+            file.path(dom_dir, paste0("scatter_", var, "_10PCs_", dom, ".png")),
+            plot = p_scat,
+            width = 14, height = 8, dpi = 300
+        )
+    }
 }
+
+
+
+
 
 
