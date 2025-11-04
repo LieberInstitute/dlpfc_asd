@@ -48,7 +48,7 @@ bayes_layers_final_dataset <-
     ))
 library("tidyverse")
 hp_k11 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k11$layer_anno_1$HumanPilot
-hp_k11 <- hp_k11   mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
+hp_k11 <- hp_k11 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
 lookup <- hp_k11 |>
     select(cluster, layer_combo)
 #add to colData()
@@ -306,6 +306,41 @@ for (dom in domains) {
 results_df <- bind_rows(results_list, .id = "Domain")
 
 
+# ---- Compute mean PC per covariate using highest ranked (lowest) PC per domain ----
+mean_pc <- sapply(results_df[-1], function(x) {
+    pcs_split <- strsplit(x, ", ")  # split each domain's PCs
+    pcs_num <- lapply(pcs_split, function(p) suppressWarnings(as.numeric(p)))
+
+    # Take only the lowest PC per domain
+    pcs_low <- sapply(pcs_num, function(p) if(all(is.na(p))) NA else min(p, na.rm = TRUE))
+
+    mean(pcs_low, na.rm = TRUE)  # average across domains
+})
+
+# Format to 4 significant digits and convert to character
+mean_pc_df <- cbind(Domain = "Mean_PC", as.data.frame(t(formatC(mean_pc, digits = 4, format = "g"))))
+mean_pc_df[] <- lapply(mean_pc_df, as.character)  # make consistent type
+
+
+# ---- Compute mean % variance explained using highest ranked (lowest) PC per domain ----
+var_exp_avg <- sapply(names(results_df)[-1], function(covar) {
+    v <- c()
+    for (i in seq_len(nrow(results_df))) {
+        dom <- results_df$Domain[i]
+        pcs_sig <- results_df[[covar]][i]
+        if (!is.na(pcs_sig)) {
+            pcs_i <- as.numeric(unlist(strsplit(pcs_sig, ", ")))
+            pcs_i <- min(pcs_i, na.rm = TRUE)  # take only lowest PC per domain
+            v <- c(v, var_exp_list[[dom]][pcs_i])
+        }
+    }
+    mean(v, na.rm = TRUE)
+})
+
+# Format to 4 significant digits and convert to character
+var_exp_avg_df <- cbind(Domain = "Mean_%Variance", as.data.frame(t(formatC(var_exp_avg, digits = 4, format = "g"))))
+var_exp_avg_df[] <- lapply(var_exp_avg_df, as.character)
+
 
 ####### test example###########
 # x <- c(1, 1, 1)
@@ -314,3 +349,85 @@ results_df <- bind_rows(results_list, .id = "Domain")
 # class(res)   # "try-error", because t.test cannot compute variance
 # inherits(res, "try-error") #TRUE
 # pval <- ifelse(inherits(res, "try-error"), NA, res$p.value) #NA
+
+
+
+
+############################################
+## test relationship with sample_processing
+############################################
+# PC01 and PC03 boxplots
+for (dom in domains) {
+    message("Interaction plot for domain: ", dom)
+    spe_sub <- spe_pseudo[, spe_pseudo$SpD_11 == dom]
+    if (ncol(spe_sub) < 3) next
+
+    # Run PCA
+    pca_sub <- prcomp(t(assays(spe_sub)$logcounts))
+    pca_df <- data.frame(colData(spe_sub), pca_sub$x[, 1, drop = FALSE])
+    colnames(pca_df)[ncol(pca_df)] <- "PC01"
+
+    # Combined group
+    pca_df$group <- with(pca_df, paste0(diagnosis, "_", sample_processing))
+    pca_df$group <- factor(pca_df$group) ## make factor
+    # Reorder so that within each batch, case and control are next to each other
+    pca_df$group <- factor(pca_df$group, levels =
+            c("Autism_batch_1", "Control_batch_1", "Autism_batch_2", "Control_batch_2"))
+
+    # Fit linear model with interaction
+    fit <- lm(PC01 ~ diagnosis * sample_processing, data = pca_df)
+    fit_sum <- summary(fit)
+
+    # Extract p-values
+    pvals <- coef(summary(fit))[, "Pr(>|t|)"]
+    message("P-values for ", dom, ":")
+    print(pvals)
+
+    p_diag <- signif(pvals["diagnosisAutism"], 4)
+    p_batch <- signif(pvals["sample_processingbatch_2"], 4)
+    p_int <- signif(pvals["diagnosisAutism:sample_processingbatch_2"], 4)
+
+    # Combine p-value text for the plot
+    p_text <- paste0(
+        "diagnosisAutism: p = ", p_diag, "\n",
+        "SP Batch_2: p = ", p_batch, "\n",
+        "Interaction: p = ", p_int
+    )
+    # Mean per group for slope lines
+    group_means <- aggregate(PC01 ~ diagnosis + sample_processing, data = pca_df, mean, na.rm = TRUE)
+    group_means$group <- with(group_means, paste0(diagnosis, "_", sample_processing))
+
+    # Reorder so that within each batch, case and control are next to each other
+    group_means$group <- factor(group_means$group, levels =
+            c("Autism_batch_1", "Control_batch_1", "Autism_batch_2", "Control_batch_2"))
+    # Plot
+    p_int <- ggplot(pca_df, aes(x = group, y = PC01, fill = diagnosis)) +
+        geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+        geom_point(position = position_jitter(width = 0.1), alpha = 0.6) +
+        geom_line(data = group_means,
+                  aes(x = group, y = PC01, group = sample_processing, color = sample_processing),
+                  linewidth = 1) +
+        geom_point(data = group_means,
+                   aes(x = group, y = PC01, color = sample_processing),
+                   size = 3) +
+        scale_color_manual(values = c("batch_1" = "red", "batch_2" = "blue"))+
+        annotate("text", x = 2.5, y = max(pca_df$PC01) * 1.05,
+                 label = p_text, size = 2, color = "blue", hjust = 0.5) +
+        labs(
+            title = paste0(dom, " — PC1 vs diagnosis × sample_processing"),
+            x = "Diagnosis × SP Batch",
+            y = "PC1 Score"
+        ) +
+        theme_bw(base_size = 12) +
+        theme(
+            axis.text.x = element_text(angle = 45, hjust = 1),
+            plot.title = element_text(size = 14, face = "bold")
+        )
+    interaction_dir <- file.path(plot_dir, "interaction_plots")
+    dir.create(interaction_dir, recursive = TRUE, showWarnings = FALSE)
+
+    ggsave(file.path(interaction_dir, paste0("interaction_PC1_", dom, ".png")),
+           plot = p_int, width = 8, height = 6, dpi = 300)
+}
+
+
