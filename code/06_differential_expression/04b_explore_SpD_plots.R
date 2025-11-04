@@ -481,50 +481,60 @@ for (dom in domains) {
 
 ##nspots
 
+pcs <- paste0("PC", sprintf("%02d", 1:5))
+
 for (dom in domains) {
-    message("Interaction scatterplot for domain: ", dom)
+    message("Interaction scatterplots for domain: ", dom)
 
     # Subset domain
     spe_sub <- spe_pseudo[, spe_pseudo$SpD_11 == dom]
     if (ncol(spe_sub) < 3) next
 
-    # Run PCA
+    # Run PCA on logcounts
     pca_sub <- prcomp(t(assays(spe_sub)$logcounts))
-    pca_df <- data.frame(colData(spe_sub), pca_sub$x[, 1, drop = FALSE])
-    colnames(pca_df)[ncol(pca_df)] <- "PC01"
 
-    # Ensure categorical variables are factors
-    pca_df$sample_processing <- factor(pca_df$sample_processing)
-    pca_df$diagnosis <- factor(pca_df$diagnosis)
+    for (pc_name in pcs) {
+        pc_num <- as.numeric(sub("PC", "", pc_name))  # Extract PC index number
+        message("  Processing ", pc_name)
 
-    # Fit interaction model
-    lm_res <- try(lm(PC01 ~ nspots * sample_processing, data = pca_df), silent = TRUE)
-    if (!inherits(lm_res, "try-error")) {
-        print(summary(lm_res))
-    }
+        # Combine metadata with selected PC scores
+        pca_df <- data.frame(colData(spe_sub), pca_sub$x[, pc_num, drop = FALSE])
+        colnames(pca_df)[ncol(pca_df)] <- pc_name
 
-    # Plot
-    p_int_scat <- ggplot(pca_df, aes(x = nspots, y = PC01, color = diagnosis)) +
-        geom_point(alpha = 0.6, size = 2) +
-        geom_smooth(aes(linetype = sample_processing), method = "lm", se = TRUE, linewidth = 1) +
-        labs(
-            title = paste0(dom, " — PC01 vs nspots × sample_processing"),
-            x = "nspots",
-            y = "PC01 Score"
-        ) +
-        theme_bw(base_size = 12) +
-        theme(
-            plot.title = element_text(size = 14, face = "bold"),
-            legend.position = "right"
+        # Ensure factors
+        pca_df$sample_processing <- factor(pca_df$sample_processing)
+        pca_df$diagnosis <- factor(pca_df$diagnosis)
+
+        # Fit interaction model with nspots × sample_processing
+        formula_str <- paste0(pc_name, " ~ nspots * sample_processing")
+        lm_res <- try(lm(as.formula(formula_str), data = pca_df), silent = TRUE)
+        if (!inherits(lm_res, "try-error")) {
+            print(summary(lm_res))
+        }
+
+        # Plot interaction scatterplot
+        p_int_scat <- ggplot(pca_df, aes(x = nspots, y = .data[[pc_name]], color = diagnosis)) +
+            geom_point(alpha = 0.6, size = 2) +
+            geom_smooth(aes(linetype = sample_processing),
+                        method = "lm", se = TRUE, linewidth = 1) +
+            labs(
+                title = paste0(dom, " — ", pc_name, " vs nspots × sample_processing"),
+                x = "nspots",
+                y = paste0(pc_name, " Score")
+            ) +
+            theme_bw(base_size = 12) +
+            theme(
+                plot.title = element_text(size = 14, face = "bold"),
+                legend.position = "right"
+            )
+
+        # Save plot
+        scatter_dir <- file.path(plot_dir, "interaction_scatterplots_nspots")
+        dir.create(scatter_dir, recursive = TRUE, showWarnings = FALSE)
+        ggsave(
+            file.path(scatter_dir, paste0("interaction_", pc_name, "_nspots_", dom, ".png")),
+            plot = p_int_scat,
+            width = 8, height = 6, dpi = 300
         )
-
-    # Save plot
-    scatter_dir <- file.path(plot_dir, "interaction_scatterplots_nspots")
-    dir.create(scatter_dir, recursive = TRUE, showWarnings = FALSE)
-    ggsave(
-        file.path(scatter_dir, paste0("interaction_PC01_nspots_", dom, ".png")),
-        plot = p_int_scat,
-        width = 8, height = 6, dpi = 300
-    )
+    }
 }
-
