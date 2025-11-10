@@ -3,8 +3,8 @@
 #SBATCH --mem=25G
 #SBATCH --job-name=01_create_probeset_pseudobulk_data
 #SBATCH -c 1
-#SBATCH -o logs/final_dataset/01_create_probeset_pseudobulk_data.txt
-#SBATCH -e logs/final_dataset/01_create_probeset_pseudobulk_data.txt
+#SBATCH -o logs/final_dataset/01_create_probeset_pseudobulk_data_10.txt
+#SBATCH -e logs/final_dataset/01_create_probeset_pseudobulk_data_10.txt
 #SBATCH --mail-type=ALL
 
 set -e
