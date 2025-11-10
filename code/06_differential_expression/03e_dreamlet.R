@@ -76,60 +76,97 @@ coef_name <- "diagnosisAutism:expr_chrM_ratio"
 #     print(head(colData(pb_subset)$ncells))
 # }
 
-######### 1 domain ##############
+
+############## for loop: ##################
+# Formula to test
+formula_to_use <- ~ diagnosis * expr_chrM_ratio + ncells +age +RIN
+coef_name <- "diagnosisAutism:expr_chrM_ratio"
 res_list <- list()
 
-# --- Select assay ---
-assay_to_use <- "L1~Sp11D01"
-pb_test <- pb_dreamlet
-assays(pb_test) <- assays(pb_test)[assay_to_use]
+for (domain in assayNames(pb_dreamlet)) {
+  message(Sys.time(), " Processing domain: ", domain)
 
-# --- Compute mito metrics and nCells ---
-expr_chrM <- colSums(assay(pb_test, 1)[is_mito_dreamlet, , drop = FALSE])
-sum_umi <- colSums(assay(pb_test, 1))
-expr_chrM_ratio <- expr_chrM / sum_umi
-ncells <- ncell_mat[colnames(pb_test), assay_to_use]
+  # --- Subset assays ---
+  pb_subset <- pb_dreamlet
+  assays(pb_subset) <- assays(pb_subset)[domain]
 
-# --- Add these variables to aggr_means ---
-# First extract current aggr_means
-aggr_meta <- metadata(pb_test)$aggr_means |> as.data.frame()
+  # --- Compute metrics ---
+  expr_chrM <- colSums(assay(pb_subset, 1)[is_mito_dreamlet, , drop = FALSE])
+  sum_umi <- colSums(assay(pb_subset, 1))
+  expr_chrM_ratio <- expr_chrM / sum_umi
+  ncells <- ncell_mat[colnames(pb_subset), domain]
 
-# Remove any previous expr_chrM_ratio / ncells columns
-aggr_meta <- aggr_meta |> select(-matches("expr_chrM_ratio|ncells"))
+  # --- Clean and merge metrics into aggr_means ---
+  aggr_meta <- metadata(pb_subset)$aggr_means |> as.data.frame()
+  aggr_meta <- aggr_meta |> select(-matches("expr_chrM_ratio|ncells"))
 
-# Merge the new metrics
-# Make sure we merge by both grouping factors: SpD_11 and sample_id
-metrics_df <- data.frame(
-    sample_id = colnames(pb_test),
-    SpD_11 = assay_to_use,
+  metrics_df <- data.frame(
+    SpD_11 = domain,
+    sample_id = colnames(pb_subset),
     expr_chrM_ratio = expr_chrM_ratio,
     ncells = ncells,
     stringsAsFactors = FALSE
-)
+  )
 
-aggr_meta <- aggr_meta %>%
-  left_join(metrics_df, by = c("SpD_11", "sample_id"))
+  aggr_meta <- aggr_meta %>%
+    left_join(metrics_df, by = c("SpD_11", "sample_id"))
 
-# --- Save back cleaned aggr_means ---
-metadata(pb_test)$aggr_means <- aggr_meta
+  metadata(pb_subset)$aggr_means <- aggr_meta
 
-# --- Confirm columns ---
-head(metadata(pb_test)$aggr_means[, c("SpD_11", "sample_id", "expr_chrM_ratio", "ncells")])
+  # --- Run processAssays ---
+  message(Sys.time(), "  Running processAssays for domain: ", domain)
+  res_proc <- processAssays(
+    sceObj = pb_subset,
+    formula = formula_to_use,
+    assays = domain,
+    min.count = 10,
+    BPPARAM = SerialParam()
+  )
 
-# --- Formula ---
-formula_to_use <- ~ diagnosis * expr_chrM_ratio + ncells + age
+  # View details: check if terms were dropped
+  message("Details of dropped terms and sample retention:")
+  print(details(res_proc))
 
-# --- Run processAssays ---
-res_proc <- processAssays(
-  sceObj = pb_test,
-  formula = formula_to_use,
-  assays = assay_to_use,
-  min.count = 10,
-  BPPARAM = SerialParam()
-)
+  # Run differential expression with dreamlet
+  res_dl <- dreamlet(res_proc, formula_to_use)
 
-# --- Check result ---
-res_proc[[assay_to_use]]
+  # Names of estimated coefficients
+  coef_names <- coefNames(res_dl)
+  message("Coefficients available for domain ", domain, ": ", paste(coef_names, collapse = ", "))
+
+     # Safely extract top table for the coefficient of interest
+    if (coef_name %in% coef_names) {
+        tt <- topTable(res_dl, coef = coef_name)
+        coef_values <- tt$logFC   # or $t / $P.Value depending on what you want
+    } else {
+        warning("Coefficient ", coef_name, " not found for domain ", domain, ". It may have been dropped.")
+        coef_values <- NULL
+    }
+
+   # --- Full results from DE analysis ---
+  full_results <- topTable(res_dl, coef = coef_name)
+
+    # Save results
+    res_list[[domain]] <- list(
+        res_proc = res_proc,
+        res_dl = res_dl,
+        coef_name = coef_name,
+        coef_values = coef_values,
+      full_results = full_results
+    )
+}
+
+res_list
+library(dplyr)
+
+# Extract full results for the domain
+full_res <- as.data.frame(res_list$`L5_4~Sp11D07`$full_results)
+
+# Filter for significant genes
+sig_genes <- full_res |> filter(adj.P.Val < 0.2)
+
+# View results
+sig_genes
 
 
 #### Reproducibility information ####
