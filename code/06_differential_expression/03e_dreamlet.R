@@ -76,6 +76,60 @@ coef_name <- "diagnosisAutism:expr_chrM_ratio"
 #     print(head(colData(pb_subset)$ncells))
 # }
 
+######### 1 domain ##############
+res_list <- list()
+
+# --- Select assay ---
+assay_to_use <- "L1~Sp11D01"
+pb_test <- pb_dreamlet
+assays(pb_test) <- assays(pb_test)[assay_to_use]
+
+# --- Compute mito metrics and nCells ---
+expr_chrM <- colSums(assay(pb_test, 1)[is_mito_dreamlet, , drop = FALSE])
+sum_umi <- colSums(assay(pb_test, 1))
+expr_chrM_ratio <- expr_chrM / sum_umi
+ncells <- ncell_mat[colnames(pb_test), assay_to_use]
+
+# --- Add these variables to aggr_means ---
+# First extract current aggr_means
+aggr_meta <- metadata(pb_test)$aggr_means |> as.data.frame()
+
+# Remove any previous expr_chrM_ratio / ncells columns
+aggr_meta <- aggr_meta |> select(-matches("expr_chrM_ratio|ncells"))
+
+# Merge the new metrics
+# Make sure we merge by both grouping factors: SpD_11 and sample_id
+metrics_df <- data.frame(
+    sample_id = colnames(pb_test),
+    SpD_11 = assay_to_use,
+    expr_chrM_ratio = expr_chrM_ratio,
+    ncells = ncells,
+    stringsAsFactors = FALSE
+)
+
+aggr_meta <- aggr_meta %>%
+  left_join(metrics_df, by = c("SpD_11", "sample_id"))
+
+# --- Save back cleaned aggr_means ---
+metadata(pb_test)$aggr_means <- aggr_meta
+
+# --- Confirm columns ---
+head(metadata(pb_test)$aggr_means[, c("SpD_11", "sample_id", "expr_chrM_ratio", "ncells")])
+
+# --- Formula ---
+formula_to_use <- ~ diagnosis * expr_chrM_ratio + ncells + age
+
+# --- Run processAssays ---
+res_proc <- processAssays(
+  sceObj = pb_test,
+  formula = formula_to_use,
+  assays = assay_to_use,
+  min.count = 10,
+  BPPARAM = SerialParam()
+)
+
+# --- Check result ---
+res_proc[[assay_to_use]]
 
 
 #### Reproducibility information ####
