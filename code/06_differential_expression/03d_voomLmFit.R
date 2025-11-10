@@ -42,7 +42,7 @@ message(Sys.time(), " - Loop voomlmFit by cluster")
 
 lmf_summary_i <- map_dfr(clusters, function(clus) {
     dge <- sce_pb[, sce_pb$BayesSpace == clus]
-    des <- model.matrix( ~ diagnosis * expr_chrM_ratio + nspots + age + RIN, data = colData(dge))
+    des <- model.matrix( ~ diagnosis * expr_chrM_ratio +nspots, data = colData(dge))
     des <- as.data.frame(des)
 
     # filter low expression genes
@@ -57,7 +57,7 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
 
     ## run voomLmFit for the pseudobulked data, referring donor to duplicateCorrelation;
     ## using an adaptive span (number of genes, based on the number of genes in the dge) for smoothing the mean-variance trend
-    v.swt <- voomLmFit(dge,design = des,adaptive.span = T,sample.weights = T)
+    v.swt <- voomLmFit(dge,design = des,adaptive.span = T,sample.weights = T, block = dge$sample_processing)
 
     v.swt.e <- eBayes(v.swt)
 
@@ -71,11 +71,11 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
     #saveRDS(v.swt.e.tt, file = here(data_dir, sprintf("i_voomLmFit_%s.rds", clus)))
 
     # Apply thresholds
-    degs_list <- list(
-        "0.05" = save_deg_csv(v.swt.e.tt, 0.05, clus),
-        "0.1"  = save_deg_csv(v.swt.e.tt, 0.1, clus),
-        "0.2"  = save_deg_csv(v.swt.e.tt, 0.2, clus)
-    )
+    # degs_list <- list(
+    #     "0.05" = save_deg_csv(v.swt.e.tt, 0.05, clus),
+    #     "0.1"  = save_deg_csv(v.swt.e.tt, 0.1, clus),
+    #     "0.2"  = save_deg_csv(v.swt.e.tt, 0.2, clus)
+    # )
 
     return(tibble(
         cluster = clus,
