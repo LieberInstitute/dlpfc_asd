@@ -16,7 +16,7 @@ data_dir <- here("processed-data", "06_differential_expression", "03d_voomLmFit"
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 plot_dir <- here("plots", "06_differential_expression", "03d_voomLmFit", "final_dataset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset") ## to compare with test_probeset DEGs
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset", "redefine_models") ## to compare with test_probeset DEGs
 
 #### Load the data ####
 sce_pb <- readRDS(here(file.path(input_dir, "final_dataset_summed_k11.rds"))) #already dropped spatial coords and images
@@ -42,7 +42,7 @@ message(Sys.time(), " - Loop voomlmFit by cluster")
 
 lmf_summary_i <- map_dfr(clusters, function(clus) {
     dge <- sce_pb[, sce_pb$BayesSpace == clus]
-    des <- model.matrix( ~ diagnosis * expr_chrM_ratio +nspots, data = colData(dge))
+    des <- model.matrix( ~ diagnosis * expr_chrM_ratio +nspots+age+RIN, data = colData(dge))
     des <- as.data.frame(des)
 
     # filter low expression genes
@@ -68,7 +68,7 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
         arrange(adj.P.Val)
 
     message("Done - Save data")
-    #saveRDS(v.swt.e.tt, file = here(data_dir, sprintf("i_voomLmFit_%s.rds", clus)))
+    saveRDS(v.swt.e.tt, file = here(data_dir, sprintf("i_voomLmFit_%s.rds", clus)))
 
     # Apply thresholds
     # degs_list <- list(
@@ -90,12 +90,13 @@ write.csv(lmf_summary_i, file = here(data_dir, "i_vlmf_FDR_summary.csv"), row.na
 
 ## read Sp11D07 object from vooLmFit
 # i_vlmf<- readRDS(here(data_dir,"i_voomLmFit_L5_4~Sp11D07.rds"))
-#i_vlmf<- readRDS(here(data_dir,"i_voomLmFit_L4~Sp11D02.rds"))
-i_vlmf<- readRDS(here(data_dir,"i_voomLmFit_L3~Sp11D11.rds"))
+i_vlmf_54<- readRDS(here(data_dir,"i_voomLmFit_L5_4~Sp11D07.rds"))
+i_vlmf_4<- readRDS(here(data_dir,"i_voomLmFit_L4~Sp11D02.rds"))
+i_vlmf_3<- readRDS(here(data_dir,"i_voomLmFit_L3~Sp11D11.rds"))
 
 # filter Sp11D07 DEGs from vooLmFit at FDR = 10%
-i_lmf_summary_fdr1 <- i_vlmf |>
-    filter(adj.P.Val < 0.1) |>
+i_lmf_summary_fdr05 <- i_vlmf_54 |>
+    filter(adj.P.Val < 0.05) |>
     mutate(Regulation = ifelse(logFC > 0, "Upregulated", ifelse(logFC < 0, "Downregulated", NA)))
 
 
@@ -107,8 +108,8 @@ deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv
 i_DEG_gene_sets <- list(
     Model6_Up = deg_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
     Model6_Down = deg_model6 |> filter(Regulation == "Downregulated") |> pull(gene_name),
-    i_vlmf_Up = i_lmf_summary_fdr1 |> filter(Regulation == "Upregulated") |> pull(gene_name),
-    i_vlmf_Down = i_lmf_summary_fdr1 |> filter(Regulation == "Downregulated") |> pull(gene_name)
+    i_vlmf_Up = i_lmf_summary_fdr05 |> filter(Regulation == "Upregulated") |> pull(gene_name),
+    i_vlmf_Down = i_lmf_summary_fdr05 |> filter(Regulation == "Downregulated") |> pull(gene_name)
 )
 
 p <- ggvenn(
@@ -127,17 +128,13 @@ p <- ggvenn(
         panel.background = element_rect(fill = "white", color = NA),
         plot.background = element_rect(fill = "white", color = NA)
     )
-plot_file <- file.path(plot_dir, "L3_vlmf_deg_4way_venn_fdr1.png")
+plot_file <- file.path(plot_dir, "L54_vlmf_deg_4way_venn_fdr05.png")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
-i_vlmf_54<- readRDS(here(data_dir,"i_voomLmFit_L5_4~Sp11D07.rds"))
-i_vlmf_4<- readRDS(here(data_dir,"i_voomLmFit_L4~Sp11D02.rds"))
-i_vlmf_3<- readRDS(here(data_dir,"i_voomLmFit_L3~Sp11D11.rds"))
-
 i_DEG_gene_sets <- list(
-    i_vlmf_54 = i_vlmf_54 |> filter(adj.P.Val < 0.1) |> pull(gene_name),
-    i_vlmf_4 = i_vlmf_4 |> filter(adj.P.Val < 0.1) |> pull(gene_name),
-    i_vlmf_3 = i_vlmf_3 |> filter(adj.P.Val < 0.1) |> pull(gene_name)
+    i_vlmf_54 = i_vlmf_54 |> filter(adj.P.Val < 0.05) |> pull(gene_name),
+    i_vlmf_4 = i_vlmf_4 |> filter(adj.P.Val < 0.05) |> pull(gene_name),
+    i_vlmf_3 = i_vlmf_3 |> filter(adj.P.Val < 0.05) |> pull(gene_name)
 )
 
 p <- ggvenn(
@@ -156,22 +153,22 @@ p <- ggvenn(
         panel.background = element_rect(fill = "white", color = NA),
         plot.background = element_rect(fill = "white", color = NA)
     )
-plot_file <- file.path(plot_dir, "L3_L4_L54_vlmf_deg_venn_fdr1.png")
+plot_file <- file.path(plot_dir, "L3_L4_L54_vlmf_deg_venn_fdr05.png")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
 i_DEG_gene_sets <- list(
     i_vlmf_54 = i_vlmf_54 |>
-        filter(adj.P.Val < 0.1) |>
+        filter(adj.P.Val < 0.05) |>
         mutate(Regulation = ifelse(logFC > 0, "Upregulated", ifelse(logFC < 0, "Downregulated", NA))) |>
         select(gene_name, Regulation),
 
     i_vlmf_4 = i_vlmf_4 |>
-        filter(adj.P.Val < 0.1) |>
+        filter(adj.P.Val < 0.05) |>
         mutate(Regulation = ifelse(logFC > 0, "Upregulated", ifelse(logFC < 0, "Downregulated", NA))) |>
         select(gene_name, Regulation),
 
     i_vlmf_3 = i_vlmf_3 |>
-        filter(adj.P.Val < 0.1) |>
+        filter(adj.P.Val < 0.05) |>
         mutate(Regulation = ifelse(logFC > 0, "Upregulated", ifelse(logFC < 0, "Downregulated", NA))) |>
         select(gene_name, Regulation)
 )
@@ -202,7 +199,7 @@ p <- ggvenn(
         panel.background = element_rect(fill = "white", color = NA),
         plot.background = element_rect(fill = "white", color = NA)
     )
-plot_file <- file.path(plot_dir, "L3_L4_L54_up_deg_venn_fdr1.png")
+plot_file <- file.path(plot_dir, "L3_L4_L54_up_deg_venn_fdr05.png")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
 #### Reproducibility information ####
