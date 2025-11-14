@@ -1,4 +1,6 @@
 library("variancePartition")
+library("scater")
+library("edgeR")
 library("pheatmap")
 library("dplyr")
 library("ggplot2")
@@ -13,16 +15,16 @@ plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis",
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### load data ####
-pb_data <- readRDS(here(data_dir,"final_dataset_summed_k09.rds"))
+pb_data <- readRDS(here(data_dir,"final_dataset_summed_k11.rds"))
 colData(pb_data)
 pb_data$expr_chrM_ratio <- scale(pb_data$expr_chrM_ratio)
 pb_data$nspots <- scale(pb_data$nspots)
 pb_data$sum_umi <- scale(pb_data$sum_umi)
 pb_data$age <- scale(pb_data$age)
-pb_data$pmi <- scale(pb_data$pmi)
+pb_data$RIN <- scale(pb_data$RIN)
 ## Plot heatmap of correlations
 ## Define all variables to examine; remove those with single values
-formula <- ~ diagnosis + sample_processing + round + slide + nspots + expr_chrM_ratio + age + pmi + sum_umi + diagnosis * expr_chrM_ratio
+formula <- ~ diagnosis + sample_processing + round + slide + nspots + expr_chrM_ratio + age + RIN + sum_umi + diagnosis * expr_chrM_ratio
 
 ## Measure correlations
 CCA <- canCorPairs(formula, colData(pb_data))
@@ -63,7 +65,7 @@ CCA
 # diagnosis:expr_chrM_ratio 0.144767367                1.00000000
 
 ## Heatmap
-png(filename = here(plot_dir, "CCA_k09.png"), width = 12, height = 8, units = "in", res = 300)
+png(filename = here(plot_dir, "CCA_k11.png"), width = 12, height = 8, units = "in", res = 300)
 pheatmap(
     CCA,
     color = hcl.colors(50, "YlOrRd", rev = TRUE),
@@ -74,6 +76,93 @@ pheatmap(
 )
 dev.off()
 
+
+#look for correlation between important experimental design variables
+# Convert factor to numeric 0/1
+pb_data$diagnosis_num <- ifelse(pb_data$diagnosis == "Control", 0, 1)
+
+# Now create interaction
+pb_data$diag_expr_interact <- pb_data$diagnosis_num * pb_data$expr_chrM_ratio
+ #interaction(pb_data$diagnosis, pb_data$expr_chrM_ratio)
+covars <- c("sample_id", "age", "diagnosis", "BayesSpace", "nspots", "sum_umi", "expr_chrM_ratio","RIN",  "sample_processing", "diag_expr_interact","slide", "round")
+logcounts_pseudobulk <- cpm(calcNormFactors(pb_data), log = TRUE, prior.count = 1)
+rownames(logcounts_pseudobulk) <- rownames(assays(pb_data)$counts)
+colnames(logcounts_pseudobulk) <- colnames(assays(pb_data)$counts)
+assays(pb_data)$logcounts <- logcounts_pseudobulk
+
+var.m = getVarianceExplained(pb_data, variables=covars)
+#par(mfrow=c(4,3))
+#for(i in colnames(var.m)) {
+#  qqnorm(var.m[,i], pch = 1, frame = FALSE, main=i)
+#  qqline(var.m[,i], col = "steelblue", lwd = 2)
+#}
+#decidedly not normal distribution
+cor.var.m = cor(var.m, method="spearman")
+col_annot = data.frame(colMeans(var.m))
+colnames(col_annot) = "percVar"
+ann_colors = list(
+  percVar = colorRampPalette(c("white", "purple3", "black"), bias=1)(10)
+)
+# Output file
+outfile <- here(plot_dir, "variance-explained_covars_heatmap.png")
+
+# Open PNG device
+png(filename = outfile, height = 7, width = 9, units = "in", res = 300, bg = "white")
+
+# Plot heatmap
+pheatmap(
+  cor.var.m,
+  annotation_col = col_annot,
+  annotation_colors = ann_colors,
+  annotation_names_col = FALSE,
+  annotation_legend = TRUE
+)
+
+dev.off()
+
+#### filter data ##
+#filter by expression before recalculating norm counts
+rowData(pb_data)$high_expr_group_sample_id <- filterByExpr(pb_data, group = pb_data$sample_id)
+rowData(pb_data)$high_expr_group_cluster <- filterByExpr(pb_data, group = pb_data$SpD_11)
+
+with(rowData(pb_data), table(high_expr_group_sample_id, high_expr_group_cluster))
+spe_keep.genes = rownames(pb_data)[rowData(pb_data)$high_expr_group_sample_id & rowData(pb_data)$high_expr_group_cluster]
+
+pb_data <- pb_data[spe_keep.genes, ]
+dim(pb_data) #14177   176
+
+logcounts_pseudobulk <- cpm(calcNormFactors(pb_data), log = TRUE, prior.count = 1)
+rownames(logcounts_pseudobulk) <- rownames(assays(pb_data)$counts)
+colnames(logcounts_pseudobulk) <- colnames(assays(pb_data)$counts)
+assays(pb_data)$logcounts <- logcounts_pseudobulk
+
+var.m = getVarianceExplained(pb_data, variables=covars)
+
+cor.var.m = cor(var.m, method="spearman")
+col_annot = data.frame(colMeans(var.m))
+colnames(col_annot) = "percVar"
+ann_colors = list(
+  percVar = colorRampPalette(c("white", "purple3", "black"), bias=1)(10)
+)
+# Output file
+outfile <- here(plot_dir, "variance-explained_covars_heatmap_filtered.png")
+
+png(filename = outfile, height = 7, width = 9, units = "in", res = 300, bg = "white")
+
+pheatmap(
+  cor.var.m,
+  annotation_col = col_annot,
+  annotation_colors = ann_colors,
+  annotation_names_col = FALSE,
+  annotation_legend = TRUE
+)
+
+dev.off()
+
+
+
+
+##########################################################
 plot_data <- as.data.frame(colData(pb_data)) |>
   select(sample_id, age, diagnosis, BayesSpace, nspots, sum_umi, expr_chrM_ratio, pmi)
 
