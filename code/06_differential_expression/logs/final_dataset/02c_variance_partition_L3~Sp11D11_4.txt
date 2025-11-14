@@ -1,10 +1,10 @@
 **** Job starts ****
-Thu Oct 23 04:19:55 PM EDT 2025
+Tue Nov 11 11:27:12 AM EST 2025
 **** JHPCE info ****
 User: mbarse
-Job id: 23521930
+Job id: 24090653
 Job name: 02_VariancePartition
-Node name: compute-175
+Node name: compute-105
 Task id: 4
 Unloading conda_R/4.4.x
 Loading conda_R/4.5
@@ -174,53 +174,40 @@ High colinearity between variables:
   sample_processing and slide
   sample_processing and round
                              diagnosis expr_chrM_ratio sample_processing
-diagnosis                 1.000000e+00      0.34253164       0.000000000
-expr_chrM_ratio           3.425316e-01      1.00000000       0.691235483
-sample_processing         0.000000e+00      0.69123548       1.000000000
-nspots                    4.293072e-02      0.01507008       0.273629294
-age                       2.940297e-01      0.23498300       0.033543429
-pmi                       8.200960e-02      0.21358367       0.002761929
-RIN                       1.369247e-01      0.44148264       0.429827887
-sum_umi                   4.469672e-01      0.28268539       0.035908201
-slide                     2.855170e-16      0.76596199       1.000000000
-round                     1.581139e-01      0.72199867       1.000000000
-diagnosis:expr_chrM_ratio 2.965883e-01      0.62824851       0.565169447
-                               nspots         age         pmi       RIN
-diagnosis                 0.042930720 0.294029747 0.082009595 0.1369247
-expr_chrM_ratio           0.015070083 0.234983001 0.213583674 0.4414826
-sample_processing         0.273629294 0.033543429 0.002761929 0.4298279
-nspots                    1.000000000 0.009378031 0.059732030 0.1269061
-age                       0.009378031 1.000000000 0.715976623 0.1602549
-pmi                       0.059732030 0.715976623 1.000000000 0.4159921
-RIN                       0.126906114 0.160254881 0.415992110 1.0000000
-sum_umi                   0.520262438 0.060285422 0.120466245 0.1476865
-slide                     0.772049708 0.597379874 0.842991727 0.9000707
-round                     0.543221993 0.451163476 0.613519212 0.4423562
-diagnosis:expr_chrM_ratio 0.118707190 0.320509049 0.119475434 0.0826278
-                             sum_umi        slide     round
-diagnosis                 0.44696716 2.855170e-16 0.1581139
-expr_chrM_ratio           0.28268539 7.659620e-01 0.7219987
-sample_processing         0.03590820 1.000000e+00 1.0000000
-nspots                    0.52026244 7.720497e-01 0.5432220
-age                       0.06028542 5.973799e-01 0.4511635
-pmi                       0.12046624 8.429917e-01 0.6135192
-RIN                       0.14768654 9.000707e-01 0.4423562
-sum_umi                   1.00000000 7.550553e-01 0.1537052
-slide                     0.75505529 1.000000e+00 0.9660918
-round                     0.15370521 9.660918e-01 1.0000000
-diagnosis:expr_chrM_ratio 0.35754421 6.752908e-01 0.6349788
-                          diagnosis:expr_chrM_ratio
-diagnosis                                 0.2965883
-expr_chrM_ratio                           0.6282485
-sample_processing                         0.5651694
-nspots                                    0.1187072
-age                                       0.3205090
-pmi                                       0.1194754
-RIN                                       0.0826278
-sum_umi                                   0.3575442
-slide                                     0.6752908
-round                                     0.6349788
-diagnosis:expr_chrM_ratio                 1.0000000
+diagnosis                 1.000000e+00      0.34253164        0.00000000
+expr_chrM_ratio           3.425316e-01      1.00000000        0.69123548
+sample_processing         0.000000e+00      0.69123548        1.00000000
+nspots                    4.293072e-02      0.01507008        0.27362929
+age                       2.940297e-01      0.23498300        0.03354343
+RIN                       1.369247e-01      0.44148264        0.42982789
+sum_umi                   4.469672e-01      0.28268539        0.03590820
+slide                     2.855170e-16      0.76596199        1.00000000
+round                     1.581139e-01      0.72199867        1.00000000
+diagnosis:expr_chrM_ratio 2.965883e-01      0.62824851        0.56516945
+                               nspots         age       RIN    sum_umi
+diagnosis                 0.042930720 0.294029747 0.1369247 0.44696716
+expr_chrM_ratio           0.015070083 0.234983001 0.4414826 0.28268539
+sample_processing         0.273629294 0.033543429 0.4298279 0.03590820
+nspots                    1.000000000 0.009378031 0.1269061 0.52026244
+age                       0.009378031 1.000000000 0.1602549 0.06028542
+RIN                       0.126906114 0.160254881 1.0000000 0.14768654
+sum_umi                   0.520262438 0.060285422 0.1476865 1.00000000
+slide                     0.772049708 0.597379874 0.9000707 0.75505529
+round                     0.543221993 0.451163476 0.4423562 0.15370521
+diagnosis:expr_chrM_ratio 0.118707190 0.320509049 0.0826278 0.35754421
+                                 slide     round diagnosis:expr_chrM_ratio
+diagnosis                 2.855170e-16 0.1581139                 0.2965883
+expr_chrM_ratio           7.659620e-01 0.7219987                 0.6282485
+sample_processing         1.000000e+00 1.0000000                 0.5651694
+nspots                    7.720497e-01 0.5432220                 0.1187072
+age                       5.973799e-01 0.4511635                 0.3205090
+RIN                       9.000707e-01 0.4423562                 0.0826278
+sum_umi                   7.550553e-01 0.1537052                 0.3575442
+slide                     1.000000e+00 0.9660918                 0.6752908
+round                     9.660918e-01 1.0000000                 0.6349788
+diagnosis:expr_chrM_ratio 6.752908e-01 0.6349788                 1.0000000
+null device 
+          1 
 List of length 1
 names(1): counts
 add logcounts to prepare data for variance partition
@@ -229,23 +216,108 @@ function (exprObj, formula, data, REML = FALSE, useWeights = TRUE,
     control = vpcontrol, hideErrorsInBackend = FALSE, showWarnings = TRUE, 
     BPPARAM = SerialParam(), ...) 
 NULL
-2025-10-23 16:20:17.308187 - VarPart: covars
+2025-11-11 11:27:34.880674 - VarPart: covars
 Extract outlier genes for target covariate
-2025-10-23 16:26:03.542399 - VarPart: covars_i
+Saving 7 x 7 in image
+2025-11-11 11:37:09.512122 - VarPart: covars_i
 Extract outlier genes for target covariate
+Saving 7 x 7 in image
 Warning messages:
 1: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
   Model failed for 810 responses.
   See errors with attr(., 'errors')
 2: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
-  Model failed for 849 responses.
+  Model failed for 810 responses.
   See errors with attr(., 'errors')
 [1] 0
 NULL
+   sample_id in_tissue array_row array_col X10x_graphclust X10x_kmeans_10_clusters X10x_kmeans_2_clusters X10x_kmeans_3_clusters X10x_kmeans_4_clusters X10x_kmeans_5_clusters X10x_kmeans_6_clusters X10x_kmeans_7_clusters X10x_kmeans_8_clusters X10x_kmeans_9_clusters  key     sum_umi sum_gene expr_chrM expr_chrM_ratio ManualAnnotation      slide array brain_id diagnosis race sex   age  pmi
+1     Br1204      TRUE        NA        NA              NA                      NA                      1                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.37884151       NA    678683     0.717652337             <NA> V43T01-079    D1   Br1204   Control CAUC   M 27.48 19.5
+2     Br2239      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  1.00543021       NA    993654    -0.434123549             <NA> V43T01-088    D1   Br2239    Autism CAUC   M 26.65 19.0
+3     Br2371      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.10203243       NA    700151    -0.259083990             <NA> V45F10-390    A1   Br2371   Control CAUC   M 23.22 18.5
+4     Br2701      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.89991203       NA    424771     0.899040077             <NA> V43T01-088    A1   Br2701   Control CAUC   M 30.64 32.5
+5     Br2708      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.01014755       NA    773373     0.230656239             <NA> V43T01-079    A1   Br2708    Autism CAUC   M 25.20 28.0
+6     Br5311      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.01376096       NA    564401    -0.710245331             <NA> V45F10-390    D1   Br5311    Autism CAUC   M 21.69 15.5
+7     Br5558      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -1.37033705       NA     92938    -0.938212290             <NA> V45J22-297    A1   Br5558   Control CAUC   M 24.21 24.0
+8     Br5572      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.30475551       NA    453092    -0.737433869             <NA> V43T01-059    D1   Br5572   Control CAUC   M 24.68 19.5
+9     Br5586      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  2.42482729       NA   1039052    -1.318715779             <NA> V45A02-309    A1   Br5586    Autism CAUC   M 29.21 34.5
+10    Br6197      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.01860976       NA    603272    -0.544314110             <NA> V45A02-309    D1   Br6197   Control CAUC   M 28.56 42.0
+11    Br6279      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.27385047       NA   1194255     1.391871795             <NA> V43T07-379    D1   Br6279   Control CAUC   M 37.15 45.0
+12    Br8007      TRUE        NA        NA              NA                      NA                      1                      1                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.79819231       NA    489689     0.978704353             <NA> V43T01-059    A1   Br8007    Autism CAUC   M 23.91 26.5
+13    Br8218      TRUE        NA        NA              NA                      NA                      1                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.90283931       NA    548637     2.123718718             <NA> V43T01-063    D1   Br8218   Control CAUC   M 29.21 34.5
+14    Br8469      TRUE        NA        NA              NA                      NA                      1                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  1.67288879       NA   1440407     0.015452722             <NA> V43T07-379    A1   Br8469    Autism CAUC   M 23.11 35.5
+15    Br8545      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.91958189       NA    182200    -1.413694625             <NA> V45J22-297    D1   Br8545    Autism CAUC   M 33.54 38.0
+16    Br8580      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.05291215       NA    739862    -0.001272698             <NA> V43T01-063    A1   Br8580    Autism CAUC   M 22.24 27.0
+       spaceranger_id overlaps_tissue scran_low_lib_size_low_mito scran_discard scran_low_lib_size scran_low_n_features scran_high_subsets_Mito_percent scran_high_lib_size edge_spots edge_distance scran_low_lib_size_edge scran_high_lib_size_edge local_outliers scran_qc_anno ss_qc_anno qc_anno_all  drop  round scran_quick_cluster sizeFactor BayesSpace_PCA_Harmony_k02 BayesSpace_PCA_Harmony_k03
+1  V43T01-079_D1_1204              in                       FALSE         FALSE              FALSE                FALSE                           FALSE                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE    scran-None    ss-None        None FALSE round2                <NA>         NA                    Sp02D01                    Sp03D01
+2  V43T01-088_D1_2239              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round1                <NA>         NA                    Sp02D01                       <NA>
+3  V45F10-390_A1_2371              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round3                <NA>         NA                    Sp02D01                    Sp03D01
+4  V43T01-088_A1_2701              in                       FALSE         FALSE              FALSE                FALSE                           FALSE                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE    scran-None    ss-None        None FALSE round1                <NA>         NA                    Sp02D01                    Sp03D01
+5  V43T01-079_A1_2708              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round2                <NA>         NA                    Sp02D01                    Sp03D01
+6  V45F10-390_D1_5311              in                       FALSE          <NA>              FALSE                 <NA>                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round3                <NA>         NA                    Sp02D01                    Sp03D01
+7  V45J22-297_A1_5558              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round4                <NA>         NA                    Sp02D01                    Sp03D01
+8  V43T01-059_D1_5572              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round1                <NA>         NA                    Sp02D01                    Sp03D01
+9  V45A02-309_A1_5586              in                       FALSE          <NA>               <NA>                 <NA>                            <NA>                <NA>       <NA>            NA                    <NA>                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round4                <NA>         NA                    Sp02D01                    Sp03D01
+10 V45A02-309_D1_6197              in                       FALSE          <NA>               <NA>                 <NA>                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round4                <NA>         NA                    Sp02D01                    Sp03D01
+11 V43T07-379_D1_6279              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round2                <NA>         NA                    Sp02D01                    Sp03D01
+12 V43T01-059_A1_8007              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round2                <NA>         NA                    Sp02D01                    Sp03D01
+13 V43T01-063_D1_8218              in                       FALSE         FALSE              FALSE                FALSE                           FALSE                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE    scran-None    ss-None        None FALSE round1                <NA>         NA                    Sp02D01                       <NA>
+14 V43T07-379_A1_8469              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round2                <NA>         NA                    Sp02D01                    Sp03D01
+15 V45J22-297_D1_8545              in                       FALSE         FALSE              FALSE                FALSE                           FALSE                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE    scran-None    ss-None        None FALSE round4                <NA>         NA                    Sp02D01                    Sp03D01
+16 V43T01-063_A1_8580              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        <NA> FALSE round1                <NA>         NA                    Sp02D01                    Sp03D01
+   BayesSpace_PCA_Harmony_k04 BayesSpace_PCA_Harmony_k05 BayesSpace_PCA_Harmony_k06 BayesSpace_PCA_Harmony_k07 BayesSpace_PCA_Harmony_k08 BayesSpace_PCA_Harmony_k09 BayesSpace_PCA_Harmony_k10 BayesSpace_PCA_Harmony_k11 BayesSpace_PCA_Harmony_k12 BayesSpace_PCA_Harmony_k13 BayesSpace_PCA_Harmony_k14 BayesSpace_PCA_Harmony_k15 BayesSpace_PCA_Harmony_k16 BayesSpace_PCA_Harmony_k17
+1                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+2                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+3                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+4                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+5                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+6                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+7                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+8                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+9                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+10                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+12                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+13                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+14                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+15                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+16                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp11D11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+   BayesSpace_PCA_Harmony_k18 BayesSpace_PCA_Harmony_k19 BayesSpace_PCA_Harmony_k20 BayesSpace_PCA_Harmony_k21 BayesSpace_PCA_Harmony_k22 BayesSpace_PCA_Harmony_k23 BayesSpace_PCA_Harmony_k24 BayesSpace_PCA_Harmony_k25 BayesSpace_PCA_Harmony_k26 BayesSpace_PCA_Harmony_k27 BayesSpace_PCA_Harmony_k28 RIN     SpD_11 BayesSpace reg_sample_id nspots sample_processing diagnosis_exprChrM_ratio
+1                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.6 L3~Sp11D11 L3~Sp11D11        Br1204    393           batch_1               -0.9085914
+2                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 9.0 L3~Sp11D11 L3~Sp11D11        Br2239    784           batch_1                0.8443792
+3                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.6 L3~Sp11D11 L3~Sp11D11        Br2371    541           batch_2               -0.9085914
+4                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 7.9 L3~Sp11D11 L3~Sp11D11        Br2701    742           batch_1               -0.9085914
+5                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.2 L3~Sp11D11 L3~Sp11D11        Br2708    602           batch_1                1.2609648
+6                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.8 L3~Sp11D11 L3~Sp11D11        Br5311    602           batch_2                0.6713469
+7                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.7 L3~Sp11D11 L3~Sp11D11        Br5558    465           batch_2               -0.9085914
+8                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.5 L3~Sp11D11 L3~Sp11D11        Br5572    672           batch_1               -0.9085914
+9                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 9.0 L3~Sp11D11 L3~Sp11D11        Br5586    687           batch_2                0.2900477
+10                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 9.1 L3~Sp11D11 L3~Sp11D11        Br6197    504           batch_2               -0.9085914
+11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 7.5 L3~Sp11D11 L3~Sp11D11        Br6279    662           batch_1               -0.9085914
+12                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.2 L3~Sp11D11 L3~Sp11D11        Br8007    356           batch_1                1.7297306
+13                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 6.6 L3~Sp11D11 L3~Sp11D11        Br8218    512           batch_1               -0.9085914
+14                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 6.8 L3~Sp11D11 L3~Sp11D11        Br8469    600           batch_1                1.1261071
+15                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 7.1 L3~Sp11D11 L3~Sp11D11        Br8545    328           batch_2                0.2305290
+16                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 6.5 L3~Sp11D11 L3~Sp11D11        Br8580    621           batch_1                1.1156260
+2025-11-11 11:47:24.308644 % of variance explained for the top 20 PCs:
+list()
+$PCA_var_explained
+ [1] 2.21e+01 1.66e+01 8.32e+00 7.60e+00 6.43e+00 5.58e+00 4.92e+00 4.69e+00 4.26e+00 3.91e+00 3.61e+00 3.37e+00 3.13e+00 2.90e+00 2.58e+00 1.58e-28
+
+Warning message:
+In .check_reddim_names(x, value[[v]], withDimnames = TRUE, vname = sprintf("value[[%s]]",  :
+  non-NULL 'rownames(value[[1]])' should be the same as 'colnames(x)' for 'reducedDims<-'. This will be an error in the next release of Bioconductor.
+Warning messages:
+1: In transformation$transform(x) : NaNs produced
+2: In scale_x_log10(breaks = 10^(-3:2), labels = c(0.001, 0.01, 0.1,  :
+  log-10 transformation introduced infinite values.
+3: Removed 7290 rows containing non-finite outside the scale range (`stat_density()`). 
+null device 
+          1 
 [1] "Reproducibility information:"
-[1] "2025-10-23 16:32:07 EDT"
-   user  system elapsed 
-722.792   4.917 731.612 
+[1] "2025-11-11 11:47:25 EST"
+    user   system  elapsed 
+1195.335    6.940 1211.313 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -256,7 +328,7 @@ NULL
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-10-23
+ date     2025-11-11
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -325,6 +397,8 @@ NULL
  forcats              * 1.0.0      2023-01-29 [2] CRAN (R 4.5.0)
  foreach                1.5.2      2022-02-02 [2] CRAN (R 4.5.0)
  Formula                1.2-5      2023-02-24 [2] CRAN (R 4.5.0)
+ fs                     1.6.6      2025-04-12 [2] CRAN (R 4.5.0)
+ gargle                 1.5.2      2023-07-20 [2] CRAN (R 4.5.0)
  generics             * 0.1.4      2025-05-09 [2] CRAN (R 4.5.0)
  GenomeInfoDb         * 1.44.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  GenomeInfoDbData       1.2.14     2025-05-21 [2] Bioconductor
@@ -340,6 +414,7 @@ NULL
  GlobalOptions          0.1.2      2020-06-10 [2] CRAN (R 4.5.0)
  glue                   1.8.0      2024-09-30 [2] CRAN (R 4.5.0)
  golem                  0.5.1      2024-08-27 [2] CRAN (R 4.5.0)
+ googledrive            2.1.1      2023-06-11 [2] CRAN (R 4.5.0)
  gplots                 3.2.0      2024-10-05 [2] CRAN (R 4.5.0)
  gridExtra              2.3        2017-09-09 [2] CRAN (R 4.5.0)
  gtable                 0.3.6      2024-10-25 [2] CRAN (R 4.5.0)
@@ -353,10 +428,12 @@ NULL
  IRanges              * 2.42.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  irlba                  2.3.5.1    2022-10-03 [2] CRAN (R 4.5.0)
  iterators              1.0.14     2022-02-05 [2] CRAN (R 4.5.0)
+ jaffelab               0.99.34    2025-07-31 [1] Github (LieberInstitute/jaffelab@e7a26ca)
  jquerylib              0.1.4      2021-04-26 [2] CRAN (R 4.5.0)
  jsonlite               2.0.0      2025-03-27 [2] CRAN (R 4.5.0)
  KEGGREST               1.48.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  KernSmooth             2.23-26    2025-01-01 [3] CRAN (R 4.5.0)
+ labeling               0.4.3      2023-08-29 [2] CRAN (R 4.5.0)
  later                  1.4.2      2025-04-08 [2] CRAN (R 4.5.0)
  lattice                0.22-7     2025-04-02 [3] CRAN (R 4.5.0)
  lazyeval               0.2.2      2019-03-15 [2] CRAN (R 4.5.0)
@@ -390,6 +467,8 @@ NULL
  promises               1.3.2      2024-11-28 [2] CRAN (R 4.5.0)
  purrr                * 1.0.4      2025-02-05 [2] CRAN (R 4.5.0)
  R6                     2.6.1      2025-02-15 [2] CRAN (R 4.5.0)
+ rafalib                1.0.4      2025-04-08 [1] CRAN (R 4.5.0)
+ ragg                   1.4.0      2025-04-10 [2] CRAN (R 4.5.0)
  rappdirs               0.3.3      2021-01-31 [2] CRAN (R 4.5.0)
  rbibutils              2.3        2024-10-04 [2] CRAN (R 4.5.0)
  RColorBrewer           1.1-3      2022-04-03 [2] CRAN (R 4.5.0)
@@ -418,6 +497,7 @@ NULL
  scales                 1.4.0      2025-04-24 [2] CRAN (R 4.5.0)
  scater               * 1.36.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  scuttle              * 1.18.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ segmented              2.1-4      2025-02-28 [1] CRAN (R 4.5.0)
  sessioninfo          * 1.2.3      2025-02-05 [2] CRAN (R 4.5.0)
  shape                  1.4.6.1    2024-02-23 [2] CRAN (R 4.5.0)
  shiny                  1.10.0     2024-12-14 [2] CRAN (R 4.5.0)
@@ -430,6 +510,8 @@ NULL
  stringi                1.8.7      2025-03-27 [2] CRAN (R 4.5.0)
  stringr              * 1.5.1      2023-11-14 [2] CRAN (R 4.5.0)
  SummarizedExperiment * 1.38.1     2025-04-30 [2] Bioconductor 3.21 (R 4.5.0)
+ systemfonts            1.2.3      2025-04-30 [2] CRAN (R 4.5.0)
+ textshaping            1.0.1      2025-05-01 [2] CRAN (R 4.5.0)
  tibble               * 3.2.1      2023-03-20 [2] CRAN (R 4.5.0)
  tidyr                * 1.3.1      2024-01-24 [2] CRAN (R 4.5.0)
  tidyselect             1.2.1      2024-03-11 [2] CRAN (R 4.5.0)
@@ -456,4 +538,4 @@ NULL
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Thu Oct 23 04:32:08 PM EDT 2025
+Tue Nov 11 11:47:26 AM EST 2025
