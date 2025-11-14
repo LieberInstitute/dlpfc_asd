@@ -72,7 +72,7 @@ dim(pd)
 # all(colnames(spe_pb) %in% rownames(pd))
 
 ### Assess correlation between variables formula####
-form <- ~ diagnosis * expr_chrM_ratio + sample_processing + nspots + age + pmi + RIN + sum_umi + slide + round
+form <- ~ diagnosis * expr_chrM_ratio + sample_processing + nspots + age + RIN + sum_umi + slide + round
 
 CCA <- canCorPairs(form, pd)
 CCA
@@ -104,8 +104,8 @@ colnames(spe_pb) <- rownames(pd)
 # pd$diagnosis <- factor(pd$diagnosis)
 
 my_forms <- list(
-    covars = ~ (1 | diagnosis) + (1 | sample_processing) + expr_chrM_ratio + nspots + age + pmi + RIN +sum_umi,
-    covars_i = ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | sample_processing) + nspots + age + pmi + RIN + sum_umi
+    covars = ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | sample_processing)  + nspots +sum_umi,
+    covars_i = ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | sample_processing) + nspots + age + RIN + sum_umi
 )
 
 args(variancePartition::fitExtractVarPartModel)
@@ -187,7 +187,7 @@ reducedDims(spe_pb) <- list(PCA = pca_pseudo)
 
 #
 vars <- c("sample_id", "sample_processing", "diagnosis", "round", "slide",
-    "nspots", "expr_chrM_ratio", "age", "pmi", "RIN", "sum_umi", "diagnosis_exprChrM_ratio")
+    "nspots", "expr_chrM_ratio", "age", "RIN", "sum_umi", "diagnosis_exprChrM_ratio")
 ## Obtain percent of variance explained at the gene level
 ## using scater::getVarianceExplained()
 vars <- getVarianceExplained(spe_pb,
