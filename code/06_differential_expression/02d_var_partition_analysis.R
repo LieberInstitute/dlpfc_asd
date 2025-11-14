@@ -15,14 +15,15 @@ library("sessioninfo")
 #### Variance Partition data ####
 
 # List and filter Sp12 files
-sp12_files <- list.files(here("processed-data", "06_differential_expression", "02_covariate_analysis", "final_dataset"), pattern = "~Sp11", full.names = TRUE)
+sp12_files <- list.files(here("processed-data", "06_differential_expression", "02_covariate_analysis", "final_dataset"), pattern = "~Sp11D", full.names = TRUE)
 
 # Define a helper to read and label each file
 read_and_label <- function(file) {
   df <- read.csv(file)
-  df$SpD <- gsub(".csv", "", gsub("varPart_summary_", "", basename(file)))
+  df$SpD <- gsub(".csv", "", gsub("varPartition_summary_", "", basename(file)))
   return(df)
 }
+sp12_files
 # Read and combine with labeling
 varPart_sp12 <- map_dfr(sp12_files, read_and_label)
 
