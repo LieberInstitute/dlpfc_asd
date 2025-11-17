@@ -16,7 +16,7 @@ data_dir <- here("processed-data", "06_differential_expression", "03d_voomLmFit"
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 plot_dir <- here("plots", "06_differential_expression", "03d_voomLmFit", "final_dataset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset", "redefine_models") ## to compare with test_probeset DEGs
+# data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset", "redefine_models") ## to compare with test_probeset DEGs
 
 #### Load the data ####
 sce_pb <- readRDS(here(file.path(input_dir, "final_dataset_summed_k11.rds"))) #already dropped spatial coords and images
@@ -71,11 +71,11 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
     saveRDS(v.swt.e.tt, file = here(data_dir, sprintf("i_voomLmFit_%s.rds", clus)))
 
     # Apply thresholds
-    # degs_list <- list(
-    #     "0.05" = save_deg_csv(v.swt.e.tt, 0.05, clus),
-    #     "0.1"  = save_deg_csv(v.swt.e.tt, 0.1, clus),
-    #     "0.2"  = save_deg_csv(v.swt.e.tt, 0.2, clus)
-    # )
+     degs_list <- list(
+         "0.05" = save_deg_csv(v.swt.e.tt, 0.05, clus),
+         "0.1"  = save_deg_csv(v.swt.e.tt, 0.1, clus),
+         "0.2"  = save_deg_csv(v.swt.e.tt, 0.2, clus)
+     )
 
     return(tibble(
         cluster = clus,
@@ -88,48 +88,85 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
 
 write.csv(lmf_summary_i, file = here(data_dir, "i_vlmf_FDR_summary.csv"), row.names = FALSE)
 
+## combine voomLMFit
+combine_all_degs <- function(data_dir, fdr = 0.05) {
+  # find all FDR-specific CSVs
+    files <- list.files(data_dir, pattern = paste0("FDR", fdr, "\\.csv$"), full.names = TRUE)
+    if (length(files) == 0) {
+        message("No DEG files found for FDR ", fdr)
+        return(invisible(NULL))
+  }
+
+    # read and combine all cluster CSVs
+    combined <- dplyr::bind_rows(lapply(files, read.csv))
+
+    # ensure Regulation column exists (if not already in files)
+    if (!"Regulation" %in% names(combined)) {
+        combined <- combined |>
+            dplyr::mutate(
+                Regulation = dplyr::case_when(
+                    logFC > 0 ~ "Upregulated",
+                    logFC < 0 ~ "Downregulated",
+                    TRUE ~ "NoChange")
+                )
+    }
+
+    # select relevant columns (and drop others)
+    combined <- combined |>
+        select(cluster, gene_name, adj.P.Val, logFC, Regulation, gene_id, AveExpr)
+    combined <- rename(combined, BayesSpace_Domain = cluster) # rename colum
+    # save combined file
+    out_path <- file.path(data_dir, sprintf("DEG_combined_FDR%s.csv", fdr))
+    write.csv(combined, out_path, row.names = FALSE)
+    message("voomLMFit Combined file saved: ", out_path)
+
+    return(combined)
+}
+
+combined_deg_0.05 <- combine_all_degs(data_dir, fdr = 0.05)
+
+# find duplicates within each BayesSpace_Domain based on gene_name and gene_id
+# repeated_genes <- combined_deg_0.05 |>
+#     group_by(gene_id) |>
+#     filter(n() > 1) |>
+#     arrange(BayesSpace_Domain, gene_name)
+
+# Keep only repeated genes
+dup_long <- combined_deg_0.05 |>
+    group_by(gene_id) |>
+    filter(n() > 1) |>
+    ungroup()
+
+# Compute domain combos
+combo <- dup_long |>
+    distinct(gene_id, gene_name, BayesSpace_Domain) |>
+    group_by(gene_id, gene_name) |>
+    summarise(
+        dom_set = paste(sort(unique(BayesSpace_Domain)), collapse = "_"),
+        n_domains = n(),
+        .groups = "drop"
+    )
+
+# Merge ordering info (silence many-to-many warning)
+dup_long <- dup_long |>
+    left_join(combo, by = c("gene_id", "gene_name"), relationship = "many-to-many")
+
+# Pivot wider
+dup_wide <- dup_long |>
+    mutate(domain_index = BayesSpace_Domain) |>
+    pivot_wider(
+        names_from = domain_index,
+        values_from = c(BayesSpace_Domain, adj.P.Val, logFC, Regulation, AveExpr)
+  ) |> arrange(desc(n_domains), dom_set, gene_name)
+
+# Save
+write.csv(dup_wide, file.path(data_dir, "DEG_repeated_genes.csv"), row.names = FALSE)
+
 ## read Sp11D07 object from vooLmFit
 # i_vlmf<- readRDS(here(data_dir,"i_voomLmFit_L5_4~Sp11D07.rds"))
 i_vlmf_54<- readRDS(here(data_dir,"i_voomLmFit_L5_4~Sp11D07.rds"))
 i_vlmf_4<- readRDS(here(data_dir,"i_voomLmFit_L4~Sp11D02.rds"))
 i_vlmf_3<- readRDS(here(data_dir,"i_voomLmFit_L3~Sp11D11.rds"))
-
-# filter Sp11D07 DEGs from vooLmFit at FDR = 10%
-i_lmf_summary_fdr05 <- i_vlmf_54 |>
-    filter(adj.P.Val < 0.05) |>
-    mutate(Regulation = ifelse(logFC > 0, "Upregulated", ifelse(logFC < 0, "Downregulated", NA)))
-
-
-## 4 way venn diagram
-## read ASD DEGs from scran at FDR = 10%
-deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv"), stringsAsFactors = FALSE)
-
-# Create DEGs set for 4-way venn diagram
-i_DEG_gene_sets <- list(
-    Model6_Up = deg_model6 |> filter(Regulation == "Upregulated") |> pull(gene_name),
-    Model6_Down = deg_model6 |> filter(Regulation == "Downregulated") |> pull(gene_name),
-    i_vlmf_Up = i_lmf_summary_fdr05 |> filter(Regulation == "Upregulated") |> pull(gene_name),
-    i_vlmf_Down = i_lmf_summary_fdr05 |> filter(Regulation == "Downregulated") |> pull(gene_name)
-)
-
-p <- ggvenn(
-    i_DEG_gene_sets,
-    fill_alpha = 0.3,# default is 0.5
-    text_size = 4,
-    stroke_size = 0.5,
-    set_name_size = 4,
-    show_percentage = FALSE
-)+
-    coord_cartesian(clip = 'off') +
-    theme_void() +
-    theme(
-        plot.margin = margin(50, 100, 100, 50),
-        legend.position = "none",
-        panel.background = element_rect(fill = "white", color = NA),
-        plot.background = element_rect(fill = "white", color = NA)
-    )
-plot_file <- file.path(plot_dir, "L54_vlmf_deg_4way_venn_fdr05.png")
-ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
 i_DEG_gene_sets <- list(
     i_vlmf_54 = i_vlmf_54 |> filter(adj.P.Val < 0.05) |> pull(gene_name),
