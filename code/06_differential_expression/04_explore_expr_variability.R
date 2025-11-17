@@ -183,8 +183,13 @@ spe_pseudo <- scater::runMDS(spe_pseudo, ncomponents = 20)
 spe_pseudo <- scater::runPCA(spe_pseudo, name = "runPCA")
 
 ## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/02_explore_expr_variability.R#L60-L101
+spe_pseudo$diagnosis_num <- ifelse(spe_pseudo$diagnosis == "Control", 0, 1)
+# Now create interaction
+spe_pseudo$diag_expr_interact <- spe_pseudo$diagnosis_num * spe_pseudo$expr_chrM_ratio
+ #interaction(pb_data$diagnosis, pb_data$expr_chrM_ratio)
 
-vars <- c(
+
+covars <- c(
     "sample_id",
     "sample_processing",
     "slide",
@@ -193,9 +198,9 @@ vars <- c(
     "RIN",
     "round",
     "nspots",
+    "diag_expr_interact",
     "expr_chrM_ratio",
     "age",
-    "pmi",
     "sum_umi"
 )
 
@@ -215,7 +220,7 @@ names(colors_spd) <- levels(spe_pseudo$SpD_11)
 ## Plot PCs with different colors
 ## Each point here is a sample
 pdf(file = file.path(plot_dir, paste0("PCA_plot_k",k_nice,"_PC10.pdf")), width = 10, height = 10)
-for (var in vars) {
+for (var in covars) {
     p <- plotPCA(
         spe_pseudo,#batch_2,
         #dimred = "multiBatchPCA",
@@ -239,15 +244,100 @@ dev.off()
 ## Obtain percent of variance explained at the gene level
 ## using scater::getVarianceExplained()
 vars <- getVarianceExplained(spe_pseudo,
-    variables = vars
+    variables = covars
 )
-
+colMeans(vars)[c("age", "RIN")]
+sort(colMeans(vars), decreasing = TRUE)
 ## Now visualize the percent of variance explained across all genes
 pdf(file = file.path(plot_dir, paste0("final_dataset_spe_pseudo_gene_explanatory_vars_k",k_nice,".pdf")))
 plotExplanatoryVariables(vars)
 dev.off()
 
+pdf(file = file.path(plot_dir, paste0("final_dataset_spe_pseudo_varPart_20PCs_k",k_nice,".pdf")))
+plotExplanatoryPCs(vars, npcs_to_plot = 20) + scale_y_continuous()
+dev.off()
+
 reducedDimNames(spe_pseudo)
+
+spe_pseudo_full <- spe_pseudo #dim: 18019 176
+
+##filter data ##
+#filter by expression before recalculating norm counts
+rowData(spe_pseudo)$high_expr_group_sample_id <- filterByExpr(spe_pseudo, group = spe_pseudo$sample_id)
+rowData(spe_pseudo)$high_expr_group_cluster <- filterByExpr(spe_pseudo, group = spe_pseudo$SpD_11)
+
+with(rowData(spe_pseudo), table(high_expr_group_sample_id, high_expr_group_cluster))
+spe_keep.genes = rownames(spe_pseudo)[rowData(spe_pseudo)$high_expr_group_sample_id & rowData(spe_pseudo)$high_expr_group_cluster]
+
+spe_pseudo <- spe_pseudo[spe_keep.genes, ]
+dim(spe_pseudo) #14177   176
+
+logcounts_pseudobulk <- cpm(calcNormFactors(spe_pseudo), log = TRUE, prior.count = 1)
+rownames(logcounts_pseudobulk) <- rownames(assays(spe_pseudo)$counts)
+colnames(logcounts_pseudobulk) <- colnames(assays(spe_pseudo)$counts)
+assays(spe_pseudo)$logcounts <- logcounts_pseudobulk
+pca <- prcomp(t(assays(spe_pseudo)$logcounts))
+message(Sys.time(), " % of variance explained for the top 20 PCs:")
+metadata(spe_pseudo)
+metadata(spe_pseudo) <- list("PCA_var_explained" = jaffelab::getPcaVars(pca)[seq_len(20)])
+metadata(spe_pseudo)
+pca_pseudo <- pca$x[, seq_len(20)]
+colnames(pca_pseudo) <- paste0("PC", sprintf("%02d", seq_len(ncol(pca_pseudo))))
+reducedDims(spe_pseudo) <- list(PCA = pca_pseudo)
+spe_pseudo <- scater::runMDS(spe_pseudo, ncomponents = 20)
+spe_pseudo <- scater::runPCA(spe_pseudo, name = "runPCA")
+spe_pseudo$diagnosis_num <- ifelse(spe_pseudo$diagnosis == "Control", 0, 1)
+spe_pseudo$diag_expr_interact <- spe_pseudo$diagnosis_num * spe_pseudo$expr_chrM_ratio
+vars_filtered <- getVarianceExplained(spe_pseudo,
+    variables = covars
+) ##reassign vars
+pdf(file = file.path(plot_dir, paste0("filtered_final_dataset_spe_pseudo_varPart_PCs10_k",k_nice,".pdf")))
+plotExplanatoryPCs(vars_filtered, npcs_to_plot = 20) + scale_y_continuous()
+dev.off()
+
+###
+# Select the PCs
+pcs_to_plot <- paste0("PC", sprintf("%02d", 1:10))
+var.m <- getExplanatoryPCs(spe_pseudo, dimred="PCA", variables= covars)
+head(varo.m)
+
+# Prepare data frame for plotting
+tmp_all <- do.call(rbind, lapply(pcs_to_plot, function(pc) {
+  df <- data.frame(
+    PC = pc,
+    variance = var.m[pc, ],
+    variable = colnames(var.m)
+  )
+  df
+}))
+
+# Set factor levels by variance within each PC
+tmp_all$variable_f <- factor(tmp_all$variable, levels=unique(tmp_all$variable[order(tmp_all$variance)]))
+
+# Plot
+p1 <- ggplot(tmp_all, aes(y=variable_f, x=variance, fill=variable)) +
+  geom_bar(stat="identity", position="stack") +
+  #scale_fill_manual(values=exp.vars.colors, guide="none") +
+  facet_wrap(vars(PC), ncol=5) +  # One column per PC
+  labs(x="Variance explained", y="Experimental variables", title="Variance explained by experimental variables in PC1–PC10") +
+  theme_minimal() +
+  theme(
+    plot.margin = margin(.5,1,.5,.5, "cm"),
+    axis.text.x = element_text(size=8),
+    panel.spacing = unit(.5, "cm")
+  )
+
+# Save plot
+ggsave(file=here(plot_dir, "filterd_PC1_to_PC10_variance.png"),
+       p1, bg="white", width=12, height=5)
+
+
+
+
+
+
+
+
 
 
 # ====================================================================
