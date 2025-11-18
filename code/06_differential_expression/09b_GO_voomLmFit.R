@@ -124,28 +124,45 @@ go_result <- map(ont_list, ~compareCluster(
     universe = universe,
     ont = .x, ##ALL,CC,BP,MF
     pAdjustMethod = "BH",
-    pvalueCutoff = 0.05,
-    #qvalueCutoff = 0.05,
+    pvalueCutoff = 1,#0.05,
+    qvalueCutoff = 1, #0.05,
     readable = TRUE
 ))
+
+saveRDS(go_result, file = here(data_dir, "GO_result_voomLMFit_full.rds"))
+
+# go_result is a list of compareClusterResult objects
+go_result_filtered <- map(go_result, function(x) {
+  df <- as.data.frame(x) |> filter(p.adjust < 0.05)
+
+  # Recreate compareClusterResult with filtered df
+  # dotplot() works only on compareClusterResult
+  # Use enrichplot::dotplot() on filtered data by subsetting original object
+  x@compareClusterResult <- df
+  x
+})
+
 
 saveRDS(go_result, file = here(data_dir, "GO_result_voomLMFit.rds"))
 
 #### dot plots ####
+pdf(file = here(plot_dir,"i_vlmf_GO_dotplot_filtered.pdf"), width = 10, height = 10)
 
-pdf(file = here(plot_dir, "i_vlmf_GO_dotplot.pdf"), width = 10, height = 10)
-walk2(go_result, names(go_result),
-      ~print(
-          dotplot(.x,
-                  x = "DE_class_cluster",
-                  showCategory = 3,
-                  label_format = 60)  +
-              ggtitle(paste("GO Enrichment:", .y, " (5+ genes)")) +
-              theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 0.5))
-      )
-)
+walk2(go_result_filtered, names(go_result_filtered), function(x, ont) {
+  if(nrow(x@compareClusterResult) > 0) {
+    print(
+      dotplot(x,
+              x = "DE_class_cluster",
+              showCategory = 5,
+              label_format = 60) +
+        ggtitle(paste("GO Enrichment:", ont)) +
+        theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 0.5))
+    )
+  }
+})
 
 dev.off()
+
 
 #### Reproducibility information ####
 print("Reproducibility information:")
