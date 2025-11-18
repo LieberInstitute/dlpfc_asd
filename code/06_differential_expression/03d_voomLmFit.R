@@ -28,6 +28,11 @@ table(sce_pb$BayesSpace)
 clusters <- levels(sce_pb$BayesSpace)
 names(clusters) <- clusters
 
+############################################################
+## coef diagnosisAutism:expr_chrM_ratio (i_vlmf); i_ prefix
+## coef diagnosisAutism (vlmf) ; no prefix
+#############################################################
+
 # Helper: save filtered DEGs at given FDR threshold
 save_deg_csv <- function(df, fdr, clus) {
     df_filt <- filter(df, adj.P.Val < fdr)
@@ -42,7 +47,7 @@ message(Sys.time(), " - Loop voomlmFit by cluster")
 
 lmf_summary_i <- map_dfr(clusters, function(clus) {
     dge <- sce_pb[, sce_pb$BayesSpace == clus]
-    des <- model.matrix( ~ diagnosis * expr_chrM_ratio +nspots+age+RIN, data = colData(dge))
+    des <- model.matrix( ~ diagnosis * expr_chrM_ratio + nspots+ age + RIN, data = colData(dge))
     des <- as.data.frame(des)
 
     # filter low expression genes
@@ -61,9 +66,9 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
 
     v.swt.e <- eBayes(v.swt)
 
-    ## run top table over coef diagnosisAutism (model4) and diagnosisAutism:expr_chrM_ratio (model6)
+    ## run top table over coef diagnosisAutism and diagnosisAutism:expr_chrM_ratio (i_vlmf)
     v.swt.e.tt <- topTable(v.swt.e,
-        coef = "diagnosisAutism:expr_chrM_ratio", number = Inf, adjust.method = "BH") |>
+        coef = "diagnosisAutism:expr_chrM_ratio ", number = Inf, adjust.method = "BH") |>
         mutate(cluster = clus, .before = 1) |>
         arrange(adj.P.Val)
 
@@ -88,10 +93,10 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
 
 write.csv(lmf_summary_i, file = here(data_dir, "i_vlmf_FDR_summary.csv"), row.names = FALSE)
 
-## combine voomLMFit
+## combine voomLMFit at fdr=0.05
 combine_all_degs <- function(data_dir, fdr = 0.05) {
   # find all FDR-specific CSVs
-    files <- list.files(data_dir, pattern = paste0("FDR", fdr, "\\.csv$"), full.names = TRUE)
+    files <- list.files(data_dir, pattern = paste0("^i_DEG_L.*FDR", fdr, "\\.csv$"), full.names = TRUE)
     if (length(files) == 0) {
         message("No DEG files found for FDR ", fdr)
         return(invisible(NULL))
@@ -116,7 +121,7 @@ combine_all_degs <- function(data_dir, fdr = 0.05) {
         select(cluster, gene_name, adj.P.Val, logFC, Regulation, gene_id, AveExpr)
     combined <- rename(combined, BayesSpace_Domain = cluster) # rename colum
     # save combined file
-    out_path <- file.path(data_dir, sprintf("DEG_combined_FDR%s.csv", fdr))
+    out_path <- file.path(data_dir, sprintf("i_DEG_combined_FDR%s.csv", fdr))
     write.csv(combined, out_path, row.names = FALSE)
     message("voomLMFit Combined file saved: ", out_path)
 
@@ -157,7 +162,8 @@ dup_wide <- dup_long |>
     pivot_wider(
         names_from = domain_index,
         values_from = c(BayesSpace_Domain, adj.P.Val, logFC, Regulation, AveExpr)
-  ) |> arrange(desc(n_domains), dom_set, gene_name)
+  ) |> arrange(desc(n_domains), dom_set, gene_name) |>
+    mutate(across(starts_with("BayesSpace_Domain"), ~ ifelse(is.na(.), "No", "Yes")))
 
 # Save
 write.csv(dup_wide, file.path(data_dir, "DEG_repeated_genes.csv"), row.names = FALSE)
