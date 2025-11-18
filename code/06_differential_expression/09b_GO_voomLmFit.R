@@ -1,3 +1,5 @@
+## voomLMFit GO
+
 library("SpatialExperiment")
 library("SingleCellExperiment")
 library("dplyr")
@@ -71,9 +73,79 @@ vlmf_model_summary <- map2_dfr(vlmf_data_tb, names(vlmf_data_tb),
 saveRDS(vlmf_data_tb, file = here(data_dir,"i_vlmf_DGE_results.rds"))
 write.csv(vlmf_model_summary, file = here(data_dir, "i_vlmf_DGE_summary.csv"), row.names = FALSE)
 
+DE_data <- bind_rows(vlmf_data_tb)
+DE_data |> count(cluster)
+head(DE_data)
 
+cluster_levels <- levels(DE_data$cluster)
+DE_data <- DE_data |>
+    mutate(cluster = factor(cluster, levels = cluster_levels))
 
+DE_data |> count(cluster)
+DE_data |> filter(vlmf_adj.P.Val < 0.05) |> count(cluster)
 
+entrez_search <- bitr(DE_data$gene_id,
+                      fromType = "ENSEMBL",
+                      toType = "ENTREZID",
+                      OrgDb = "org.Hs.eg.db")
+
+entrez_search |> count(ENSEMBL) |> count(n)
+
+DE_entrez <- DE_data |>
+    left_join(entrez_search, by = c("gene_id" = "ENSEMBL"), relationship = "many-to-many") |>
+    filter(!is.na(ENTREZID)) |>
+    mutate(
+        DE_class = case_when(
+            vlmf_logFC > 0 & vlmf_adj.P.Val < 0.05 ~ "up",
+            vlmf_logFC < 0 & vlmf_adj.P.Val < 0.05 ~ "down",
+            TRUE ~ "None"
+        ),
+        DE_class_cluster = paste0(gsub("\\.", "-", cluster), "_", DE_class)
+  )
+DE_entrez |> count(cluster)
+DE_entrez |> filter(DE_class != "None") |> count(DE_class_cluster)
+
+## check
+universe <- unique(DE_entrez$ENTREZID)
+length(universe) #14941
+head(universe) #[1] "2752"  "361"   "5662"  "815"   "11076" "6507"
+DE_entrez |>
+    filter(DE_class != "None") |>
+    count(DE_class_cluster)
+
+ont_list <- c("CC","BP","MF")
+names(ont_list) <- ont_list
+
+go_result <- map(ont_list, ~compareCluster(
+    ENTREZID ~ DE_class_cluster,
+    data = DE_entrez |> filter(DE_class != "None"),
+    OrgDb = org.Hs.eg.db,
+    fun = enrichGO,
+    universe = universe,
+    ont = .x, ##ALL,CC,BP,MF
+    pAdjustMethod = "BH",
+    pvalueCutoff = 0.05,
+    #qvalueCutoff = 0.05,
+    readable = TRUE
+))
+
+saveRDS(go_result, file = here(data_dir, "GO_result_voomLMFit.rds"))
+
+#### dot plots ####
+
+pdf(file = here(plot_dir, "i_vlmf_GO_dotplot.pdf"), width = 10, height = 10)
+walk2(go_result, names(go_result),
+      ~print(
+          dotplot(.x,
+                  x = "DE_class_cluster",
+                  showCategory = 3,
+                  label_format = 60)  +
+              ggtitle(paste("GO Enrichment:", .y, " (5+ genes)")) +
+              theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 0.5))
+      )
+)
+
+dev.off()
 
 #### Reproducibility information ####
 print("Reproducibility information:")
