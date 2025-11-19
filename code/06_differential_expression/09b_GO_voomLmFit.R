@@ -174,15 +174,15 @@ pdf(file = here(plot_dir, "i_vlmf_GO_treemap_filtered.pdf"), width = 12, height 
 # names(go_result_filtered)
 # [1] "CC" "BP" "MF"
 for(ont in names(go_result_filtered)) {
-    cc_res <- go_result_filtered[[ont]]@compareClusterResult
-    if (nrow(cc_res) > 0) {
-        simMatrix <- calculateSimMatrix(cc_res$ID,
+    go_subset <- go_result_filtered[[ont]]@compareClusterResult
+    if (nrow(go_subset) > 0) {
+        simMatrix <- calculateSimMatrix(go_subset$ID,
             orgdb = "org.Hs.eg.db",
             ont = ont,
             method = "Rel")
 
-        scores <- -log10(cc_res$qvalue)
-        names(scores) <- cc_res$ID
+        scores <- -log10(go_subset$qvalue)
+        names(scores) <- go_subset$ID
 
         reducedTerms <- reduceSimMatrix(
             simMatrix,
@@ -201,6 +201,55 @@ for(ont in names(go_result_filtered)) {
 }
 
 dev.off()
+
+pdf(file = here(plot_dir, "i_vlmf_GO_treemap_by_cluster.pdf"), width = 12, height = 10)
+
+for (ont in names(go_result_filtered)) {
+  go_subset <- go_result_filtered[[ont]]@compareClusterResult
+
+  if (nrow(go_subset) > 0) {
+    clusters <- unique(go_subset$DE_class_cluster)
+
+    for (clust in clusters) {
+      sub_res <- go_subset[go_subset$DE_class_cluster == clust, ]
+
+      # checks
+      if (nrow(sub_res) < 2 || any(is.na(sub_res$ID))) {
+        message("Skipping ", ont, " - ", clust, ": Too few / invalid GO IDs")
+        next
+      }
+
+      # try-catch block
+      try({
+        simMatrix <- calculateSimMatrix(
+          unique(sub_res$ID),
+          orgdb = "org.Hs.eg.db",
+          ont = ont,     # must be EXACTLY "BP" / "CC" / "MF"
+          method = "Rel"
+        )
+
+        scores <- -log10(sub_res$qvalue)
+        names(scores) <- sub_res$ID
+
+        reducedTerms <- reduceSimMatrix(
+          simMatrix,
+          scores = scores,
+          threshold = 0.7,
+          orgdb = "org.Hs.eg.db"
+        )
+
+        if (!is.null(reducedTerms) && nrow(reducedTerms) > 0) {
+          treemapPlot(reducedTerms, title = paste("Ontology:", ont, "| Cluster:", clust))
+        } else {
+          message("No GO terms to plot for ", ont, " | ", clust)
+        }
+      }, silent = TRUE)
+    }
+  }
+}
+
+dev.off()
+
 
 #### Reproducibility information ####
 print("Reproducibility information:")
