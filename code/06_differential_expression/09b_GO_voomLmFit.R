@@ -3,6 +3,7 @@
 library("SpatialExperiment")
 library("SingleCellExperiment")
 library("dplyr")
+library("purrr")
 library("clusterProfiler")
 library("enrichplot")
 library("org.Hs.eg.db")
@@ -51,6 +52,9 @@ vlmf_data_tb <- map(1:n_domains, function(i) {
 
 # Combine all domains into one big tibble
 vlmf_data_tb_all <- bind_rows(vlmf_data_tb)
+library(writexl)
+write_xlsx(vlmf_data_tb_all, path = here(data_dir, "i_vlmf_DGE_results_all.xlsx"))
+
 map(vlmf_data_tb, ~.x |> filter(vlmf_adj.P.Val < 0.05) |> count(cluster))
 map(vlmf_data_tb, ~.x |> filter(vlmf_adj.P.Val < 0.05))
 
