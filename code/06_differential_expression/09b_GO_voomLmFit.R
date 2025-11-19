@@ -167,6 +167,40 @@ walk2(go_result_filtered, names(go_result_filtered), function(x, ont) {
 
 dev.off()
 
+#### Treemaps ###########
+library("rrvgo")  # for treemap plotting
+# PDF to save all treemaps
+pdf(file = here(plot_dir, "i_vlmf_GO_treemap_filtered.pdf"), width = 12, height = 10)
+# names(go_result_filtered)
+# [1] "CC" "BP" "MF"
+for(ont in names(go_result_filtered)) {
+    cc_res <- go_result_filtered[[ont]]@compareClusterResult
+    if (nrow(cc_res) > 0) {
+        simMatrix <- calculateSimMatrix(cc_res$ID,
+            orgdb = "org.Hs.eg.db",
+            ont = ont,
+            method = "Rel")
+
+        scores <- -log10(cc_res$qvalue)
+        names(scores) <- cc_res$ID
+
+        reducedTerms <- reduceSimMatrix(
+            simMatrix,
+            scores = scores,
+            threshold = 0.7,
+            orgdb = "org.Hs.eg.db"
+        )
+
+        # Only attempt plot if reducedTerms has content
+        if (!is.null(reducedTerms) && nrow(reducedTerms) > 0) {
+            treemapPlot(reducedTerms, title=paste("Ontology:", ont))
+        } else {
+            message(paste("No terms to plot for ontology:", ont))
+        }
+    }
+}
+
+dev.off()
 
 #### Reproducibility information ####
 print("Reproducibility information:")
