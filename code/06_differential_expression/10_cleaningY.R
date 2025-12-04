@@ -8,16 +8,26 @@ library("ggpubr")
 library("here")
 library("sessioninfo")
 
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "test_probeset")
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
-plot_dir <- here("plots", "06_differential_expression", "10_boxplots_cleaningY", "test_probeset")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit","final_dataset")
+plot_dir <- here("plots", "06_differential_expression", "10_boxplots_cleaningY", "final_dataset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-#load data
-pb_data <- readRDS(here(data_dir,"test_probeset_summed_k12.rds"))
-dim(pb_data)
-# [1] 16782   192
+# Define domains to analyze
+# domains_to_analyze <- c("L3~Sp11D11", "L4~Sp11D02", "L5_4~Sp11D07")
 
+# --- Get command-line argument from SLURM ---
+args <- commandArgs(trailingOnly = TRUE)
+dom <- args[1]  # Domain comes from SLURM array job
+cat("Processing domain:", dom, "\n")
+
+#load data
+#dom <-"L3~Sp11D11"
+# rds_file <- here(data_dir_DEGs, paste0("i_vlmf_", dom, ".rds"))
+# pb_data <- readRDS(rds_file)
+#load data
+pb_data <- readRDS(here(data_dir,"final_dataset_summed_k11.rds"))
+dim(pb_data)
 
 counts <- assays(pb_data)$counts
 # Calculate CPM and apply log2 transformation with pseudocount
@@ -30,52 +40,57 @@ assays(pb_data)$log2_cpm <- log2_cpm
 
 
 table(colData(pb_data)$BayesSpace)
-domain_of_interest <- "Sp12D08" # all DEGs
+if (dom=="L5_4~Sp11D07") {
+    colData(pb_data)$BayesSpace <- factor(gsub(
+        "L5/4~Sp11D07", "L5_4~Sp11D07", colData(pb_data)$BayesSpace
+    ))
+}
+domain_of_interest <- dom #all DEGs from the domain
 keep <- colData(pb_data)$BayesSpace == domain_of_interest
 pb_domain <- pb_data[, keep]
 
 ## residualize expression
-gexprs = assays(pb_domain)$log2_cpm #gene expression for domain 8
+gexprs = assays(pb_domain)$log2_cpm #gene expression for domain of interest
 #gexprs = assays(pb_data)$logcounts
-
 
 # define model
 pd <- colData(pb_domain)
 pd$age <- as.numeric(pd$age)
 pd$diagnosis <- factor(pd$diagnosis, levels = c("Control", "Autism"))
 pd$sample_id <- as.factor(pd$sample_id)
-mod <- model.matrix(~ diagnosis * expr_chrM_ratio + Visium_Reagent + nspots + age, data= pd)
+mod <- model.matrix(~ diagnosis * expr_chrM_ratio + sample_processing + nspots + age +RIN, data= pd)
 # desired order of column names
 desired_order <- c("(Intercept)",
                    "diagnosisAutism",
                    "expr_chrM_ratio",
                    "diagnosisAutism:expr_chrM_ratio",
-                   "Visium_Reagentlot_2",
+                   "sample_processingbatch_2",
                    "nspots",
-                   "age")
+                   "age",
+                   "RIN")
 
 # Reorder the columns of the model matrix
 mod <- mod[, desired_order]
-n_terms_protect = 4 #preserve the first 4 columns, cleanout the VisiumReagent, age and nspots
+n_terms_protect = 4 #preserve the first 4 columns, cleanout the sample_procesing, age, nspots and RIN
 
 # read the DEGs csv 10% FDR
-deg_model4 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model4_k12_fdr1.csv"), stringsAsFactors = FALSE)
-deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv"), stringsAsFactors = FALSE)
+deg_model <- read.csv(file = here(data_dir_DEGs, paste0("i_DEG_",dom,"_FDR0.05.csv")), stringsAsFactors = FALSE)
+deg_model$Regulation <- ifelse(deg_model$logFC < 0, "Downregulated", "Upregulated")
 # gene_name <- "MTX2" #up BP model4 fdr2
 # #"BMI1" #all CC model4 fdr2
 # #"ACAP3" #intersect_up6_down4
 
 # Set PDF output path
-plot_path <- file.path(plot_dir, "model4_Sp12D08_DEGs_fdr1.pdf")
+plot_path <- file.path(plot_dir, paste0("i_DEG_",dom,"_FDR0.05.pdf"))
 pdf(plot_path, width = 6, height = 4)
 
 # Clean expression matrix only once
 y_clean <- cleaningY(gexprs, mod, P = n_terms_protect)
 
 # Loop through DEGs
-for (i in seq_len(nrow(deg_model4))) {
-    gene_name <- trimws(deg_model4$gene_name[i])
-    regulation <- trimws(deg_model4$Regulation[i])
+for (i in seq_len(nrow(deg_model))) {
+    gene_name <- trimws(deg_model$gene_name[i])
+    regulation <- trimws(deg_model$Regulation[i])
 
     gene_id <- which(rowData(pb_domain)$gene_name == gene_name)
     if (length(gene_id) == 0) {
@@ -144,23 +159,23 @@ for (i in seq_len(nrow(deg_model4))) {
 dev.off()
 
 
-########### check expr_chrM vs expr_chrM_ratio :Sp12D08 #############
-plot_path <- file.path(plot_dir, "pseudobulk_level_expr_chrM_vs_expr_chrM_ratio.pdf")
-pdf(plot_path, width = 8, height = 8)
-p <- ggplot(as.data.frame(colData(pb_domain)),
-    aes(x = expr_chrM_ratio, y = expr_chrM, color = diagnosis)) +
-    scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
-    geom_point(size = 1) +
-    geom_text_repel(aes(label = sample_id), size = 3) +
-    geom_smooth(method = "lm", se = FALSE) +
-    labs(title = "Mitochondrial Expression Ratio vs Total Mitochondrial UMIs",
-         x = "expr_chrM_ratio (Mito UMI / Total UMI)",
-         y = "expr_chrM (Total Mitochondrial UMIs)") +
-    theme_bw()
-    print(p)
-
-dev.off()
-
+# ########### check expr_chrM vs expr_chrM_ratio :Sp12D08 #############
+# plot_path <- file.path(plot_dir, "pseudobulk_level_expr_chrM_vs_expr_chrM_ratio.pdf")
+# pdf(plot_path, width = 8, height = 8)
+# p <- ggplot(as.data.frame(colData(pb_domain)),
+#     aes(x = expr_chrM_ratio, y = expr_chrM, color = diagnosis)) +
+#     scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
+#     geom_point(size = 1) +
+#     geom_text_repel(aes(label = sample_id), size = 3) +
+#     geom_smooth(method = "lm", se = FALSE) +
+#     labs(title = "Mitochondrial Expression Ratio vs Total Mitochondrial UMIs",
+#          x = "expr_chrM_ratio (Mito UMI / Total UMI)",
+#          y = "expr_chrM (Total Mitochondrial UMIs)") +
+#     theme_bw()
+#     print(p)
+#
+# dev.off()
+#
 
 #################################################################
 # mod1 <- model.matrix(~ diagnosis + Visium_Reagent, data= pd)
