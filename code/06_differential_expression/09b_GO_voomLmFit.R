@@ -256,6 +256,7 @@ go_result <- readRDS(here(data_dir, "GO_result_voomLMFit_full.rds"))
 names(go_result)  
 library(dplyr)
 library(tidyverse)
+library(tidyr)
 library(purrr)
 bp_res <- go_result$BP@compareClusterResult
 # > colnames(go_result$BP@compareClusterResult)
@@ -339,6 +340,51 @@ ht <- Heatmap(
 pdf(here(plot_dir, "bp_GO_heatmap.pdf"), width = 15, height = 12)
 draw(ht)
 dev.off()
+
+# set ontology names and output file names
+ont_list <- c("BP", "CC", "MF")
+file_suffix <- c("BP", "CC", "MF")
+
+# ---------------------------------------
+# extract DEG list per GO term
+# ---------------------------------------
+extract_go_genes <- function(res) {
+    res |>
+        filter(p.adjust < 0.05) |>      # only significant GO terms
+        separate_rows(geneID, sep = "/") |>   # split semicolon-slash separated gene IDs
+        group_by(ID, Description) |>
+        summarise(
+            genes = list(unique(geneID)),
+            clusters = list(unique(DE_class_cluster)),
+            n_genes = length(unique(geneID)),
+            .groups = "drop"
+        ) |>
+        mutate(
+            genes = sapply(genes, paste, collapse = ","),
+            clusters = sapply(clusters, paste, collapse = ",")
+        )
+}
+
+# ---------------------------------------
+# loop for BP / CC / MF
+# ---------------------------------------
+walk2(ont_list, file_suffix, function(ont, suffix) {
+    
+    message("Processing ontology: ", ont)
+    
+    # extract the compareCluster result table
+    res <- go_result[[ont]]@compareClusterResult
+    
+    # extract genes
+    go_genes <- extract_go_genes(res)
+    
+    # save CSV
+    out_file <- here(data_dir, paste0("GO_sig_terms_genes_", suffix, ".csv"))
+    write_csv(go_genes, out_file)
+    
+    message("Saved: ", out_file)
+})
+
 
 #### Reproducibility information ####
 print("Reproducibility information:")
