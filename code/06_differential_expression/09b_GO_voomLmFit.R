@@ -250,6 +250,95 @@ for (ont in names(go_result_filtered)) {
 
 dev.off()
 
+############
+#code for shared and unique GO terms
+go_result <- readRDS(here(data_dir, "GO_result_voomLMFit_full.rds"))
+names(go_result)  
+library(dplyr)
+library(tidyverse)
+library(purrr)
+bp_res <- go_result$BP@compareClusterResult
+# > colnames(go_result$BP@compareClusterResult)
+#  [1] "Cluster"          "DE_class_cluster" "ID"               "Description"     
+#  [5] "GeneRatio"        "BgRatio"          "RichFactor"       "FoldEnrichment"  
+#  [9] "zScore"           "pvalue"           "p.adjust"         "qvalue"          
+# [13] "geneID"           "Count"   
+bp_res <- bp_res |>
+    dplyr::filter(p.adjust < 0.05) |>      # only significant terms
+    dplyr::select(ID, Description, DE_class_cluster)
+
+bp_matrix <- bp_res |>
+    mutate(present = 1) |> #values = 1 if GO term is present, 0 if absent.
+    pivot_wider(names_from = DE_class_cluster,
+        values_from = present,
+        values_fill = 0)
+
+# collapse duplicates
+bp_matrix <- bp_matrix |>
+    group_by(ID, Description) |>
+    summarize(across(where(is.numeric), max), .groups = "drop")
+
+# convert to data frame (not tibble) for rownames assignment
+bp_matrix_df <- as.data.frame(bp_matrix)
+
+# set row names to Description
+rownames(bp_matrix_df) <- bp_matrix_df$Description
+
+# remove Description and ID columns
+bp_matrix_df$Description <- NULL
+bp_matrix_df$ID <- NULL
+
+# convert to matrix
+bp_mat <- as.matrix(bp_matrix_df)
+
+# check rownames
+head(rownames(bp_mat))
+
+# Count number of clusters where GO term is present
+row_categories <- rowSums(bp_mat)
+category <- case_when(
+    row_categories == 1 ~ "Unique",
+    row_categories == 2 ~ "Shared_2",
+    row_categories == ncol(bp_mat) ~ "Shared_all",
+    TRUE ~ "Shared_>2"
+)
+
+library(ComplexHeatmap)
+library(circlize)
+
+category <- factor(category, levels = c("Unique", "Shared_2", "Shared_>2", "Shared_all"))
+
+row_ha <- rowAnnotation(
+    GO_Term = category,
+    col = list(
+        GO_Term = c(
+            "Unique" = "orange",
+            "Shared_2" = "green3",
+            "Shared_>2" = "blue",
+            "Shared_all" = "red"
+        )
+    ),
+    show_annotation_name = TRUE
+)
+
+
+ht <- Heatmap(
+    bp_mat,
+    name = "Presence",
+    col = c("0" = "white", "1" = "gray27"),
+    show_row_names = TRUE,
+    show_column_names = TRUE,
+    cluster_rows = TRUE,
+    cluster_columns = FALSE,
+    right_annotation = row_ha,
+    row_names_gp = gpar(fontsize = 10),# reduce font size for many terms
+    border = TRUE,
+    width = unit(10, "cm")   # <<< shrink heatmap width
+)
+# Save to PDF
+pdf(here(plot_dir, "bp_GO_heatmap.pdf"), width = 15, height = 12)
+draw(ht)
+dev.off()
 
 #### Reproducibility information ####
 print("Reproducibility information:")
