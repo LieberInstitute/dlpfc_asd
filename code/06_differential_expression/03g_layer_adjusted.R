@@ -10,6 +10,7 @@ library("SpatialExperiment")
 library("SingleCellExperiment")
 library("tidyverse")
 library("scuttle")
+library("edgeR")
 library("here")
 library("sessioninfo")
 
@@ -35,10 +36,16 @@ table(spe_pseudo$BayesSpace)
 ## were are not using PC as covariate
 
 #revised genes, recalculated on filtered samples
-rowData(spe_pseudo)$high_expr_group_sample_id2 <- filterByExpr(spe_pseudo, group = spe_pseudo$sample_id)
-rowData(spe_pseudo)$high_expr_group_cluster2 <- filterByExpr(spe_pseudo, group = spe_pseudo$BayesSpace)
-spe_pseudo <- spe_pseudo[rowData(spe_pseudo)$high_expr_group_sample_id2==T & rowData(spe_pseudo)$high_expr_group_cluster2==T,]
+rowData(spe_pseudo)$high_expr_group_sample_id <- filterByExpr(spe_pseudo, group = spe_pseudo$sample_id)
+rowData(spe_pseudo)$high_expr_group_cluster <- filterByExpr(spe_pseudo, group = spe_pseudo$BayesSpace)
+spe_pseudo <- spe_pseudo[rowData(spe_pseudo)$high_expr_group_sample_id==T & rowData(spe_pseudo)$high_expr_group_cluster==T,]
 dim(spe_pseudo) ##14177   176
+
+with(rowData(spe_pseudo), table(high_expr_group_sample_id, high_expr_group_cluster))
+spe_keep.genes = rownames(spe_pseudo)[rowData(spe_pseudo)$high_expr_group_sample_id & rowData(spe_pseudo)$high_expr_group_cluster]
+
+spe_pseudo <- spe_pseudo[spe_keep.genes, ]
+dim(spe_pseudo)  ##14177   176
 
 #make DGE
 dge_pseudo = DGEList(counts(spe_pseudo))
@@ -47,16 +54,16 @@ dge_pseudo <- calcNormFactors(dge_pseudo)
 #group = interaction(spe_pseudo$condition, spe_pseudo$sex)
 # here it would be a linear model in our case; all male samples.
 dx_mod <- model.matrix(
-  ~ 0 + diagnosis + expr_chrM_ratio + BayesSpace + nspots + age + RIN,
-  colData(spe_pseudo)
+    ~ 0 + diagnosis + expr_chrM_ratio + BayesSpace + sample_processing, 
+    colData(spe_pseudo)
 )
 stopifnot(is.fullrank(dx_mod))
 
 cat("\nvoom applied = TRUE\n")
 y = voom(dge_pseudo, dx_mod, plot=F)
-corfit <- duplicateCorrelation(y, block = colData(spe_pseudo)$sample_processing)
-corfit$consensus # 0.452;  default is 0.75
-fit <- lmFit(y, block = colData(spe_pseudo)$sample_processing, correlation = corfit$consensus)
+corfit <- duplicateCorrelation(y, block = colData(spe_pseudo)$sample_id)
+corfit$consensus.correlation # 0.4064238;  default is 0.75
+fit <- lmFit(y, block = colData(spe_pseudo)$sample_id, correlation = corfit$consensus.correlation)
 colnames(coef(fit))
 
 contr <- makeContrasts(diagnosisAutism - diagnosisControl, levels = colnames(coef(fit)))
@@ -67,48 +74,7 @@ topTable(eb, number = 20)
 res <- decideTests(eb)
 summary(res)
 
-##### Jacqui's helper function
-groupContrasts <- function(.fit_results, .comparisons, add_covar=NULL, return_contrasts=FALSE) {
-  cont_mtx = matrix(0, nrow=ncol(coef(.fit_results)), ncol=length(.comparisons),
-                    dimnames = list(colnames(coef(.fit_results)), .comparisons))
-  for(i in .comparisons) {
-    seg = unlist(strsplit(i,"_"))
-    if(length(seg)==1) {
-      dx_refer = unlist(strsplit(seg, "\\."))[[1]]
-      dx_compare = unlist(strsplit(seg, "\\."))[[2]]
-      cont_mtx[grep(dx_refer, rownames(cont_mtx)),i] = -1
-      cont_mtx[grep(dx_compare, rownames(cont_mtx)),i] = 1
-    } else {
-      dx = seg[grepl("\\.", seg)]
-      dx_refer = unlist(strsplit(dx, "\\."))[[1]]
-      dx_compare = unlist(strsplit(dx, "\\."))[[2]]
-      clus = paste(seg[!grepl("\\.", seg)], collapse=".")
-      #swap out dot placeholder
-      clus = gsub("dot","\\.", clus)
-      cont_mtx[grep(paste(dx_refer, clus, sep="."), rownames(cont_mtx)),i] = -1
-      cont_mtx[grep(paste(dx_compare, clus, sep="."), rownames(cont_mtx)),i] = 1
-    }
-  }
-
-  #add covar
-  if(!is.null(add_covar)) {
-    for(j in add_covar) {
-      cont_mtx = cbind(cont_mtx, "tmp"=0)
-      colnames(cont_mtx)[ncol(cont_mtx)] = j
-      cont_mtx[j, j] = 1
-    }
-  }
-
-  #change "dot" in rownames to match with coef names
-  colnames(cont_mtx) <- gsub("dot","\\.",colnames(cont_mtx))
-
-  if(return_contrasts) return(cont_mtx)
-  contrasts.fit(.fit_results, cont_mtx)
-
-}
-
-comparisons = c("diagnosisAutism"-"diagnosisControl")
-eb <- eBayes(groupContrasts(fit, comparisons, add_covar=c("nspots","age","expr_chrM_ratio","RIN")), trend=T)
+domains <- unique(spe_pseudo$BayesSpace)
 
 
-
+#LA model: this has BayesSpace as a covariate not as interaction term. so we get the DEGs only at the global level.
