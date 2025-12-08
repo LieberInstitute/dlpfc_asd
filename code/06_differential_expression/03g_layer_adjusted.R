@@ -78,3 +78,60 @@ domains <- unique(spe_pseudo$BayesSpace)
 
 
 #LA model: this has BayesSpace as a covariate not as interaction term. so we get the DEGs only at the global level.
+
+
+###################################
+######### interaction term ########
+###################################
+
+dx_mod_i <- model.matrix(
+  ~ 0 + diagnosis * expr_chrM_ratio + BayesSpace +sample_processing,
+  colData(spe_pseudo)
+)
+stopifnot(is.fullrank(dx_mod_i))
+
+cat("\nvoom applied = TRUE\n")
+y_i = voom(dge_pseudo, dx_mod_i, plot=F)
+corfit_i <- duplicateCorrelation(y_i, block = colData(spe_pseudo)$sample_id)
+corfit_i$consensus.correlation # 0.476;  default is 0.75
+fit_i <- lmFit(y_i, block = colData(spe_pseudo)$sample_id, correlation = corfit_i$consensus.correlation)
+colnames(coef(fit_i))
+
+coef_names <- colnames(coef(fit_i))
+coef_names
+# build a contrast matrix that picks the interaction term
+contr_int <- matrix(0, nrow = length(coef_names), ncol = 1,
+                    dimnames = list(coef_names, "chrM_slope_diff_Autism_minus_Control"))
+contr_int["diagnosisAutism:expr_chrM_ratio", "chrM_slope_diff_Autism_minus_Control"] <- 1
+contr_int
+
+#  fit contrast & eBayes
+fit2_i <- contrasts.fit(fit_i, contr_int)
+eb_int <- eBayes(fit2_i, trend = TRUE)
+
+# top table
+top_int <- topTable(eb_int, coef = "chrM_slope_diff_Autism_minus_Control", number = Inf, sort.by = "P")
+top_int$gene_id <- rownames(top_int)
+# Add gene names based on rownames
+top_int$gene_name <- rowData(spe_pseudo)$gene_name[match(rownames(top_int),
+                                                        rownames(spe_pseudo))]
+
+# decideTests summary
+dt_int <- decideTests(eb_int, method = "separate", adjust.method = "BH", p.value = 0.05)
+summary(dt_int)
+
+sig_genes <- rownames(dt_int)[dt_int[,1] != 0]
+sig_genes
+
+res_sig <- top_int[rownames(top_int) %in% sig_genes, ]
+res_sig
+# Add regulation column
+res_sig$Regulation <- ifelse(res_sig$logFC > 0, "Upregulated",
+                             ifelse(res_sig$logFC < 0, "Downregulated", "no_change"))
+# reorder columns nicely
+res_sig <- res_sig[, c("gene_id", "gene_name", "Regulation", "logFC", "P.Value", "adj.P.Val", "t", "AveExpr", "B")]
+
+# Save
+write.csv(res_sig, here(data_dir,"i_DE_interaction_chrM_slope_FDR0.05.csv"), row.names = FALSE)
+
+
