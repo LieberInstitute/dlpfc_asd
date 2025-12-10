@@ -146,7 +146,7 @@ for (i in seq_len(nrow(deg_model))) {
             size = 3
         )+
         labs( ##add Slope Difference for model6, Intercept for model4
-            title = paste("Gene:", gene_name, "(",regulation,": Intercept)"),
+            title = paste("Gene:", gene_name, "(",regulation,": Slope Difference)"),
             y = "Gene Expression (log2 CPM) \n - Covariates",
             x = "Mitochondrial Expression Ratio"
         ) +
