@@ -57,8 +57,8 @@ table(group) # 22 combinations
 #group = interaction(spe_pseudo$condition, spe_pseudo$sex)
 # here it would be a linear model in our case; all male samples.
 dx_mod <- model.matrix(
-  ~ 0 + group + expr_chrM_ratio + sample_processing,
-  colData(spe_pseudo)
+    ~ 0 + group + expr_chrM_ratio + sample_processing, 
+    colData(spe_pseudo)
 )
 stopifnot(is.fullrank(dx_mod))
 
@@ -103,6 +103,109 @@ sig_counts_df
 
 
 
+#################################
+##interaction with expr_chrM_ratio
+##################################
+
+dx_mod_i <- model.matrix(
+    ~ 0 + group * expr_chrM_ratio + sample_processing, 
+    colData(spe_pseudo)
+)
+stopifnot(is.fullrank(dx_mod_i))
+
+cat("\nvoom applied = TRUE\n")
+y_i = voom(dge_pseudo, dx_mod_i, plot=F)
+corfit_i <- duplicateCorrelation(y_i, block = colData(spe_pseudo)$sample_id)
+corfit_i$consensus.correlation # 0.419029;  default is 0.75
+fit_i <- lmFit(y_i, block = colData(spe_pseudo)$sample_id, correlation = corfit_i$consensus.correlation)
+colnames(coef(fit_i))
+
+# Interaction with expr_chrM_ratio
+# contr_inter <- sapply(domains, function(dom) {
+#   paste0("groupAutism.", dom, ":expr_chrM_ratio - groupControl.", dom, ":expr_chrM_ratio")
+# }) ##
+
+# contr_mtx <- makeContrasts(contrasts = contr_inter, levels = colnames(coef(fit_i))) 
+# error with syntactically valid names
+
+rename_fit_columns <- function(fit, new_names) {
+    # coefficients
+    colnames(fit$coefficients) <- new_names
+    
+    # stdev.unscaled
+    if (!is.null(fit$stdev.unscaled)) {
+        colnames(fit$stdev.unscaled) <- new_names
+    }
+    
+    # cov.coefficients
+    if (!is.null(fit$cov.coefficients)) {
+        colnames(fit$cov.coefficients) <- new_names
+        rownames(fit$cov.coefficients) <- new_names
+    }
+    
+    # design matrix
+    if (!is.null(fit$design)) {
+        colnames(fit$design) <- new_names
+    }
+    
+    fit
+}
+orig_names <- colnames(coef(fit_i))
+clean_names <- make.names(orig_names)
+
+fit_i <- rename_fit_columns(fit_i, clean_names)
+colnames(coef(fit_i))
+
+contr_inter <- sapply(domains, function(dom) {
+    paste0("groupAutism.", dom, ".expr_chrM_ratio")
+})
+
+contr_mtx_i <- makeContrasts(contrasts = contr_inter, levels = colnames(coef(fit_i)))
+fit2_i <- contrasts.fit(fit_i, contr_mtx_i)
+eb_i   <- eBayes(fit2_i, trend = TRUE)
+deg_list_interaction <- lapply(seq_along(contr_inter), function(k) {
+    topTable(eb_i, coef = k, number = Inf)
+})
+names(deg_list_interaction) <- domains
+thresholds <- c(0.05, 0.1, 0.2)
+
+sig_counts_i <- lapply(deg_list_interaction, function(df) {
+    sapply(thresholds, function(p) sum(df$adj.P.Val < p))
+})
+
+sig_counts_df_i <- do.call(rbind, sig_counts_i)
+colnames(sig_counts_df_i) <- paste0("FDR<", thresholds)
+sig_counts_df_i
+# > sig_counts_df_i
+#              FDR<0.05 FDR<0.1 FDR<0.2
+# L1_Sp11D01         22      58     243
+# L1_Sp11D04          6      26     604
+# L1_Sp11D08          0       0       2
+# L2_Sp11D09          0       0       0
+# L3_Sp11D11          0       0       0
+# L4_Sp11D02          0       3       8
+# L5_4_Sp11D07        0       0       0
+# L5_Sp11D06          2       4       4
+# L6_Sp11D10          0       0       0
+# WM_Sp11D03        690    1298    2316
+# WM_Sp11D05          0       0       0
+
+deg_L5_4_Sp11D07 <- deg_list_interaction$L5_4_Sp11D07
+deg_L5_4_Sp11D07_FDR05 <- subset(deg_L5_4_Sp11D07$adj.P.Val < 0.05)
+domain <- "L5_Sp11D06"  
+
+# Get the DEG table for this domain
+deg_domain <- deg_list_interaction[[domain]]
+
+# Subset to significant DEGs (FDR < 0.05)
+deg_domain_sig <- subset(deg_domain, adj.P.Val < 0.05)
+
+# get just the gene names
+sig_genes <- rownames(deg_domain_sig)
+
+# inspect
+head(deg_domain_sig)
+sig_genes
 
 
 
