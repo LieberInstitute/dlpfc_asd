@@ -207,6 +207,87 @@ sig_genes <- rownames(deg_domain_sig)
 head(deg_domain_sig)
 sig_genes
 
+# vector of gene_id in same order as rows of deg tables
+gene_ids <- rownames(rowData(spe_pseudo))
+
+# map gene names (matching on gene_id)
+gene_name_map <- rowData(spe_pseudo)$gene_name
+names(gene_name_map) <- gene_ids
+
+process_domain_deg <- function(df) {
+
+    # gene_id from rownames of topTable result
+    df$gene_id <- rownames(df)
+
+    # add gene_name
+    df$gene_name <- gene_name_map[df$gene_id]
+
+    # add Regulation based on logFC
+    df$Regulation <- ifelse(
+        df$logFC > 0,  "Upregulated",
+        ifelse(df$logFC < 0, "Downregulated", "NoChange")
+    )
+
+    # reorder columns
+    df <- df[, c("gene_id", "gene_name", "Regulation",
+                 "logFC", "P.Value", "adj.P.Val", "t", "AveExpr", "B")]
+
+    df
+}
+
+process_and_save_deg_list <- function(
+    deg_list,
+    folder_name,
+    threshold,
+    thr_label, # use label for threshold
+    process_fun = process_domain_deg
+) {
+    # Build full path relative to data_dir    
+    out_dir <- here(data_dir, folder_name)
+    # Create output folder if it doesn't exist
+    if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+
+    # Process each domain
+    processed_list <- lapply(names(deg_list), function(dom) {
+
+        df <- process_fun(deg_list[[dom]])
+
+        # Filter using FDR threshold
+        df_sig <- subset(df, adj.P.Val < threshold)
+
+        if (nrow(df_sig) == 0) {
+            message("Skipping ", dom, " (no DEGs at FDR < ", threshold, ")")
+            return(NULL)
+        }
+
+        # Save CSV
+        out_file <- file.path(
+            out_dir,
+            paste0("DEGs_", dom, "_FDR", thr_label, ".csv")
+        )
+
+        write.csv(df_sig, out_file, row.names = FALSE)
+
+        return(df_sig)
+    })
+
+    names(processed_list) <- names(deg_list)
+    return(processed_list)
+}
+
+deg_list_interaction_processed <- process_and_save_deg_list(
+    deg_list = deg_list_interaction,
+    folder_name = "interaction_with_MTratio",
+    threshold = 0.05,
+    thr_label = "05"
+)
+
+deg_list_noninteraction_processed <- process_and_save_deg_list(
+    deg_list = deg_list,
+    folder_name = "no_interaction_with_MTratio",
+    threshold = 0.05,
+    thr_label = "05"
+)
 
 
 #########################################
