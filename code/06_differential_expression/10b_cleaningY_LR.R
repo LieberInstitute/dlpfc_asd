@@ -189,13 +189,13 @@ plot_no_inter <- here(plot_dir, "no_interaction_with_MTratio")
 
 deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"no_interaction_with_MTratio", paste0("DEGs_", dom, "_FDR05.csv")), stringsAsFactors = FALSE)
 pd<-as.data.frame(pd)
-plot_path_no_inter <- file.path(plot_no_inter, paste0("DEG_",dom,"_FDR0.05.pdf"))
+plot_path_no_inter <- file.path(plot_no_inter, paste0("DEG_",dom,"_FDR0.05-compare-means.pdf"))
 pdf(plot_path_no_inter, width = 6, height = 4)
 
 # Loop through DEGs
-for (i in seq_len(nrow(deg_model))) {
-    gene_name <- trimws(deg_model$gene_name[i]) #"CHST2"
-    regulation <- trimws(deg_model$Regulation[i]) #Downregulated
+for (i in seq_len(nrow(deg_model_no_inter))) {
+    gene_name <- trimws(deg_model_no_inter$gene_name[i]) #"CHST2"
+    regulation <- trimws(deg_model_no_inter$Regulation[i]) #Downregulated
 
     gene_id <- which(rowData(pb_data)$gene_name == gene_name)
     if (length(gene_id) == 0) {
@@ -208,7 +208,7 @@ for (i in seq_len(nrow(deg_model))) {
 
     # Add to metadata
     pd$gene_expr <- gene_expr
-    pd$expr_chrM_ratio <- mod_i[, "expr_chrM_ratio"]
+    pd$expr_chrM_ratio <- mod_no_inter[, "expr_chrM_ratio"]
     pd$diagnosis <- as.factor(pd$diagnosis)
     
     # Compute stats
@@ -216,7 +216,7 @@ for (i in seq_len(nrow(deg_model))) {
 
     # Create plot with p-value and t-stat
     p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
-        geom_boxplot(fill = "lightblue", color = "red") +
+        geom_boxplot() +
         geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
         stat_compare_means(method = "t.test", label = "p.format",
                            aes(label = paste0("p = ", ..p.format.., "\nt = ", round(..statistic.., 2)))) +
