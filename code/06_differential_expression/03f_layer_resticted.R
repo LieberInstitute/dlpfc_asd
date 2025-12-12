@@ -289,6 +289,77 @@ deg_list_noninteraction_processed <- process_and_save_deg_list(
     thr_label = "05"
 )
 
+############
+summarize_and_save_deg_list <- function(
+    deg_list,
+    output_csv,
+    model_label,
+    thresholds = c(0.05, 0.1, 0.2)
+) {
+
+    domains <- names(deg_list)
+
+    deg_summary <- lapply(domains, function(dom) {
+        df <- deg_list[[dom]]
+
+        # total DEGs for each threshold
+        total_counts <- sapply(thresholds, function(p) sum(df$adj.P.Val < p))
+
+        # Up / Down for each threshold
+        up_counts <- sapply(thresholds, function(p) sum(df$adj.P.Val < p & df$logFC > 0))
+        down_counts <- sapply(thresholds, function(p) sum(df$adj.P.Val < p & df$logFC < 0))
+
+        # Build row
+        row <- data.frame(
+            Model = model_label,
+            Domain = dom
+        )
+
+        for (i in seq_along(thresholds)) {
+            thr <- thresholds[i]
+            row[[paste0("Total_FDR_", thr)]] <- total_counts[i]
+            row[[paste0("Up_FDR_", thr)]]    <- up_counts[i]
+            row[[paste0("Down_FDR_", thr)]]  <- down_counts[i]
+        }
+
+        row
+    })
+
+    summary_df <- do.call(rbind, deg_summary)
+    rownames(summary_df) <- NULL
+
+    # Save CSV
+    write.csv(summary_df, output_csv, row.names = FALSE)
+
+    return(summary_df)
+}
+
+combine_deg_summaries <- function(summary_list, output_csv) {
+
+    # rbind all summary tables
+    combined_df <- do.call(rbind, summary_list)
+
+    # Save CSV
+    write.csv(combined_df, output_csv, row.names = FALSE)
+
+    return(combined_df)
+}
+summary_interaction <- summarize_and_save_deg_list(
+    deg_list_interaction,
+    output_csv = file.path(data_dir,"summary_interaction.csv"),
+    model_label = "Interaction"
+)
+
+summary_no_inter <- summarize_and_save_deg_list(
+    deg_list,
+    output_csv = file.path(data_dir,"summary_no_interaction.csv"),
+    model_label = "NoInteraction" 
+)
+
+combined_summary <- combine_deg_summaries(
+    list(summary_interaction, summary_no_inter),
+    output_csv = file.path(data_dir,"combined_summary.csv")
+)
 
 #########################################
 ##helper function : https://github.com/LieberInstitute/spatialDLPFC_mdd_bpd/blob/a5565ae67eb3060b4b9bc01e751f8941f66cafed/code/07_dx_DE/custom_functions.r#L18-L55
