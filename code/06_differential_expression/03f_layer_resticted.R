@@ -108,7 +108,7 @@ sig_counts_df
 ##################################
 
 dx_mod_i <- model.matrix(
-    ~ 0 + group * expr_chrM_ratio + sample_processing, 
+    ~ 0 + group + group:expr_chrM_ratio + sample_processing, 
     colData(spe_pseudo)
 )
 stopifnot(is.fullrank(dx_mod_i))
@@ -157,8 +157,8 @@ fit_i <- rename_fit_columns(fit_i, clean_names)
 colnames(coef(fit_i))
 
 contr_inter <- sapply(domains, function(dom) {
-    paste0("groupAutism.", dom, ".expr_chrM_ratio")
-})
+  paste0("groupAutism.", dom, ".expr_chrM_ratio - groupControl.", dom, ".expr_chrM_ratio")
+ })
 
 contr_mtx_i <- makeContrasts(contrasts = contr_inter, levels = colnames(coef(fit_i)))
 fit2_i <- contrasts.fit(fit_i, contr_mtx_i)
@@ -347,13 +347,13 @@ combine_deg_summaries <- function(summary_list, output_csv) {
 summary_interaction <- summarize_and_save_deg_list(
     deg_list_interaction,
     output_csv = file.path(data_dir,"summary_interaction.csv"),
-    model_label = "Interaction"
+    model_label = "Dx.SpD.expr_chrM_ratio slope difference"
 )
 
 summary_no_inter <- summarize_and_save_deg_list(
     deg_list,
     output_csv = file.path(data_dir,"summary_no_interaction.csv"),
-    model_label = "NoInteraction" 
+    model_label = "Dx difference (ASD.SpD - Ctr.SpD)" 
 )
 
 combined_summary <- combine_deg_summaries(
