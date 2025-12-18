@@ -192,17 +192,24 @@ for (dom in domains) { ## specifying the domain-wise DEGs and terms to protect t
 }  # end domain loop
 
 ###############################################
+###############################################
 mod_no_inter <- model.matrix(
-    ~ 0 + group + expr_chrM_ratio + sample_processing + nspots + age + RIN,
+    ~ 0 + group + expr_chrM_ratio + sample_processing ,
     data = pd
 )
 colnames(mod_no_inter)
-end_cols <- c("sample_processingbatch_2", "nspots", "age", "RIN")
-front_cols <- setdiff(colnames(mod_no_inter), end_cols)
-desired_order <- c(front_cols, end_cols)
-mod_no_inter <- mod_no_inter[, desired_order]
+    # Columns corresponding to this domain
+    dom_clean <- gsub("_", ".", dom)  # replace _ with . for matching
+    domain_cols <- grep(paste0("\\.", dom_clean), colnames(mod_no_inter), value = TRUE)
+    # expr_col <- "expr_chrM_ratio"
+    # domain_cols <- unique(c(domain_cols, expr_col)) ## we're looking at differences in the dx.SpD
 
-P_no_inter <- length(front_cols)
+    # Reorder: domain-specific terms at the front, other covariates at the end
+    other_cols <- setdiff(colnames(mod_no_inter), domain_cols)
+    desired_order <- c(domain_cols, other_cols)
+    mod_no_inter <- mod_no_inter[, desired_order]
+
+P_no_inter <- length(domain_cols)
 y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
 
 #dir.create(here(plot_dir, "no_interaction_with_MTratio"))
@@ -235,10 +242,17 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
     pd$diagnosis <- as.factor(pd$diagnosis)
     
     # Compute stats
-    stat_res <- compare_means(gene_expr ~ diagnosis, data = pd, method = "t.test")
-
+    stat_res <- compare_means(gene_expr ~ group, data = pd, method = "t.test")
+    # Identify spots belonging to the domain
+    dom_SpD <- gsub("_", "~", dom)  # domain name conversion if needed
+    spots_in_domain <- colData(pb_data)$BayesSpace == dom_SpD
+    
+    # Subset metadata and gene expression
+    pd_domain <- pd[spots_in_domain, ]
+    gene_expr_domain <- y_clean_no_inter[gene_id, spots_in_domain]
+    pd_domain$gene_expr <- gene_expr_domain
     # Create plot with p-value and t-stat
-    p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
+    p <- ggplot(pd_domain, aes(x = diagnosis, y = gene_expr)) +
         geom_boxplot() +
         geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
         stat_compare_means(method = "t.test", label = "p.format",
@@ -251,7 +265,6 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
 }
 
 dev.off()    
-
 
 #### Reproducibility information ####
 print("Reproducibility information:")
