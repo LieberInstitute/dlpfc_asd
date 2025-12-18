@@ -176,37 +176,27 @@ sig_counts_i <- lapply(deg_list_interaction, function(df) {
 sig_counts_df_i <- do.call(rbind, sig_counts_i)
 colnames(sig_counts_df_i) <- paste0("FDR<", thresholds)
 sig_counts_df_i
-# > sig_counts_df_i
-#              FDR<0.05 FDR<0.1 FDR<0.2
-# L1_Sp11D01         22      58     243
-# L1_Sp11D04          6      26     604
-# L1_Sp11D08          0       0       2
-# L2_Sp11D09          0       0       0
-# L3_Sp11D11          0       0       0
-# L4_Sp11D02          0       3       8
-# L5_4_Sp11D07        0       0       0
-# L5_Sp11D06          2       4       4
-# L6_Sp11D10          0       0       0
-# WM_Sp11D03        690    1298    2316
-# WM_Sp11D05          0       0       0
 
-deg_L5_4_Sp11D07 <- deg_list_interaction$L5_4_Sp11D07
-deg_L5_4_Sp11D07_FDR05 <- subset(deg_L5_4_Sp11D07$adj.P.Val < 0.05)
-domain <- "L5_Sp11D06"  
+# deg_L5_4_Sp11D07 <- deg_list_interaction$L5_4_Sp11D07
+# deg_L5_4_Sp11D07_FDR05 <- subset(deg_L5_4_Sp11D07$adj.P.Val < 0.05)
+# domain <- "L5_Sp11D06"  
+# 
+# # Get the DEG table for this domain
+# deg_domain <- deg_list_interaction[[domain]]
+# 
+# # Subset to significant DEGs (FDR < 0.05)
+# deg_domain_sig <- subset(deg_domain, adj.P.Val < 0.05)
 
-# Get the DEG table for this domain
-deg_domain <- deg_list_interaction[[domain]]
+# # get just the gene names
+# sig_genes <- rownames(deg_domain_sig)
 
-# Subset to significant DEGs (FDR < 0.05)
-deg_domain_sig <- subset(deg_domain, adj.P.Val < 0.05)
+# # inspect
+# head(deg_domain_sig)
+# sig_genes
 
-# get just the gene names
-sig_genes <- rownames(deg_domain_sig)
-
-# inspect
-head(deg_domain_sig)
-sig_genes
-
+#########################################################
+########### summary counts and DEG names #############
+#########################################################
 # vector of gene_id in same order as rows of deg tables
 gene_ids <- rownames(rowData(spe_pseudo))
 
@@ -361,164 +351,5 @@ combined_summary <- combine_deg_summaries(
     output_csv = file.path(data_dir,"combined_summary.csv")
 )
 
-#########################################
-##helper function : https://github.com/LieberInstitute/spatialDLPFC_mdd_bpd/blob/a5565ae67eb3060b4b9bc01e751f8941f66cafed/code/07_dx_DE/custom_functions.r#L18-L55
-# groupContrasts <- function(.fit_results, .comparisons, add_covar = NULL, return_contrasts = FALSE) {
-#   coef_names <- colnames(coef(.fit_results))
-#   cont_mtx <- matrix(
-#     0,
-#     nrow = length(coef_names),
-#     ncol = length(.comparisons),
-#     dimnames = list(coef_names, .comparisons)
-#   )
-# 
-#   for (i in .comparisons) {
-#     if (grepl("_groupAutism\\.", i)) {
-#       parts <- strsplit(i, "_groupAutism\\.")[[1]]
-#       left_name <- parts[1]                     # groupControl.DOMAIN
-#       right_name <- paste0("groupAutism.", parts[2])  # groupAutism.DOMAIN
-# 
-#       if (!(left_name %in% coef_names)) warning(paste("Left coefficient not found:", left_name))
-#       else cont_mtx[left_name, i] <- -1
-# 
-#       if (!(right_name %in% coef_names)) warning(paste("Right coefficient not found:", right_name))
-#       else cont_mtx[right_name, i] <- 1
-# 
-#     } else if (grepl("\\.", i)) {
-#       # simple dot contrast e.g., "Autism.Control"
-#       dx_refer <- unlist(strsplit(i, "\\."))[[1]]
-#       dx_compare <- unlist(strsplit(i, "\\."))[[2]]
-# 
-#       if (!(dx_refer %in% coef_names)) warning(paste("Reference coefficient not found:", dx_refer))
-#       else cont_mtx[dx_refer, i] <- -1
-# 
-#       if (!(dx_compare %in% coef_names)) warning(paste("Comparison coefficient not found:", dx_compare))
-#       else cont_mtx[dx_compare, i] <- 1
-# 
-#     } else {
-#       stop("Comparison string not recognized: ", i)
-#     }
-# 
-#     # Add covariates
-#     if (!is.null(add_covar)) {
-#       for (cov in add_covar) {
-#         if (cov %in% coef_names) cont_mtx[cov, i] <- 1
-#         else warning(paste("Covariate not found in coefficients:", cov))
-#       }
-#     }
-#   }
-# 
-#   zero_cols <- which(apply(cont_mtx, 2, function(x) all(x == 0)))
-#   if (length(zero_cols) > 0) {
-#     warning("Some contrast columns are all zeros! Check comparison names: ",
-#             paste(colnames(cont_mtx)[zero_cols], collapse = ", "))
-#   }
-# 
-#   if (return_contrasts) return(cont_mtx)
-#   contrasts.fit(.fit_results, cont_mtx)
-# }
-# 
-# 
-# domains <- unique(spe_pseudo$BayesSpace)
-# # comparisons <- c("groupControl.groupAutism")
-# # names(comparisons) <- domains
-# comparisons_full <- paste0("groupControl.", domains, "_groupAutism.", domains)
-# names(comparisons_full) <- domains
-# 
-# eb <- eBayes(
-#   groupContrasts(fit, comparisons_full, add_covar = c("expr_chrM_ratio","sample_processingbatch_2")),
-#   trend = TRUE
-# )
-# 
-# 
-# getTopTable <- function(eBayes_results, .coef) {
-#   t1 <- topTable(eBayes_results, coef = .coef, number = Inf, sort.by = "P")
-#   t1$coef <- .coef
-#   t1$gene_id <- rownames(t1)
-# 
-#   if ("gene_name" %in% colnames(rowData(spe_pseudo))) {
-#     t1$gene_name <- rowData(spe_pseudo)[rownames(t1), "gene_name"]
-#   } else {
-#     t1$gene_name <- NA
-#   }
-# 
-#   rownames(t1) <- NULL
-#   return(t1)
-# }
-# 
-# #
-# # out <- getTopTable(eb, .coef = "groupControl.groupAutism", coef_name = "Autism_vs_Control")
-# 
-# ######### TODO #######
-# clusTopTable <- function(.eBayes_results, cluster = NA, add_covar = NULL) {
-#   coef_names <- colnames(coef(.eBayes_results))
-# 
-#   # Remove covariates
-#   if (!is.null(add_covar)) coef_names <- setdiff(coef_names, add_covar)
-# 
-#   # Keep only coefficients for this cluster
-#   if (!is.na(cluster)) {
-#     pattern <- paste0("\\.", cluster, "$")
-#     coef_names <- grep(pattern, coef_names, value = TRUE)
-#   }
-# 
-#   resList <- lapply(coef_names, function(coef_name) {
-#     t1 <- getTopTable(.eBayes_results, .coef = coef_name)
-# 
-#     # Parse group1 and group2 robustly
-#     if (grepl("_group", coef_name)) {
-#       # Split exactly on "_group" followed by anything (matches your contrast names)
-#       split_pos <- regexpr("_group", coef_name)
-#       left <- substr(coef_name, 1, split_pos - 1)
-#       right <- substr(coef_name, split_pos + 1, nchar(coef_name))
-# 
-#       # Extract group names before first dot
-#       t1$group1 <- sub("\\..*", "", left)
-#       t1$group2 <- sub("\\..*", "", right)
-#     } else {
-#       t1$group1 <- NA
-#       t1$group2 <- NA
-#     }
-# 
-#     # Extract cluster from coefficient (after the last dot)
-#     last_dot <- max(unlist(gregexpr("\\.", coef_name)))
-#     t1$cluster <- substr(coef_name, last_dot + 1, nchar(coef_name))
-# 
-#     return(t1)
-#   })
-# 
-#   # Combine all contrasts for this cluster
-#   tmp <- do.call(rbind, resList)
-#   return(tmp)
-# }
-# 
-# names(domains) <- domains
-# 
-# clus.resList <- lapply(names(domains), function(x) {
-#   clusTopTable(
-#     eb,
-#     cluster = x,
-#     add_covar = c("expr_chrM_ratio","sample_processingbatch_2")
-#   )
-# })
-# 
-# out_all <- do.call(rbind, clus.resList)
-# head(out_all)
-# degs <- subset(out_all, adj.P.Val < 0.05)
-# library(dplyr)
-# 
-# sig_degs <- degs |>
-#   filter(adj.P.Val < 0.05, abs(logFC) > 2)
-# 
-# # Count per cluster
-# deg_summary <- sig_degs |>
-#   group_by(cluster) |>
-#   summarize(
-#     n_up = sum(logFC > 0),
-#     n_down = sum(logFC < 0),
-#     n_total = n(),
-#     .groups = "drop"
-#   )
-# 
-# deg_summary
+
 
