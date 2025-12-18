@@ -192,22 +192,24 @@ for (dom in domains) { ## specifying the domain-wise DEGs and terms to protect t
 }  # end domain loop
 
 ###############################################
+#######  LR Dx*SpD+expr_chrM_ratio model ######
 ###############################################
+dom <- "WM_Sp11D03" #"L1_Sp11D01"
 mod_no_inter <- model.matrix(
     ~ 0 + group + expr_chrM_ratio + sample_processing ,
     data = pd
 )
 colnames(mod_no_inter)
-    # Columns corresponding to this domain
-    dom_clean <- gsub("_", ".", dom)  # replace _ with . for matching
-    domain_cols <- grep(paste0("\\.", dom_clean), colnames(mod_no_inter), value = TRUE)
-    # expr_col <- "expr_chrM_ratio"
-    # domain_cols <- unique(c(domain_cols, expr_col)) ## we're looking at differences in the dx.SpD
+# Columns corresponding to this domain
+dom_clean <- gsub("_", ".", dom)  # replace _ with . for matching
+domain_cols <- grep(paste0("\\.", dom_clean), colnames(mod_no_inter), value = TRUE)
+# expr_col <- "expr_chrM_ratio"
+# domain_cols <- unique(c(domain_cols, expr_col)) ## we're looking at differences in the dx.SpD
 
-    # Reorder: domain-specific terms at the front, other covariates at the end
-    other_cols <- setdiff(colnames(mod_no_inter), domain_cols)
-    desired_order <- c(domain_cols, other_cols)
-    mod_no_inter <- mod_no_inter[, desired_order]
+# Reorder: domain-specific terms at the front, other covariates at the end
+other_cols <- setdiff(colnames(mod_no_inter), domain_cols)
+desired_order <- c(domain_cols, other_cols)
+mod_no_inter <- mod_no_inter[, desired_order]
 
 P_no_inter <- length(domain_cols)
 y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
@@ -265,6 +267,11 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
 }
 
 dev.off()    
+
+
+###############################################
+#######  LR Dx*SpD only model ######
+###############################################
 
 #### Reproducibility information ####
 print("Reproducibility information:")
