@@ -71,7 +71,7 @@ domains <- unique(pd$BayesSpace)
 #     data = pd
 # )
 
-dom="L1_Sp11D01"#"WM_Sp11D05"## specifying the domain-wise DEGs and to protect terms
+dom="WM_Sp11D03"#"L1_Sp11D01"#"WM_Sp11D05"## specifying the domain-wise DEGs and to protect terms
 # -------------------------------
 # Loop through domains
 # -------------------------------
@@ -82,7 +82,7 @@ for (dom in domains) { ## specifying the domain-wise DEGs and terms to protect t
     # Identify domain-specific columns to protect
     #    group interaction with expr_chrM_ratio
     mod_inter <- model.matrix(
-        ~ 0 + group * expr_chrM_ratio + sample_processing,
+        ~ 0 + group + group:expr_chrM_ratio + sample_processing,
         data = pd
     )
     colnames(mod_inter) <- make.names(colnames(mod_inter)) # ensure valid names
@@ -90,8 +90,8 @@ for (dom in domains) { ## specifying the domain-wise DEGs and terms to protect t
     # Columns corresponding to this domain
     dom_clean <- gsub("_", ".", dom)  # replace _ with . for matching
     domain_cols <- grep(paste0("\\.", dom_clean, "(\\.|:|$)"), colnames(mod_inter), value = TRUE)
-    expr_col <- "expr_chrM_ratio"
-    domain_cols <- unique(c(domain_cols, expr_col))
+    #expr_col <- "expr_chrM_ratio"
+    #domain_cols <- unique(c(domain_cols, expr_col))
 
     # Reorder: domain-specific terms at the front, other covariates at the end
     other_cols <- setdiff(colnames(mod_inter), domain_cols)
@@ -116,7 +116,7 @@ for (dom in domains) { ## specifying the domain-wise DEGs and terms to protect t
     # Prepare plotting folder
     plot_path <- here(plot_dir, "interaction_with_MTratio")
     if (!dir.exists(plot_path)) dir.create(plot_path, recursive = TRUE)
-    pdf(file.path(plot_path, paste0("i_DEG_", dom, "_FDR0.05.pdf")), width = 6, height = 4)
+    pdf(file.path(plot_path, paste0("DEG_", dom, "_FDR0.05.pdf")), width = 6, height = 4)
 
     # Loop through DEGs and plot
     for (i in seq_len(nrow(deg_model))) {
@@ -141,33 +141,27 @@ for (dom in domains) { ## specifying the domain-wise DEGs and terms to protect t
         # beta3 <- coef(fit)[gene_id, int_term]
         # logFC <- deg_model$logFC[i]
         # p_beta3 <- fit$p.value[gene_id, int_term]
-        fit <- lm(gene_expr ~ 0 + group * expr_chrM_ratio, data = pd)
-        int_term <- paste0("groupAutism.", dom_SpD, ":expr_chrM_ratio")
+        fit <- lm(gene_expr ~ 0 + group + group:expr_chrM_ratio, data = pd)
+        int_term_autism  <- paste0("groupAutism.", dom_SpD, ":expr_chrM_ratio")
+        int_term_control <- paste0("groupControl.", dom_SpD, ":expr_chrM_ratio")
         summary_fit <- summary(fit)
-        if (!int_term %in% rownames(summary_fit$coefficients)) {
-            label_text <- ""
+        if (all(c(int_term_autism, int_term_control) %in% rownames(summary_fit$coefficients))) {
+            slope_autism <- summary_fit$coefficients[int_term_autism, "Estimate"]
+            p_autism <- summary_fit$coefficients[int_term_autism, "Pr(>|t|)"]
+            slope_control <- summary_fit$coefficients[int_term_control, "Estimate"]
+            p_control <- summary_fit$coefficients[int_term_control, "Pr(>|t|)"]
+            beta_diff <- slope_autism - slope_control
+            label_text <- paste0(
+                "Slope diff: ", round(slope_autism-slope_control, 2), "\n",
+                "Autism.SpD slope: ", round(slope_autism, 2), " (p=", signif(p_autism, 2), ")\n",
+                "Control.SpD slope: ", round(slope_control, 2), " (p=", signif(p_control, 2),")"
+                )
         } else {
-            beta3 <- summary_fit$coefficients[int_term, "Estimate"]
-            p_beta3 <- summary_fit$coefficients[int_term, "Pr(>|t|)"]
-            t_beta3 <- summary_fit$coefficients[int_term, "t value"]
-            label_text <- paste0("slope diff: ", round(beta3, 2),
-                                 ", t_beta = ", signif(t_beta3, 2),
-                                 ", p_beta3 = ", signif(p_beta3, 2))
-       }
+            beta_diff <- NA
+            label_text <- ""
+        }
 
         # Regression plot
-        # p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
-        #     geom_point(size = 2, alpha = 0.7) +
-        #     geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +
-        #     scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
-        #     geom_vline(xintercept = 0, linetype = "dashed", color = "gray30") +
-        #     annotate("text", x = 0.01,
-        #              y = min(pd$gene_expr, na.rm = TRUE) - 4,
-        #              label = label_text, hjust = 0, size = 3) +
-        #     labs(title = paste("Gene:", gene_name, "(", regulation, ")"),
-        #          y = "Gene Expression (log2 CPM) - Covariates",
-        #          x = "Mitochondrial Expression Ratio") +
-        #     theme_bw()
         # Identify spots belonging to the domain
         spots_in_domain <- colData(pb_data)$BayesSpace == dom_SpD
         
@@ -184,8 +178,8 @@ for (dom in domains) { ## specifying the domain-wise DEGs and terms to protect t
             geom_smooth(method = "lm",se = TRUE, fullrange = TRUE) +
             scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
             annotate( "text",x = 0.01,
-                y = min(pd_domain$gene_expr, na.rm = TRUE) - 4,
-                label = label_text, hjust = 0, size = 3) +
+                y = min(pd_domain$gene_expr, na.rm = TRUE) - 3,
+                label = label_text, hjust = 0, size = 2) +
             labs(
                 title = paste("Gene:", gene_name, "(", regulation, ") in ", dom_SpD),
                 y = "Gene Expression (log2 CPM) - Covariates",
