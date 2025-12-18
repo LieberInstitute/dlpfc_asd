@@ -56,6 +56,10 @@ table(group) # 22 combinations
 
 #group = interaction(spe_pseudo$condition, spe_pseudo$sex)
 # here it would be a linear model in our case; all male samples.
+
+###############################################
+#######  LR Dx*SpD+ expr_chrM_ratio model ######
+###############################################
 dx_mod <- model.matrix(
     ~ 0 + group + expr_chrM_ratio + sample_processing, 
     colData(spe_pseudo)
@@ -103,10 +107,10 @@ sig_counts_df
 
 
 
-#################################
-##interaction with expr_chrM_ratio
-##################################
-
+###############################################
+#######  LR Dx*SpD*expr_chrM_ratio model ######
+###############################################
+## R code way of writing Dx*SpD*expr_chrM_ratio is equivalent to Dx*SpD + Dx*SpD:expr_chrM_ratio to avoid losing relevant colum when model.matrix() tries to make a full rank matrix
 dx_mod_i <- model.matrix(
     ~ 0 + group + group:expr_chrM_ratio + sample_processing, 
     colData(spe_pseudo)
@@ -353,3 +357,9 @@ combined_summary <- combine_deg_summaries(
 
 
 
+#### Reproducibility information ####
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
