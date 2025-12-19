@@ -19,8 +19,8 @@ library("sessioninfo")
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
 data_dir <- here("processed-data", "06_differential_expression", "03f_layer_adjusted", "final_dataset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
-plot_dir <- here("plots", "06_differential_expression", "03f_layer_adjusted", "final_dataset")
-if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+# plot_dir <- here("plots", "06_differential_expression", "03f_layer_adjusted", "final_dataset")
+# if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
 spe_pseudo <- readRDS(here(file.path(input_dir, "final_dataset_summed_k11.rds"))) #already dropped spatial coords and images
@@ -53,6 +53,35 @@ dge_pseudo <- calcNormFactors(dge_pseudo)
 
 #group = interaction(spe_pseudo$condition, spe_pseudo$sex)
 # here it would be a linear model in our case; all male samples.
+###################################
+####### only diagnosis ######
+###################################
+dx_mod <- model.matrix(
+    ~ 0 + diagnosis + BayesSpace + sample_processing, 
+    colData(spe_pseudo)
+)
+stopifnot(is.fullrank(dx_mod))
+
+cat("\nvoom applied = TRUE\n")
+y = voom(dge_pseudo, dx_mod, plot=F)
+corfit <- duplicateCorrelation(y, block = colData(spe_pseudo)$sample_id)
+corfit$consensus.correlation # 0.3938914;  default is 0.75
+fit <- lmFit(y, block = colData(spe_pseudo)$sample_id, correlation = corfit$consensus.correlation)
+colnames(coef(fit))
+
+contr <- makeContrasts(diagnosisAutism - diagnosisControl, levels = colnames(coef(fit)))
+contr
+fit2 <- contrasts.fit(fit, contr)
+eb <- eBayes(fit2, trend = TRUE)
+topTable(eb, number = 20)
+res <- decideTests(eb)
+summary(res)
+
+domains <- unique(spe_pseudo$BayesSpace)
+
+###################################
+####### with expr_chrM_ratio ######
+###################################
 dx_mod <- model.matrix(
     ~ 0 + diagnosis + expr_chrM_ratio + BayesSpace + sample_processing, 
     colData(spe_pseudo)
