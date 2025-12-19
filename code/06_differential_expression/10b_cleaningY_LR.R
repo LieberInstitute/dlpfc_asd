@@ -272,6 +272,80 @@ dev.off()
 ###############################################
 #######  LR Dx*SpD only model ######
 ###############################################
+dom <- "L6_Sp11D10" #L6_Sp11D10 L1_Sp11D01
+mod_no_inter <- model.matrix(
+    ~ 0 + group + sample_processing ,
+    data = pd
+)
+colnames(mod_no_inter)
+# Columns corresponding to this domain
+dom_clean <- gsub("_", ".", dom)  # replace _ with . for matching
+domain_cols <- grep(paste0("\\.", dom_clean), colnames(mod_no_inter), value = TRUE)
+# expr_col <- "expr_chrM_ratio"
+# domain_cols <- unique(c(domain_cols, expr_col)) ## we're looking at differences in the dx.SpD
+
+# Reorder: domain-specific terms at the front, other covariates at the end
+other_cols <- setdiff(colnames(mod_no_inter), domain_cols)
+desired_order <- c(domain_cols, other_cols)
+mod_no_inter <- mod_no_inter[, desired_order]
+
+P_no_inter <- length(domain_cols)
+y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
+
+#dir.create(here(plot_dir, "dx_spd_only"))
+plot_no_inter <- here(plot_dir, "dx_spd_only")
+
+# read the DEGs csv 5% FDR
+
+deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"dx_spd_only", paste0("DEGs_", dom, "_FDR05.csv")), stringsAsFactors = FALSE)
+pd<-as.data.frame(pd)
+plot_path_no_inter <- file.path(plot_no_inter, paste0("DEG_",dom,"_FDR0.05-compare-means.pdf"))
+pdf(plot_path_no_inter, width = 6, height = 4)
+
+# Loop through DEGs
+for (i in seq_len(nrow(deg_model_no_inter))) {
+    gene_name <- trimws(deg_model_no_inter$gene_name[i]) #"CHST2"
+    regulation <- trimws(deg_model_no_inter$Regulation[i]) #Downregulated
+
+    gene_id <- which(rowData(pb_data)$gene_name == gene_name)
+    if (length(gene_id) == 0) {
+        message("Gene not found: ", dQuote(gene_name))
+        next
+    }
+
+    # Extract gene expression
+    gene_expr <- y_clean_no_inter[gene_id, ]
+
+    # Add to metadata
+    pd$gene_expr <- gene_expr
+    #pd$expr_chrM_ratio <- mod_no_inter[, "expr_chrM_ratio"]
+    pd$diagnosis <- as.factor(pd$diagnosis)
+    
+    # Compute stats
+    stat_res <- compare_means(gene_expr ~ group, data = pd, method = "t.test")
+    # Identify spots belonging to the domain
+    dom_SpD <- gsub("_", "~", dom)  # domain name conversion if needed
+    spots_in_domain <- colData(pb_data)$BayesSpace == dom_SpD
+    
+    # Subset metadata and gene expression
+    pd_domain <- pd[spots_in_domain, ]
+    gene_expr_domain <- y_clean_no_inter[gene_id, spots_in_domain]
+    pd_domain$gene_expr <- gene_expr_domain
+    # Create plot with p-value and t-stat
+    p <- ggplot(pd_domain, aes(x = diagnosis, y = gene_expr)) +
+        geom_boxplot() +
+        geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
+        stat_compare_means(method = "t.test", label = "p.format",
+                           aes(label = paste0("p = ", ..p.format.., "\nt = ", round(..statistic.., 2)))) +
+        labs(title = paste("Gene", gene_name),
+             y = "Gene Expression (log2 CPM) - Covariates", x = "Diagnosis") +
+        theme_bw()
+    # Print to PDF
+    print(p)
+}
+
+dev.off()    
+
 
 #### Reproducibility information ####
 print("Reproducibility information:")
