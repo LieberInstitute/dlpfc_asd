@@ -1,0 +1,174 @@
+##layer restricted model
+
+library("SummarizedExperiment")
+library("tidyverse")
+library("jaffelab")
+library("edgeR")
+library("ggplot2")
+library("readr")
+library("ggpubr")
+library("here")
+library("sessioninfo")
+
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03g_layer_adjusted","final_dataset")
+plot_dir <- here("plots", "06_differential_expression", "10b_cleaningY_LA", "final_dataset")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+
+# Define domains to analyze
+# domains_to_analyze <- c("L3~Sp11D11", "L4~Sp11D02", "L5_4~Sp11D07")
+
+# --- Get command-line argument from SLURM ---
+args <- commandArgs(trailingOnly = TRUE)
+dom <- args[1]  # Domain comes from SLURM array job
+cat("Processing domain:", dom, "\n")
+
+#load data
+## -----------------------------
+# Setup: pseudobulk data
+# -----------------------------
+pb_data <- readRDS(here(data_dir,"final_dataset_summed_k11.rds"))
+dim(pb_data)
+# to match the LR and LA models
+# revised genes, recalculated on filtered samples
+rowData(pb_data)$high_expr_group_sample_id <- filterByExpr(pb_data, group = pb_data$sample_id)
+rowData(pb_data)$high_expr_group_cluster <- filterByExpr(pb_data, group = pb_data$BayesSpace)
+pb_data <- pb_data[rowData(pb_data)$high_expr_group_sample_id==T & rowData(pb_data)$high_expr_group_cluster==T,]
+dim(pb_data) ##14177   176
+
+with(rowData(pb_data), table(high_expr_group_sample_id, high_expr_group_cluster))
+spe_keep.genes = rownames(pb_data)[rowData(pb_data)$high_expr_group_sample_id & rowData(pb_data)$high_expr_group_cluster]
+
+pb_data <- pb_data[spe_keep.genes, ]
+dim(pb_data) #[1] 14177   176
+
+counts <- assays(pb_data)$counts
+log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)
+assays(pb_data)$log2_cpm <- log2_cpm
+gexprs <- assays(pb_data)$log2_cpm # gexprs: full log2 CPM
+colData(pb_data)$BayesSpace <- factor(gsub("L5/4~Sp11D07", "L5_4~Sp11D07", 
+    colData(pb_data)$BayesSpace))
+# colData
+pd <- as.data.frame(colData(pb_data))
+pd$age <- as.numeric(pd$age)
+pd$diagnosis <- factor(pd$diagnosis, levels = c("Control", "Autism"))
+pd$sample_id <- as.factor(pd$sample_id)
+pd$group <- interaction(pd$diagnosis, pd$BayesSpace)
+# Domains
+domains <- unique(pd$BayesSpace)
+# Identify domain-specific columns to protect
+#    group interaction with expr_chrM_ratio
+mod_inter <- model.matrix(~ 0 + diagnosis*expr_chrM_ratio + BayesSpace + sample_processing, data = pd)
+#colnames(mod_inter) <- make.names(colnames(mod_inter)) # ensure valid names
+
+# Columns to protect
+protect_cols <- c("diagnosisControl",
+                   "diagnosisAutism",
+                   "expr_chrM_ratio",
+                   "diagnosisAutism:expr_chrM_ratio")
+#expr_col <- "expr_chrM_ratio"
+#domain_cols <- unique(c(domain_cols, expr_col))
+
+# Reorder: domain-specific terms at the front, other covariates at the end
+other_cols <- setdiff(colnames(mod_inter), protect_cols)
+desired_order <- c(protect_cols, other_cols)
+mod_inter <- mod_inter[, desired_order]
+
+P_inter <- length(protect_cols)  # protect only domain-specific terms
+
+# Residualize expression
+y_clean <- cleaningY(gexprs, mod_inter, P = P_inter)
+
+
+
+
+# Read DEGs for this domain
+deg_file <- here(data_dir_DEGs, "i_DE_interaction_chrM_slope_FDR0.05.csv")
+deg_model <- read.csv(deg_file, stringsAsFactors = FALSE)
+    # deg_model$Regulation <- ifelse(deg_model$logFC > 0, "Upregulated",
+    #                                ifelse(deg_model$logFC < 0, "Downregulated", "no_change")) #added in csv
+
+# Prepare plotting folder
+plot_path <- here(plot_dir, "interaction_with_MTratio")
+if (!dir.exists(plot_path)) dir.create(plot_path, recursive = TRUE)
+pdf(file.path(plot_path, paste0("DEG_interaction_chrM_slope_FDR0.05.pdf")), width = 6, height = 4)
+
+# Loop through DEGs
+for (i in seq_len(nrow(deg_model))) {
+    gene_name <- trimws(deg_model$gene_name[i])
+    regulation <- trimws(deg_model$Regulation[i])
+
+    gene_id <- which(rowData(pb_data)$gene_name == gene_name)
+    if (length(gene_id) == 0) {
+        message("Gene not found: ", dQuote(gene_name))
+        next
+    }
+
+    # Extract gene expression
+    gene_expr <- y_clean[gene_id, ]
+
+    # Add to metadata
+    pd$gene_expr <- gene_expr
+    pd$expr_chrM_ratio <- mod_inter[, "expr_chrM_ratio"]
+    pd$diagnosis <- as.factor(pd$diagnosis)
+
+    # Fit model
+    fit_gene <- lm(gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
+    summary_fit <- summary(fit_gene)
+
+    # Extract coefficients and p-values
+    beta1 <- summary_fit$coefficients["diagnosisAutism", "Estimate"]
+    p_beta1 <- summary_fit$coefficients["diagnosisAutism", "Pr(>|t|)"]
+    t_beta1 <- summary_fit$coefficients["diagnosisAutism", "t value"]
+    beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Estimate"]
+    p_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Pr(>|t|)"]
+    t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
+
+  # Label text
+    label_text <- paste0(
+        "intercept: ", round(beta1, 2),
+        ", p_val = ", signif(p_beta1, 2),
+        ", t = ", signif(t_beta1, 2),"\n",
+        "slope diff: ", round(beta3, 2),
+        ", p_val = ", signif(p_beta3, 2),
+        ", t = ", signif(t_beta3, 2)
+    )
+
+    max_x <- max(pd$expr_chrM_ratio, na.rm = TRUE)
+
+  # Create plot
+    p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
+        scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
+        geom_point(size = 2, alpha = 0.7) +
+        geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +  # extend lines across plot
+        scale_x_continuous(limits = c(0, max_x)) +
+        geom_vline(xintercept = 0, linetype = "dashed", color = "gray30") +
+        annotate(
+            "text",
+            x = 0.01,
+            y = min(pd$gene_expr, na.rm = TRUE) - 4,
+            label = label_text,
+            hjust = 0,
+            size = 3
+        )+
+        labs( ##add Slope Difference for model6, Intercept for model4
+            title = paste("Gene:", gene_name, "(",regulation,": Slope Difference)"),
+            y = "Gene Expression (log2 CPM) \n - Covariates",
+            x = "Mitochondrial Expression Ratio"
+        ) +
+        theme_bw()
+
+    # Print to PDF
+    print(p)
+}
+
+dev.off()
+
+
+
+#### Reproducibility information ####
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
