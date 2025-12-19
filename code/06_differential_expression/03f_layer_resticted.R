@@ -54,9 +54,65 @@ clus = spe_pseudo$BayesSpace
 group = interaction(dx, clus)
 table(group) # 22 combinations
 
-#group = interaction(spe_pseudo$condition, spe_pseudo$sex)
-# here it would be a linear model in our case; all male samples.
+###############################################
+#######  LR Dx*SpD model ######
+###############################################
+dx_mod <- model.matrix(
+    ~ 0 + group + sample_processing, 
+    colData(spe_pseudo)
+)
+stopifnot(is.fullrank(dx_mod))
 
+cat("\nvoom applied = TRUE\n")
+y = voom(dge_pseudo, dx_mod, plot=F)
+corfit <- duplicateCorrelation(y, block = colData(spe_pseudo)$sample_id)
+corfit$consensus.correlation # 0.3912937;  default is 0.75
+fit <- lmFit(y, block = colData(spe_pseudo)$sample_id, correlation = corfit$consensus.correlation)
+colnames(coef(fit))
+
+domains <- unique(spe_pseudo$BayesSpace)
+#domains <- unique(clus)
+contrasts <- sapply(domains, function(dom) {
+    paste0("groupAutism.", dom, " - groupControl.", dom)
+})
+# > colnames(coef(fit))
+#  [1] "groupControl.L1_Sp11D01"   "groupAutism.L1_Sp11D01"   
+#  [3] "groupControl.L1_Sp11D04"   "groupAutism.L1_Sp11D04"   
+contr_mtx <- makeContrasts(contrasts = contrasts, levels = colnames(coef(fit)))
+fit2 <- contrasts.fit(fit, contr_mtx)
+eb <- eBayes(fit2, trend=TRUE)
+
+deg_list_dx_spd <- lapply(1:length(domains), function(i) topTable(eb, coef = i, number = Inf))
+names(deg_list_dx_spd) <- domains
+# Use FDR < 0.05
+lapply(deg_list_dx_spd, function(df) sum(df$adj.P.Val < 0.05))
+
+# thresholds 
+thresholds <- c(0.05, 0.1, 0.2)
+
+# loop over domains and thresholds
+sig_counts <- lapply(domains, function(dom) {
+    df <- deg_list_dx_spd[[dom]]
+    sapply(thresholds, function(p) sum(df$adj.P.Val < p))
+})
+
+# convert to a data frame for easy viewing
+sig_counts_df <- do.call(rbind, sig_counts)
+colnames(sig_counts_df) <- paste0("FDR<", thresholds)
+rownames(sig_counts_df) <- domains
+sig_counts_df
+#              FDR<0.05 FDR<0.1 FDR<0.2
+# L1_Sp11D01          1       4      24
+# L1_Sp11D04          0       0       0
+# L1_Sp11D08          0       1       1
+# L2_Sp11D09          0       0       0
+# L3_Sp11D11          0       0       0
+# L4_Sp11D02          0       0       4
+# L5_4_Sp11D07        0       0       0
+# L5_Sp11D06          0       0       0
+# L6_Sp11D10          1       1       2
+# WM_Sp11D03          0       0       2
+# WM_Sp11D05          0       2       2
 ###############################################
 #######  LR Dx*SpD+ expr_chrM_ratio model ######
 ###############################################
@@ -282,6 +338,13 @@ deg_list_noninteraction_processed <- process_and_save_deg_list(
     threshold = 0.05,
     thr_label = "05"
 )
+deg_list_dx_spd_processed <- process_and_save_deg_list(
+    deg_list = deg_list_dx_spd,
+    folder_name = "dx_spd_only",
+    threshold = 0.05,
+    thr_label = "05"
+)
+
 
 ############
 summarize_and_save_deg_list <- function(
@@ -347,12 +410,18 @@ summary_interaction <- summarize_and_save_deg_list(
 summary_no_inter <- summarize_and_save_deg_list(
     deg_list,
     output_csv = file.path(data_dir,"summary_no_interaction.csv"),
-    model_label = "Dx difference (ASD.SpD - Ctr.SpD)" 
+    model_label = "Dx difference (ASD.SpD - Ctr.SpD) with expr_chrM_ratio" 
+)
+
+summary_dx_spd <- summarize_and_save_deg_list(
+    deg_list_dx_spd,
+    output_csv = file.path(data_dir,"summary_diagnosis_only.csv"),
+    model_label = "Dx difference (ASD.SpD - Ctr.SpD) only" 
 )
 
 combined_summary <- combine_deg_summaries(
-    list(summary_interaction, summary_no_inter),
-    output_csv = file.path(data_dir,"combined_summary.csv")
+    list(summary_dx_spd, summary_no_inter, summary_interaction),
+    output_csv = file.path(data_dir,"combined_summary_blockby-sample_id.csv")
 )
 
 
