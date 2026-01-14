@@ -17,7 +17,7 @@ library("sessioninfo")
 
 #### Set up directories ####
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir <- here("processed-data", "06_differential_expression", "03f_layer_adjusted", "final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "03g_layer_adjusted", "final_dataset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 # plot_dir <- here("plots", "06_differential_expression", "03f_layer_adjusted", "final_dataset")
 # if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
