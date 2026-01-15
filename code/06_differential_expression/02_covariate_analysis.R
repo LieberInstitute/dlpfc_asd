@@ -141,13 +141,14 @@ for (k in k_values) {
 
 
 ###### Additional analysis (since age and PMI remain constant) #############
-k_nice <- "12"
-data_file <- file.path(data_dir, paste0("summed_k", k_nice, ".rds"))
+k_nice <- "11"#"12"
+data_file <- file.path(data_dir, paste0("final_dataset_summed_k", k_nice, ".rds"))
+data <- readRDS(data_file)
 plot_data <- as.data.frame(colData(data)) |>
-    select(sample_id, age, diagnosis, BayesSpace, nspots, sum_umi, expr_chrM_ratio, pmi)
+    select(sample_id, age, diagnosis, BayesSpace, nspots, sum_umi, expr_chrM_ratio, pmi, RIN)
 
 plot_data_summary <- plot_data |>
-  select(sample_id, age, diagnosis, expr_chrM_ratio, pmi) |>
+  select(sample_id, age, diagnosis, expr_chrM_ratio, pmi, RIN) |>
   distinct(sample_id, .keep_all = TRUE)
 
 # Function for creating and saving boxplots
@@ -176,6 +177,7 @@ create_boxplot <- function(data, x, y, y_label, filename) {
 }
 
 # Generate boxplots
+create_boxplot(plot_data_summary, "diagnosis", "RIN", "RIN", "full_RIN_distribution.pdf")
 create_boxplot(plot_data_summary, "diagnosis", "pmi", "PMI", "full_pmi_distribution.pdf")
 create_boxplot(plot_data_summary, "diagnosis", "age", "Age", "full_age_distribution_by_diagnosis.pdf")
 
