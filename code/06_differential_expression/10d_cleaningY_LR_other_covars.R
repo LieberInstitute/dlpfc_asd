@@ -11,8 +11,8 @@ library("here")
 library("sessioninfo")
 
 data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "03g_layer_adjusted","final_dataset", "with_other_covars")
-plot_dir <- here("plots", "06_differential_expression", "10b_cleaningY_LA", "final_dataset", "blockby-sample_id_other_covars")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03f_layer_restricted","final_dataset","blockby-sample_id_other_covars")
+plot_dir <- here("plots", "06_differential_expression", "10b_cleaningY_LR", "final_dataset", "blockby-sample_id_other_covars")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Define domains to analyze
@@ -56,172 +56,165 @@ pd$sample_id <- as.factor(pd$sample_id)
 pd$group <- interaction(pd$diagnosis, pd$BayesSpace)
 # Domains
 domains <- unique(pd$BayesSpace)
-
-
-
+# # -----------------------------
+# # Model matrices
+# # -----------------------------
+# # Non-interaction model
+# mod_no_inter <- model.matrix(
+#     ~ 0 + group + expr_chrM_ratio + sample_processing
+#     data = pd
+# )
+# 
+# # Interaction model
+# mod_inter <- model.matrix(
+#     ~ 0 + group * expr_chrM_ratio + sample_processing,
+#     data = pd
+# )
+dx = pd$diagnosis
+clus = pd$BayesSpace
+group = interaction(dx, clus)
+table(group)
+dom="WM_Sp11D03"#"L1_Sp11D01"#"WM_Sp11D05"## specifying the domain-wise DEGs and to protect terms
 # -------------------------------
 # Loop through domains
 # -------------------------------
-mod_inter <- model.matrix(~ 0 + diagnosis*expr_chrM_ratio + BayesSpace + sample_processing, data = pd)
-#colnames(mod_inter) <- make.names(colnames(mod_inter)) # ensure valid names
+for (dom in domains) { ## specifying the domain-wise DEGs and terms to protect terms
 
-# Columns to protect
-protect_cols <- c("diagnosisControl",
-                   "diagnosisAutism",
-                   "expr_chrM_ratio",
-                   "diagnosisAutism:expr_chrM_ratio")
-#expr_col <- "expr_chrM_ratio"
-#domain_cols <- unique(c(domain_cols, expr_col))
+    message("Processing domain: ", dom)
 
-# Reorder: domain-specific terms at the front, other covariates at the end
-other_cols <- setdiff(colnames(mod_inter), protect_cols)
-desired_order <- c(protect_cols, other_cols)
-mod_inter <- mod_inter[, desired_order]
+    # Identify domain-specific columns to protect
+    #    group interaction with expr_chrM_ratio
+    mod_inter <- model.matrix(
+        ~ 0 + group + group:expr_chrM_ratio + sample_processing+ nspots+age+RIN,
+        data = pd
+    )
+    colnames(mod_inter) <- make.names(colnames(mod_inter)) # ensure valid names
 
-P_inter <- length(protect_cols)  # protect only domain-specific terms
+    # Columns corresponding to this domain
+    dom_clean <- gsub("_", ".", dom)  # replace _ with . for matching
+    domain_cols <- grep(paste0("\\.", dom_clean, "(\\.|:|$)"), colnames(mod_inter), value = TRUE)
+    #expr_col <- "expr_chrM_ratio"
+    #domain_cols <- unique(c(domain_cols, expr_col))
 
-# Residualize expression
-y_clean <- cleaningY(gexprs, mod_inter, P = P_inter)
+    # Reorder: domain-specific terms at the front, other covariates at the end
+    other_cols <- setdiff(colnames(mod_inter), domain_cols)
+    desired_order <- c(domain_cols, other_cols)
+    mod_inter <- mod_inter[, desired_order]
 
+    P_inter <- length(domain_cols)  # protect only domain-specific terms
 
-# Read DEGs for this domain
-deg_file <- here(data_dir_DEGs, "i_DE_interaction_chrM_slope_FDR0.05.csv")
-deg_model <- read.csv(deg_file, stringsAsFactors = FALSE)
+    # Residualize expression
+    y_clean <- cleaningY(gexprs, mod_inter, P = P_inter)
+
+    # Read DEGs for this domain
+    deg_file <- here(data_dir_DEGs, "interaction_with_MTratio", paste0("DEGs_", dom, "_FDR05.csv"))
+    if (!file.exists(deg_file)) {
+        message("No DEGs file for domain ", dom, ", skipping")
+        next
+    }
+    deg_model <- read.csv(deg_file, stringsAsFactors = FALSE)
     # deg_model$Regulation <- ifelse(deg_model$logFC > 0, "Upregulated",
     #                                ifelse(deg_model$logFC < 0, "Downregulated", "no_change")) #added in csv
 
-# Prepare plotting folder
-plot_path <- here(plot_dir, "interaction_with_MTratio")
-dir.create(here(plot_dir, "interaction_with_MTratio"))
-if (!dir.exists(plot_path)) dir.create(plot_path, recursive = TRUE)
+    # Prepare plotting folder
+    plot_path <- here(plot_dir, "interaction_with_MTratio")
+    if (!dir.exists(plot_path)) dir.create(plot_path, recursive = TRUE)
+    pdf(file.path(plot_path, paste0("DEG_", dom, "_FDR0.05.pdf")), width = 6, height = 4)
 
-library("Polychrome")
-n_samples <- length(unique(pd$sample_id))
-sample_cols <- createPalette(n_samples, seedcolors = c("#F8766D", "#00BFC4"))
-names(sample_cols) <- levels(factor(pd$sample_id))
+    # Loop through DEGs and plot
+    for (i in seq_len(nrow(deg_model))) {
+        gene_name <- trimws(deg_model$gene_name[i])
+        regulation <- trimws(deg_model$Regulation[i])
 
-pdf(file.path(plot_path, paste0("colored_sample_DEG_interaction_chrM_slope_FDR0.05.pdf")), width = 6, height = 4)
+        gene_id <- which(rowData(pb_data)$gene_name == gene_name)
+        if (length(gene_id) == 0) {
+            message("Gene not found: ", dQuote(gene_name))
+            next
+        }
 
-# Loop through DEGs
-for (i in seq_len(nrow(deg_model))) {
-    gene_name <- trimws(deg_model$gene_name[i])
-    regulation <- trimws(deg_model$Regulation[i])
+        # Extract residualized expression
+        gene_expr <- y_clean[gene_id, ]
+        pd$gene_expr <- gene_expr
+        dom_SpD <- gsub("_", "~", dom) ### will need to fix if L5_4_Sp11D07
 
-    gene_id <- which(rowData(pb_data)$gene_name == gene_name)
-    if (length(gene_id) == 0) {
-        message("Gene not found: ", dQuote(gene_name))
-        next
+        # Construct label for plot (interaction slope for Autism vs Control)
+        # fit <- lmFit(y_clean, mod_inter)      # cleaningY gene expression or raw gene expression
+        # fit <- eBayes(fit)
+        # int_term <- paste0("groupAutism.", dom_clean, ".expr_chrM_ratio")
+        # beta3 <- coef(fit)[gene_id, int_term]
+        # logFC <- deg_model$logFC[i]
+        # p_beta3 <- fit$p.value[gene_id, int_term]
+        fit <- lm(gene_expr ~ 0 + group + group:expr_chrM_ratio, data = pd)
+        int_term_autism  <- paste0("groupAutism.", dom_SpD, ":expr_chrM_ratio")
+        int_term_control <- paste0("groupControl.", dom_SpD, ":expr_chrM_ratio")
+        summary_fit <- summary(fit)
+        if (all(c(int_term_autism, int_term_control) %in% rownames(summary_fit$coefficients))) {
+            slope_autism <- summary_fit$coefficients[int_term_autism, "Estimate"]
+            p_autism <- summary_fit$coefficients[int_term_autism, "Pr(>|t|)"]
+            slope_control <- summary_fit$coefficients[int_term_control, "Estimate"]
+            p_control <- summary_fit$coefficients[int_term_control, "Pr(>|t|)"]
+            beta_diff <- slope_autism - slope_control
+            label_text <- paste0(
+                "Slope diff: ", round(slope_autism-slope_control, 2), "\n",
+                "Autism.SpD slope: ", round(slope_autism, 2), " (p=", signif(p_autism, 2), ")\n",
+                "Control.SpD slope: ", round(slope_control, 2), " (p=", signif(p_control, 2),")"
+                )
+        } else {
+            beta_diff <- NA
+            label_text <- ""
+        }
+
+        # Regression plot
+        # Identify spots belonging to the domain
+        spots_in_domain <- colData(pb_data)$BayesSpace == dom_SpD
+        
+        # Subset pd and y_clean columns
+        pd_domain <- pd[spots_in_domain, ]
+        gene_expr_domain <- y_clean[gene_id, spots_in_domain]
+        
+        pd_domain$gene_expr <- gene_expr_domain
+        
+        # Plot only these points
+        p <- ggplot(pd_domain,
+            aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
+            geom_point(size = 2, alpha = 0.7) +
+            geom_smooth(method = "lm",se = TRUE, fullrange = TRUE) +
+            scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
+            annotate( "text",x = 0.01,
+                y = min(pd_domain$gene_expr, na.rm = TRUE) - 3,
+                label = label_text, hjust = 0, size = 2) +
+            labs(
+                title = paste("Gene:", gene_name, "(", regulation, ") in ", dom_SpD),
+                y = "Gene Expression (log2 CPM) - Covariates",
+                x = "Mitochondrial Expression Ratio") +
+            theme_bw()
+        print(p)
     }
+    dev.off()
 
-    # Extract gene expression
-    gene_expr <- y_clean[gene_id, ]
-
-    # Add to metadata
-    pd$gene_expr <- gene_expr
-    pd$expr_chrM_ratio <- mod_inter[, "expr_chrM_ratio"]
-    pd$diagnosis <- as.factor(pd$diagnosis)
-
-    # Fit model
-    fit_gene <- lm(gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
-    summary_fit <- summary(fit_gene)
-
-    # Extract coefficients and p-values
-    beta1 <- summary_fit$coefficients["diagnosisAutism", "Estimate"]
-    p_beta1 <- summary_fit$coefficients["diagnosisAutism", "Pr(>|t|)"]
-    t_beta1 <- summary_fit$coefficients["diagnosisAutism", "t value"]
-    beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Estimate"]
-    p_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Pr(>|t|)"]
-    t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
-
-  # Label text
-    label_text <- paste0(
-        "intercept: ", round(beta1, 2),
-        ", p_val = ", signif(p_beta1, 2),
-        ", t = ", signif(t_beta1, 2),"\n",
-        "slope diff: ", round(beta3, 2),
-        ", p_val = ", signif(p_beta3, 2),
-        ", t = ", signif(t_beta3, 2)
-    )
-
-    max_x <- max(pd$expr_chrM_ratio, na.rm = TRUE)
-
-    # Create plot
-    p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr)) +
-        
-        ## Points: colored by sample_id
-        geom_point(aes(color = sample_id, shape = diagnosis),
-            size = 2,
-            alpha = 0.8) +
-        
-        ## Lines: colored by diagnosis
-        geom_smooth(
-            aes(color = diagnosis, group = diagnosis),
-            method = "lm",
-            se = TRUE,
-            fullrange = TRUE,
-            linewidth = 1
-        ) +
-        
-        ## Sample colors (16 distinct, no repeats)
-        scale_color_manual(
-            values = c(
-                sample_cols,
-                Autism = "#F8766D",
-                Control = "#00BFC4"
-            ),
-            breaks = c("Autism", "Control"),
-            # legend only for diagnosis
-            guide = guide_legend(override.aes = list(shape = 15))
-        ) +
-        
-        ## Shape by diagnosis
-        scale_shape_manual(values = c("Control" = 16, "Autism" = 17)) +
-        
-        scale_x_continuous(limits = c(0, max_x)) +
-        geom_vline(xintercept = 0,
-            linetype = "dashed",
-            color = "gray30") +
-        
-        annotate(
-            "text",
-            x = 0.01,
-            y = min(pd$gene_expr, na.rm = TRUE) - 4,
-            label = label_text,
-            hjust = 0,
-            size = 3
-        ) +
-        
-        labs(
-            title = paste("Gene:", gene_name, "(", regulation, ": Slope Difference)"),
-            y = "Gene Expression (log2 CPM)\n- Covariates",
-            x = "Mitochondrial Expression Ratio",
-            color = "Diagnosis",
-            shape = "Diagnosis"
-        ) +
-        
-        theme_bw()
-
-    # Print to PDF
-    print(p)
-}
-
-dev.off()
+}  # end domain loop
 
 ###############################################
 #######  LR Dx*SpD+expr_chrM_ratio model ######
 ###############################################
+dom <- "WM_Sp11D03" #"L1_Sp11D01"
 mod_no_inter <- model.matrix(
-    ~ 0 + diagnosis + expr_chrM_ratio + sample_processing +nspots+age+RIN,
+    ~ 0 + group + expr_chrM_ratio + sample_processing + nspots+age+RIN,
     data = pd
 )
 colnames(mod_no_inter)
-protect_cols <- c("diagnosisControl", "diagnosisAutism")
+# Columns corresponding to this domain
+dom_clean <- gsub("_", ".", dom)  # replace _ with . for matching
+domain_cols <- grep(paste0("\\.", dom_clean), colnames(mod_no_inter), value = TRUE)
+# expr_col <- "expr_chrM_ratio"
+# domain_cols <- unique(c(domain_cols, expr_col)) ## we're looking at differences in the dx.SpD
+
 # Reorder: domain-specific terms at the front, other covariates at the end
-other_cols <- setdiff(colnames(mod_no_inter), protect_cols)
-desired_order <- c(protect_cols, other_cols)
+other_cols <- setdiff(colnames(mod_no_inter), domain_cols)
+desired_order <- c(domain_cols, other_cols)
 mod_no_inter <- mod_no_inter[, desired_order]
 
-P_no_inter <- length(protect_cols)
+P_no_inter <- length(domain_cols)
 y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
 
 #dir.create(here(plot_dir, "no_interaction_with_MTratio"))
@@ -229,9 +222,9 @@ plot_no_inter <- here(plot_dir, "no_interaction_with_MTratio")
 
 # read the DEGs csv 5% FDR
 
-deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"no_interaction_chrM_slope_FDR0.05.csv"), stringsAsFactors = FALSE)
+deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"no_interaction_with_MTratio", paste0("DEGs_", dom, "_FDR05.csv")), stringsAsFactors = FALSE)
 pd<-as.data.frame(pd)
-plot_path_no_inter <- file.path(plot_no_inter, "no_interaction_chrM_slope_FDR0.05-compare-means.pdf")
+plot_path_no_inter <- file.path(plot_no_inter, paste0("DEG_",dom,"_FDR0.05-compare-means.pdf"))
 pdf(plot_path_no_inter, width = 6, height = 4)
 
 # Loop through DEGs
@@ -255,9 +248,16 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
     
     # Compute stats
     stat_res <- compare_means(gene_expr ~ group, data = pd, method = "t.test")
-
+    # Identify spots belonging to the domain
+    dom_SpD <- gsub("_", "~", dom)  # domain name conversion if needed
+    spots_in_domain <- colData(pb_data)$BayesSpace == dom_SpD
+    
+    # Subset metadata and gene expression
+    pd_domain <- pd[spots_in_domain, ]
+    gene_expr_domain <- y_clean_no_inter[gene_id, spots_in_domain]
+    pd_domain$gene_expr <- gene_expr_domain
     # Create plot with p-value and t-stat
-    p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
+    p <- ggplot(pd_domain, aes(x = diagnosis, y = gene_expr)) +
         geom_boxplot() +
         geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
         stat_compare_means(method = "t.test", label = "p.format",
@@ -275,24 +275,24 @@ dev.off()
 ###############################################
 #######  LR Dx*SpD only model ######
 ###############################################
-
+dom <- "L6_Sp11D10" #L6_Sp11D10 L1_Sp11D01
 mod_no_inter <- model.matrix(
-    ~ 0 + diagnosis +BayesSpace + sample_processing +nspots+age+RIN,
+    ~ 0 + group + sample_processing + nspots+age+RIN,
     data = pd
 )
 colnames(mod_no_inter)
+# Columns corresponding to this domain
+dom_clean <- gsub("_", ".", dom)  # replace _ with . for matching
+domain_cols <- grep(paste0("\\.", dom_clean), colnames(mod_no_inter), value = TRUE)
+# expr_col <- "expr_chrM_ratio"
+# domain_cols <- unique(c(domain_cols, expr_col)) ## we're looking at differences in the dx.SpD
 
-
-# Reorder
-# Columns to protect
-protect_cols <- c("diagnosisControl", "diagnosisAutism")
-
-    # Reorder: domain-specific terms at the front, other covariates at the end
-    other_cols <- setdiff(colnames(mod_no_inter), protect_cols)
-    desired_order <- c(protect_cols, other_cols)
+# Reorder: domain-specific terms at the front, other covariates at the end
+other_cols <- setdiff(colnames(mod_no_inter), domain_cols)
+desired_order <- c(domain_cols, other_cols)
 mod_no_inter <- mod_no_inter[, desired_order]
 
-P_no_inter <- length(protect_cols)
+P_no_inter <- length(domain_cols)
 y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
 
 #dir.create(here(plot_dir, "dx_spd_only"))
@@ -300,9 +300,9 @@ plot_no_inter <- here(plot_dir, "dx_spd_only")
 
 # read the DEGs csv 5% FDR
 
-deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
+deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"dx_spd_only", paste0("DEGs_", dom, "_FDR05.csv")), stringsAsFactors = FALSE)
 pd<-as.data.frame(pd)
-plot_path_no_inter <- file.path(plot_no_inter, "Dx_only_FDR0.05-compare-means.pdf")
+plot_path_no_inter <- file.path(plot_no_inter, paste0("DEG_",dom,"_FDR0.05-compare-means.pdf"))
 pdf(plot_path_no_inter, width = 6, height = 4)
 
 # Loop through DEGs
@@ -326,10 +326,16 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
     
     # Compute stats
     stat_res <- compare_means(gene_expr ~ group, data = pd, method = "t.test")
-
- 
+    # Identify spots belonging to the domain
+    dom_SpD <- gsub("_", "~", dom)  # domain name conversion if needed
+    spots_in_domain <- colData(pb_data)$BayesSpace == dom_SpD
+    
+    # Subset metadata and gene expression
+    pd_domain <- pd[spots_in_domain, ]
+    gene_expr_domain <- y_clean_no_inter[gene_id, spots_in_domain]
+    pd_domain$gene_expr <- gene_expr_domain
     # Create plot with p-value and t-stat
-    p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
+    p <- ggplot(pd_domain, aes(x = diagnosis, y = gene_expr)) +
         geom_boxplot() +
         geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
         stat_compare_means(method = "t.test", label = "p.format",
@@ -343,119 +349,6 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
 
 dev.off()    
 
-
-
-
-
-
-
-# # Identify domain-specific columns to protect
-# #    group interaction with expr_chrM_ratio
-# mod_inter <- model.matrix(~ 0 + diagnosis*expr_chrM_ratio + BayesSpace + sample_processing, data = pd)
-# #colnames(mod_inter) <- make.names(colnames(mod_inter)) # ensure valid names
-# 
-# # Columns to protect
-# protect_cols <- c("diagnosisControl",
-#                    "diagnosisAutism",
-#                    "expr_chrM_ratio",
-#                    "diagnosisAutism:expr_chrM_ratio")
-# #expr_col <- "expr_chrM_ratio"
-# #domain_cols <- unique(c(domain_cols, expr_col))
-# 
-# # Reorder: domain-specific terms at the front, other covariates at the end
-# other_cols <- setdiff(colnames(mod_inter), protect_cols)
-# desired_order <- c(protect_cols, other_cols)
-# mod_inter <- mod_inter[, desired_order]
-# 
-# P_inter <- length(protect_cols)  # protect only domain-specific terms
-# 
-# # Residualize expression
-# y_clean <- cleaningY(gexprs, mod_inter, P = P_inter)
-# 
-# 
-# 
-# 
-# # Read DEGs for this domain
-# deg_file <- here(data_dir_DEGs, "i_DE_interaction_chrM_slope_FDR0.05.csv")
-# deg_model <- read.csv(deg_file, stringsAsFactors = FALSE)
-#     # deg_model$Regulation <- ifelse(deg_model$logFC > 0, "Upregulated",
-#     #                                ifelse(deg_model$logFC < 0, "Downregulated", "no_change")) #added in csv
-# 
-# # Prepare plotting folder
-# plot_path <- here(plot_dir, "interaction_with_MTratio")
-# if (!dir.exists(plot_path)) dir.create(plot_path, recursive = TRUE)
-# pdf(file.path(plot_path, paste0("DEG_interaction_chrM_slope_FDR0.05.pdf")), width = 6, height = 4)
-# 
-# # Loop through DEGs
-# for (i in seq_len(nrow(deg_model))) {
-#     gene_name <- trimws(deg_model$gene_name[i])
-#     regulation <- trimws(deg_model$Regulation[i])
-# 
-#     gene_id <- which(rowData(pb_data)$gene_name == gene_name)
-#     if (length(gene_id) == 0) {
-#         message("Gene not found: ", dQuote(gene_name))
-#         next
-#     }
-# 
-#     # Extract gene expression
-#     gene_expr <- y_clean[gene_id, ]
-# 
-#     # Add to metadata
-#     pd$gene_expr <- gene_expr
-#     pd$expr_chrM_ratio <- mod_inter[, "expr_chrM_ratio"]
-#     pd$diagnosis <- as.factor(pd$diagnosis)
-# 
-#     # Fit model
-#     fit_gene <- lm(gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
-#     summary_fit <- summary(fit_gene)
-# 
-#     # Extract coefficients and p-values
-#     beta1 <- summary_fit$coefficients["diagnosisAutism", "Estimate"]
-#     p_beta1 <- summary_fit$coefficients["diagnosisAutism", "Pr(>|t|)"]
-#     t_beta1 <- summary_fit$coefficients["diagnosisAutism", "t value"]
-#     beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Estimate"]
-#     p_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Pr(>|t|)"]
-#     t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
-# 
-#   # Label text
-#     label_text <- paste0(
-#         "intercept: ", round(beta1, 2),
-#         ", p_val = ", signif(p_beta1, 2),
-#         ", t = ", signif(t_beta1, 2),"\n",
-#         "slope diff: ", round(beta3, 2),
-#         ", p_val = ", signif(p_beta3, 2),
-#         ", t = ", signif(t_beta3, 2)
-#     )
-# 
-#     max_x <- max(pd$expr_chrM_ratio, na.rm = TRUE)
-# 
-#   # Create plot
-#     p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
-#         scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
-#         geom_point(size = 2, alpha = 0.7) +
-#         geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +  # extend lines across plot
-#         scale_x_continuous(limits = c(0, max_x)) +
-#         geom_vline(xintercept = 0, linetype = "dashed", color = "gray30") +
-#         annotate(
-#             "text",
-#             x = 0.01,
-#             y = min(pd$gene_expr, na.rm = TRUE) - 4,
-#             label = label_text,
-#             hjust = 0,
-#             size = 3
-#         )+
-#         labs( ##add Slope Difference for model6, Intercept for model4
-#             title = paste("Gene:", gene_name, "(",regulation,": Slope Difference)"),
-#             y = "Gene Expression (log2 CPM) \n - Covariates",
-#             x = "Mitochondrial Expression Ratio"
-#         ) +
-#         theme_bw()
-# 
-#     # Print to PDF
-#     print(p)
-# }
-# 
-# dev.off()
 
 #### Reproducibility information ####
 print("Reproducibility information:")
