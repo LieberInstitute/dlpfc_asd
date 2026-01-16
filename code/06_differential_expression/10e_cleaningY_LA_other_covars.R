@@ -94,7 +94,13 @@ deg_model <- read.csv(deg_file, stringsAsFactors = FALSE)
 plot_path <- here(plot_dir, "interaction_with_MTratio")
 dir.create(here(plot_dir, "interaction_with_MTratio"))
 if (!dir.exists(plot_path)) dir.create(plot_path, recursive = TRUE)
-pdf(file.path(plot_path, paste0("DEG_interaction_chrM_slope_FDR0.05.pdf")), width = 6, height = 4)
+
+library("Polychrome")
+n_samples <- length(unique(pd$sample_id))
+sample_cols <- createPalette(n_samples, seedcolors = c("#F8766D", "#00BFC4"))
+names(sample_cols) <- levels(factor(pd$sample_id))
+
+pdf(file.path(plot_path, paste0("colored_sample_DEG_interaction_chrM_slope_FDR0.05.pdf")), width = 6, height = 4)
 
 # Loop through DEGs
 for (i in seq_len(nrow(deg_model))) {
@@ -139,13 +145,43 @@ for (i in seq_len(nrow(deg_model))) {
 
     max_x <- max(pd$expr_chrM_ratio, na.rm = TRUE)
 
-  # Create plot
-    p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
-        scale_color_manual(values = c("Autism" = "#F8766D", "Control" = "#00BFC4")) +
-        geom_point(size = 2, alpha = 0.7) +
-        geom_smooth(method = "lm", se = TRUE, fullrange = TRUE) +  # extend lines across plot
+    # Create plot
+    p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr)) +
+        
+        ## Points: colored by sample_id
+        geom_point(aes(color = sample_id, shape = diagnosis),
+            size = 2,
+            alpha = 0.8) +
+        
+        ## Lines: colored by diagnosis
+        geom_smooth(
+            aes(color = diagnosis, group = diagnosis),
+            method = "lm",
+            se = TRUE,
+            fullrange = TRUE,
+            linewidth = 1
+        ) +
+        
+        ## Sample colors (16 distinct, no repeats)
+        scale_color_manual(
+            values = c(
+                sample_cols,
+                Autism = "#F8766D",
+                Control = "#00BFC4"
+            ),
+            breaks = c("Autism", "Control"),
+            # legend only for diagnosis
+            guide = guide_legend(override.aes = list(shape = 15))
+        ) +
+        
+        ## Shape by diagnosis
+        scale_shape_manual(values = c("Control" = 16, "Autism" = 17)) +
+        
         scale_x_continuous(limits = c(0, max_x)) +
-        geom_vline(xintercept = 0, linetype = "dashed", color = "gray30") +
+        geom_vline(xintercept = 0,
+            linetype = "dashed",
+            color = "gray30") +
+        
         annotate(
             "text",
             x = 0.01,
@@ -153,12 +189,16 @@ for (i in seq_len(nrow(deg_model))) {
             label = label_text,
             hjust = 0,
             size = 3
-        )+
-        labs( ##add Slope Difference for model6, Intercept for model4
-            title = paste("Gene:", gene_name, "(",regulation,": Slope Difference)"),
-            y = "Gene Expression (log2 CPM) \n - Covariates",
-            x = "Mitochondrial Expression Ratio"
         ) +
+        
+        labs(
+            title = paste("Gene:", gene_name, "(", regulation, ": Slope Difference)"),
+            y = "Gene Expression (log2 CPM)\n- Covariates",
+            x = "Mitochondrial Expression Ratio",
+            color = "Diagnosis",
+            shape = "Diagnosis"
+        ) +
+        
         theme_bw()
 
     # Print to PDF
@@ -166,12 +206,11 @@ for (i in seq_len(nrow(deg_model))) {
 }
 
 dev.off()
-
 ###############################################
-#######  LR Dx*SpD+expr_chrM_ratio model ######
+#######  LA Dx +expr_chrM_ratio model ######
 ###############################################
 mod_no_inter <- model.matrix(
-    ~ 0 + diagnosis + expr_chrM_ratio + sample_processing +nspots+age+RIN,
+    ~ 0 + diagnosis + expr_chrM_ratio +BayesSpace + sample_processing +nspots+age+RIN,
     data = pd
 )
 colnames(mod_no_inter)
@@ -233,7 +272,7 @@ dev.off()
 
 
 ###############################################
-#######  LR Dx*SpD only model ######
+#######  LA Dx only model ######
 ###############################################
 
 mod_no_inter <- model.matrix(
