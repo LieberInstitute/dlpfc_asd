@@ -6,32 +6,16 @@ library("sessioninfo")
 library("spatialLIBD")
 library("ggplot2")
 
+library("HDF5Array")
 ## Load SPE data
-spe <- readRDS(
-    here(
-        "processed-data",
-        "02_build_spe",
-        "spe_qc_low_lib_edge_HighM.rds"
-    )
-)
-
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
+    "processed-data",
+    "04_spe_correct_cluster",
+    "final_dataset",
+    "spe_ASD"
+))
 spe
-# class: SpatialExperiment 
-# dim: 18514 47253 
-# metadata(0):
-# assays(1): counts
-# rownames(18514): ENSG00000186092 ENSG00000187634 ... ENSG00000198695
-#   ENSG00000198727
-# rowData names(7): source type ... gene_type gene_search
-# colnames(47253): AACACGTGCATCGCAC-1 AACACTTGGCAAGGAA-1 ...
-#   TGTTGGATGGACTTCT-1 TGTTGGCCAGACCTAC-1
-# colData names(38): sample_id in_tissue ... edge_distance
-#   scran_low_lib_size_edge
-# reducedDimNames(3): 10x_pca 10x_tsne 10x_umap
-# mainExpName: NULL
-# altExpNames(0):
-# spatialCoords names(2) : pxl_col_in_fullres pxl_row_in_fullres
-# imgData names(4): sample_id image_id data scaleFactor
+
 
 colnames(colData(spe))
 #  [1] "sample_id"                       "in_tissue"                      
@@ -84,7 +68,8 @@ asd_markers <-
     "NLGN3" #X-linked, cell adhesion molecules
 )
 
-
+asd_degs <- c("SHANK3", "CNTNAP2", "FMR1", "SYNGAP1", "CHD8", "NRXN1", "NLGN3", "GRIN2B", "GABRB3")
+LA_other_covars <- c("HDAC2", "EPS15") #"ADAR", "VIPR2" 
 ## Locate the marker genes
 human_markers_search <-
     rowData(spe)$gene_search[match(human_markers, rowData(spe)$gene_name)]
@@ -110,6 +95,16 @@ asd_markers_search <-
 # [3] "ANK2; ENSG00000145362"    "TBR1; ENSG00000136535"   
 # [5] "NLGN3; ENSG00000196338" 
 
+asd_degs_search <- 
+    rowData(spe)$gene_search[match(asd_degs, rowData(spe)$gene_name)]
+# [1] "SHANK3; ENSG00000251322"  "CNTNAP2; ENSG00000174469"
+# [3] "FMR1; ENSG00000102081"    "SYNGAP1; ENSG00000197283"
+# [5] "CHD8; ENSG00000100888"    "NRXN1; ENSG00000179915"  
+# [7] "NLGN3; ENSG00000196338"   "GRIN2B; ENSG00000273079" 
+# [9] "GABRB3; ENSG00000166206"  
+
+LA_other_covars_search <- 
+    rowData(spe)$gene_search[match(LA_other_covars, rowData(spe)$gene_name)]
 
 spe$sample_id
 ## Make a grid plot for each marker
@@ -152,6 +147,28 @@ for (i in asd_markers_search) {
     vis_grid_gene(
         spe = spe,
         assayname = "counts",
+        geneid = i,
+        pdf = here::here("plots", "02a_marker_genes", paste0(gsub("; ", "_", i), ".pdf")),
+        cont_colors = viridisLite::plasma(21)
+    )
+}
+
+for (i in asd_degs_search) {
+    message(Sys.time(), " processing gene ", i)
+    vis_grid_gene(
+        spe = spe,
+        assayname = "logcounts",
+        geneid = i,
+        pdf = here::here("plots", "02a_marker_genes", paste0(gsub("; ", "_", i), ".pdf")),
+        cont_colors = viridisLite::plasma(21)
+    )
+}
+
+for (i in LA_other_covars_search) {
+    message(Sys.time(), " processing gene ", i)
+    vis_grid_gene(
+        spe = spe,
+        assayname = "logcounts",
         geneid = i,
         pdf = here::here("plots", "02a_marker_genes", paste0(gsub("; ", "_", i), ".pdf")),
         cont_colors = viridisLite::plasma(21)
