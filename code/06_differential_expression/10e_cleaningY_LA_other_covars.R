@@ -257,7 +257,7 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
 
     # Create plot with p-value and t-stat
     p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
-        geom_boxplot() +
+        geom_boxplot(outlier.shape = NA) +
         geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
         stat_compare_means(method = "t.test", label = "p.format",
                            aes(label = paste0("p = ", ..p.format.., "\nt = ", round(..statistic.., 2)))) +
@@ -294,8 +294,8 @@ mod_no_inter <- mod_no_inter[, desired_order]
 P_no_inter <- length(protect_cols)
 y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
 
-#dir.create(here(plot_dir, "dx_spd_only"))
-plot_no_inter <- here(plot_dir, "dx_spd_only")
+#dir.create(here(plot_dir, "dx_only"))
+plot_no_inter <- here(plot_dir, "dx_only")
 
 # read the DEGs csv 5% FDR
 
@@ -329,7 +329,7 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
  
     # Create plot with p-value and t-stat
     p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
-        geom_boxplot() +
+        geom_boxplot(outlier.shape = NA) +
         geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
         stat_compare_means(method = "t.test", label = "p.format",
                            aes(label = paste0("p = ", ..p.format.., "\nt = ", round(..statistic.., 2)))) +
