@@ -92,7 +92,7 @@ deg_model <- read.csv(deg_file, stringsAsFactors = FALSE)
 
 # Prepare plotting folder
 plot_path <- here(plot_dir, "interaction_with_MTratio")
-dir.create(here(plot_dir, "interaction_with_MTratio"))
+#dir.create(here(plot_dir, "interaction_with_MTratio"))
 if (!dir.exists(plot_path)) dir.create(plot_path, recursive = TRUE)
 
 library("Polychrome")
@@ -230,10 +230,8 @@ plot_no_inter <- here(plot_dir, "no_interaction_with_MTratio")
 
 deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"no_interaction_chrM_slope_FDR0.05.csv"), stringsAsFactors = FALSE)
 pd<-as.data.frame(pd)
-plot_path_no_inter <- file.path(plot_no_inter, "no_interaction_chrM_slope_FDR0.05-compare-means.pdf")
+plot_path_no_inter <- file.path(plot_no_inter, "color_by_donor_chrM_slope_FDR0.05.pdf")
 pdf(plot_path_no_inter, width = 6, height = 4)
-
-# Loop through DEGs
 for (i in seq_len(nrow(deg_model_no_inter))) {
     gene_name <- trimws(deg_model_no_inter$gene_name[i]) #"CHST2"
     regulation <- trimws(deg_model_no_inter$Regulation[i]) #Downregulated
@@ -258,17 +256,43 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
     # Create plot with p-value and t-stat
     p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
         geom_boxplot(outlier.shape = NA) +
-        geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
-        stat_compare_means(method = "t.test", label = "p.format",
-                           aes(label = paste0("p = ", ..p.format.., "\nt = ", round(..statistic.., 2)))) +
-        labs(title = paste("Gene", gene_name),
-             y = "Gene Expression (log2 CPM) - Covariates", x = "Diagnosis") +
+        geom_jitter(
+            aes(color = sample_id),
+            width = 0.2,
+            size = 1.5,
+            alpha = 0.6
+        ) +
+        scale_color_manual(values = sample_cols) +
+        stat_compare_means(method = "t.test", label = "p.format", aes(label = paste0(
+            "p = ", ..p.format.., "\nt = ", round(..statistic.., 2)
+        ))) +
+        labs(
+            title = paste("Gene", gene_name),
+            y = "Gene Expression (log2 CPM) - Covariates",
+            x = "Diagnosis",
+            color = "Sample ID"
+        ) +
         theme_bw()
+    
+    p <- p+guides(
+        color = guide_legend(
+            ncol = 2,
+            byrow = TRUE,
+            title.theme = element_text(size = 6),
+            label.theme = element_text(size = 6)
+        )
+    ) +
+    theme(
+        legend.key.height = unit(0.2, "cm"),
+        legend.key.width  = unit(0.35, "cm")
+    ) #theme(legend.title = element_text(size = 6),
+        #legend.text = element_text(size = 6))
     # Print to PDF
     print(p)
 }
 
-dev.off()    
+dev.off()   
+
 
 
 ###############################################
@@ -301,7 +325,7 @@ plot_no_inter <- here(plot_dir, "dx_only")
 
 deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
 pd<-as.data.frame(pd)
-plot_path_no_inter <- file.path(plot_no_inter, "Dx_only_FDR0.05-compare-means.pdf")
+plot_path_no_inter <- file.path(plot_no_inter, "color_by_donor_FDR0.05.pdf")
 pdf(plot_path_no_inter, width = 6, height = 4)
 
 # Loop through DEGs
@@ -330,12 +354,36 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
     # Create plot with p-value and t-stat
     p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
         geom_boxplot(outlier.shape = NA) +
-        geom_jitter(width = 0.2, size = 1.5, alpha = 0.6) +
-        stat_compare_means(method = "t.test", label = "p.format",
-                           aes(label = paste0("p = ", ..p.format.., "\nt = ", round(..statistic.., 2)))) +
-        labs(title = paste("Gene", gene_name),
-             y = "Gene Expression (log2 CPM) - Covariates", x = "Diagnosis") +
+        geom_jitter(
+            aes(color = sample_id),
+            width = 0.2,
+            size = 1.5,
+            alpha = 0.6
+        ) +
+        scale_color_manual(values = sample_cols) +
+        stat_compare_means(method = "t.test", label = "p.format", aes(label = paste0(
+            "p = ", ..p.format.., "\nt = ", round(..statistic.., 2)
+        ))) +
+        labs(
+            title = paste("Gene", gene_name),
+            y = "Gene Expression (log2 CPM) - Covariates",
+            x = "Diagnosis",
+            color = "Sample ID"
+        ) +
         theme_bw()
+    
+    p <- p+guides(
+        color = guide_legend(
+            ncol = 2,
+            byrow = TRUE,
+            title.theme = element_text(size = 6),
+            label.theme = element_text(size = 6)
+        )
+    ) +
+    theme(
+        legend.key.height = unit(0.2, "cm"),
+        legend.key.width  = unit(0.35, "cm")
+    )
     # Print to PDF
     print(p)
 }
