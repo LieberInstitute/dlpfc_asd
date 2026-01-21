@@ -53,7 +53,7 @@ pd <- as.data.frame(colData(pb_data))
 pd$age <- as.numeric(pd$age)
 pd$diagnosis <- factor(pd$diagnosis, levels = c("Control", "Autism"))
 pd$sample_id <- as.factor(pd$sample_id)
-pd$group <- interaction(pd$diagnosis, pd$BayesSpace)
+#pd$group <- interaction(pd$diagnosis, pd$BayesSpace)
 # Domains
 domains <- unique(pd$BayesSpace)
 
@@ -209,6 +209,14 @@ dev.off()
 ###############################################
 #######  LA Dx +expr_chrM_ratio model ######
 ###############################################
+n_spd <- length(unique(pd$BayesSpace))
+spd_cols <- Polychrome::palette36.colors(n_spd)
+levels_var <- levels(pd$BayesSpace)
+# sort levels by the last 2 characters
+levels_var_sorted <- levels_var[order(as.numeric(substr(levels_var, nchar(levels_var)-1, nchar(levels_var))))]
+
+names(spd_cols) <- levels_var_sorted#levels(factor(pd$BayesSpace))
+
 mod_no_inter <- model.matrix(
     ~ 0 + diagnosis + expr_chrM_ratio +BayesSpace + sample_processing +nspots+age+RIN,
     data = pd
@@ -230,7 +238,7 @@ plot_no_inter <- here(plot_dir, "no_interaction_with_MTratio")
 
 deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"no_interaction_chrM_slope_FDR0.05.csv"), stringsAsFactors = FALSE)
 pd<-as.data.frame(pd)
-plot_path_no_inter <- file.path(plot_no_inter, "color_by_donor_chrM_slope_FDR0.05.pdf")
+plot_path_no_inter <- file.path(plot_no_inter, "color_by_SpD_chrM_slope_FDR0.05.pdf")
 pdf(plot_path_no_inter, width = 6, height = 4)
 for (i in seq_len(nrow(deg_model_no_inter))) {
     gene_name <- trimws(deg_model_no_inter$gene_name[i]) #"CHST2"
@@ -251,18 +259,19 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
     pd$diagnosis <- as.factor(pd$diagnosis)
     
     # Compute stats
-    stat_res <- compare_means(gene_expr ~ group, data = pd, method = "t.test")
+    stat_res <- compare_means(gene_expr ~ diagnosis, data = pd, method = "t.test")
 
     # Create plot with p-value and t-stat
     p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
-        geom_boxplot(outlier.shape = NA) +
+        geom_boxplot(aes(group = diagnosis), outlier.shape = NA) +
         geom_jitter(
-            aes(color = sample_id),
+            aes(color = BayesSpace),
             width = 0.2,
-            size = 1.5,
-            alpha = 0.6
+            height = 0,
+            size = 1.2#,
+            #alpha = 0.6
         ) +
-        scale_color_manual(values = sample_cols) +
+        scale_color_manual(values = spd_cols) +
         stat_compare_means(method = "t.test", label = "p.format", aes(label = paste0(
             "p = ", ..p.format.., "\nt = ", round(..statistic.., 2)
         ))) +
@@ -270,7 +279,7 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
             title = paste("Gene", gene_name),
             y = "Gene Expression (log2 CPM) - Covariates",
             x = "Diagnosis",
-            color = "Sample ID"
+            color = "Layer~Sp11D"
         ) +
         theme_bw()
     
@@ -325,7 +334,7 @@ plot_no_inter <- here(plot_dir, "dx_only")
 
 deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
 pd<-as.data.frame(pd)
-plot_path_no_inter <- file.path(plot_no_inter, "color_by_donor_FDR0.05.pdf")
+plot_path_no_inter <- file.path(plot_no_inter, "color_by_SpD_FDR0.05.pdf")
 pdf(plot_path_no_inter, width = 6, height = 4)
 
 # Loop through DEGs
@@ -348,19 +357,20 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
     pd$diagnosis <- as.factor(pd$diagnosis)
     
     # Compute stats
-    stat_res <- compare_means(gene_expr ~ group, data = pd, method = "t.test")
+    stat_res <- compare_means(gene_expr ~ diagnosis, data = pd, method = "t.test")
 
  
     # Create plot with p-value and t-stat
     p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
-        geom_boxplot(outlier.shape = NA) +
+        geom_boxplot(aes(group = diagnosis), outlier.shape = NA) +
         geom_jitter(
-            aes(color = sample_id),
+            aes(color = BayesSpace),
             width = 0.2,
-            size = 1.5,
-            alpha = 0.6
+            height = 0,
+            size = 1.2#,
+            #alpha = 0.6
         ) +
-        scale_color_manual(values = sample_cols) +
+        scale_color_manual(values = spd_cols) +
         stat_compare_means(method = "t.test", label = "p.format", aes(label = paste0(
             "p = ", ..p.format.., "\nt = ", round(..statistic.., 2)
         ))) +
@@ -368,7 +378,7 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
             title = paste("Gene", gene_name),
             y = "Gene Expression (log2 CPM) - Covariates",
             x = "Diagnosis",
-            color = "Sample ID"
+            color = "Layer~Sp11D"
         ) +
         theme_bw()
     
@@ -383,12 +393,13 @@ for (i in seq_len(nrow(deg_model_no_inter))) {
     theme(
         legend.key.height = unit(0.2, "cm"),
         legend.key.width  = unit(0.35, "cm")
-    )
+    ) #theme(legend.title = element_text(size = 6),
+        #legend.text = element_text(size = 6))
     # Print to PDF
     print(p)
 }
 
-dev.off()    
+dev.off()   
 
 
 
