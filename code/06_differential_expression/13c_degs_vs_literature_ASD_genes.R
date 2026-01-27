@@ -25,28 +25,33 @@ plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes", "fin
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 ## DLPFC ASD ##
-# # load asd data at k =11
-# modeling_results_asd <- readRDS(
-#     here(
-#         "processed-data",
-#         "04_spe_correct_cluster",
-#         "final_dataset",
-#         "07_model_pseudobulk",
-#         "BayesSpace_PCA_Harmony",
-#         "modeling_results-BayesSpace_PCA_Harmony_k11.rds"
-#     ))
-# # modeling_results_asd
-# names(modeling_results_asd)
-# 
-# sig_genes_asd_k11 <- sig_genes_extract(
-#     n = 100,
-#     modeling_results = modeling_results_asd,
-#     model_type = names(modeling_results)[2],
-#     reverse = FALSE,
-#     sce_layer = fetch_data(type = "sce_layer")
-# )
-# head(sig_genes_asd_k11$gene)
-# head(sig_genes_asd_k11$ensembl)
+# load asd data at k =11
+modeling_results_asd <- readRDS(
+    here(
+        "processed-data",
+        "04_spe_correct_cluster",
+        "final_dataset",
+        "07_model_pseudobulk",
+        "BayesSpace_PCA_Harmony",
+        "modeling_results-BayesSpace_PCA_Harmony_k11.rds"
+    ))
+# modeling_results_asd
+names(modeling_results_asd)
+# HumanPilot 
+modeling_results <- fetch_data(type = "modeling_results")
+names(modeling_results)
+sig_genes_asd_k11 <- sig_genes_extract(
+    n = 100,
+    modeling_results = modeling_results_asd,
+    model_type = names(modeling_results)[2],
+    reverse = FALSE,
+    sce_layer = fetch_data(type = "sce_layer")
+)
+head(sig_genes_asd_k11$gene)
+head(sig_genes_asd_k11$ensembl)
+write.csv(sig_genes_asd_k11,
+    here(data_dir_DEGs, "sig_genes_asd_k11.csv"),
+    row.names = FALSE)
 # sig_DLPFC_ASD_k11<- list(sig_DLPFC_ASD_k11=sig_genes_asd_k11 |> pull(ensembl))
 # sig_genes_asd_k11 |>dplyr::filter(test == "Sp11D07")|> dplyr::filter(gene == "SHANK3")
 ####################################
@@ -128,6 +133,8 @@ all_Satterstrom_genes <- unique(unlist(asd_exome_geneList))
 # Check the number of unique genes
 length(all_Satterstrom_genes)
 
+satterstrom_all_genes <- list(Satterstrom_all_genes = all_Satterstrom_genes)
+
 ###############
 ### SFARI #####
 ###############
@@ -145,9 +152,9 @@ asd_sfari_geneList <- list(
 all_SFARI_genes <- unique(unlist(asd_sfari_geneList))
 
 # Check the number of unique genes
-length(all_SFARI_genes)
+length(all_SFARI_genes) #1075, (1227 including SFARI_all)
 
-
+SFARI_all_genes <- list(SFARI_high_syndromic_genes = all_SFARI_genes)
 ######################
 ## psychENCODE DEGs ##
 ######################
@@ -159,7 +166,7 @@ pe_geneList = with(
         DE_PE_ASD.Down = ensembl_gene_id[ASD.t.value < 0 & ASD.fdr < 0.05]
         )
 )
-
+DE_psychENCODE_all_genes <- list(DE_psychENCODE_all_genes = unique(unlist(pe_geneList)))
 ####################
 ### TWAS ASD set ###
 ####################
@@ -174,14 +181,22 @@ twas_asd_geneList = list(
     TWAS_PE_ASD.Down = twas_asd$GeneID[twas_asd$TWAS.Z < 0 & twas_asd$TWAS.FDR < 0.05]
 )
 
-
+TWAS_PE_ASD_all_genes <- list(TWAS_PE_ASD_all_genes = unique(unlist(twas_asd_geneList)))
 #### UpSet plot #####
+# deg_sets <- c(
+#     asd_deg_List_down_reg,#asd_deg_List_same_reg, asd_deg_List_all, asd_deg_List_down_reg,asd_deg_List_upreg 
+#     lapply(asd_sfari_geneList, na.omit),
+#     asd_exome_geneList,
+#     lapply(pe_geneList, na.omit),
+#     twas_asd_geneList
+# )
+
 deg_sets <- c(
-    asd_deg_List_down_reg,#asd_deg_List_same_reg, asd_deg_List_all, asd_deg_List_down_reg,asd_deg_List_upreg 
-    lapply(asd_sfari_geneList, na.omit),
-    asd_exome_geneList,
-    lapply(pe_geneList, na.omit),
-    twas_asd_geneList
+    asd_deg_List_all,#asd_deg_List_same_reg, asd_deg_List_down_reg, asd_deg_List_down_reg,asd_deg_List_upreg 
+    lapply(SFARI_all_genes, na.omit),
+    satterstrom_all_genes,
+    lapply(DE_psychENCODE_all_genes, na.omit),
+    TWAS_PE_ASD_all_genes
 )
 # Initialize an empty list to store problems
 problems <- list()
@@ -229,7 +244,7 @@ deg_sets_clean <- lapply(deg_sets, function(x) {
 any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
 
 #### UpSet plot ####
-p <- file.path(plot_dir, "downregulated_UpSet_vmf_ASD_DEGs_vs_lit_DEGs.pdf")
+p <- file.path(plot_dir, "simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs_all.pdf")
 pdf(p, width = 15, height = 10)
 upset_data <- fromList(deg_sets_clean)
 upset(
@@ -248,37 +263,34 @@ dev.off()
 
 
 # ##################### venn diagram ################
-# LA_data_dir_DEGs <- here("processed-data", "06_differential_expression", "03g_layer_adjusted","final_dataset", "with_other_covars")
-# LA_interaction_deg_file <- here(LA_data_dir_DEGs, "i_DE_interaction_chrM_slope_FDR0.05.csv")
-# LA_interaction_degs <- read.csv(LA_interaction_deg_file, stringsAsFactors = FALSE)
-# 
-# library("ggvenn")
-# ## 4 way venn diagrams
-# DEG_iLA_vmf_sets <- list(
-#     LA_interaction = LA_interaction_degs |> pull(gene_name),
-#     L3_Sp11D11 = vmf_layer3 |> pull(gene_name),
-#     L4_Sp11D02 = vmf_layer4 |> pull(gene_name),
-#     L54_Sp11D07 = vmf_layer54 |> pull(gene_name)
-# )
-# 
-# p <- ggvenn(
-#     DEG_iLA_vmf_sets,
-#     fill_alpha = 0.3, # default is 0.5
-#     text_size = 4,
-#     stroke_size = 0.5,
-#     set_name_size = 4,
-#     show_percentage = FALSE
-# )+
-#     coord_cartesian(clip = 'off') +
-#     theme_void() +
-#     theme(
-#         plot.margin = margin(50, 100, 100, 50),
-#         legend.position = "none",
-#         panel.background = element_rect(fill = "white", color = NA),
-#         plot.background = element_rect(fill = "white", color = NA)
-#     )
-# plot_file <- file.path(plot_dir, "deg_iLA_vmf_fdr0.05.png")
-# ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
+
+library("ggvenn")
+## 4 way venn diagrams
+DEG_SFARI_vmf_sets <- list(
+    SFARI_high_syndromic = data.frame(SFARI_all_genes) |> pull(SFARI_high_syndromic_genes)|>na.omit(),
+    L3_Sp11D11 = vmf_layer3 |> pull(gene_id),
+    L4_Sp11D02 = vmf_layer4 |> pull(gene_id),
+    L54_Sp11D07 = vmf_layer54 |> pull(gene_id)
+)
+
+p <- ggvenn(
+    DEG_SFARI_vmf_sets,
+    fill_alpha = 0.3, # default is 0.5
+    text_size = 4,
+    stroke_size = 0.5,
+    set_name_size = 4,
+    show_percentage = FALSE
+)+
+    coord_cartesian(clip = 'off') +
+    theme_void() +
+    theme(
+        plot.margin = margin(100, 100, 100, 100),
+        legend.position = "none",
+        panel.background = element_rect(fill = "white", color = NA),
+        plot.background = element_rect(fill = "white", color = NA)
+    )
+plot_file <- file.path(plot_dir, "venn_SFARI_vmf_fdr0.05.png")
+ggsave(filename = plot_file, plot = p, width = 8, height = 8, dpi = 300)
 # intersections_with_LA <- lapply(
 #     DEG_iLA_vmf_sets[names(DEG_iLA_vmf_sets) != "LA_interaction"], function(x)
 #         intersect(DEG_iLA_vmf_sets$LA_interaction, x)
