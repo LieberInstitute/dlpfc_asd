@@ -53,7 +53,7 @@ library("purrr")
 
 #  Define domain gene sets 
 domain_check <- list(
-    L4_Sp11D02   = c("RORB", "TRABD2A", "FREM2"),
+    L4_Sp11D02   = c("RORB", "TRABD2A", "FREM3"),
     L54_Sp11D07  = c("RELN", "CDH9", "ITM2C", "TAGLN3"),
     L5_Sp11D06   = c("NEFL", "PCP4", "BAALC", "ESRRG", "PREX2")
 )
@@ -98,6 +98,7 @@ scDotPlot(
     featureAnno = "domain_check",# row annotation for genes
     groupAnno = "domain_plot", # top color bar
     annoColors = list(domain_plot = domain_colors),
+    scale = TRUE, # centers and scales logcounts- relative gene expr across SpDs
     clusterRows = FALSE,
     groupLegends = FALSE
 )
