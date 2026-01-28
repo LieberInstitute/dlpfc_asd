@@ -135,13 +135,25 @@ top5 <- as.data.frame(sig_genes_k11_enrichment) |>
 #           row.names = FALSE)
 
 enrichment_stats_top <- top5 |>
-  mutate(BayesSpace = factor(SpD_11)) |>
-  group_by(BayesSpace) |>
-  slice_head(n = 5) |>
-  ungroup() |>
-  select(gene, top, BayesSpace)
+    mutate(BayesSpace = factor(SpD_11)) |>
+    group_by(BayesSpace) |>
+    slice_head(n = 5) |>
+    ungroup() |>
+    select(gene, top, BayesSpace)
 
 enrichment_stats_top |> count(BayesSpace) |> arrange(n)
+
+### save top 100 significant enrichment genes
+enrichment_stats_top100 <- top5 |>
+    mutate(BayesSpace = factor(SpD_11)) |>
+    group_by(BayesSpace) |>
+    slice_head(n = 100) |>
+    ungroup() |>
+    select
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "final_dataset")
+write.csv(enrichment_stats_top100,
+    here(data_dir_DEGs, "corrected_sig_genes_asd_k11.csv"),
+    row.names = FALSE)
 
 ## extract z-scores
 spe_pb_k11 <- readRDS(
