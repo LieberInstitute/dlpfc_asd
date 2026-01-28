@@ -53,9 +53,9 @@ library("purrr")
 
 #  Define domain gene sets 
 domain_check <- list(
-    L4_Sp11D02   = c("RORB", "TRABD2A", "FREM3"),
-    L54_Sp11D07  = c("RELN", "CDH9", "ITM2C", "TAGLN3"),
-    L5_Sp11D06   = c("NEFL", "PCP4", "BAALC", "ESRRG", "PREX2")
+    L4   = c("RORB", "TRABD2A", "FREM3"),
+    L5a  = c("RELN", "CDH9", "ITM2C", "TAGLN3", "SATB2", "BCL11B"),
+    L5b  = c("NEFL", "PCP4", "BAALC", "ESRRG", "PREX2", "ETV1")
 )
 
 # Keep only genes present in spe 
@@ -99,7 +99,7 @@ scDotPlot(
     groupAnno = "domain_plot", # top color bar
     annoColors = list(domain_plot = domain_colors),
     scale = TRUE, # centers and scales logcounts- relative gene expr across SpDs
-    clusterRows = FALSE,
+    clusterRows = TRUE,
     groupLegends = FALSE
 )
 
