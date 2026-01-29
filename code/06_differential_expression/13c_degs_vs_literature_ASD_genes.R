@@ -262,6 +262,8 @@ dev.off()
 ### combined DEG and Literature genes table #########
 ######################################################
 combined_vmf_df <- rbind(vmf_layer3, vmf_layer4, vmf_layer54)
+combined_vmf_df <- combined_vmf_df |> select(cluster, gene_id, gene_name,logFC,
+    AveExpr, t,	P.Value, adj.P.Val,	B, Regulation)
 # length(unique(combined_vmf_df$gene_id)) ##2155
 # length((combined_vmf_df$gene_id)) ##3200
 ##check for the presence of DEGs
