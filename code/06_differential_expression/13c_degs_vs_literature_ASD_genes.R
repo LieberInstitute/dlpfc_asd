@@ -311,6 +311,40 @@ p <- ggvenn(
 plot_file <- file.path(plot_dir, "venn_SFARI_vmf_fdr0.05.png")
 ggsave(filename = plot_file, plot = p, width = 8, height = 8, dpi = 300)
 
+library("venn")
+plot_file <- file.path(plot_dir, "venn_all_lit_vmf_fdr0.05.pdf")
+pdf(plot_file, width = 10, height = 10)
+venn(
+    deg_sets_clean, zcolor = "style", counts  = TRUE, box = FALSE ##ellipse not useful>7
+)
+dev.off()
+
+# library("ggVennDiagram")
+# plot_file <- file.path(plot_dir, "venn_all_lit_vmf_fdr0.05.pdf")
+# pdf(plot_file, width = 8, height = 8)
+# ggVennDiagram(
+#   deg_sets_clean,
+#   label = "count",
+#   label_size = 2.5,
+#   label_geom = "text",
+#   show_intersect = FALSE,
+#   set_color = "black",
+#     nintersects = 100,
+#   edge_size = 0.6,
+#   force_upset = FALSE
+# ) +
+#   # scale_fill_gradient(
+#   #   low  = "#F7FBFF",
+#   #   high = "#6BAED6",
+#   #   aesthetics = "fill"
+#   # ) +
+#   theme_void() +
+#   theme(
+#     legend.position = "none"
+#   )
+# 
+# dev.off()
+
 # intersections_with_LA <- lapply(
 #     DEG_iLA_vmf_sets[names(DEG_iLA_vmf_sets) != "LA_interaction"], function(x)
 #         intersect(DEG_iLA_vmf_sets$LA_interaction, x)
