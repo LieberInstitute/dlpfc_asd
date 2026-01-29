@@ -313,11 +313,15 @@ p <- ggvenn(
 plot_file <- file.path(plot_dir, "venn_SFARI_vmf_fdr0.05.png")
 ggsave(filename = plot_file, plot = p, width = 8, height = 8, dpi = 300)
 
+#deg_sets_clean_5 <- deg_sets_clean[!names(deg_sets_clean) %in% c("TWAS_PE_ASD_all_genes", "Satterstrom_all_genes")]
+deg_sets_clean_5 <- c(deg_sets_clean[!names(deg_sets_clean) %in% c("L3_Sp11D11_all","L4_Sp11D02_all","L54_Sp11D07_all")],
+                    combined_ASD_DEGS = list(unique(unlist(deg_sets_clean[c("L3_Sp11D11_all","L4_Sp11D02_all","L54_Sp11D07_all")]))))
+
 library("venn")
-plot_file <- file.path(plot_dir, "venn_all_lit_vmf_fdr0.05.pdf")
+plot_file <- file.path(plot_dir, "venn_combined_DEGs_vmf_fdr0.05.pdf")
 pdf(plot_file, width = 10, height = 10)
 venn(
-    deg_sets_clean, zcolor = "style", counts  = TRUE, box = FALSE ##ellipse not useful>7
+    deg_sets_clean_5, zcolor = "style", counts  = TRUE, box = FALSE, ellipse =TRUE ##ellipse not useful>7
 )
 dev.off()
 
