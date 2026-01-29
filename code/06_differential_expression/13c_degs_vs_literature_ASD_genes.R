@@ -26,32 +26,32 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 ## DLPFC ASD ##
 # load asd data at k =11
-modeling_results_asd <- readRDS(
-    here(
-        "processed-data",
-        "04_spe_correct_cluster",
-        "final_dataset",
-        "07_model_pseudobulk",
-        "BayesSpace_PCA_Harmony",
-        "modeling_results-BayesSpace_PCA_Harmony_k11.rds"
-    ))
-# modeling_results_asd
-names(modeling_results_asd)
-# HumanPilot 
-modeling_results <- fetch_data(type = "modeling_results")
-names(modeling_results)
-sig_genes_asd_k11 <- sig_genes_extract(
-    n = 100,
-    modeling_results = modeling_results_asd,
-    model_type = names(modeling_results)[2],
-    reverse = FALSE,
-    sce_layer = fetch_data(type = "sce_layer")
-)
-head(sig_genes_asd_k11$gene)
-head(sig_genes_asd_k11$ensembl)
-write.csv(sig_genes_asd_k11,
-    here(data_dir_DEGs, "sig_genes_asd_k11.csv"),
-    row.names = FALSE)
+# modeling_results_asd <- readRDS(
+#     here(
+#         "processed-data",
+#         "04_spe_correct_cluster",
+#         "final_dataset",
+#         "07_model_pseudobulk",
+#         "BayesSpace_PCA_Harmony",
+#         "modeling_results-BayesSpace_PCA_Harmony_k11.rds"
+#     ))
+# # modeling_results_asd
+# names(modeling_results_asd)
+# # HumanPilot 
+# modeling_results <- fetch_data(type = "modeling_results")
+# names(modeling_results)
+# sig_genes_asd_k11 <- sig_genes_extract(
+#     n = 100,
+#     modeling_results = modeling_results_asd,
+#     model_type = names(modeling_results)[2], ### use results from ASD dataset
+#     reverse = FALSE,
+#     sce_layer = fetch_data(type = "sce_layer")
+# )
+# head(sig_genes_asd_k11$gene)
+# head(sig_genes_asd_k11$ensembl)
+# write.csv(sig_genes_asd_k11,
+#     here(data_dir_DEGs, "sig_genes_asd_k11.csv"),
+#     row.names = FALSE)
 # sig_DLPFC_ASD_k11<- list(sig_DLPFC_ASD_k11=sig_genes_asd_k11 |> pull(ensembl))
 # sig_genes_asd_k11 |>dplyr::filter(test == "Sp11D07")|> dplyr::filter(gene == "SHANK3")
 ####################################
@@ -258,9 +258,28 @@ dev.off()
 
 
 
+######################################################
+### combined DEG and Literature genes table #########
+######################################################
+combined_vmf_df <- rbind(vmf_layer3, vmf_layer4, vmf_layer54)
+# length(unique(combined_vmf_df$gene_id)) ##2155
+# length((combined_vmf_df$gene_id)) ##3200
+##check for the presence of DEGs
 
+combined_vmf_df$SFARI_high <- combined_vmf_df$gene_id %in% asd_sfari_geneList$Gene_SFARI_high
+combined_vmf_df$SFARI_syndromic <- combined_vmf_df$gene_id %in% asd_sfari_geneList$Gene_SFARI_syndromic
 
+combined_vmf_df$Satterstrom_ASD53 <- combined_vmf_df$gene_id %in% asd_exome_geneList$Gene_Satterstrom_ASD53
+combined_vmf_df$Satterstrom_DDID49 <- combined_vmf_df$gene_id %in% asd_exome_geneList$Gene_Satterstrom_DDID49
 
+combined_vmf_df$DE_psychENCODE_Up <- combined_vmf_df$gene_id %in% pe_geneList$DE_PE_ASD.Up
+combined_vmf_df$DE_psychENCODE_Down <- combined_vmf_df$gene_id %in% pe_geneList$DE_PE_ASD.Down
+
+combined_vmf_df$TWAS_PE_ASD_Up <- combined_vmf_df$gene_id %in% twas_asd_geneList$TWAS_PE_ASD.Up
+combined_vmf_df$TWAS_PE_ASD_Down <- combined_vmf_df$gene_id %in% twas_asd_geneList$TWAS_PE_ASD.Down
+
+file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "final_dataset", "ASD_vmf_DEGs_lit_genes.csv"))
+write.csv(combined_vmf_df, file=file_path, row.names = FALSE)
 
 # ##################### venn diagram ################
 
@@ -291,6 +310,7 @@ p <- ggvenn(
     )
 plot_file <- file.path(plot_dir, "venn_SFARI_vmf_fdr0.05.png")
 ggsave(filename = plot_file, plot = p, width = 8, height = 8, dpi = 300)
+
 # intersections_with_LA <- lapply(
 #     DEG_iLA_vmf_sets[names(DEG_iLA_vmf_sets) != "LA_interaction"], function(x)
 #         intersect(DEG_iLA_vmf_sets$LA_interaction, x)
