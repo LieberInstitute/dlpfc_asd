@@ -19,10 +19,10 @@ rsconnect::deployApp(
     appDir = here("code", "05_spatialLIBD_app"),
     appFiles = c(
         "app.R",
-        "spe_ASD_app.rds",
-        "spe_pseudobulk_k09.rds",
-        "modeling_results_with_anova_k09.rds",
-        "sig_genes_k09.rds",
+        "spe_shiny.rds",
+        "spe_pseudobulk-BayesSpace_PCA_Harmony_k11.rds",
+        "modeling_results-BayesSpace_PCA_Harmony_k11.rds",
+        "sig_genes_k11.rds",
         withr::with_dir(here("code", "05_spatialLIBD_app"), dir("www", full.names = TRUE))
     ),
     appName = "DLPFC_ASD_postQC",
