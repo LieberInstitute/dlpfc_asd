@@ -36,6 +36,12 @@ spe$sample_processing <- ifelse(spe$sample_id %in% problematic_samples, "batch_2
 spe
 
 saveRDS(spe, here("code", "05_spatialLIBD_app", "spe_ASD_postQC_app_final.rds"))
+lobstr::obj_size(spe) #7.54 GB
+
+spe_shiny <- spe
+assays(spe_shiny) <- assays(spe_shiny)["logcounts"]
+lobstr::obj_size(spe_shiny) #3.84GB
+saveRDS(spe_shiny, here("code", "05_spatialLIBD_app","spe_shiny.rds"))
 
 #### Extract sig genes #####
 ## use the below code for k=16 also
