@@ -1,0 +1,382 @@
+library("spatialLIBD")
+library("tidyverse")
+library("scran")
+library("scater")
+library("here")
+library("sessioninfo")
+library("patchwork")
+
+
+#### set up dirs, load spe ####
+plot_dir <- here("plots", "02_build_spe", "04_QC_spe", "final_dataset")
+
+data_dir <- here("processed-data", "02_build_spe", "04_QC_spe", "final_dataset")
+if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+
+## load spe
+spe <- readRDS(here("processed-data", "02_build_spe","final_dataset", "02_final_spe_raw_qc.rds"))
+colnames(colData(spe))
+dim(spe)
+
+## Remove spots without counts
+if (any(colSums(counts(spe)) == 0)) {
+    message("Removing spots without counts for spe")
+    spe <- spe[, -which(colSums(counts(spe)) == 0)]
+    dim(spe)
+}
+#Removing spots without counts for spe
+#[1] 18019 79871
+
+pd <- as.data.frame(colData(spe))
+
+sample_order = sort(unique(spe$sample_id))
+#### Spot Sweeper Data ####
+message(Sys.time(), "- Add Spot Sweeper Data")
+
+spotsweeper_data <- read.csv(
+    here(
+        "processed-data",
+        "02_build_spe",
+        "03_SpotSweeper",
+        "final_dataset",
+        "SpotSweeper_data_all_both_dir.csv"
+    ),
+    row.names = 1
+)
+
+head(spotsweeper_data)
+anyNA(spotsweeper_data)
+dim(spotsweeper_data) #[1] 73813  9
+
+pd <- pd|> left_join(spotsweeper_data)
+message("dimensions of pd after adding SpotSweeper data")
+dim(pd)
+#[1] 79871    45
+
+
+pd |>
+    filter(in_tissue) |>
+    count(scran_discard, local_outliers) |>
+    mutate(percent = 100*n/sum(n))
+
+pd |>
+  filter(in_tissue) |>
+  summarise(
+    sum_umi_outliers = mean(sum_umi_outliers) * 100,
+    sum_gene_outliers = mean(sum_gene_outliers) * 100,
+    expr_chrM_ratio_outliers = mean(expr_chrM_ratio_outliers) * 100,
+    local_outliers = mean(local_outliers) * 100
+  )
+#   sum_umi_outliers sum_gene_outliers expr_chrM_ratio_outliers local_outliers
+# 1        0.1639278         0.1517348                0.1571539      0.3644344
+
+pd <- pd |>
+    mutate(scran_qc_anno = factor(ifelse(as.logical(pd$scran_discard), "scran-discard", "scran-None")),
+        ss_qc_anno = factor(ifelse(pd$local_outliers, "ss-outliers", "ss-None")),
+        drop = pd$local_outliers)
+
+colnames(pd)
+
+pd |>  count(ManualAnnotation)
+
+
+pd$ManualAnnotation <- NULL
+
+#### Read Manual Annotations ####
+message(Sys.time(), "- Add Manual Discard Annotation")
+
+# Read the manual annotations CSV
+manual_annotations <- list.files(
+    here("processed-data", "02_build_spe", "04_QC_spe"),
+    full.names = TRUE,
+    pattern = "^spatialLIBD_.*\\.csv$"
+) |>
+    map_dfr(read.csv) |>
+    filter(!is.na(ManualAnnotation)) |>  # Exclude NA annotations
+    mutate(ManualAnnotation = case_when(
+        grepl("discard", ManualAnnotation, ignore.case = TRUE) ~ "Manual Discard",
+        TRUE ~ ManualAnnotation  # Preserve other annotations if applicable
+    )) |>
+    select(sample_id, spot_name, ManualAnnotation) |>
+    as.data.frame()
+
+manual_annotations <- manual_annotations |>
+    filter(sample_id != "Br5558")         ## no ManualAnnotation in the final dataset
+
+manual_annotations |> count(sample_id, ManualAnnotation)
+#   sample_id ManualAnnotation   n
+# 1    Br2708   Manual Discard 901
+# 2    Br8007   Manual Discard 741
+# 3    Br8218   Manual Discard 864
+# 4    Br8469   Manual Discard 484
+# 5    Br8580   Manual Discard 278
+
+manual_annotations$key <- paste(manual_annotations$spot_name, manual_annotations$sample_id, sep = "_")
+
+# Merge manual annotations into pd
+pd <- pd |> left_join(manual_annotations)
+
+
+pd |> count(ManualAnnotation)
+#   ManualAnnotation     n
+# 1   Manual Discard  3268
+# 2             <NA> 76603
+
+# Update qc_anno_all to include manual annotations
+pd <- pd %>%
+  mutate(qc_anno_all = case_when(
+    !is.na(ManualAnnotation) & ManualAnnotation == "Manual Discard" ~ "manual-discard",  # Prioritize manual discard
+    #is.na(ManualAnnotation) & in_tissue ~ "None",  # Handle NA values for ManualAnnotation, set to "None" if in_tissue is TRUE
+    as.logical(local_outliers) ~ "ss-outliers",
+    as.logical(scran_high_lib_size_edge) ~ "scran-edge-high",
+    as.logical(scran_low_lib_size_edge) ~ "scran-edge-low",
+    as.logical(scran_discard) ~ "scran-discard",
+    #as.logical(scran_low_lib_size) ~ "scran-low-lib-size",
+    #as.logical(scran_low_n_features) ~ "scran-low-n-features",
+    #as.logical(scran_high_subsets_Mito_percent) ~ "scran-high-mito",
+    !in_tissue ~ NA,
+    TRUE ~ "None"  # Label spots with no annotations as "none"
+  ))
+
+# Check unique values in qc_anno_all
+unique(pd$qc_anno_all)
+# [1] NA                "None"            "scran-edge-high" "ss-outliers"
+# [5] "scran-discard"   "scran-edge-low"  "manual-discard"
+
+pd |> count(qc_anno_all, in_tissue)
+#       qc_anno_all in_tissue     n
+# 1            None      TRUE 64972
+# 2  manual-discard      TRUE  3268
+# 3   scran-discard      TRUE  3255
+# 4 scran-edge-high      TRUE  1638
+# 5  scran-edge-low      TRUE   445
+# 6     ss-outliers      TRUE   235
+# 7            <NA>     FALSE  6058
+
+pd |>
+    filter(in_tissue) |>
+    count(drop) |>
+    mutate(percent = 100*n/sum(spe$in_tissue))
+#    drop     n    percent
+# 1 FALSE 73544 99.6355656
+# 2  TRUE   269  0.3644344
+
+
+###after adding manual annotations####
+pd |> count(in_tissue, ManualAnnotation, scran_qc_anno, ss_qc_anno, drop)
+
+
+
+spe$local_outliers <- pd$local_outliers
+spe$scran_qc_anno <- pd$scran_qc_anno
+spe$ss_qc_anno <- pd$ss_qc_anno
+spe$qc_anno_all <- pd$qc_anno_all
+spe$ManualAnnotation <- pd$ManualAnnotation
+spe$drop<- pd$drop
+spe$sum_umi_outliers <- pd$sum_umi_outliers
+spe$sum_gene_outliers <- pd$sum_gene_outliers
+spe$expr_chrM_ratio_outliers <- pd$expr_chrM_ratio_outliers
+
+
+# Compute counts/percent filtered for key QC flags
+cat_qc_vars <- c("drop", "ManualAnnotation", "scran_high_lib_size_edge")
+
+for (var in cat_qc_vars) {
+    column_data <- colData(spe)[, var]
+    
+    counts <- table(column_data, useNA = "ifany")
+    print(counts)
+    
+    total <- sum(counts)
+    cat(paste0("Total: ", total, "\n"))
+    
+    # Compute filtered count
+    if (is.logical(column_data)) {
+        n_filtered <- sum(column_data, na.rm = TRUE)
+    } else if (is.factor(column_data)) {
+        # If factor has TRUE/FALSE as levels
+        if (all(c("TRUE", "FALSE") %in% levels(column_data))) {
+            n_filtered <- sum(as.character(column_data) == "TRUE", na.rm = TRUE)
+        } else {
+            n_filtered <- NA  # handle differently if needed
+        }
+    } else if (is.character(column_data)) {
+        # Example: ManualAnnotation
+        n_filtered <- sum(column_data == "Manual Discard", na.rm = TRUE)
+    } else {
+        n_filtered <- NA
+    }
+    
+    percent_filtered <- round(100 * n_filtered / ncol(spe), 2)
+    cat(paste0("Percent of total spots: ", percent_filtered, "%\n"))
+}
+
+# column_data spotsweeper outliers
+# FALSE  TRUE  <NA> 
+# 73544   269  6058 
+# Total: 79871
+# Percent of total spots: 0.34%
+# column_data
+# Manual Discard           <NA> 
+#           3268          76603 
+# Total: 79871
+# Percent of total spots: 4.09%
+# column_data scran_high_lib_size_edge
+#  TRUE FALSE  <NA> 
+#  1659 72154  6058 
+# Total: 79871
+# Percent of total spots: 2.08%
+
+
+# median_qc_metrics <- pd |>
+#     filter(in_tissue) |>
+#     select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
+#     pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
+#     group_by(sample_id, metric) |>
+#     summarise(median = median(value, na.rm = TRUE), .groups = "drop") # Handle NAs
+# 
+# median_qc_metrics$metric <- as.factor(median_qc_metrics$metric)
+
+
+
+pd_qc <- pd %>%
+    filter(in_tissue,
+        is.na(ManualAnnotation) |
+            ManualAnnotation != "Manual Discard" & !drop & !is.na(!drop))
+
+table(pd_qc$sample_id) #.x)
+##just !drop
+# Br2239 Br2371 Br2701 Br5311 Br5558 Br5572 Br5586 Br6197 Br8218 Br8545 Br8580
+#   4037   4844   3937   4237   4266   4728   4777   4464   4443   4645   4881
+
+# also remove manual discard
+# Br2239 Br2371 Br2701 Br5311 Br5558 Br5572 Br5586 Br6197 Br8218 Br8545 Br8580
+#   4037   4372   3937   4237   4164   4728   4777   4464   3582   4645   4620
+
+# median_PostQC_metrics <- pd_qc |>
+#     select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
+#     pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
+#     group_by(sample_id, metric) |>
+#     summarise(median_postQC = median(value)) |>
+#     left_join(median_qc_metrics |> rename(median_preQC = median))
+# 
+# median_PostQC_metrics |>
+#     mutate(diff = median_postQC - median_preQC) |>
+#     group_by(metric) |>
+#     summarise(mean(diff))
+
+# # A tibble: 3 × 2
+#   metric          `mean(diff)`
+#   <chr>                  <dbl>
+# 1 expr_chrM_ratio    -0.000533
+# 2 sum_gene          125.      
+# 3 sum_umi           456.     
+
+
+message("QCed total spots: ", ncol(spe))
+
+message("QCed spot summary: ")
+sample_in_tissue <- table(spe$sample_id[spe$in_tissue])
+sort(sample_in_tissue)
+in_tissue_spots <- map(unique(spe$sample_id), ~ summary(spe$in_tissue[spe$sample_id == .x] == TRUE))
+in_tissue_spots_F <- sum(as.numeric(sapply(in_tissue_spots, "[[", 2))) ##6058
+in_tissue_spots_T <- sum(as.numeric(sapply(in_tissue_spots, "[[", 3))) ## 73813
+
+summary(as.integer(sample_in_tissue))
+
+# Extract the colData from spe
+col_data <- colData(spe)
+
+# Apply the filter using base R indexing
+filtered_indices <- with(col_data,
+                          in_tissue &
+                          (ManualAnnotation != "Manual Discard" | is.na(ManualAnnotation)) & !drop & (scran_high_lib_size_edge == FALSE))
+
+# Subset the spe object using the filtered indices
+spe_filtered <- spe[, filtered_indices]
+
+# Check the filtered columns
+colnames(colData(spe_filtered))
+dim(spe_filtered)
+#[1] 18019 68672
+
+message("QCed total spots: ", ncol(spe_filtered)) #68672
+
+
+# === Generate violin plots per QC variable ===
+# 1. Filter to only in-tissue spots to remove NAs and speed up plotting
+spe_plot <- spe[, spe$in_tissue == TRUE] 
+# QC variables
+qc_vars <- c(
+  "sum_umi_outliers",
+  "sum_gene_outliers",
+  "expr_chrM_ratio_outliers",
+  "drop",
+  "ManualAnnotation",
+  "scran_high_lib_size_edge"
+)
+
+# 2. Define which numeric metric goes with which outlier flag
+# Adjust the names on the right to match your colData column names (e.g., "sum", "detected")
+metric_map <- c(
+    "sum_umi_outliers" = "sum_umi",
+    "sum_gene_outliers" = "sum_gene",
+    "expr_chrM_ratio_outliers" = "expr_chrM_ratio",
+    "drop" = "sum_umi",
+    "ManualAnnotation" = "sum_umi", # Use sum_umi to see the distribution
+    "scran_high_lib_size_edge" = "sum_umi"
+)
+spe_plot$ManualAnnotation_clean <- spe_plot$ManualAnnotation
+spe_plot$ManualAnnotation_clean[spe_plot$ManualAnnotation_clean == "Manual Discard"] <- "TRUE"
+spe_plot$ManualAnnotation_clean[is.na(spe_plot$ManualAnnotation_clean)] <- FALSE
+
+# ===  Save all plots to a single PDF ===
+pdf(here(plot_dir, "QC_violin_plots.pdf"), width = 10, height = 5)
+
+# Loop through the names of the map (the outlier flags)
+plots <- lapply(names(metric_map), function(flag) {
+  
+    metric <- metric_map[flag] # Get the corresponding numeric column
+    plot_flag <- if(flag == "ManualAnnotation") "ManualAnnotation_clean" else flag
+    p <- plotColData(
+        spe_plot, 
+        x = "sample_id", 
+        y = metric, # This numeric column gives you the VIOLIN
+        colour_by = plot_flag, # This logical column gives the COLOR
+        other_fields = "sample_id", 
+        point_size = 0.6, 
+        point_alpha = 0.5, #Transparent points to see overlaps
+  )
+  
+  # Log scale is required for 'sum' and 'detected' to see the violin shape clearly
+  p <- p + scale_y_log10() + 
+      ggtitle(paste(flag, "plot")) +
+      facet_wrap(~sample_id, scales = "free_x", nrow = 1) +
+      theme_bw() +
+      scale_colour_manual(values = c("FALSE" = "#5CACEE", "TRUE" = "red"))
+      # theme(axis.text.x = element_text())
+  
+  return(p)
+})
+
+names(plots) <- names(metric_map)
+print(plots)
+dev.off()
+
+
+message("All QC violin plots saved to QC_violin_plots.pdf")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+C
