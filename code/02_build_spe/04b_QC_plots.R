@@ -123,7 +123,7 @@ pd |> count(ManualAnnotation)
 # 2             <NA> 76603
 
 # Update qc_anno_all to include manual annotations
-pd <- pd %>%
+pd <- pd |>
   mutate(qc_anno_all = case_when(
     !is.na(ManualAnnotation) & ManualAnnotation == "Manual Discard" ~ "manual-discard",  # Prioritize manual discard
     #is.na(ManualAnnotation) & in_tissue ~ "None",  # Handle NA values for ManualAnnotation, set to "None" if in_tissue is TRUE
@@ -182,7 +182,7 @@ spe$expr_chrM_ratio_outliers <- pd$expr_chrM_ratio_outliers
 cat_qc_vars <- c("drop", "ManualAnnotation", "scran_high_lib_size_edge")
 
 for (var in cat_qc_vars) {
-    column_data <- colData(spe)[, var]
+    column_data <- colData(spe_plot)[, var]
     
     counts <- table(column_data, useNA = "ifany")
     print(counts)
@@ -207,13 +207,13 @@ for (var in cat_qc_vars) {
         n_filtered <- NA
     }
     
-    percent_filtered <- round(100 * n_filtered / ncol(spe), 2)
+    percent_filtered <- round(100 * n_filtered / length(column_data), 2)
     cat(paste0("Percent of total spots: ", percent_filtered, "%\n"))
 }
 
 # column_data spotsweeper outliers
 # FALSE  TRUE  <NA> 
-# 73544   269  6058 
+# 73544   269  6058         ## out_tissue total=6058
 # Total: 79871
 # Percent of total spots: 0.34%
 # column_data
@@ -228,6 +228,23 @@ for (var in cat_qc_vars) {
 # Percent of total spots: 2.08%
 
 
+### if using only in_tissue spots: spe_plot
+# column_data
+# FALSE  TRUE 
+# 73544   269 
+# Total: 73813
+# Percent of total spots: 0.36%
+# column_data
+# Manual Discard           <NA> 
+#           3268          70545 
+# Total: 73813
+# Percent of total spots: 4.43%
+# column_data
+#  TRUE FALSE 
+#  1659 72154 
+# Total: 73813
+# Percent of total spots: 2.25%
+
 # median_qc_metrics <- pd |>
 #     filter(in_tissue) |>
 #     select(sample_id, sum_umi, sum_gene, expr_chrM_ratio) |>
@@ -239,7 +256,7 @@ for (var in cat_qc_vars) {
 
 
 
-pd_qc <- pd %>%
+pd_qc <- pd |>
     filter(in_tissue,
         is.na(ManualAnnotation) |
             ManualAnnotation != "Manual Discard" & !drop & !is.na(!drop))
@@ -304,7 +321,7 @@ message("QCed total spots: ", ncol(spe_filtered)) #68672
 
 
 # === Generate violin plots per QC variable ===
-# 1. Filter to only in-tissue spots to remove NAs and speed up plotting
+# Filter to only in-tissue spots to remove NAs and speed up plotting
 spe_plot <- spe[, spe$in_tissue == TRUE] 
 # QC variables
 qc_vars <- c(
@@ -316,7 +333,7 @@ qc_vars <- c(
   "scran_high_lib_size_edge"
 )
 
-# 2. Define which numeric metric goes with which outlier flag
+# Define which numeric metric goes with which outlier flag
 # Adjust the names on the right to match your colData column names (e.g., "sum", "detected")
 metric_map <- c(
     "sum_umi_outliers" = "sum_umi",
@@ -326,6 +343,15 @@ metric_map <- c(
     "ManualAnnotation" = "sum_umi", # Use sum_umi to see the distribution
     "scran_high_lib_size_edge" = "sum_umi"
 )
+flag_labels <- c(
+    sum_umi_outliers = "Low sum UMI",
+    sum_gene_outliers = "Low gene count",
+    expr_chrM_ratio_outliers = "High Mitochondrial ratio",
+    drop = "Local Outliers (Low sum UMI | Low gene count | High Mito ratio)",
+    ManualAnnotation = "Manual Discard",
+    scran_high_lib_size_edge = "scran high sum UMI edge"
+)
+
 spe_plot$ManualAnnotation_clean <- spe_plot$ManualAnnotation
 spe_plot$ManualAnnotation_clean[spe_plot$ManualAnnotation_clean == "Manual Discard"] <- "TRUE"
 spe_plot$ManualAnnotation_clean[is.na(spe_plot$ManualAnnotation_clean)] <- FALSE
@@ -345,16 +371,27 @@ plots <- lapply(names(metric_map), function(flag) {
         colour_by = plot_flag, # This logical column gives the COLOR
         other_fields = "sample_id", 
         point_size = 0.6, 
-        point_alpha = 0.5, #Transparent points to see overlaps
+        #point_alpha = 0.5, #Transparent points to see overlaps
+        #rasterise = TRUE
   )
   
   # Log scale is required for 'sum' and 'detected' to see the violin shape clearly
-  p <- p + scale_y_log10() + 
-      ggtitle(paste(flag, "plot")) +
+  p <- p + 
+      scale_y_log10() + 
+      ggtitle(flag_labels[flag]) +
       facet_wrap(~sample_id, scales = "free_x", nrow = 1) +
+      labs(colour = flag) + 
       theme_bw() +
-      scale_colour_manual(values = c("FALSE" = "#5CACEE", "TRUE" = "red"))
-      # theme(axis.text.x = element_text())
+      scale_colour_manual(values = c("FALSE" = "#5CACEE", "TRUE" = "red"))+
+      theme(
+          panel.grid.major = element_blank(),
+          panel.grid.minor = element_blank(),
+          panel.border = element_blank(),
+          panel.background = element_rect(fill = "white", color = NA),
+          panel.spacing.x = unit(0.1, "lines"),
+          axis.line = element_line(colour = "black")
+         # axis.title.x = element_blank()
+      )
   
   return(p)
 })
@@ -368,15 +405,3 @@ message("All QC violin plots saved to QC_violin_plots.pdf")
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-C
