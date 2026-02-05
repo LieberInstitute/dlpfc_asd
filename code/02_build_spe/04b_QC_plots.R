@@ -402,6 +402,69 @@ dev.off()
 
 
 message("All QC violin plots saved to QC_violin_plots.pdf")
+#################################################################
+library("HDF5Array")
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
+    "processed-data",
+    "04_spe_correct_cluster",
+    "final_dataset",
+    "spe_ASD"
+))
 
+problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
+spe$sample_processing <- ifelse(spe$sample_id %in% problematic_samples, "batch_2", "batch_1")
 
+colnames(colData(spe))
+dim(spe)
+
+library("ggplot2")
+library("Polychrome")
+
+postQC_data <- as.data.frame(colData(spe))
+
+domains <- sort(unique(postQC_data$BayesSpace_PCA_Harmony_k11))
+pal <- palette36.colors(length(domains))
+names(pal) <- domains
+
+postQC_data$BayesSpace_PCA_Harmony_k11 <-
+    factor(postQC_data$BayesSpace_PCA_Harmony_k11, levels = domains)
+
+qc_vars <- c("sum_umi", "sum_gene", "expr_chrM_ratio")
+pdf(here(plot_dir, "postQC_metrics_per_Sp11D.pdf"), width = 10, height = 5)
+plots <- lapply(qc_vars, function(v) {
+    ggplot(
+        postQC_data,
+        aes(x = factor(BayesSpace_PCA_Harmony_k11), 
+            y = .data[[v]], fill = BayesSpace_PCA_Harmony_k11)
+        ) +
+        geom_boxplot(outlier.shape = NA) +
+        scale_fill_manual(values = pal) +
+        labs(
+            x = "BayesSpace domain (k = 11)",
+            y = v,
+            title = paste(v, "by spatial domain"),
+            fill = "Spatial Domain"
+        ) +
+        theme_bw() +
+        theme(axis.text.x = element_text(angle = 45, hjust = 1),
+            panel.grid = element_blank())
+})
+print(plots)
+dev.off()
+
+postQC_data |>
+    dplyr::filter(BayesSpace_PCA_Harmony_k11 == "Sp11D01") |>
+    dplyr::summarise(
+        n = n(),
+        min = min(sum_umi, na.rm = TRUE),
+        q1  = quantile(sum_umi, 0.25, na.rm = TRUE),
+        med = median(sum_umi, na.rm = TRUE),
+        q3  = quantile(sum_umi, 0.75, na.rm = TRUE),
+        max = max(sum_umi, na.rm = TRUE)
+    )
+domain_values <- postQC_data$sum_umi[postQC_data$BayesSpace_PCA_Harmony_k11 == "Sp11D01"]
+box_stats <- boxplot.stats(domain_values)
+
+box_stats$stats  # [1] = lower whisker, [2] = Q1, [3] = median, [4] = Q3, [5] = upper whisker
+box_stats$out    # vector of outliers beyond whiskers
 
