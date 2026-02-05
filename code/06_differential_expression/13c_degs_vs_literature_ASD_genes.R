@@ -192,7 +192,7 @@ TWAS_PE_ASD_all_genes <- list(TWAS_PE_ASD_all_genes = unique(unlist(twas_asd_gen
 # )
 
 deg_sets <- c(
-    asd_deg_List_all,#asd_deg_List_same_reg, asd_deg_List_down_reg, asd_deg_List_down_reg,asd_deg_List_upreg 
+    asd_deg_List_same_reg,#asd_deg_List_all asd_deg_List_same_reg, asd_deg_List_down_reg, asd_deg_List_down_reg,asd_deg_List_upreg 
     lapply(SFARI_all_genes, na.omit),
     satterstrom_all_genes,
     lapply(DE_psychENCODE_all_genes, na.omit),
@@ -244,15 +244,22 @@ deg_sets_clean <- lapply(deg_sets, function(x) {
 any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
 
 #### UpSet plot ####
-p <- file.path(plot_dir, "simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs_all.pdf")
+
+set_colors <- c(
+  "#1F77B4","#1F77B4", "#1F77B4", "#1F77B4", "#1F77B4", "#1F77B4","#FF7F0E", "#2CA02C", "#D62728",
+  "#F5C718"#, "#8C564B", "#E377C2"
+)
+names(set_colors) <- names(deg_sets_clean)
+p <- file.path(plot_dir, "same_reg_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs.pdf")
 pdf(p, width = 15, height = 10)
 upset_data <- fromList(deg_sets_clean)
-upset(
+UpSetR::upset(
     upset_data,
     sets = rev(names(deg_sets_clean)), #reverse to get desired order #names(deg_sets)
     keep.order = T,
     order.by = "freq",
     nintersects = 100,
+    sets.bar.color = rev(set_colors) # also reverse the colors
 )
 dev.off()
 
