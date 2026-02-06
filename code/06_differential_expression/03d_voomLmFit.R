@@ -68,7 +68,7 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
 
     ## run top table over coef diagnosisAutism and diagnosisAutism:expr_chrM_ratio (i_vlmf)
     v.swt.e.tt <- topTable(v.swt.e,
-        coef = "diagnosisAutism:expr_chrM_ratio ", number = Inf, adjust.method = "BH") |>
+        coef = "diagnosisAutism:expr_chrM_ratio", number = Inf, adjust.method = "BH") |>
         mutate(cluster = clus, .before = 1) |>
         arrange(adj.P.Val)
 
