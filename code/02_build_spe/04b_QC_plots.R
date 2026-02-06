@@ -404,7 +404,7 @@ dev.off()
 message("All QC violin plots saved to QC_violin_plots.pdf")
 #################################################################
 library("HDF5Array")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
+spe_postQC <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
     "final_dataset",
@@ -412,15 +412,15 @@ spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
 ))
 
 problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
-spe$sample_processing <- ifelse(spe$sample_id %in% problematic_samples, "batch_2", "batch_1")
+spe_postQC$sample_processing <- ifelse(spe_postQC$sample_id %in% problematic_samples, "batch_2", "batch_1")
 
-colnames(colData(spe))
-dim(spe)
+colnames(colData(spe_postQC))
+dim(spe_postQC)
 
 library("ggplot2")
 library("Polychrome")
 
-postQC_data <- as.data.frame(colData(spe))
+postQC_data <- as.data.frame(colData(spe_postQC))
 
 domains <- sort(unique(postQC_data$BayesSpace_PCA_Harmony_k11))
 pal <- palette36.colors(length(domains))
@@ -467,4 +467,126 @@ box_stats <- boxplot.stats(domain_values)
 
 box_stats$stats  # [1] = lower whisker, [2] = Q1, [3] = median, [4] = Q3, [5] = upper whisker
 box_stats$out    # vector of outliers beyond whiskers
+
+
+###########################
+spe <- readRDS(here("processed-data", "02_build_spe", "04_QC_spe", "final_dataset", "QC_final_spe_raw_app.rds"))
+dim(spe)
+spe_in <- spe[, spe$in_tissue == TRUE] 
+dim(spe_in)
+library(dplyr)
+
+# Create QC_status column in spe
+colData(spe_in)$QC_status <- ifelse(
+    (colData(spe_in)$ManualAnnotation == "Manual Discard") |
+        as.character(colData(spe_in)$drop) == "TRUE" |
+    as.character(colData(spe_in)$scran_high_lib_size_edge) == "TRUE",
+    "dropped",
+    "kept"
+)
+
+shared_spots <- intersect(colnames(spe_in), colnames(spe_postQC))
+
+dim(spe_in)
+dim(spe_postQC)
+head(colnames(spe_in), 5)
+head(colnames(spe_postQC), 5)
+
+tail(colnames(spe_in), 5)
+tail(colnames(spe_postQC), 5) ## clustering added suffix
+stopifnot(
+  identical(rownames(spe_in), rownames(spe_postQC))
+)
+
+base_barcode_postQC <- sub("\\.[0-9]+$", "", colnames(spe_postQC))
+stopifnot(
+  all(base_barcode_postQC %in% colnames(spe_in))
+)
+
+# colData(spe_in)$QC_status <- ifelse(
+#     (colData(spe_in)$ManualAnnotation == "Manual Discard") |
+#         as.character(colData(spe_in)$drop) == "TRUE" |
+#     as.character(colData(spe_in)$scran_high_lib_size_edge) == "TRUE",
+#     "dropped",
+#     "kept"
+# )
+is_dropped_flag <-
+  (colData(spe_in)$ManualAnnotation == "Manual Discard") |
+  (as.character(colData(spe_in)$drop) == "TRUE") |
+  (as.character(colData(spe_in)$scran_high_lib_size_edge) == "TRUE")
+
+# Explicitly treat NA as FALSE
+is_dropped_flag[is.na(is_dropped_flag)] <- FALSE
+colData(spe_in)$QC_status <- ifelse(
+  is_dropped_flag,
+  "dropped",
+  "kept"
+)
+
+is_dropped <- colData(spe_in)$QC_status == "dropped"
+is_dropped[is.na(is_dropped)] <- FALSE  # treat NA as not dropped
+
+colData(spe_in)$vis_clus_k11 <- NA_character_
+colData(spe_in)$vis_clus_k11[is_dropped] <- "Dropped"
+sum(is_dropped)
+
+## clustering adds key to the end of the tags - to keep it unique
+# base_barcode_postQC <- sub("\\.[0-9]+$", "", colnames(spe_postQC))
+# bs_k11 <- colData(spe_postQC)$BayesSpace_PCA_Harmony_k11
+#  names(bs_k11) <- base_barcode_postQC
+# sum(base_barcode_postQC %in% colnames(spe_in))
+# 
+# # 4. Map each cluster (Sp11D01–Sp11D11)
+# clusters <- unique(bs_k11)
+# 
+# # Map Sp11D01 from spe_postQC
+# spots_sp11d01 <- names(bs_k11)[bs_k11 == "Sp11D01"]
+# spots_sp11d01_in <- spots_sp11d01[spots_sp11d01 %in% colnames(spe_in)]
+# idx <- match(spots_sp11d01_in, colnames(spe_in))
+# str(idx)
+# # Keep only non-dropped
+# # idx_kept <- idx[!is_dropped[idx]]
+# 
+# colData(spe_in)$vis_clus_k11[idx] <- "Sp11D01"
+# 
+# # Remaining = Other
+# colData(spe_in)$vis_clus_k11[is.na(colData(spe_in)$vis_clus_k11)] <- "Other"
+# 
+# # Check counts
+# table(colData(spe_in)$vis_clus_k11)
+
+
+
+vis_colors <- c(
+  dropped = "black",
+  #Sp11D01 = "red",
+  kept   = "white"
+)
+vis_grid_clus(
+  spe = spe_in,
+  clustervar = "QC_status",
+  colors = vis_colors,
+  pdf_file = here(plot_dir, "spotplot_dropped.pdf")
+)
+
+# Create a simplified cluster column
+colData(spe_postQC)$vis_clus_k11 <- ifelse(
+  colData(spe_postQC)$BayesSpace_PCA_Harmony_k11 == "Sp11D01",
+  "Sp11D01",
+  "Other"
+)
+
+# Define colors
+vis_colors <- c(
+  Sp11D01 = "red",
+  Other   = "white"
+)
+
+# Plot
+vis_grid_clus(
+  spe = spe_postQC,
+  clustervar = "vis_clus_k11",
+  colors = vis_colors,
+  pdf_file = here(plot_dir, "spotplot_check-Sp11D01.pdf")
+)
 
