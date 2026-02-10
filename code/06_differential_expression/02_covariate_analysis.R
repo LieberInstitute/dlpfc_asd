@@ -215,6 +215,29 @@ plot_line <- ggplot(plot_summary, aes(x = x_pos, y = median_val, color = diagnos
   theme_bw() +
   theme(legend.position = "bottom")
 
+plot_line <- ggplot(plot_data, aes(x = as.numeric(factor(BayesSpace)), y = expr_chrM_ratio, color = diagnosis)) +
+  geom_point() +
+  geom_smooth(
+    aes(group = diagnosis, fill = diagnosis),
+    method = "lm",      # or "glm" for linear #NULL default
+    formula = y ~ splines::bs(x, 3),
+    se = TRUE,             # show shaded confidence interval
+    alpha = 0.3
+  ) +
+  scale_x_continuous(
+    breaks = 1:length(unique(plot_data$BayesSpace)),
+    labels = unique(plot_data$BayesSpace)
+  ) +
+  scale_color_manual(values = c("blue", "red")) +
+  scale_fill_manual(values = c("blue", "red")) +
+  theme_bw() +
+  xlab("BayesSpace Domain") +
+  ylab("expr_chrM_ratio")
+
+ggsave(
+  filename = here(plot_dir, paste0("expr_chrM_ratio_lm_smooth_line_k", k_nice, ".png")),
+  plot = plot_line, width = 12, height = 8
+)
 
 ###### Additional analysis (since age and PMI remain constant) #############
 k_nice <- "11"#"12"
