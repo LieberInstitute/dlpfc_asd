@@ -29,7 +29,7 @@ for (k in k_values) {
   k_nice <- sprintf("%02d", k)  # Formatting k as two digits
 
   # Load the data from the .rds file for current value of k
-  data_file <- file.path(data_dir, paste0("final_dataset_summed_k", k_nice, ".rds"))
+  data_file <- file.path(data_dir, paste0("QC_final_dataset_summed_k", k_nice, ".rds"))
 
   if (file.exists(data_file)) {
     # Load the RDS file and extract relevant data
@@ -139,6 +139,50 @@ for (k in k_values) {
   ggsave(filename = here(plot_dir, plot_name), plot = plot, width = 12, height = 8)
 }
 
+############################################
+###### band plot #########
+############################################
+
+# Summarize min and max per BayesSpace and diagnosis
+plot_summary <- plot_data |>
+    group_by(BayesSpace, diagnosis) |>
+    summarise(
+        ymin = min(expr_chrM_ratio),
+        ymax = max(expr_chrM_ratio),
+        .groups = "drop"
+    )
+
+# Optionally, add a small offset for better separation between bands
+plot_summary <- plot_summary |>
+    mutate(x_pos = as.numeric(factor(BayesSpace)))#+ ifelse(diagnosis == "Autism", -0.15, 0.15))
+plot_data <- plot_data |>
+    mutate(x_pos = as.numeric(factor(BayesSpace)) )
+
+# Create the band plot
+plot_band <- ggplot(plot_summary, aes(x = x_pos, color = diagnosis, fill = diagnosis)) +
+    geom_ribbon(aes(ymin = ymin, ymax = ymax), alpha = 0.3, color = NA) +  # the "band"
+    geom_line(aes(y = ymin), linewidth = 1.2) + #linetype = "dashed") +  # optional lower bound line
+    geom_line(aes(y = ymax), linewidth = 1.2) + #linetype = "dashed") +  # optional upper bound line
+    # Sample points
+    geom_point(data = plot_data,
+        aes(x = x_pos, y = expr_chrM_ratio, color = diagnosis), size = 2)+
+    # Sample_id labels
+    geom_text(data = plot_data, 
+        aes(x = x_pos, y = expr_chrM_ratio, label = sample_id, color = diagnosis), 
+        size = 2, vjust = -0.5, hjust = 0.5) +
+    scale_x_continuous(breaks = 1:length(unique(plot_data$BayesSpace)),
+        labels = unique(plot_data$BayesSpace)) +
+    scale_fill_manual(values = c("blue", "red")) +
+    scale_color_manual(values = c("blue", "red")) +
+    ylab("expr_chrM_ratio") +
+    xlab("BayesSpace Domain") +
+    theme_bw() +
+    theme(legend.position = "bottom")
+
+ggsave(filename = here(plot_dir, 
+    paste0("expr_chrM_ratio_bandplot_k", k_nice, ".png")),
+    plot = plot_band, width = 12, height = 8)
+
 
 ###### Additional analysis (since age and PMI remain constant) #############
 k_nice <- "11"#"12"
@@ -203,7 +247,7 @@ create_violin_plot <- function(data, x, y,x_label, y_label, filename) {
 create_violin_plot(plot_data_summary, "diagnosis", "pmi","Diagnosis", "PMI", "pmi_violin.pdf") #y_max = max(data[[y]]) + 20
 create_violin_plot(plot_data_summary, "diagnosis", "age","Diagnosis", "AGE", "age_violin.pdf") #y_max <- max(data[[y]]) + 5
 
-# plot_data_summary <- plot_data_summary %>%
+# plot_data_summary <- plot_data_summary |>
 #   mutate(age_group = ifelse(age <="21-29", "30-38"))
 # # table(plot_data_summary$age_group)
 # # 21-29 30-38
