@@ -684,7 +684,7 @@ label_map <- setNames(
          sample_colors$sample_id, "</span>"),
   sample_colors$sample_id
 )
-
+spe_in <- spe_in[, order(colData(spe_in)$QC_status)] ## adress how the points are plotted
 
 p <- plotColData(spe_in, x = "sample_id", y = "sum_umi", colour_by = "QC_status",
    # jitter_type = TRUE,          # overlay points
