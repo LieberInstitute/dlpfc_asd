@@ -590,3 +590,152 @@ vis_grid_clus(
   pdf_file = here(plot_dir, "spotplot_check-Sp11D01.pdf")
 )
 
+
+##############
+## simplified violin plot
+################
+#create 4 levels 
+colData(spe_in)$QC_status <- case_when(
+  colData(spe_in)$ManualAnnotation == "Manual Discard" ~ "ManualAnnotation",
+  as.character(colData(spe_in)$drop) == "TRUE" ~ "local_outliers",
+  as.character(colData(spe_in)$scran_high_lib_size_edge) == "TRUE" ~ "scran_high_lib_size_edge",
+  TRUE ~ "kept"
+)
+colData(spe_in)$QC_status <- factor(
+  colData(spe_in)$QC_status,
+  levels = c( "kept", "ManualAnnotation", "scran_high_lib_size_edge","local_outliers")
+)
+
+df_spots <- as.data.frame(colData(spe_in))
+df_spots$diagnosis <- factor(df_spots$diagnosis, levels = c("Control", "Autism"))
+
+# Create log library size
+df_spots$log10_umi <- log10(df_spots$sum_umi + 1)
+
+sample_order <- df_spots |>
+  distinct(sample_id, diagnosis) |>
+  arrange(diagnosis) |>
+  pull(sample_id)
+
+df_spots$sample_id <- factor(df_spots$sample_id, levels = sample_order)
+
+
+library(ggtext)
+
+sample_colors <- df_spots |>
+  distinct(sample_id, diagnosis) |>
+  mutate(color = ifelse(diagnosis == "Control", "blue", "red"))
+
+label_map <- setNames(
+  paste0("<span style='color:", sample_colors$color, "'>",
+         sample_colors$sample_id, "</span>"),
+  sample_colors$sample_id
+)
+
+#  Define colors for QC_status
+qc_colors <- c(
+  "local_outliers" = "magenta",  
+  "ManualAnnotation" = "orange",
+  "scran_high_lib_size_edge" = "black",
+  "kept" = "grey70"
+)
+
+library(ggplot2)
+
+p <- ggplot(df_spots, aes(x = sample_id, fill = QC_status)) +
+  geom_bar(position = "fill") +
+  scale_fill_manual(values = qc_colors) +
+  scale_x_discrete(labels = label_map) +
+  labs(
+    y = "Proportion of spots",
+    x = "Sample ID",
+    fill = "QC Category"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_markdown(angle = 45, hjust = 1),
+    panel.grid = element_blank()
+  )
+
+ggsave(
+  filename = here(plot_dir, "QC_status_by_sample.png"),
+  plot = p,
+  width = 10,
+  height = 6
+)
+
+# Order samples:
+spe_in$diagnosis <- factor(spe_in$diagnosis, levels = c("Control", "Autism"))
+sample_order <- colData(spe_in) |>
+  as.data.frame() |>
+  distinct(sample_id, diagnosis) |>
+  arrange(diagnosis) |>
+  pull(sample_id)
+
+spe_in$sample_id <- factor(spe_in$sample_id, levels = sample_order)
+sample_colors <- colData(spe_in) |>
+  as.data.frame() |>
+  distinct(sample_id, diagnosis) |>
+  mutate(diagnosis = as.character(diagnosis),
+      label_color = ifelse(diagnosis == "Control", "blue", "red"))
+
+label_map <- setNames(
+  paste0("<span style='color:", sample_colors$label_color, "'>",
+         sample_colors$sample_id, "</span>"),
+  sample_colors$sample_id
+)
+
+
+p <- plotColData(spe_in, x = "sample_id", y = "sum_umi", colour_by = "QC_status",
+   # jitter_type = TRUE,          # overlay points
+    point_size = 0.2             # smaller points
+    ) 
+
+p<- p+ 
+    scale_y_log10() + 
+    scale_colour_manual(values = qc_colors)+ 
+    #geom_point(size = 0.3, alpha = 0.5) +  
+    scale_x_discrete(labels = label_map) +  # colored sample IDs
+    theme_bw() +
+  theme(
+    axis.text.x = element_markdown(angle = 45, hjust = 1),
+    panel.grid = element_blank()
+  ) +
+  labs(
+    y = "Sum UMI",
+    x = "Sample ID",
+    colour = "QC Category"
+  )
+
+# Save
+ggsave(here(plot_dir, "violin_QC_overlay.png"), p, width = 10, height = 5)
+# p2 <- ggplot(df_spots,
+#             aes(x = sample_id,
+#                 y = log10_umi,
+#                 fill = QC_status)) +
+#   geom_violin(scale = "width",
+#               trim = TRUE,
+#               position = position_dodge(width = 0.9)) +
+#   scale_fill_manual(values = c(
+#     "kept" = "grey70",
+#     "ManualAnnotation" = "orange",
+#     "drop" = "green4",
+#     "scran_high_lib_size_edge" = "black"
+#   )) +
+#   labs(
+#     y = "log10 Library Size (UMIs)",
+#     x = "Sample ID",
+#     fill = "QC Category"
+#   ) +
+#   theme_bw() +
+#   theme(
+#     axis.text.x = element_text(angle = 45, hjust = 1),
+#     panel.grid = element_blank()
+#   )
+# 
+# ggsave(
+#   filename = here(plot_dir, "violin_all_sample.png"),
+#   plot = p2,
+#   width = 10,
+#   height = 6
+# )
