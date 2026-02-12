@@ -69,6 +69,45 @@ pwalk(dlpfc_anno, function(...)
 colnames(layer_modeling_results$spatialDLPFC$enrichment) <- dlpfc_colnames
 head(layer_modeling_results$spatialDLPFC$enrichment)
 
+#### prep data dropping Sp11D01 ####
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
+    "processed-data",
+    "04_spe_correct_cluster",
+    "final_dataset",
+    "spe_ASD"
+))
+
+cluster_var <- "BayesSpace_PCA_Harmony_k11"
+
+levels_var <- levels(colData(spe)[[cluster_var]])
+
+# sort numerically
+levels_var_sorted <- levels_var[order(as.numeric(gsub("\\D", "", levels_var)))]
+
+library("Polychrome") ## keep colors consistent
+spd_cols_full <- Polychrome::palette36.colors(length(levels_var_sorted))
+names(spd_cols_full) <- levels_var_sorted
+
+drop_domain <- "Sp11D01"
+
+spe_filtered <- spe[, spe[[cluster_var]] != drop_domain]
+
+modeling_results_asd <- registration_wrapper(
+    sce = spe_filtered,
+    var_registration = cluster_var,
+    var_sample_id = "sample_id",
+    covars = c("age", "diagnosis"),
+    ## cannot apply covars to sex and race it has only 1 level run into contrast matrix error
+    gene_ensembl = "gene_id",
+    gene_name = "gene_name",
+    # suffix = k_nice,
+    min_ncells = 10
+)
+
+t_stat_asd <- modeling_results_asd$enrichment[, grep("^t_stat_", colnames(modeling_results_asd$enrichment))]
+colnames(t_stat_asd) <- gsub("^t_stat_", "", colnames(t_stat_asd))
+
+
 sort_layers <- function(layer_names) {
   # Remove 'L' prefix and split by '-'
   nums <- strcapture(
