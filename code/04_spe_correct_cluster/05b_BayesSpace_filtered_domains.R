@@ -52,10 +52,10 @@ cols_filtered <- cols_all[names(cols_all) != bad_domain]
 p_list = vis_grid_clus(
     spe = spe_filtered,
     clustervar = "BayesSpace_PCA_Harmony_k11",
-    pdf_file = here(plot_dir,"QC_BayesSpace_PCA_Harmony_k11-ALL.pdf"),
+    pdf_file = here(plot_dir,"QC_BayesSpace_PCA_Harmony_k11-ALL_with_tissue_layer.pdf"),
     sort_clust = FALSE,
     colors = cols_filtered,
-    spatial = FALSE,
+    #spatial = FALSE,
     point_size = 2
 )
 
