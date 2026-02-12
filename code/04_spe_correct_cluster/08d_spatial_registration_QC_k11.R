@@ -107,7 +107,6 @@ modeling_results_asd <- registration_wrapper(
 t_stat_asd <- modeling_results_asd$enrichment[, grep("^t_stat_", colnames(modeling_results_asd$enrichment))]
 colnames(t_stat_asd) <- gsub("^t_stat_", "", colnames(t_stat_asd))
 
-
 sort_layers <- function(layer_names) {
   # Remove 'L' prefix and split by '-'
   nums <- strcapture(
@@ -128,43 +127,6 @@ sort_layers <- function(layer_names) {
 # sort_layers(cols)
 # > "L2" "L2-3" "L3" "L3-4" "L4"
 
-#### prep data dropping Sp11D01 ####
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
-    "processed-data",
-    "04_spe_correct_cluster",
-    "final_dataset",
-    "spe_ASD"
-))
-
-cluster_var <- "BayesSpace_PCA_Harmony_k11"
-
-levels_var <- levels(colData(spe)[[cluster_var]])
-
-# sort numerically
-levels_var_sorted <- levels_var[order(as.numeric(gsub("\\D", "", levels_var)))]
-
-library(Polychrome)
-spd_cols_full <- Polychrome::palette36.colors(length(levels_var_sorted))
-names(spd_cols_full) <- levels_var_sorted
-
-drop_domain <- "Sp11D01"
-
-spe_filtered <- spe[, spe[[cluster_var]] != drop_domain]
-
-modeling_results_asd <- registration_wrapper(
-    sce = spe_filtered,
-    var_registration = cluster_var,
-    var_sample_id = "sample_id",
-    covars = c("age", "diagnosis"),
-    ## cannot apply covars to sex and race it has only 1 level run into contrast matrix error
-    gene_ensembl = "gene_id",
-    gene_name = "gene_name",
-    # suffix = k_nice,
-    min_ncells = 10
-)
-
-t_stat_asd <- modeling_results_asd$enrichment[, grep("^t_stat_", colnames(modeling_results_asd$enrichment))]
-colnames(t_stat_asd) <- gsub("^t_stat_", "", colnames(t_stat_asd))
 
 message(Sys.time(), " - enrichment")
 
@@ -305,7 +267,55 @@ anno_summary
 #  9 Sp11D10 Layer6        L6~Sp11D07           
 # 10 Sp11D11 Layer3        L3~Sp11D05/L2~Sp11D03
 
+# Only one element (k = 11)
+ca <- cor_anno       # get your correlation + annotation
+name <- names(cor_anno)  # for messages
 
+k <- 11
+knice <- "k11"
+message(Sys.time(), " - ", knice)
+
+# Create color palette
+asd_colors <- spd_cols_full[desired_order]
+
+pwalk(
+    list(
+        cor_matrix = ca$cor_layer_ordered,
+        dataset = names(ca$cor_layer_ordered),
+        anno = ca$layer_anno_1
+    ),
+    function(cor_matrix, dataset, anno) {
+        anno$cluster <- factor(anno$cluster, levels = rownames(cor_matrix))
+        # spatial domain color bar
+        asd_colors_sub <- asd_colors[rownames(cor_matrix)]
+
+        # Reference colors
+        ref_color <- if (dataset == "HumanPilot") spatialLIBD::libd_layer_colors else NULL
+
+        # Create heatmap
+        pdf(
+            here(
+                plot_dir,
+                sprintf("QC_11_spatial_registration_heatmap_asd_%s_v_%s.pdf",
+                        knice, dataset)
+            ),
+            height = 5, width = 5
+        )
+        print(
+            layer_stat_cor_plot(
+                cor_stats_layer = cor_matrix,
+                query_colors = asd_colors_sub,
+                reference_colors = ref_color,
+                annotation = anno,
+                cluster_columns = FALSE,
+                cluster_rows = FALSE
+            )
+        )
+        dev.off()
+    }
+)
+
+print("Done plotting k=11 spatial registration")
 
 ## Reproducibility information
 print("Reproducibility information:")
