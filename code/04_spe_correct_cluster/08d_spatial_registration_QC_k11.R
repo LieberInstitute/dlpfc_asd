@@ -128,9 +128,74 @@ sort_layers <- function(layer_names) {
 # sort_layers(cols)
 # > "L2" "L2-3" "L3" "L3-4" "L4"
 
+#### prep data dropping Sp11D01 ####
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
+    "processed-data",
+    "04_spe_correct_cluster",
+    "final_dataset",
+    "spe_ASD"
+))
 
+cluster_var <- "BayesSpace_PCA_Harmony_k11"
 
+levels_var <- levels(colData(spe)[[cluster_var]])
 
+# sort numerically
+levels_var_sorted <- levels_var[order(as.numeric(gsub("\\D", "", levels_var)))]
+
+library(Polychrome)
+spd_cols_full <- Polychrome::palette36.colors(length(levels_var_sorted))
+names(spd_cols_full) <- levels_var_sorted
+
+drop_domain <- "Sp11D01"
+
+spe_filtered <- spe[, spe[[cluster_var]] != drop_domain]
+
+modeling_results_asd <- registration_wrapper(
+    sce = spe_filtered,
+    var_registration = cluster_var,
+    var_sample_id = "sample_id",
+    covars = c("age", "diagnosis"),
+    ## cannot apply covars to sex and race it has only 1 level run into contrast matrix error
+    gene_ensembl = "gene_id",
+    gene_name = "gene_name",
+    # suffix = k_nice,
+    min_ncells = 10
+)
+
+t_stat_asd <- modeling_results_asd$enrichment[, grep("^t_stat_", colnames(modeling_results_asd$enrichment))]
+colnames(t_stat_asd) <- gsub("^t_stat_", "", colnames(t_stat_asd))
+
+cor_layer <- map2(layer_modeling_results, names(layer_modeling_results),
+                  function(layer_mod, dataset) {
+
+    cor_layer <- layer_stat_cor(
+        stats = t_stat_asd,
+        modeling_results = layer_mod,
+        model_type = "enrichment",
+        top_n = 100
+    )
+
+    # Replace / with _
+    colnames(cor_layer) <- gsub("/", "_", colnames(cor_layer))
+
+    # Sort layers
+    cor_layer <- cor_layer[, sort_layers(colnames(cor_layer))]
+
+    return(cor_layer)
+})
+
+print(cor_layer)
+
+## Strict annotation
+anno_1 <- map(
+    cor_layer,
+    ~ annotate_registered_clusters(
+        cor_stats_layer = .x,
+        confidence_threshold = 0.25,
+        cutoff_merge_ratio = 0.1
+    )
+)
 
 ## Reproducibility information
 print("Reproducibility information:")
