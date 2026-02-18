@@ -14,10 +14,11 @@ library("variancePartition")
 library("getopt")
 
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir <- here("processed-data", "06_differential_expression", "02_covariate_analysis", "final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "02_covariate_analysis", "post_drop")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "final_dataset")
+plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "post_drop")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Import command-line parameters
 scec <- matrix(
@@ -28,7 +29,7 @@ opt <- getopt(scec)
 print(opt)
 
 #### Load the data ####
-spe_pb <- readRDS(here(input_dir,"final_dataset_summed_k11.rds"))
+spe_pb <- readRDS(here(input_dir,"QC_final_dataset_summed_k11.rds"))
 colData(spe_pb)$BayesSpace <- as.character(colData(spe_pb)$BayesSpace)
 colData(spe_pb)$BayesSpace <- factor(gsub("L5/4~Sp11D07", "L5_4~Sp11D07", colData(spe_pb)$BayesSpace))
 stopifnot(opt$spd %in% levels(spe_pb$BayesSpace))
@@ -72,11 +73,15 @@ dim(pd)
 # all(colnames(spe_pb) %in% rownames(pd))
 
 ### Assess correlation between variables formula####
+message("Canonical Correlation domain-wise")
 form <- ~ diagnosis * expr_chrM_ratio + sample_processing + nspots + age + RIN + sum_umi + slide + round
 
 CCA <- canCorPairs(form, pd)
 CCA
-pdf(here(plot_dir, sprintf("CCA_%s.pdf", opt$spd)))
+
+cca_dir <- here(plot_dir, "CCA_plots")
+if (!dir.exists(cca_dir)) dir.create(cca_dir, recursive = TRUE)
+pdf(here(cca_dir, sprintf("%s.pdf", opt$spd)))
 pheatmap(
     CCA,
     color = hcl.colors(50, "YlOrRd", rev = TRUE),
@@ -89,6 +94,7 @@ pheatmap(
 
 dev.off()
 
+message("Variance Partiton domain-wise")
 assays(spe_pb)
 message("add logcounts to prepare data for variance partition")
 logcounts_pseudobulk <- cpm(calcNormFactors(spe_pb), log = TRUE, prior.count = 1)
@@ -121,9 +127,15 @@ args(variancePartition::fitExtractVarPartModel)
 # varPart <- fitExtractVarPartModel(exprObj = logcounts(spe_pb_clean), formula = covars, data = pd_clean)
 # varPart_test <- fitExtractVarPartModel(logcounts(spe_pb), covars_i, pd)
 
+vp_dir <- here(plot_dir, "variancePartition")
+if (!dir.exists(vp_dir)) dir.create(vp_dir, recursive = TRUE)
+
+outlier_dir <- here(data_dir, "varPart_outlier_genes")
+if (!dir.exists(outlier_dir)) dir.create(outlier_dir, recursive = TRUE)
 options(warnPartialMatchArgs = FALSE)
 options(warn = 0)  # Show warnings normally, don't treat them as errors
-target_covar <- "sample_processing"
+
+target_covar <- "sample_processing" # for outlier genes
 varPart_summary <- map2_dfr(my_forms, names(my_forms), function(formula, form_name){
 
     message(Sys.time(), " - VarPart: ", form_name)
@@ -145,7 +157,7 @@ varPart_summary <- map2_dfr(my_forms, names(my_forms), function(formula, form_na
             var_fraction = x[x %in% outliers]
         )
 
-        outlier_file <- here(data_dir, sprintf("varPart_outlierGenes_%s_%s_%s.csv",
+        outlier_file <- here(outlier_dir, sprintf("%s_%s_%s.csv",
                                                target_covar, form_name, opt$spd))
         write_csv(outlier_df, outlier_file)
     } else {
@@ -161,7 +173,7 @@ varPart_summary <- map2_dfr(my_forms, names(my_forms), function(formula, form_na
 
     # violin plot
     vp_violin <- plotVarPart(vp) + labs(title = opt$spd, subtitle = form_name)
-    ggsave(vp_violin, filename = here(plot_dir, sprintf("VarPartition_violin_%s_%s.png", form_name, opt$spd)))
+    ggsave(vp_violin, filename = here(vp_dir, sprintf("violin_%s_%s.png", form_name, opt$spd)))
 
     return(varPart_summary)
 })
@@ -172,7 +184,7 @@ length(errors)
 head(errors, 10)
 
 ##### plotExplanatoryVariables ###########
-
+message("plot explanatory variables domain-wise") #also helpful for LA-LR models
 #### getVarianceExplained ####
 options(width = 400)
 as.data.frame(colData(spe_pb))
@@ -195,8 +207,9 @@ vars <- getVarianceExplained(spe_pb,
 )
 
 ## Now visualize the percent of variance explained across all genes
-plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "final_dataset")
-pdf(file = file.path(plot_dir, paste0(opt$spd,"_final_dataset_spe_pseudo_gene_explanatory_vars.pdf")))
+plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "post_drop", "spe_pseudo_gene_explanatory_vars")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+pdf(file = file.path(plot_dir, paste0(opt$spd,".pdf")))
 plotExplanatoryVariables(vars)
 dev.off()
 
