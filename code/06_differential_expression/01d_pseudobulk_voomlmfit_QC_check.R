@@ -1,4 +1,12 @@
 ### pseudobulk data dropping the Sp11D01 and run voomLmFit with model formula: ~ diagnosis * expr_chrM_ratio + nspots+ age + RIN
+library("spatialLIBD")
+library("HDF5Array")
+library("scater")
+library("compositions")
+library("tidyr")
+library("readxl")
+library("here")
+library("sessioninfo")
 
 spe_original <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
@@ -14,12 +22,12 @@ spatialCoords(spe_original) <- NULL
 imgData(spe_original) <- NULL
 
 #make a cope of original spe.
-spe <- spe_original 
+spe <- spe_original
 spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
 ncol(spe_original)
 ncol(spe)
  dim(spe) # 18019 65631
- 
+
 ## add RIN information
 asd_demo_info <- read_xlsx(here("raw-data", "sample_info", "ASD_demos.xlsx"))
 
@@ -231,6 +239,8 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
 ################################################
 ######### proportion plot   ###############
 ################################################
+plot_dir <- here("plots", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 summed_DE <- aggregateAcrossCells(
     spe,
@@ -308,13 +318,13 @@ domain_order <- c(
   "Sp11D06",
   "Sp11D10",
   "Sp11D03",
-  "Sp11D05"    
+  "Sp11D05"
 )
 
 library(dplyr)
 library(tidyr)
 
-cd <- as.data.frame(colData(summed_DE)) 
+cd <- as.data.frame(colData(summed_DE))
 df_long <- cd |>
     select(sample_id, diagnosis, nspots, all_of(domain_order)) |>
     pivot_longer(
@@ -372,3 +382,32 @@ p <- ggplot(df_long, aes(x = sample_id, y = Fraction, fill = Layer)) +
         legend.position = "right"
     )
 ggsave(p, filename = here(plot_dir,"QC_stacked_barplot.png"))
+
+
+##version2
+sample_order_spd05 <- df_long |>
+  filter(Layer == "Sp11D05") |>
+  arrange(Fraction) |>
+  pull(sample_id)
+
+df_long <- df_long |>
+  mutate(sample_id = factor(sample_id, levels = sample_order_spd05))
+p <- ggplot(df_long, aes(x = sample_id, y = Fraction, fill = Layer)) +
+  geom_bar(stat = "identity", position = "stack") +
+  theme_bw() +
+  labs(
+    title = "BayesSpace Composition Across Samples (ordered by Sp11D05)",
+    x = "Sample ID",
+    y = "Fraction",
+    fill = "BayesSpace Domain"
+  ) +
+  scale_fill_manual(values = pal_all) +
+  scale_x_discrete(labels = label_colors) +
+  theme(
+    axis.text.x = ggtext::element_markdown(angle = 90, hjust = 1),
+    legend.position = "right"
+  )
+
+ggsave(p, filename = here(plot_dir,"order_spd05_QC_stacked_barplot.png"))
+
+
