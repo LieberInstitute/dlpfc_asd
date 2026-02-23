@@ -12,13 +12,13 @@ library("sessioninfo")
 
 #### Set up directories ####
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir <- here("processed-data", "06_differential_expression", "03f_layer_restricted", "final_dataset", "blockby-sample_id_other_covars")
+data_dir <- here("processed-data", "06_differential_expression", "03f_layer_restricted", "post_drop", "blockby-sample_id_other_covars")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 # plot_dir <- here("plots", "06_differential_expression", "03f_layer_restricted", "final_dataset")
 # if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
-spe_pseudo <- readRDS(here(file.path(input_dir, "final_dataset_summed_k11.rds"))) #already dropped spatial coords and images
+spe_pseudo <- readRDS(here(file.path(input_dir, "QC_final_dataset_summed_k11.rds"))) #already dropped spatial coords and images
 dim(spe_pseudo)##18019   176
 
 colData(spe_pseudo)$BayesSpace <- as.character(colData(spe_pseudo)$BayesSpace)
