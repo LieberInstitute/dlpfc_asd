@@ -16,13 +16,13 @@ library("sessioninfo")
 
 #### Set up directories ####
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir <- here("processed-data", "06_differential_expression", "03f_layer_restricted", "final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "03f_layer_restricted", "post_drop")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 # plot_dir <- here("plots", "06_differential_expression", "03f_layer_restricted", "final_dataset")
 # if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
-spe_pseudo <- readRDS(here(file.path(input_dir, "final_dataset_summed_k11.rds"))) #already dropped spatial coords and images
+spe_pseudo <- readRDS(here(file.path(input_dir, "QC_final_dataset_summed_k11.rds"))) #already dropped spatial coords and images
 dim(spe_pseudo)##18019   176
 
 colData(spe_pseudo)$BayesSpace <- as.character(colData(spe_pseudo)$BayesSpace)
@@ -101,18 +101,7 @@ sig_counts_df <- do.call(rbind, sig_counts)
 colnames(sig_counts_df) <- paste0("FDR<", thresholds)
 rownames(sig_counts_df) <- domains
 sig_counts_df
-#              FDR<0.05 FDR<0.1 FDR<0.2
-# L1_Sp11D01          1       4      24
-# L1_Sp11D04          0       0       0
-# L1_Sp11D08          0       1       1
-# L2_Sp11D09          0       0       0
-# L3_Sp11D11          0       0       0
-# L4_Sp11D02          0       0       4
-# L5_4_Sp11D07        0       0       0
-# L5_Sp11D06          0       0       0
-# L6_Sp11D10          1       1       2
-# WM_Sp11D03          0       0       2
-# WM_Sp11D05          0       2       2
+
 ###############################################
 #######  LR Dx*SpD+ expr_chrM_ratio model ######
 ###############################################
@@ -160,8 +149,6 @@ sig_counts_df <- do.call(rbind, sig_counts)
 colnames(sig_counts_df) <- paste0("FDR<", thresholds)
 rownames(sig_counts_df) <- domains
 sig_counts_df
-
-
 
 ###############################################
 #######  LR Dx*SpD*expr_chrM_ratio model ######
