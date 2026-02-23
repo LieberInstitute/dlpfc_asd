@@ -1,0 +1,436 @@
+**** Job starts ****
+Tue Feb 17 02:06:30 PM EST 2026
+**** JHPCE info ****
+User: mbarse
+Job id: 28970302
+Job name: 03_layer_adjusted
+Node name: compute-124
+Task id: 
+Unloading conda_R/4.4.x
+Loading conda_R/4.5
+
+The following have been reloaded with a version change:
+  1) conda_R/4.4.x => conda_R/4.5
+
+
+Currently Loaded Modules:
+  1) JHPCE_ROCKY9_DEFAULT_ENV   4) git-lfs/3.4.0   7) conda/3-24.3.0
+  2) JHPCE_tools/3.0            5) ruby/3.2.2      8) conda_R/4.5
+  3) git-status-size/github     6) rmate/1.5.10
+
+ 
+
+Loading required package: colorout
+Loading required package: SingleCellExperiment
+Loading required package: SummarizedExperiment
+Loading required package: MatrixGenerics
+Loading required package: matrixStats
+
+Attaching package: ‘MatrixGenerics’
+
+The following objects are masked from ‘package:matrixStats’:
+
+    colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,
+    colCounts, colCummaxs, colCummins, colCumprods, colCumsums,
+    colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,
+    colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,
+    colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,
+    colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,
+    colWeightedMeans, colWeightedMedians, colWeightedSds,
+    colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,
+    rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,
+    rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,
+    rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,
+    rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,
+    rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,
+    rowWeightedMads, rowWeightedMeans, rowWeightedMedians,
+    rowWeightedSds, rowWeightedVars
+
+Loading required package: GenomicRanges
+Loading required package: stats4
+Loading required package: BiocGenerics
+Loading required package: generics
+
+Attaching package: ‘generics’
+
+The following objects are masked from ‘package:base’:
+
+    as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,
+    setequal, union
+
+
+Attaching package: ‘BiocGenerics’
+
+The following objects are masked from ‘package:stats’:
+
+    IQR, mad, sd, var, xtabs
+
+The following objects are masked from ‘package:base’:
+
+    anyDuplicated, aperm, append, as.data.frame, basename, cbind,
+    colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
+    get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,
+    order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
+    rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,
+    unsplit, which.max, which.min
+
+Loading required package: S4Vectors
+
+Attaching package: ‘S4Vectors’
+
+The following object is masked from ‘package:utils’:
+
+    findMatches
+
+The following objects are masked from ‘package:base’:
+
+    expand.grid, I, unname
+
+Loading required package: IRanges
+Loading required package: GenomeInfoDb
+Loading required package: Biobase
+Welcome to Bioconductor
+
+    Vignettes contain introductory material; view with
+    'browseVignettes()'. To cite Bioconductor, see
+    'citation("Biobase")', and for packages 'citation("pkgname")'.
+
+
+Attaching package: ‘Biobase’
+
+The following object is masked from ‘package:MatrixGenerics’:
+
+    rowMedians
+
+The following objects are masked from ‘package:matrixStats’:
+
+    anyMissing, rowMedians
+
+── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.4     ✔ readr     2.1.5
+✔ forcats   1.0.0     ✔ stringr   1.5.1
+✔ ggplot2   3.5.2     ✔ tibble    3.2.1
+✔ lubridate 1.9.4     ✔ tidyr     1.3.1
+✔ purrr     1.0.4     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ lubridate::%within%() masks IRanges::%within%()
+✖ dplyr::collapse()     masks IRanges::collapse()
+✖ dplyr::combine()      masks Biobase::combine(), BiocGenerics::combine()
+✖ dplyr::count()        masks matrixStats::count()
+✖ dplyr::desc()         masks IRanges::desc()
+✖ tidyr::expand()       masks S4Vectors::expand()
+✖ dplyr::filter()       masks stats::filter()
+✖ dplyr::first()        masks S4Vectors::first()
+✖ dplyr::lag()          masks stats::lag()
+✖ ggplot2::Position()   masks BiocGenerics::Position(), base::Position()
+✖ purrr::reduce()       masks GenomicRanges::reduce(), IRanges::reduce()
+✖ dplyr::rename()       masks S4Vectors::rename()
+✖ lubridate::second()   masks S4Vectors::second()
+✖ lubridate::second<-() masks S4Vectors::second<-()
+✖ dplyr::slice()        masks IRanges::slice()
+ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+Loading required package: limma
+
+Attaching package: ‘limma’
+
+The following object is masked from ‘package:BiocGenerics’:
+
+    plotMA
+
+
+Attaching package: ‘edgeR’
+
+The following object is masked from ‘package:SingleCellExperiment’:
+
+    cpm
+
+here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
+[1] 18019   160
+
+  L1_Sp11D04   L1_Sp11D08   L2_Sp11D09   L3_Sp11D11   L4_Sp11D02 L5_4_Sp11D07 
+          16           16           16           16           16           16 
+  L5_Sp11D06   L6_Sp11D10   WM_Sp11D03   WM_Sp11D05 
+          16           16           16           16 
+dimenssions: revised genes, recalculated on filtered samples
+[1] 14220   160
+                         high_expr_group_cluster
+high_expr_group_sample_id  TRUE
+                     TRUE 14220
+[1] 14220   160
+only diagnosis model
+
+voom applied = TRUE
+[1] 0.4328207
+ [1] "diagnosisControl"         "diagnosisAutism"         
+ [3] "BayesSpaceL1_Sp11D08"     "BayesSpaceL2_Sp11D09"    
+ [5] "BayesSpaceL3_Sp11D11"     "BayesSpaceL4_Sp11D02"    
+ [7] "BayesSpaceL5_4_Sp11D07"   "BayesSpaceL5_Sp11D06"    
+ [9] "BayesSpaceL6_Sp11D10"     "BayesSpaceWM_Sp11D03"    
+[11] "BayesSpaceWM_Sp11D05"     "sample_processingbatch_2"
+                          Contrasts
+Levels                     diagnosisAutism - diagnosisControl
+  diagnosisControl                                         -1
+  diagnosisAutism                                           1
+  BayesSpaceL1_Sp11D08                                      0
+  BayesSpaceL2_Sp11D09                                      0
+  BayesSpaceL3_Sp11D11                                      0
+  BayesSpaceL4_Sp11D02                                      0
+  BayesSpaceL5_4_Sp11D07                                    0
+  BayesSpaceL5_Sp11D06                                      0
+  BayesSpaceL6_Sp11D10                                      0
+  BayesSpaceWM_Sp11D03                                      0
+  BayesSpaceWM_Sp11D05                                      0
+  sample_processingbatch_2                                  0
+                     logFC   AveExpr         t      P.Value  adj.P.Val
+ENSG00000112715 -0.6513983  6.599551 -4.530205 1.163444e-05 0.08346959
+ENSG00000018625 -0.6014707  8.834830 -4.037019 8.454493e-05 0.30055724
+ENSG00000212907 -0.4687489 11.742076 -3.921183 1.315530e-04 0.37413668
+ENSG00000184232 -0.6990053  6.089161 -3.797475 2.087818e-04 0.38568654
+ENSG00000177283 -0.7061924  4.099447 -3.787024 2.169826e-04 0.38568654
+ENSG00000132613 -0.3468687  8.805672 -3.424973 7.854262e-04 0.68548027
+ENSG00000127472 -1.0962977  3.562439 -3.831684 1.839456e-04 0.38568654
+ENSG00000198763 -0.4146503 12.663238 -3.382976 9.062077e-04 0.68548027
+ENSG00000109107 -0.3706226  9.668906 -3.352769 1.003602e-03 0.68548027
+ENSG00000161509 -0.8252060  5.481422 -3.494258 6.185642e-04 0.68548027
+ENSG00000123384 -0.2440497  7.895769 -3.336454 1.060190e-03 0.68548027
+ENSG00000179604 -0.5758103  5.276028 -3.365272 9.621611e-04 0.68548027
+ENSG00000136160 -0.8600790  5.582128 -3.417494 8.057677e-04 0.68548027
+ENSG00000153446 -0.9373722  3.758873 -3.551721 5.060633e-04 0.68548027
+ENSG00000134873 -1.0888829  4.510031 -3.477459 6.556511e-04 0.68548027
+ENSG00000161642 -0.3561660  6.820743 -3.279728 1.280984e-03 0.68548027
+ENSG00000170075 -0.6960123  7.489538 -3.235229 1.483414e-03 0.68548027
+ENSG00000126005 -0.2629575  7.185781 -3.244381 1.439494e-03 0.68548027
+ENSG00000147119 -0.7694470  3.766814 -3.568835 4.764732e-04 0.68548027
+ENSG00000182902 -0.6921420  6.472328 -3.246730 1.428417e-03 0.68548027
+                          B
+ENSG00000112715  2.30048618
+ENSG00000018625  1.06389598
+ENSG00000212907  0.69772090
+ENSG00000184232  0.09072752
+ENSG00000177283 -0.57244383
+ENSG00000132613 -0.72675927
+ENSG00000127472 -0.74039828
+ENSG00000198763 -0.85289091
+ENSG00000109107 -0.91500854
+ENSG00000161509 -0.92068333
+ENSG00000123384 -1.00458472
+ENSG00000179604 -1.14929429
+ENSG00000136160 -1.16234439
+ENSG00000153446 -1.18081856
+ENSG00000134873 -1.19760093
+ENSG00000161642 -1.21617790
+ENSG00000170075 -1.28554110
+ENSG00000126005 -1.29999958
+ENSG00000147119 -1.31324359
+ENSG00000182902 -1.34394484
+       diagnosisAutism - diagnosisControl
+Down                                    0
+NotSig                              14220
+Up                                      0
+diagnosis + expr_chrM_ratio model
+
+voom applied = TRUE
+[1] 0.4498955
+ [1] "diagnosisControl"         "diagnosisAutism"         
+ [3] "expr_chrM_ratio"          "BayesSpaceL1_Sp11D08"    
+ [5] "BayesSpaceL2_Sp11D09"     "BayesSpaceL3_Sp11D11"    
+ [7] "BayesSpaceL4_Sp11D02"     "BayesSpaceL5_4_Sp11D07"  
+ [9] "BayesSpaceL5_Sp11D06"     "BayesSpaceL6_Sp11D10"    
+[11] "BayesSpaceWM_Sp11D03"     "BayesSpaceWM_Sp11D05"    
+[13] "sample_processingbatch_2"
+                          Contrasts
+Levels                     diagnosisAutism - diagnosisControl
+  diagnosisControl                                         -1
+  diagnosisAutism                                           1
+  expr_chrM_ratio                                           0
+  BayesSpaceL1_Sp11D08                                      0
+  BayesSpaceL2_Sp11D09                                      0
+  BayesSpaceL3_Sp11D11                                      0
+  BayesSpaceL4_Sp11D02                                      0
+  BayesSpaceL5_4_Sp11D07                                    0
+  BayesSpaceL5_Sp11D06                                      0
+  BayesSpaceL6_Sp11D10                                      0
+  BayesSpaceWM_Sp11D03                                      0
+  BayesSpaceWM_Sp11D05                                      0
+  sample_processingbatch_2                                  0
+                     logFC  AveExpr         t      P.Value  adj.P.Val
+ENSG00000112715 -0.6119040 6.599551 -4.610703 8.317481e-06 0.05913729
+ENSG00000143933  0.5453884 9.234219  3.906122 1.394833e-04 0.49586299
+ENSG00000126934 -0.2135461 7.559719 -3.424804 7.867336e-04 0.70967153
+ENSG00000184232 -0.5336262 6.089161 -3.455774 7.074109e-04 0.70967153
+ENSG00000204619  0.2947719 6.128873  3.495940 6.156792e-04 0.70967153
+ENSG00000126368  0.5212915 6.531715  3.430324 7.720107e-04 0.70967153
+ENSG00000177283 -0.6144869 4.099447 -3.658919 3.462482e-04 0.70967153
+ENSG00000160113 -0.3045220 5.745213 -3.365417 9.626714e-04 0.70967153
+ENSG00000154930 -0.6564260 5.427893 -3.290655 1.236541e-03 0.70967153
+ENSG00000018625 -0.4256010 8.834830 -3.149629 1.960510e-03 0.79652706
+ENSG00000128245  0.4752703 9.132169  3.152204 1.944346e-03 0.79652706
+ENSG00000090857 -0.3982166 5.475911 -3.268572 1.330389e-03 0.70967153
+ENSG00000127418 -0.8220953 3.534015 -3.613392 4.074306e-04 0.70967153
+ENSG00000161509 -0.6506785 5.481422 -3.262626 1.356767e-03 0.70967153
+ENSG00000170915 -0.7091604 4.799242 -3.403709 8.454585e-04 0.70967153
+ENSG00000176978 -0.2035688 7.834048 -3.111326 2.216205e-03 0.87540083
+ENSG00000136160 -0.6697368 5.582128 -3.253679 1.397384e-03 0.70967153
+ENSG00000128891  0.4808149 4.274503  3.558821 4.941985e-04 0.70967153
+ENSG00000168298 -0.4437976 5.267883 -3.217447 1.573703e-03 0.71275121
+ENSG00000198417 -0.8199507 4.059558 -3.457263 7.037920e-04 0.70967153
+                         B
+ENSG00000112715  1.8986567
+ENSG00000143933  0.1758987
+ENSG00000126934 -1.1211876
+ENSG00000184232 -1.1535733
+ENSG00000204619 -1.2294826
+ENSG00000126368 -1.2843496
+ENSG00000177283 -1.4232796
+ENSG00000160113 -1.5151375
+ENSG00000154930 -1.6484135
+ENSG00000018625 -1.6513000
+ENSG00000128245 -1.6723777
+ENSG00000090857 -1.7343585
+ENSG00000127418 -1.7349284
+ENSG00000161509 -1.7532842
+ENSG00000170915 -1.7768906
+ENSG00000176978 -1.7778221
+ENSG00000136160 -1.7784352
+ENSG00000128891 -1.7965064
+ENSG00000168298 -1.8904862
+ENSG00000198417 -1.9038665
+       diagnosisAutism - diagnosisControl
+Down                                    0
+NotSig                              14220
+Up                                      0
+ineteraction model: slope difference
+
+voom applied = TRUE
+[1] 0.4520297
+ [1] "diagnosisControl"                "diagnosisAutism"                
+ [3] "expr_chrM_ratio"                 "BayesSpaceL1_Sp11D08"           
+ [5] "BayesSpaceL2_Sp11D09"            "BayesSpaceL3_Sp11D11"           
+ [7] "BayesSpaceL4_Sp11D02"            "BayesSpaceL5_4_Sp11D07"         
+ [9] "BayesSpaceL5_Sp11D06"            "BayesSpaceL6_Sp11D10"           
+[11] "BayesSpaceWM_Sp11D03"            "BayesSpaceWM_Sp11D05"           
+[13] "sample_processingbatch_2"        "diagnosisAutism:expr_chrM_ratio"
+ [1] "diagnosisControl"                "diagnosisAutism"                
+ [3] "expr_chrM_ratio"                 "BayesSpaceL1_Sp11D08"           
+ [5] "BayesSpaceL2_Sp11D09"            "BayesSpaceL3_Sp11D11"           
+ [7] "BayesSpaceL4_Sp11D02"            "BayesSpaceL5_4_Sp11D07"         
+ [9] "BayesSpaceL5_Sp11D06"            "BayesSpaceL6_Sp11D10"           
+[11] "BayesSpaceWM_Sp11D03"            "BayesSpaceWM_Sp11D05"           
+[13] "sample_processingbatch_2"        "diagnosisAutism:expr_chrM_ratio"
+                                chrM_slope_diff_Autism_minus_Control
+diagnosisControl                                                   0
+diagnosisAutism                                                    0
+expr_chrM_ratio                                                    0
+BayesSpaceL1_Sp11D08                                               0
+BayesSpaceL2_Sp11D09                                               0
+BayesSpaceL3_Sp11D11                                               0
+BayesSpaceL4_Sp11D02                                               0
+BayesSpaceL5_4_Sp11D07                                             0
+BayesSpaceL5_Sp11D06                                               0
+BayesSpaceL6_Sp11D10                                               0
+BayesSpaceWM_Sp11D03                                               0
+BayesSpaceWM_Sp11D05                                               0
+sample_processingbatch_2                                           0
+diagnosisAutism:expr_chrM_ratio                                    1
+       chrM_slope_diff_Autism_minus_Control
+Down                                      4
+NotSig                                14206
+Up                                       10
+[1] "Reproducibility information:"
+[1] "2026-02-17 14:08:53 EST"
+   user  system elapsed 
+138.813   1.794 142.208 
+─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.5.0 Patched (2025-05-21 r88220)
+ os       Rocky Linux 9.4 (Blue Onyx)
+ system   x86_64, linux-gnu
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       US/Eastern
+ date     2026-02-17
+ pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
+ quarto   NA
+
+─ Packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+ package              * version  date (UTC) lib source
+ abind                  1.4-8    2024-09-12 [2] CRAN (R 4.5.0)
+ beachmat               2.24.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ Biobase              * 2.68.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocGenerics         * 0.54.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocParallel           1.42.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ cli                    3.6.5    2025-04-23 [2] CRAN (R 4.5.0)
+ codetools              0.2-20   2024-03-31 [3] CRAN (R 4.5.0)
+ colorout             * 1.3-3    2025-07-31 [1] Github (jalvesaq/colorout@64863bb)
+ crayon                 1.5.3    2024-06-20 [2] CRAN (R 4.5.0)
+ DelayedArray           0.34.1   2025-04-17 [2] Bioconductor 3.21 (R 4.5.0)
+ dichromat              2.0-0.1  2022-05-02 [2] CRAN (R 4.5.0)
+ dplyr                * 1.1.4    2023-11-17 [2] CRAN (R 4.5.0)
+ edgeR                * 4.6.2    2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
+ farver                 2.1.2    2024-05-13 [2] CRAN (R 4.5.0)
+ forcats              * 1.0.0    2023-01-29 [2] CRAN (R 4.5.0)
+ generics             * 0.1.4    2025-05-09 [2] CRAN (R 4.5.0)
+ GenomeInfoDb         * 1.44.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ GenomeInfoDbData       1.2.14   2025-05-21 [2] Bioconductor
+ GenomicRanges        * 1.60.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ ggplot2              * 3.5.2    2025-04-09 [2] CRAN (R 4.5.0)
+ glue                   1.8.0    2024-09-30 [2] CRAN (R 4.5.0)
+ gtable                 0.3.6    2024-10-25 [2] CRAN (R 4.5.0)
+ here                 * 1.0.1    2020-12-13 [2] CRAN (R 4.5.0)
+ hms                    1.1.3    2023-03-21 [2] CRAN (R 4.5.0)
+ httr                   1.4.7    2023-08-15 [2] CRAN (R 4.5.0)
+ IRanges              * 2.42.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ jsonlite               2.0.0    2025-03-27 [2] CRAN (R 4.5.0)
+ lattice                0.22-7   2025-04-02 [3] CRAN (R 4.5.0)
+ lifecycle              1.0.4    2023-11-07 [2] CRAN (R 4.5.0)
+ limma                * 3.64.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ locfit                 1.5-9.12 2025-03-05 [2] CRAN (R 4.5.0)
+ lubridate            * 1.9.4    2024-12-08 [2] CRAN (R 4.5.0)
+ magick                 2.8.6    2025-03-23 [2] CRAN (R 4.5.0)
+ magrittr               2.0.3    2022-03-30 [2] CRAN (R 4.5.0)
+ Matrix                 1.7-3    2025-03-11 [3] CRAN (R 4.5.0)
+ MatrixGenerics       * 1.20.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ matrixStats          * 1.5.0    2025-01-07 [2] CRAN (R 4.5.0)
+ pillar                 1.10.2   2025-04-05 [2] CRAN (R 4.5.0)
+ pkgconfig              2.0.3    2019-09-22 [2] CRAN (R 4.5.0)
+ purrr                * 1.0.4    2025-02-05 [2] CRAN (R 4.5.0)
+ R6                     2.6.1    2025-02-15 [2] CRAN (R 4.5.0)
+ RColorBrewer           1.1-3    2022-04-03 [2] CRAN (R 4.5.0)
+ Rcpp                   1.0.14   2025-01-12 [2] CRAN (R 4.5.0)
+ readr                * 2.1.5    2024-01-10 [2] CRAN (R 4.5.0)
+ rjson                  0.2.23   2024-09-16 [2] CRAN (R 4.5.0)
+ rlang                  1.1.6    2025-04-11 [2] CRAN (R 4.5.0)
+ rprojroot              2.0.4    2023-11-05 [2] CRAN (R 4.5.0)
+ S4Arrays               1.8.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ S4Vectors            * 0.46.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ scales                 1.4.0    2025-04-24 [2] CRAN (R 4.5.0)
+ scuttle              * 1.18.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ sessioninfo          * 1.2.3    2025-02-05 [2] CRAN (R 4.5.0)
+ SingleCellExperiment * 1.30.1   2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
+ SparseArray            1.8.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ SpatialExperiment    * 1.18.1   2025-05-11 [2] Bioconductor 3.21 (R 4.5.0)
+ statmod                1.5.0    2023-01-06 [2] CRAN (R 4.5.0)
+ stringi                1.8.7    2025-03-27 [2] CRAN (R 4.5.0)
+ stringr              * 1.5.1    2023-11-14 [2] CRAN (R 4.5.0)
+ SummarizedExperiment * 1.38.1   2025-04-30 [2] Bioconductor 3.21 (R 4.5.0)
+ tibble               * 3.2.1    2023-03-20 [2] CRAN (R 4.5.0)
+ tidyr                * 1.3.1    2024-01-24 [2] CRAN (R 4.5.0)
+ tidyselect             1.2.1    2024-03-11 [2] CRAN (R 4.5.0)
+ tidyverse            * 2.0.0    2023-02-22 [2] CRAN (R 4.5.0)
+ timechange             0.3.0    2024-01-18 [2] CRAN (R 4.5.0)
+ tzdb                   0.5.0    2025-03-15 [2] CRAN (R 4.5.0)
+ UCSC.utils             1.4.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ vctrs                  0.6.5    2023-12-01 [2] CRAN (R 4.5.0)
+ withr                  3.0.2    2024-10-28 [2] CRAN (R 4.5.0)
+ XVector                0.48.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+
+ [1] /users/mbarse/R/4.5
+ [2] /jhpce/shared/community/core/conda_R/4.5/R/lib64/R/site-library
+ [3] /jhpce/shared/community/core/conda_R/4.5/R/lib64/R/library
+ * ── Packages attached to the search path.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+**** Job ends ****
+Tue Feb 17 02:08:54 PM EST 2026
