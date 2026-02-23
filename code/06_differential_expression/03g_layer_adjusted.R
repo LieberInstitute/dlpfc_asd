@@ -17,13 +17,11 @@ library("sessioninfo")
 
 #### Set up directories ####
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir <- here("processed-data", "06_differential_expression", "03g_layer_adjusted", "final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "03g_layer_adjusted", "final_dataset", "post_drop")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
-# plot_dir <- here("plots", "06_differential_expression", "03f_layer_adjusted", "final_dataset")
-# if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
-spe_pseudo <- readRDS(here(file.path(input_dir, "final_dataset_summed_k11.rds"))) #already dropped spatial coords and images
+spe_pseudo <- readRDS(here(file.path(input_dir, "QC_final_dataset_summed_k11.rds"))) #already dropped spatial coords and images
 dim(spe_pseudo)##18019   176
 
 colData(spe_pseudo)$BayesSpace <- as.character(colData(spe_pseudo)$BayesSpace)
@@ -39,6 +37,7 @@ table(spe_pseudo$BayesSpace)
 rowData(spe_pseudo)$high_expr_group_sample_id <- filterByExpr(spe_pseudo, group = spe_pseudo$sample_id)
 rowData(spe_pseudo)$high_expr_group_cluster <- filterByExpr(spe_pseudo, group = spe_pseudo$BayesSpace)
 spe_pseudo <- spe_pseudo[rowData(spe_pseudo)$high_expr_group_sample_id==T & rowData(spe_pseudo)$high_expr_group_cluster==T,]
+message("dimenssions: revised genes, recalculated on filtered samples")
 dim(spe_pseudo) ##14177   176
 
 with(rowData(spe_pseudo), table(high_expr_group_sample_id, high_expr_group_cluster))
@@ -46,6 +45,12 @@ spe_keep.genes = rownames(spe_pseudo)[rowData(spe_pseudo)$high_expr_group_sample
 
 spe_pseudo <- spe_pseudo[spe_keep.genes, ]
 dim(spe_pseudo)  ##14177   176
+
+# Add gene IDs and names safely
+gene_map <- data.frame(
+    gene_id = rownames(spe_pseudo),
+    gene_name = rowData(spe_pseudo)$gene_name
+)
 
 #make DGE
 dge_pseudo = DGEList(counts(spe_pseudo))
@@ -56,6 +61,7 @@ dge_pseudo <- calcNormFactors(dge_pseudo)
 ###################################
 ####### only diagnosis ######
 ###################################
+message("only diagnosis model")
 dx_mod <- model.matrix(
     ~ 0 + diagnosis + BayesSpace + sample_processing, 
     colData(spe_pseudo)
@@ -77,11 +83,36 @@ topTable(eb, number = 20)
 res <- decideTests(eb)
 summary(res)
 
-domains <- unique(spe_pseudo$BayesSpace)
+top_int <- topTable(eb,
+    coef = "diagnosisAutism - diagnosisControl",
+    number = Inf,
+    sort.by = "P")
+
+top_int$gene_id <- rownames(top_int)
+top_int <- merge(top_int, gene_map, by = "gene_id", all.x = TRUE, sort = FALSE)
+
+# Filter significant genes directly using adj.P.Val
+res_sig <- subset(top_int, adj.P.Val < 0.05)
+
+# Add regulation column
+res_sig$Regulation <- ifelse(
+  res_sig$logFC > 0, "Upregulated",
+  ifelse(res_sig$logFC < 0, "Downregulated", "no_change")
+)
+
+# Reorder columns
+res_sig <- res_sig[, c(
+  "gene_id", "gene_name", "Regulation", "logFC", "P.Value", "adj.P.Val",
+  "t", "AveExpr", "B"
+)]
+
+# Save
+write.csv(res_sig, here(data_dir,"Dx_only_FDR0.05.csv"), row.names = FALSE)
 
 ###################################
 ####### with expr_chrM_ratio ######
 ###################################
+message("diagnosis + expr_chrM_ratio model")
 dx_mod <- model.matrix(
     ~ 0 + diagnosis + expr_chrM_ratio + BayesSpace + sample_processing, 
     colData(spe_pseudo)
@@ -103,8 +134,30 @@ topTable(eb, number = 20)
 res <- decideTests(eb)
 summary(res)
 
-domains <- unique(spe_pseudo$BayesSpace)
+top_int <- topTable(eb,
+    coef = "diagnosisAutism - diagnosisControl",
+    number = Inf,
+    sort.by = "P")
+top_int$gene_id <- rownames(top_int)
+top_int <- merge(top_int, gene_map, by = "gene_id", all.x = TRUE, sort = FALSE)
 
+# Filter significant genes directly using adj.P.Val
+res_sig <- subset(top_int, adj.P.Val < 0.05)
+
+# Add regulation column
+res_sig$Regulation <- ifelse(
+  res_sig$logFC > 0, "Upregulated",
+  ifelse(res_sig$logFC < 0, "Downregulated", "no_change")
+)
+
+# Reorder columns
+res_sig <- res_sig[, c(
+  "gene_id", "gene_name", "Regulation", "logFC", "P.Value", "adj.P.Val",
+  "t", "AveExpr", "B"
+)]
+
+# Save
+write.csv(res_sig, here(data_dir,"no_interaction_chrM_slope_FDR0.05.csv"), row.names = FALSE)
 
 #LA model: this has BayesSpace as a covariate not as interaction term. so we get the DEGs only at the global level.
 
@@ -112,7 +165,7 @@ domains <- unique(spe_pseudo$BayesSpace)
 ###################################
 ######### interaction term ########
 ###################################
-
+message("ineteraction model: slope difference")
 dx_mod_i <- model.matrix(
   ~ 0 + diagnosis * expr_chrM_ratio + BayesSpace +sample_processing,
   colData(spe_pseudo)
@@ -138,29 +191,39 @@ contr_int
 fit2_i <- contrasts.fit(fit_i, contr_int)
 eb_int <- eBayes(fit2_i, trend = TRUE)
 
+res_int <- decideTests(eb_int)
+summary(res_int)
 # top table
-top_int <- topTable(eb_int, coef = "chrM_slope_diff_Autism_minus_Control", number = Inf, sort.by = "P")
+top_int <- topTable(eb_int,
+    coef = "chrM_slope_diff_Autism_minus_Control",
+    number = Inf,
+    sort.by = "P")
 top_int$gene_id <- rownames(top_int)
-# Add gene names based on rownames
-top_int$gene_name <- rowData(spe_pseudo)$gene_name[match(rownames(top_int),
-                                                        rownames(spe_pseudo))]
+top_int <- merge(top_int, gene_map, by = "gene_id", all.x = TRUE, sort = FALSE)
 
-# decideTests summary
-dt_int <- decideTests(eb_int, method = "separate", adjust.method = "BH", p.value = 0.05)
-summary(dt_int)
+# Filter significant genes directly using adj.P.Val
+res_sig <- subset(top_int, adj.P.Val < 0.05)
 
-sig_genes <- rownames(dt_int)[dt_int[,1] != 0]
-sig_genes
-
-res_sig <- top_int[rownames(top_int) %in% sig_genes, ]
-res_sig
 # Add regulation column
-res_sig$Regulation <- ifelse(res_sig$logFC > 0, "Upregulated",
-                             ifelse(res_sig$logFC < 0, "Downregulated", "no_change"))
-# reorder columns nicely
-res_sig <- res_sig[, c("gene_id", "gene_name", "Regulation", "logFC", "P.Value", "adj.P.Val", "t", "AveExpr", "B")]
+res_sig$Regulation <- ifelse(
+  res_sig$logFC > 0, "Upregulated",
+  ifelse(res_sig$logFC < 0, "Downregulated", "no_change")
+)
+
+# Reorder columns
+res_sig <- res_sig[, c(
+  "gene_id", "gene_name", "Regulation", "logFC", "P.Value", "adj.P.Val",
+  "t", "AveExpr", "B"
+)]
 
 # Save
 write.csv(res_sig, here(data_dir,"i_DE_interaction_chrM_slope_FDR0.05.csv"), row.names = FALSE)
 
+
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
 
