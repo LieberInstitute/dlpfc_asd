@@ -26,7 +26,7 @@ module load conda_R/4.5
 module list
 
 ## Edit with your job command
-Rscript 03_layer_adjusted.R
+Rscript 03g_layer_adjusted.R
 
 echo "**** Job ends ****"
 date
