@@ -1,3 +1,6 @@
+## This script makes plots to explore gene expression variablity plots at
+#whole sce level. not domain wise
+
 library("spatialLIBD")
 library("SingleCellExperiment")
 library("scater")
@@ -11,15 +14,15 @@ library("sessioninfo")
 data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
 #if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "final_dataset")
+plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "post_drop")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-## Choose k
-k <- as.numeric(
-    #   Only one of these environment variables will be defined, so grab the
-    #   defined one (handle SGE or SLURM)
-    paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
-)
+# ## Choose k
+# k <- as.numeric(
+#     #   Only one of these environment variables will be defined, so grab the
+#     #   defined one (handle SGE or SLURM)
+#     paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
+# )
 k=11
 k_nice <- sprintf("%02d", k)
 message("k:", k_nice)
@@ -29,10 +32,13 @@ spe_pseudo <-
     readRDS(
         file.path(
             data_dir,
-            paste0("final_dataset_summed_k", k_nice, ".rds")
+            paste0("QC_final_dataset_summed_k", k_nice, ".rds")
         )
     )
-
+colData(spe_pseudo)$BayesSpace <- as.character(colData(spe_pseudo)$BayesSpace)
+colData(spe_pseudo)$BayesSpace <- factor(gsub(
+    "L5/4~Sp11D07", "L5_4~Sp11D07", colData(spe_pseudo)$BayesSpace))
+#stopifnot(opt$spd %in% levels(spe_pseudo$BayesSpace))
 #spe_pseudo <- logNormCounts(spe_pseudo, size.factors = NULL)
 assays(spe_pseudo)
 
@@ -41,26 +47,26 @@ rownames(logcounts_pseudobulk) <- rownames(assays(spe_pseudo)$counts)
 colnames(logcounts_pseudobulk) <- colnames(assays(spe_pseudo)$counts)
 assays(spe_pseudo)$logcounts <- logcounts_pseudobulk
 
-## add lookup table
-bayes_layers_final_dataset <-
-    get(load(
-        here(
-            "processed-data",
-            "04_spe_correct_cluster",
-            "final_dataset",
-            "08_spatial_registration_DLPFC",
-            "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
-        )
-    ))
-library("tidyverse")
-hp_k11 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k11$layer_anno_1$HumanPilot
-hp_k11 <- hp_k11 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
-lookup <- hp_k11 |>
-    select(cluster, layer_combo)
-#add to colData()
-colData(spe_pseudo)$SpD_11 <- factor(lookup$layer_combo[
-    match(colData(spe_pseudo)$BayesSpace_PCA_Harmony_k11, lookup$cluster)
-    ])
+# ## add lookup table
+# bayes_layers_final_dataset <-
+#     get(load(
+#         here(
+#             "processed-data",
+#             "04_spe_correct_cluster",
+#             "final_dataset",
+#             "08_spatial_registration_DLPFC",
+#             "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
+#         )
+#     ))
+# library("tidyverse")
+# hp_k11 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k11$layer_anno_1$HumanPilot
+# hp_k11 <- hp_k11 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
+# lookup <- hp_k11 |>
+#     select(cluster, layer_combo)
+# #add to colData()
+# colData(spe_pseudo)$SpD_11 <- factor(lookup$layer_combo[
+#     match(colData(spe_pseudo)$BayesSpace_PCA_Harmony_k11, lookup$cluster)
+#     ])
 
 ## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/01_create_pseudobulk_data.R#L138-L156
 ## Explore the resulting data
@@ -176,7 +182,6 @@ reducedDims(batch_2) <- list(PCA = pca_batch_2)
 metadata(spe_pseudo)
 
 
-
 ## Compute some reduced dims
 set.seed(20250304)
 spe_pseudo <- scater::runMDS(spe_pseudo, ncomponents = 20)
@@ -188,34 +193,34 @@ spe_pseudo$diagnosis_num <- ifelse(spe_pseudo$diagnosis == "Control", 0, 1)
 spe_pseudo$diag_expr_interact <- spe_pseudo$diagnosis_num * spe_pseudo$expr_chrM_ratio
  #interaction(pb_data$diagnosis, pb_data$expr_chrM_ratio)
 
-
 covars <- c(
     "sample_id",
     "sample_processing",
     "slide",
     "diagnosis",
-    "SpD_11",#"BayesSpace",
+    "BayesSpace",
     "RIN",
     "round",
     "nspots",
-    "diag_expr_interact",
+    #"diag_expr_interact",
     "expr_chrM_ratio",
     "age",
     "sum_umi"
 )
 
 library("Polychrome")
-colors_bayesSpace <- Polychrome::palette36.colors(28)
-names(colors_bayesSpace) <- levels(spe_pseudo$BayesSpace_PCA_Harmony_k11)
-# Extract mapping from SpD_21 -> cluster
-layer_to_cluster <- lookup$cluster
-names(layer_to_cluster) <- lookup$layer_combo  # SpD_11 label -> cluster ID
+## define color palette
+all_domains <- paste0("Sp11D", sprintf("%02d", 1:11))
 
-# Assign colors for SpD_11 using the cluster mapping
-colors_spd <- colors_bayesSpace[layer_to_cluster[levels(spe_pseudo$SpD_11)]]
+cols_all <- palette36.colors(length(all_domains))
+names(cols_all) <- all_domains
+bad_domain <- "Sp11D01"
+colors_spd <- cols_all[names(cols_all) != bad_domain]
 
-# Name it by SpD_21 levels
-names(colors_spd) <- levels(spe_pseudo$SpD_11)
+levels_spd <- levels(spe_pseudo$BayesSpace)
+spd_ids <- sub(".*~", "", levels_spd)
+col_spd <- colors_spd[spd_ids]
+names(col_spd) <- levels_spd
 
 ## Plot PCs with different colors
 ## Each point here is a sample
@@ -230,8 +235,8 @@ for (var in covars) {
         label_format = c("%s %02i", " (%i%%)"),
         percentVar = metadata(spe_pseudo)$PCA_var_explained
     )
-    if (var == "SpD_11") {
-        p <- p + scale_color_manual("SpD_11", values = colors_spd)
+    if (var == "BayesSpace") {
+        p <- p + scale_color_manual("BayesSpace", values = col_spd)
     }
     # if (var == "Visium_Reagent") {
     #     p <- p + scale_color_manual("Visium Reagent", values = colors_visium_reagent, aesthetics = "colour")
@@ -249,11 +254,11 @@ vars <- getVarianceExplained(spe_pseudo,
 colMeans(vars)[c("age", "RIN")]
 sort(colMeans(vars), decreasing = TRUE)
 ## Now visualize the percent of variance explained across all genes
-pdf(file = file.path(plot_dir, paste0("final_dataset_spe_pseudo_gene_explanatory_vars_k",k_nice,".pdf")))
+pdf(file = file.path(plot_dir, paste0("spe_pseudo_gene_explanatory_vars_k",k_nice,".pdf")))
 plotExplanatoryVariables(vars)
 dev.off()
 
-pdf(file = file.path(plot_dir, paste0("final_dataset_spe_pseudo_varPart_20PCs_k",k_nice,".pdf")))
+pdf(file = file.path(plot_dir, paste0("spe_pseudo_varPart_20PCs_k",k_nice,".pdf")))
 plotExplanatoryPCs(vars, npcs_to_plot = 20) + scale_y_continuous()
 dev.off()
 
@@ -291,7 +296,7 @@ spe_pseudo$diag_expr_interact <- spe_pseudo$diagnosis_num * spe_pseudo$expr_chrM
 vars_filtered <- getVarianceExplained(spe_pseudo,
     variables = covars
 ) ##reassign vars
-pdf(file = file.path(plot_dir, paste0("filtered_final_dataset_spe_pseudo_varPart_PCs10_k",k_nice,".pdf")))
+pdf(file = file.path(plot_dir, paste0("filtered_spe_pseudo_varPart_PCs10_k",k_nice,".pdf")))
 plotExplanatoryPCs(vars_filtered, npcs_to_plot = 20) + scale_y_continuous()
 dev.off()
 
@@ -299,7 +304,7 @@ dev.off()
 # Select the PCs
 pcs_to_plot <- paste0("PC", sprintf("%02d", 1:10))
 var.m <- getExplanatoryPCs(spe_pseudo, dimred="PCA", variables= covars)
-head(varo.m)
+head(var.m)
 
 # Prepare data frame for plotting
 tmp_all <- do.call(rbind, lapply(pcs_to_plot, function(pc) {
@@ -330,14 +335,6 @@ p1 <- ggplot(tmp_all, aes(y=variable_f, x=variance, fill=variable)) +
 # Save plot
 ggsave(file=here(plot_dir, "filterd_PC1_to_PC10_variance.png"),
        p1, bg="white", width=12, height=5)
-
-
-
-
-
-
-
-
 
 
 # ====================================================================
