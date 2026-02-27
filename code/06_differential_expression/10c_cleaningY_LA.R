@@ -11,36 +11,36 @@ library("here")
 library("sessioninfo")
 
 data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "03g_layer_adjusted","final_dataset")
-plot_dir <- here("plots", "06_differential_expression", "10b_cleaningY_LA", "final_dataset")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03g_layer_adjusted","post_drop")
+plot_dir <- here("plots", "06_differential_expression", "10b_cleaningY_LA", "post_drop")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Define domains to analyze
 # domains_to_analyze <- c("L3~Sp11D11", "L4~Sp11D02", "L5_4~Sp11D07")
 
-# --- Get command-line argument from SLURM ---
-args <- commandArgs(trailingOnly = TRUE)
-dom <- args[1]  # Domain comes from SLURM array job
-cat("Processing domain:", dom, "\n")
+# # --- Get command-line argument from SLURM ---
+# args <- commandArgs(trailingOnly = TRUE)
+# dom <- args[1]  # Domain comes from SLURM array job
+# cat("Processing domain:", dom, "\n")
 
 #load data
 ## -----------------------------
 # Setup: pseudobulk data
 # -----------------------------
-pb_data <- readRDS(here(data_dir,"final_dataset_summed_k11.rds"))
-dim(pb_data)
+pb_data <- readRDS(here(data_dir,"QC_final_dataset_summed_k11.rds"))
+dim(pb_data) #18019   160
 # to match the LR and LA models
 # revised genes, recalculated on filtered samples
 rowData(pb_data)$high_expr_group_sample_id <- filterByExpr(pb_data, group = pb_data$sample_id)
 rowData(pb_data)$high_expr_group_cluster <- filterByExpr(pb_data, group = pb_data$BayesSpace)
 pb_data <- pb_data[rowData(pb_data)$high_expr_group_sample_id==T & rowData(pb_data)$high_expr_group_cluster==T,]
-dim(pb_data) ##14177   176
+dim(pb_data) ##14220   160
 
 with(rowData(pb_data), table(high_expr_group_sample_id, high_expr_group_cluster))
 spe_keep.genes = rownames(pb_data)[rowData(pb_data)$high_expr_group_sample_id & rowData(pb_data)$high_expr_group_cluster]
 
 pb_data <- pb_data[spe_keep.genes, ]
-dim(pb_data) #[1] 14177   176
+dim(pb_data) #[1] 14220   160
 
 counts <- assays(pb_data)$counts
 log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)

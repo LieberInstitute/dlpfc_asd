@@ -11,8 +11,8 @@ library("here")
 library("sessioninfo")
 
 data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "03f_layer_restricted","final_dataset")
-plot_dir <- here("plots", "06_differential_expression", "10b_cleaningY_LR", "final_dataset")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03f_layer_restricted","post_drop")
+plot_dir <- here("plots", "06_differential_expression", "10b_cleaningY_LR", "post_drop")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Define domains to analyze
@@ -27,7 +27,7 @@ cat("Processing domain:", dom, "\n")
 ## -----------------------------
 # Setup: pseudobulk data
 # -----------------------------
-pb_data <- readRDS(here(data_dir,"final_dataset_summed_k11.rds"))
+pb_data <- readRDS(here(data_dir,"QC_final_dataset_summed_k11.rds"))
 dim(pb_data)
 # to match the LR and LA models
 # revised genes, recalculated on filtered samples
@@ -71,7 +71,7 @@ domains <- unique(pd$BayesSpace)
 #     data = pd
 # )
 
-dom="WM_Sp11D03"#"L1_Sp11D01"#"WM_Sp11D05"## specifying the domain-wise DEGs and to protect terms
+dom="WM_Sp11D05"##"WM_Sp11D03"## specifying the domain-wise DEGs and to protect terms
 # -------------------------------
 # Loop through domains
 # -------------------------------
@@ -194,7 +194,7 @@ for (dom in domains) { ## specifying the domain-wise DEGs and terms to protect t
 ###############################################
 #######  LR Dx*SpD+expr_chrM_ratio model ######
 ###############################################
-dom <- "WM_Sp11D03" #"L1_Sp11D01"
+dom <- "L1_Sp11D08" #"L1_Sp11D01"
 mod_no_inter <- model.matrix(
     ~ 0 + group + expr_chrM_ratio + sample_processing ,
     data = pd
@@ -216,7 +216,7 @@ y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
 
 #dir.create(here(plot_dir, "no_interaction_with_MTratio"))
 plot_no_inter <- here(plot_dir, "no_interaction_with_MTratio")
-
+if (!dir.exists(plot_no_inter)) dir.create(plot_no_inter, recursive = TRUE)
 # read the DEGs csv 5% FDR
 
 deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"no_interaction_with_MTratio", paste0("DEGs_", dom, "_FDR05.csv")), stringsAsFactors = FALSE)
@@ -272,7 +272,7 @@ dev.off()
 ###############################################
 #######  LR Dx*SpD only model ######
 ###############################################
-dom <- "L6_Sp11D10" #L6_Sp11D10 L1_Sp11D01
+dom <- "L1_Sp11D08" #L6_Sp11D10 
 mod_no_inter <- model.matrix(
     ~ 0 + group + sample_processing ,
     data = pd
@@ -294,7 +294,7 @@ y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
 
 #dir.create(here(plot_dir, "dx_spd_only"))
 plot_no_inter <- here(plot_dir, "dx_spd_only")
-
+if (!dir.exists(plot_no_inter)) dir.create(plot_no_inter, recursive = TRUE) 
 # read the DEGs csv 5% FDR
 
 deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"dx_spd_only", paste0("DEGs_", dom, "_FDR05.csv")), stringsAsFactors = FALSE)
