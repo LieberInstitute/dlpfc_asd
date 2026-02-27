@@ -11,23 +11,23 @@ library("here")
 library("sessioninfo")
 
 data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "03g_layer_adjusted","final_dataset", "with_other_covars")
-plot_dir <- here("plots", "06_differential_expression", "10b_cleaningY_LA", "final_dataset", "blockby-sample_id_other_covars")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
+plot_dir <- here("plots", "06_differential_expression", "10b_cleaningY_LA", "post_drop", "blockby-sample_id_other_covars")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Define domains to analyze
 # domains_to_analyze <- c("L3~Sp11D11", "L4~Sp11D02", "L5_4~Sp11D07")
 
-# --- Get command-line argument from SLURM ---
-args <- commandArgs(trailingOnly = TRUE)
-dom <- args[1]  # Domain comes from SLURM array job
-cat("Processing domain:", dom, "\n")
+# # --- Get command-line argument from SLURM ---
+# args <- commandArgs(trailingOnly = TRUE)
+# dom <- args[1]  # Domain comes from SLURM array job
+# cat("Processing domain:", dom, "\n")
 
 #load data
 ## -----------------------------
 # Setup: pseudobulk data
 # -----------------------------
-pb_data <- readRDS(here(data_dir,"final_dataset_summed_k11.rds"))
+pb_data <- readRDS(here(data_dir,"QC_final_dataset_summed_k11.rds"))
 dim(pb_data)
 # to match the LR and LA models
 # revised genes, recalculated on filtered samples
@@ -233,7 +233,7 @@ y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
 
 #dir.create(here(plot_dir, "no_interaction_with_MTratio"))
 plot_no_inter <- here(plot_dir, "no_interaction_with_MTratio")
-
+if (!dir.exists(plot_no_inter)) dir.create(plot_no_inter, recursive = TRUE)
 # read the DEGs csv 5% FDR
 
 deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"no_interaction_chrM_slope_FDR0.05.csv"), stringsAsFactors = FALSE)
@@ -329,7 +329,7 @@ y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
 
 #dir.create(here(plot_dir, "dx_only"))
 plot_no_inter <- here(plot_dir, "dx_only")
-
+if (!dir.exists(plot_no_inter)) dir.create(plot_no_inter, recursive = TRUE)
 # read the DEGs csv 5% FDR
 
 deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
