@@ -239,7 +239,7 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
 ################################################
 ######### proportion plot   ###############
 ################################################
-plot_dir <- here("plots", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+plot_dir <- here("plots", "06_differential_expression", "01_pseudobulk_data", "post_drop")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 summed_DE <- aggregateAcrossCells(
@@ -409,5 +409,90 @@ p <- ggplot(df_long, aes(x = sample_id, y = Fraction, fill = Layer)) +
   )
 
 ggsave(p, filename = here(plot_dir,"order_spd05_QC_stacked_barplot.png"))
+
+##
+sample_order_spd05 <- df_long |>
+  filter(Layer == "Sp11D05") |>
+  mutate(diagnosis = factor(diagnosis, levels = c("Control", "Autism"))) |>
+  arrange(diagnosis, Fraction) |>
+  pull(sample_id)
+
+df_long <- df_long |>
+  mutate(sample_id = factor(sample_id, levels = sample_order_spd05))
+p <- ggplot(df_long, aes(x = sample_id, y = Fraction, fill = Layer)) +
+  geom_bar(stat = "identity", position = "stack") +
+  theme_bw() +
+  labs(
+    title = "BayesSpace Composition Across Samples (ordered by Sp11D05)",
+    x = "Sample ID",
+    y = "Fraction",
+    fill = "BayesSpace Domain"
+  ) +
+  scale_fill_manual(values = pal_all) +
+  scale_x_discrete(labels = label_colors) +
+  theme(
+    axis.text.x = ggtext::element_markdown(angle = 90, hjust = 1),
+    legend.position = "right"
+  )
+
+ggsave(p, filename = here(plot_dir,"order_spd05_QC_stacked_barplot_by_Dx.png"))
+
+
+##############################
+####SpD08
+#############################
+
+##version3
+sample_order_spd08 <- df_long |>
+  filter(Layer == "Sp11D08") |>
+  arrange(Fraction) |>
+  pull(sample_id)
+
+df_long <- df_long |>
+  mutate(sample_id = factor(sample_id, levels = sample_order_spd08))
+p <- ggplot(df_long, aes(x = sample_id, y = Fraction, fill = Layer)) +
+  geom_bar(stat = "identity", position = "stack") +
+  theme_bw() +
+  labs(
+    title = "BayesSpace Composition Across Samples (ordered by Sp11D08)",
+    x = "Sample ID",
+    y = "Fraction",
+    fill = "BayesSpace Domain"
+  ) +
+  scale_fill_manual(values = pal_all) +
+  scale_x_discrete(labels = label_colors) +
+  theme(
+    axis.text.x = ggtext::element_markdown(angle = 90, hjust = 1),
+    legend.position = "right"
+  )
+
+ggsave(p, filename = here(plot_dir,"order_spd08_QC_stacked_barplot.png"))
+
+###########
+sample_order_spd08 <- df_long |>
+  filter(Layer == "Sp11D08") |>
+  mutate(diagnosis = factor(diagnosis, levels = c("Control", "Autism"))) |>
+  arrange(diagnosis, Fraction) |>
+  pull(sample_id)
+
+df_long <- df_long |>
+  mutate(sample_id = factor(sample_id, levels = sample_order_spd08))
+p <- ggplot(df_long, aes(x = sample_id, y = Fraction, fill = Layer)) +
+  geom_bar(stat = "identity", position = "stack") +
+  theme_bw() +
+  labs(
+    title = "BayesSpace Composition Across Samples (ordered by Sp11D08)",
+    x = "Sample ID",
+    y = "Fraction",
+    fill = "BayesSpace Domain"
+  ) +
+  scale_fill_manual(values = pal_all) +
+  scale_x_discrete(labels = label_colors) +
+  theme(
+    axis.text.x = ggtext::element_markdown(angle = 90, hjust = 1),
+    legend.position = "right"
+  )
+
+ggsave(p, filename = here(plot_dir,"order_spd08_QC_stacked_barplot_by_Dx.png"))
 
 
