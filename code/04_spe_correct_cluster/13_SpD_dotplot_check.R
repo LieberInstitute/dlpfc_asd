@@ -69,15 +69,15 @@ library("purrr")
 
 #  Define domain gene sets
 domain_check <- list(
-    vasc = c("CLDN5", "COL1A2","ICAM2"),
-    L1   = c("AQP4", "FABP7", "RELN"),
-    L2   = c("HPCAL1", "PCDH8", "ENC1", "CUX2"),
-    L3   = c("ADCYAP1", "COL5A2", "GPX3"),
-    L4   = c("RORB", "FREM3", "PVALB", "GAL", "VIPR2"),
-    L5a  = c("CDH9", "ITM2C", "TAGLN3", "SATB2", "VAT1L", "ETV1"),
-    L5b  = c("NEFL", "PCP4", "BAALC", "ESRRG", "PREX2", "BCL11B", "POU3F1", "TRABD2A"),
-    L6   = c("SEMA3D", "NR4A2", "SMIM32", "CUX1", "CCK"),
-    WM   = c("MOBP", "MBP", "FEZ1")
+    vasc = c("CLDN5", "ICAM2"),
+    L1   = c("AQP4", "RELN"),
+    L2   = c("HPCAL1", "CDH9"),
+    L3   = c("ADCYAP1", "FREM3"),
+    L4   = c("GPX3", "COL5A2"),
+    L5a  = c("TSHZ2", "VAT1L", "ETV1"),
+    L5b  = c("PCP4", "TRABD2A"),
+    L6   = c("SEMA3D", "PTPRU"),
+    WM   = c("MOBP", "MBP")
 )
 
 # Keep only genes present in spe
@@ -115,7 +115,7 @@ if (length(plot_genes) == 0)
     stop("No domain_check genes found in spe_dom!")
 
 #  Generate the dotplot
-pdf(here(plot_dir, "full_dotplot_domain_genes.pdf"), height = 12, width = 8)
+pdf(here(plot_dir, "simplified_dotplot_domain_genes.pdf"), height = 12, width = 8)
 
 scDotPlot(
     spe,
