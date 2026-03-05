@@ -103,6 +103,11 @@ names(cols_all) <- all_domains
 bad_domain <- "SpD01"
 colors_spd <- cols_all[names(cols_all) != bad_domain]
 
+colData(spe)$SpD_11 <- factor(
+    colData(spe)$SpD_11,
+    levels = rev(levels(colData(spe)$SpD_11))
+)
+
 levels_spd <- levels(spe$SpD_11)
 spd_ids <- sub(".*~", "", levels_spd)
 col_spd <- colors_spd[spd_ids]
@@ -125,9 +130,10 @@ scDotPlot(
     groupAnno = "SpD_11", # top color bar
     annoColors = list(SpD_11 = col_spd),
     scale = TRUE, # centers and scales logcounts- relative gene expr across SpDs
-    clusterRows = TRUE,
+    clusterRows = FALSE,
     clusterColumns = FALSE,
-    groupLegends = FALSE
+    groupLegends = FALSE,
+    flipPlot = TRUE
 )
 
 dev.off()
