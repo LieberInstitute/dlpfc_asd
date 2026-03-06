@@ -11,6 +11,7 @@ library("tidyr")
 library("tibble")
 library("scran")
 library("VennDiagram")
+library("ggvenn")
 library("here")
 library("sessioninfo")
 
@@ -21,7 +22,7 @@ dir_lit <- here("processed-data","06_differential_expression", "literature_files
 # data_dir <- here("processed-data", "06_differential_expression", "13_lit_ASD_genes", "final_dataset")
 # if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes", "final_dataset")
+plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes", "post_drop")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 ## DLPFC ASD ##
@@ -37,7 +38,7 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 #     ))
 # # modeling_results_asd
 # names(modeling_results_asd)
-# # HumanPilot 
+# # HumanPilot
 # modeling_results <- fetch_data(type = "modeling_results")
 # names(modeling_results)
 # sig_genes_asd_k11 <- sig_genes_extract(
@@ -55,7 +56,7 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 # sig_DLPFC_ASD_k11<- list(sig_DLPFC_ASD_k11=sig_genes_asd_k11 |> pull(ensembl))
 # sig_genes_asd_k11 |>dplyr::filter(test == "Sp11D07")|> dplyr::filter(gene == "SHANK3")
 ####################################
-### DEGs from ASD k=11, FDR =0.0.05 
+### DEGs from ASD k=11, FDR =0.0.05
 ####################################
 
 vmf_layer3 <- read.csv(file = here(data_dir_DEGs, "i_DEG_L3~Sp11D11_FDR0.05.csv"), stringsAsFactors = FALSE)
@@ -138,12 +139,12 @@ satterstrom_all_genes <- list(Satterstrom_all_genes = all_Satterstrom_genes)
 ###############
 ### SFARI #####
 ###############
-
+#"SFARI-Gene_genes_01-14-2026release_03-06-2026export.csv"
 asd_sfari <- read.csv(here(dir_lit, "SFARI-Gene_genes_07-08-2025release_07-15-2025export.csv"))
 colnames(asd_sfari)
 ## get gene names
 asd_sfari_geneList <- list(
-    #Gene_SFARI_all = asd_sfari$ensembl.id,
+    #Gene_SFARI_all = asd_sfari$ensembl.id#,
     Gene_SFARI_high = asd_sfari$ensembl.id[asd_sfari$gene.score < 3],
     Gene_SFARI_syndromic = asd_sfari$ensembl.id[asd_sfari$syndromic == 1]
 )
@@ -184,7 +185,7 @@ twas_asd_geneList = list(
 TWAS_PE_ASD_all_genes <- list(TWAS_PE_ASD_all_genes = unique(unlist(twas_asd_geneList)))
 #### UpSet plot #####
 # deg_sets <- c(
-#     asd_deg_List_down_reg,#asd_deg_List_same_reg, asd_deg_List_all, asd_deg_List_down_reg,asd_deg_List_upreg 
+#     asd_deg_List_down_reg,#asd_deg_List_same_reg, asd_deg_List_all, asd_deg_List_down_reg,asd_deg_List_upreg
 #     lapply(asd_sfari_geneList, na.omit),
 #     asd_exome_geneList,
 #     lapply(pe_geneList, na.omit),
@@ -192,7 +193,7 @@ TWAS_PE_ASD_all_genes <- list(TWAS_PE_ASD_all_genes = unique(unlist(twas_asd_gen
 # )
 
 deg_sets <- c(
-    asd_deg_List_same_reg,#asd_deg_List_all asd_deg_List_same_reg, asd_deg_List_down_reg, asd_deg_List_down_reg,asd_deg_List_upreg 
+    asd_deg_List_all,#asd_deg_List_all asd_deg_List_same_reg, asd_deg_List_down_reg, asd_deg_List_down_reg,asd_deg_List_upreg
     lapply(SFARI_all_genes, na.omit),
     satterstrom_all_genes,
     lapply(DE_psychENCODE_all_genes, na.omit),
@@ -287,7 +288,7 @@ combined_vmf_df$DE_psychENCODE_Down <- combined_vmf_df$gene_id %in% pe_geneList$
 combined_vmf_df$TWAS_PE_ASD_Up <- combined_vmf_df$gene_id %in% twas_asd_geneList$TWAS_PE_ASD.Up
 combined_vmf_df$TWAS_PE_ASD_Down <- combined_vmf_df$gene_id %in% twas_asd_geneList$TWAS_PE_ASD.Down
 
-file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "final_dataset", "ASD_vmf_DEGs_lit_genes.csv"))
+file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "post_drop", "ASD_vmf_DEGs_lit_genes.csv"))
 write.csv(combined_vmf_df, file=file_path, row.names = FALSE)
 
 # ##################### venn diagram ################
@@ -332,7 +333,7 @@ venn(
 )
 dev.off()
 
-# library("ggVennDiagram")
+library("ggVennDiagram")
 # plot_file <- file.path(plot_dir, "venn_all_lit_vmf_fdr0.05.pdf")
 # pdf(plot_file, width = 8, height = 8)
 # ggVennDiagram(
@@ -355,14 +356,14 @@ dev.off()
 #   theme(
 #     legend.position = "none"
 #   )
-# 
+#
 # dev.off()
 
 # intersections_with_LA <- lapply(
 #     DEG_iLA_vmf_sets[names(DEG_iLA_vmf_sets) != "LA_interaction"], function(x)
 #         intersect(DEG_iLA_vmf_sets$LA_interaction, x)
 # )
-# 
+#
 # LA_no_inter_degs <- read.csv(file = here(LA_data_dir_DEGs,"no_interaction_chrM_slope_FDR0.05.csv"), stringsAsFactors = FALSE)
 # DEG_LA_vmf_sets <- list(
 #     LA_no_interaction = LA_no_inter_degs |> pull(gene_name),
@@ -370,7 +371,7 @@ dev.off()
 #     L4_Sp11D02 = vmf_layer4 |> pull(gene_name),
 #     L54_Sp11D07 = vmf_layer54 |> pull(gene_name)
 # )
-# 
+#
 # p <- ggvenn(
 #     DEG_LA_vmf_sets,
 #     fill_alpha = 0.3, # default is 0.5
@@ -393,46 +394,95 @@ dev.off()
 #     DEG_LA_vmf_sets[names(DEG_LA_vmf_sets) != "LA_no_interaction"], function(x)
 #         intersect(DEG_LA_vmf_sets$LA_no_interaction, x)
 # )
-# 
-# LA_dx_only_degs <- read.csv(file = here(LA_data_dir_DEGs,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
-# DEG_LA_vmf_sets <- list(
-#     LA_dx_only = LA_dx_only_degs |> pull(gene_name),
-#     L3_Sp11D11 = vmf_layer3 |> pull(gene_name),
-#     L4_Sp11D02 = vmf_layer4 |> pull(gene_name),
-#     L54_Sp11D07 = vmf_layer54 |> pull(gene_name)
-# )
-# 
-# p <- ggvenn(
-#     DEG_LA_vmf_sets,
-#     fill_alpha = 0.3, # default is 0.5
-#     text_size = 4,
-#     stroke_size = 0.5,
-#     set_name_size = 4,
-#     show_percentage = FALSE
-# )+
-#     coord_cartesian(clip = 'off') +
-#     theme_void() +
-#     theme(
-#         plot.margin = margin(50, 50, 50, 50),
-#         legend.position = "none",
-#         panel.background = element_rect(fill = "white", color = NA),
-#         plot.background = element_rect(fill = "white", color = NA)
-#     )
-# plot_file <- file.path(plot_dir, "deg_dx_only_LA_vmf_fdr0.05.png")
-# ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
-# LA_dx_only <- lapply(
-#     DEG_LA_vmf_sets[names(DEG_LA_vmf_sets) != "LA_dx_only"], function(x)
-#         intersect(DEG_LA_vmf_sets$LA_dx_only, x)
-# )
-# 
-# 
+#
+
+LA_data_dir_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
+LA_dx_only_degs <- read.csv(file = here(LA_data_dir_DEGs,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
+DEG_LA_vmf_sets <- list(
+    LA_dx_only = LA_dx_only_degs |> pull(gene_name),
+    L3_Sp11D11 = vmf_layer3 |> pull(gene_name),
+    L4_Sp11D02 = vmf_layer4 |> pull(gene_name),
+    L54_Sp11D07 = vmf_layer54 |> pull(gene_name)
+)
+
+p <- ggvenn(
+    DEG_LA_vmf_sets,
+    fill_alpha = 0.3, # default is 0.5
+    text_size = 4,
+    stroke_size = 0.5,
+    set_name_size = 4,
+    show_percentage = FALSE
+)+
+    coord_cartesian(clip = 'off') +
+    theme_void() +
+    theme(
+        plot.margin = margin(50, 50, 50, 50),
+        legend.position = "none",
+        panel.background = element_rect(fill = "white", color = NA),
+        plot.background = element_rect(fill = "white", color = NA)
+    )
+plot_file <- file.path(plot_dir, "deg_dx_only_LA_vmf_fdr0.05.png")
+ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
+LA_dx_only <- lapply(
+    DEG_LA_vmf_sets[names(DEG_LA_vmf_sets) != "LA_dx_only"], function(x)
+        intersect(DEG_LA_vmf_sets$LA_dx_only, x)
+)
+
+# $L3_Sp11D11
+# [1] "HNRNPK"  "C3orf18" "TMEM220"
+#
+# $L4_Sp11D02
+#  [1] "GPAM"    "MERTK"   "HNRNPK"  "C3orf18" "RNF43"   "ZNF727"  "PER3"
+#  [8] "RLBP1"   "NQO1"    "EYA2"    "GOLIM4"  "GJB6"    "TNFSF13"
+#
+# $L54_Sp11D07
+# character(0)
+
+DEG_LA_sets <- list(
+    LA_dx_only = LA_dx_only_degs |> pull(gene_id),
+    SFARI_high_syndromic = data.frame(SFARI_all_genes) |> pull(SFARI_high_syndromic_genes)|>na.omit(),
+    Satterstrom_all = data.frame(satterstrom_all_genes) |> pull(Satterstrom_all_genes),
+    DE_psychENCODE = data.frame(DE_psychENCODE_all_genes) |> pull(DE_psychENCODE_all_genes)|>na.omit(),
+    TWAS_PE_ASD_all= data.frame(TWAS_PE_ASD_all_genes) |> pull(TWAS_PE_ASD_all_genes)
+
+)
+
+p <- ggvenn(
+    DEG_LA_sets,
+    fill_alpha = 0.3, # default is 0.5
+    text_size = 4,
+    stroke_size = 0.5,
+    set_name_size = 4,
+    show_percentage = FALSE
+)+
+    coord_cartesian(clip = 'off') +
+    theme_void() +
+    theme(
+        plot.margin = margin(50, 50, 50, 50),
+        legend.position = "none",
+        panel.background = element_rect(fill = "white", color = NA),
+        plot.background = element_rect(fill = "white", color = NA)
+    )
+plot_file <- file.path(plot_dir, "deg_dx_only_LA_Lit.png")
+ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
+
+LA_dx_only <- lapply(
+    DEG_LA_sets[names(DEG_LA_sets) != "LA_dx_only"], function(x)
+        intersect(DEG_LA_sets$LA_dx_only, x)
+)
+
+id_to_name <- setNames(LA_dx_only_degs$gene_name, LA_dx_only_degs$gene_id)
+
+LA_dx_only_names <- lapply(LA_dx_only, function(x) id_to_name[x])
+#
+#
 # DEG_LA_sets <- list(
 #     LA_interaction = LA_interaction_degs |> pull(gene_name),
 #     LA_no_interaction = LA_no_inter_degs |> pull(gene_name),
 #     LA_dx_only = LA_dx_only_degs |> pull(gene_name)
 # )
-# 
-# 
+#
+#
 # p <- ggvenn(
 #     DEG_LA_sets,
 #     fill_alpha = 0.3, # default is 0.5
@@ -451,8 +501,8 @@ dev.off()
 #     )
 # plot_file <- file.path(plot_dir, "deg_LA_models_fdr0.05.png")
 # ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
-# 
-# 
+#
+#
 # ################
 # ### UpSet with LA results
 # ##################
@@ -461,7 +511,7 @@ dev.off()
 #     LA_no_interaction = LA_no_inter_degs |> pull(gene_id),
 #     LA_dx_only = LA_dx_only_degs |> pull(gene_id)
 # )
-# 
+#
 # degs_LA_sets_clean <- lapply(degs_LA_sets, function(x) {
 #   x <- as.character(x)
 #   x <- x[!is.na(x) & x != ""]
@@ -469,7 +519,7 @@ dev.off()
 #   attributes(x) <- NULL
 #   x
 # })
-# 
+#
 # ##Append to data_sets_clean
 # deg_sets_clean <- c(deg_sets_clean, degs_LA_sets_clean)
 # #### UpSet plot ####
