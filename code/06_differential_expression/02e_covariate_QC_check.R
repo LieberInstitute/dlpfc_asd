@@ -13,11 +13,11 @@ library("here")
 library("sessioninfo")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "post_drop")
 #if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 #### Set up dirs ####
-plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "final_dataset")
+plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "post_drop")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 k=11
@@ -25,14 +25,14 @@ k_nice <- sprintf("%02d", k)  # Formatting k as two digits
 
 # Load the data from the .rds file for current value of k
 data_file <- file.path(data_dir, paste0("QC_final_dataset_summed_k", k_nice, ".rds"))
-  
+
 # Load the RDS file and extract relevant data
 data <- readRDS(data_file)
 
     # Extract the relevant columns from the loaded data
 plot_data <- as.data.frame(colData(data)) |>
     select(sample_id, age, diagnosis, BayesSpace, nspots, sum_umi, expr_chrM_ratio, pmi)
-    
+
 ##Mean std error
 
 plot_summary <- plot_data |>
@@ -45,7 +45,9 @@ plot_summary <- plot_data |>
     .groups = "drop"
   ) |>
   mutate(x = as.numeric(factor(BayesSpace)))
-
+#colorspace
+# c("#7F4A4A", "#6B7C8B") ##Burgundy-brown vs Blue-grey
+# https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
 plot_line <- ggplot(plot_summary,
   aes(x = x, y = mean_val, color = diagnosis, fill = diagnosis, group = diagnosis)
 ) +
@@ -57,7 +59,7 @@ plot_line <- ggplot(plot_summary,
     color = NA
   ) +
 
-  geom_line(size = 1.2) +
+  geom_line(linewidth = 1.2) +
   geom_point(size = 3) +
 
   scale_x_continuous(
@@ -65,137 +67,147 @@ plot_line <- ggplot(plot_summary,
     labels = unique(plot_summary$BayesSpace)
   ) +
 
-  scale_color_manual(values = c("blue", "red")) +
-  scale_fill_manual(values = c("blue", "red")) +
+  scale_color_manual(values = c("#4F6980", "#B66353")) +
+  scale_fill_manual(values = c("#4F6980", "#B66353")) +
 
   theme_bw() +
   xlab("BayesSpace Domain") +
-  ylab("Mean expr_chrM_ratio")
+  ylab("Mean expr_chrM_ratio") +
+
+  theme(
+    axis.text.x = element_text(size = 18, angle = 90, vjust = 0.5, hjust = 1),
+    axis.text.y = element_text(size = 18),
+    axis.title.x = element_text(size = 18),
+    axis.title.y = element_text(size = 18),
+    plot.title  = element_text(size = 18),
+    legend.title = element_text(size = 18),
+    legend.text  = element_text(size = 18)
+  )
 
 ggsave(
   filename = here(plot_dir, paste0("expr_chrM_ratio_mean_SE_k", k_nice, ".png")),
   plot = plot_line, width = 12, height = 8)
 
 
-####
-## make it smooth()
-plot_line <- ggplot(plot_summary,
-  aes(x = x, y = mean_val, color = diagnosis, fill = diagnosis)
-) +
-
-  geom_smooth(
-    method = "lm",   # smoother than lm spline
-    se = TRUE,
-    span = 0.8,
-    alpha = 0.25
-  ) +
-
-  geom_point(size = 3) +
-
-  scale_x_continuous(
-    breaks = unique(plot_summary$x),
-    labels = unique(plot_summary$BayesSpace)
-  ) +
-
-  scale_color_manual(values = c("blue", "red")) +
-  scale_fill_manual(values = c("blue", "red")) +
-
-  theme_bw() +
-  xlab("BayesSpace Domain") +
-  ylab("Mean expr_chrM_ratio")
-
-ggsave(
-  filename = here(plot_dir, paste0("expr_chrM_ratio_smmoth_mean_SE_k", k_nice, ".png")),
-  plot = plot_line, width = 12, height = 8)
-
-
-
-
-#####################
-### IQR: median version
-#####################
-
-plot_summary <- plot_data |>
-  group_by(BayesSpace, diagnosis) |>
-  summarise(
-    median_val = median(expr_chrM_ratio),
-    ymin = quantile(expr_chrM_ratio, 0.25),   # lower quartile
-    ymax = quantile(expr_chrM_ratio, 0.75),   # upper quartile
-    .groups = "drop"
-  ) |>
-  mutate(x_pos = as.numeric(factor(BayesSpace)))
-
-
-plot_line <- ggplot(
-  plot_summary,
-  aes(x = x_pos, y = median_val,
-      color = diagnosis,
-      fill = diagnosis,
-      group = diagnosis)
-) +
-
-  geom_ribbon(
-    aes(ymin = ymin, ymax = ymax),
-    alpha = 0.25,
-    color = NA
-  ) +
-
-  geom_line(linewidth = 1.2) +
-  geom_point(size = 3) +
-
-  scale_x_continuous(
-    breaks = unique(plot_summary$x_pos),
-    labels = unique(plot_summary$BayesSpace)
-  ) +
-
-  scale_fill_manual(values = c("blue", "red")) +
-  scale_color_manual(values = c("blue", "red")) +
-
-  theme_bw() +
-  xlab("BayesSpace Domain") +
-  ylab("Median expr_chrM_ratio") 
-  #theme(legend.position = "bottom")
-
-ggsave(
-  filename = here(plot_dir, paste0("expr_chrM_ratio_median_line_k", k_nice, ".png")),
-  plot = plot_line, width = 12, height = 8
-)
-
-plot_smooth <- ggplot(
-  plot_summary,
-  aes(x = x_pos, y = median_val,
-      color = diagnosis,
-      fill = diagnosis)
-) +
-
-  geom_smooth(
-    method = "lm",
-    se = TRUE,
-    alpha = 0.25
-  ) +
-
-  geom_point(size = 3) +
-
-  scale_x_continuous(
-    breaks = unique(plot_summary$x_pos),
-    labels = unique(plot_summary$BayesSpace)
-  ) +
-
-  scale_color_manual(values = c("blue", "red")) +
-  scale_fill_manual(values = c("blue", "red")) +
-
-  theme_bw() +
-  xlab("BayesSpace Domain") +
-  ylab("Median expr_chrM_ratio")
-
-ggsave(
-  filename = here(plot_dir, paste0("expr_chrM_ratio_lm_smooth_line_k", k_nice, ".png")),
-  plot = plot_smooth, width = 12, height = 8
-)
+# ####
+# ## make it smooth()
+# plot_line <- ggplot(plot_summary,
+#   aes(x = x, y = mean_val, color = diagnosis, fill = diagnosis)
+# ) +
+#
+#   geom_smooth(
+#     method = "lm",   # smoother than lm spline
+#     se = TRUE,
+#     span = 0.8,
+#     alpha = 0.25
+#   ) +
+#
+#   geom_point(size = 3) +
+#
+#   scale_x_continuous(
+#     breaks = unique(plot_summary$x),
+#     labels = unique(plot_summary$BayesSpace)
+#   ) +
+#
+#   scale_color_manual(values = c("blue", "red")) +
+#   scale_fill_manual(values = c("blue", "red")) +
+#
+#   theme_bw() +
+#   xlab("BayesSpace Domain") +
+#   ylab("Mean expr_chrM_ratio")
+#
+# ggsave(
+#   filename = here(plot_dir, paste0("expr_chrM_ratio_smmoth_mean_SE_k", k_nice, ".png")),
+#   plot = plot_line, width = 12, height = 8)
+#
+#
+#
+#
+# #####################
+# ### IQR: median version
+# #####################
+#
+# plot_summary <- plot_data |>
+#   group_by(BayesSpace, diagnosis) |>
+#   summarise(
+#     median_val = median(expr_chrM_ratio),
+#     ymin = quantile(expr_chrM_ratio, 0.25),   # lower quartile
+#     ymax = quantile(expr_chrM_ratio, 0.75),   # upper quartile
+#     .groups = "drop"
+#   ) |>
+#   mutate(x_pos = as.numeric(factor(BayesSpace)))
+#
+#
+# plot_line <- ggplot(
+#   plot_summary,
+#   aes(x = x_pos, y = median_val,
+#       color = diagnosis,
+#       fill = diagnosis,
+#       group = diagnosis)
+# ) +
+#
+#   geom_ribbon(
+#     aes(ymin = ymin, ymax = ymax),
+#     alpha = 0.25,
+#     color = NA
+#   ) +
+#
+#   geom_line(linewidth = 1.2) +
+#   geom_point(size = 3) +
+#
+#   scale_x_continuous(
+#     breaks = unique(plot_summary$x_pos),
+#     labels = unique(plot_summary$BayesSpace)
+#   ) +
+#
+#   scale_fill_manual(values = c("blue", "red")) +
+#   scale_color_manual(values = c("blue", "red")) +
+#
+#   theme_bw() +
+#   xlab("BayesSpace Domain") +
+#   ylab("Median expr_chrM_ratio")
+#   #theme(legend.position = "bottom")
+#
+# ggsave(
+#   filename = here(plot_dir, paste0("expr_chrM_ratio_median_line_k", k_nice, ".png")),
+#   plot = plot_line, width = 12, height = 8
+# )
+#
+# plot_smooth <- ggplot(
+#   plot_summary,
+#   aes(x = x_pos, y = median_val,
+#       color = diagnosis,
+#       fill = diagnosis)
+# ) +
+#
+#   geom_smooth(
+#     method = "lm",
+#     se = TRUE,
+#     alpha = 0.25
+#   ) +
+#
+#   geom_point(size = 3) +
+#
+#   scale_x_continuous(
+#     breaks = unique(plot_summary$x_pos),
+#     labels = unique(plot_summary$BayesSpace)
+#   ) +
+#
+#   scale_color_manual(values = c("blue", "red")) +
+#   scale_fill_manual(values = c("blue", "red")) +
+#
+#   theme_bw() +
+#   xlab("BayesSpace Domain") +
+#   ylab("Median expr_chrM_ratio")
+#
+# ggsave(
+#   filename = here(plot_dir, paste0("expr_chrM_ratio_lm_smooth_line_k", k_nice, ".png")),
+#   plot = plot_smooth, width = 12, height = 8
+# )
 # ############################################
 # ###### band plot #########
 # ############################################
-# 
+#
 # # Summarize min and max per BayesSpace and diagnosis
 # plot_summary <- plot_data |>
 #     group_by(BayesSpace, diagnosis) |>
@@ -204,13 +216,13 @@ ggsave(
 #         ymax = max(expr_chrM_ratio),
 #         .groups = "drop"
 #     )
-# 
+#
 # # Optionally, add a small offset for better separation between bands
 # plot_summary <- plot_summary |>
 #     mutate(x_pos = as.numeric(factor(BayesSpace)))#+ ifelse(diagnosis == "Autism", -0.15, 0.15))
 # plot_data <- plot_data |>
 #     mutate(x_pos = as.numeric(factor(BayesSpace)) )
-# 
+#
 # # Create the band plot
 # plot_band <- ggplot(plot_summary, aes(x = x_pos, color = diagnosis, fill = diagnosis)) +
 #     geom_ribbon(aes(ymin = ymin, ymax = ymax), alpha = 0.3, color = NA) +  # the "band"
@@ -220,8 +232,8 @@ ggsave(
 #     geom_point(data = plot_data,
 #         aes(x = x_pos, y = expr_chrM_ratio, color = diagnosis), size = 2)+
 #     # Sample_id labels
-#     geom_text(data = plot_data, 
-#         aes(x = x_pos, y = expr_chrM_ratio, label = sample_id, color = diagnosis), 
+#     geom_text(data = plot_data,
+#         aes(x = x_pos, y = expr_chrM_ratio, label = sample_id, color = diagnosis),
 #         size = 2, vjust = -0.5, hjust = 0.5) +
 #     scale_x_continuous(breaks = 1:length(unique(plot_data$BayesSpace)),
 #         labels = unique(plot_data$BayesSpace)) +
@@ -231,7 +243,7 @@ ggsave(
 #     xlab("BayesSpace Domain") +
 #     theme_bw() +
 #     theme(legend.position = "bottom")
-# 
-# ggsave(filename = here(plot_dir, 
+#
+# ggsave(filename = here(plot_dir,
 #     paste0("expr_chrM_ratio_bandplot_k", k_nice, ".png")),
 #     plot = plot_band, width = 12, height = 8)
