@@ -63,6 +63,7 @@ library(edgeR)
 library(limma)
 library(dplyr)
 
+k_nice ="11"
 # Subset only WM1 and WM2 spots
 wm_spe <- spe[, spe[[paste0("SpD_", k_nice)]] %in% c("WM~Sp11D03", "WM~Sp11D05")]
 table(wm_spe[[paste0("SpD_", k_nice)]])
@@ -224,4 +225,55 @@ top_de |>
 #                           ifelse(top_de$gene_name %in% oligodendrocyte_genes, "Oligodendrocyte","Other"))
 
 
+##volcano plot
+plot_dir <- here("plots", "06_differential_expression", "01_pseudobulk_data", "post_drop")
+volcano_df <- top_de |>
+  mutate(
+    neg_log10_p = -log10(adj.P.Val),
+    marker_type = case_when(
+      gene_name %in% swm_master ~ "SWM",
+      gene_name %in% dwm_master ~ "DWM",
+      TRUE ~ "Other"
+    )
+  )
+library(ggrepel)
+
+p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
+
+  # Plot background genes first
+  geom_point(
+    data = subset(volcano_df, marker_type == "Other"),
+    color = "grey70",
+    alpha = 0.5
+  ) +
+
+  # Plot marker genes on top
+  geom_point(
+    data = subset(volcano_df, marker_type != "Other"),
+    aes(color = marker_type),
+    #size = 2
+  ) +
+
+  geom_text_repel(
+    data = subset(volcano_df, marker_type != "Other"),
+    aes(label = gene_name),
+    size = 3,
+      max.overlaps = Inf# allow all labels
+  ) +
+
+  scale_color_manual(values = c(
+    "SWM" = "green",
+    "DWM" = "red"
+  )) +
+
+  geom_vline(xintercept = 0, linetype = "dashed") +
+
+  theme_bw() +
+
+  xlab("logFC") +
+  ylab("-log10(adj.P.Val)")
+
+
+plot_file <- file.path(plot_dir, "WM_volcano2.png")
+ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
