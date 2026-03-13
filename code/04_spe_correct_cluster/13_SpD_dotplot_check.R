@@ -61,6 +61,8 @@ colData(spe)$SpD_11 <- factor(gsub("L5/4~Sp11D07", "L5_4~Sp11D07", colData(spe)$
 
 spe$SpD_11
 levels(spe$SpD_11) <- gsub("Sp11D", "SpD", levels(spe$SpD_11))
+spe$SpD_11 <- factor(spe$SpD_11,
+                     levels = c("L1~SpD04", "L1~SpD08", "L2~SpD09", "L3~SpD11", "L4~SpD02", "L5_4~SpD07", "L5~SpD06",  "L6~SpD10", "WM~SpD05", "WM~SpD03" ))
 levels(spe$SpD_11)
 
 ### domain check dotplot
@@ -69,15 +71,16 @@ library("purrr")
 
 #  Define domain gene sets
 domain_check <- list(
-    vasc = c("CLDN5", "ICAM2"),
+    Vasc = c("CLDN5", "ICAM2"),
     L1   = c("AQP4", "RELN"),
     L2   = c("HPCAL1", "CDH9"),
     L3   = c("ADCYAP1", "FREM3"),
     L4   = c("GPX3", "COL5A2"),
     L5a  = c("TSHZ2", "VAT1L", "ETV1"),
     L5b  = c("PCP4", "TRABD2A"),
-    L6   = c("SEMA3D", "PTPRU"),
-    WM   = c("MOBP", "MBP")
+    L6   = c("SMIM32", "PTPRU"),
+    SWM   = c("FOXO6", "NXPH3"),
+    DWM   = c("MOBP", "MBP")
 )
 
 # Keep only genes present in spe
@@ -89,9 +92,17 @@ domain_check_tb <- tibble(gene = unlist(domain_check),
         names(domain_check), domain_check, ~ rep(.x, length(.y))
     )))
 rowData(spe)$domain_check <- domain_check_tb$domain_check[match(rownames(spe), domain_check_tb$gene)]
+
+domain_levels <- c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM","DWM")
+col_domain <- c("#FE00FA", "#B00068", "#1CFFCE", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#16FF32", "#F6222E")
+names(col_domain) <- domain_levels
+
+# Reassign domain_check as factor with these levels but reverse it for plotting
+rowData(spe)$domain_check <- factor(rowData(spe)$domain_check,
+                                    levels =  domain_levels)
 table(rowData(spe)$domain_check)
-  # L1   L2   L3   L4  L5a  L5b   L6 vasc   WM
-  #  3    4    3    5    6    8    5    3    3
+# Vasc   L1   L2   L3   L4  L5a  L5b  L6  SWM  DWM
+#    2    2    2    2    2    3    2    2   2    2
 
 library("Polychrome")
 # Full set of domains (including the dropped one)
@@ -103,21 +114,21 @@ names(cols_all) <- all_domains
 bad_domain <- "SpD01"
 colors_spd <- cols_all[names(cols_all) != bad_domain]
 
-colData(spe)$SpD_11 <- factor(
-    colData(spe)$SpD_11,
-    levels = rev(levels(colData(spe)$SpD_11))
-)
 
 levels_spd <- levels(spe$SpD_11)
 spd_ids <- sub(".*~", "", levels_spd)
 col_spd <- colors_spd[spd_ids]
 names(col_spd) <- levels_spd
 
-# Keep only genes that exist in spe_dom
+# Keep only genes that exist in spe
 plot_genes <- unlist(domain_check)
 plot_genes <- plot_genes[plot_genes %in% rownames(spe)]
+# Order genes by domain_check factor (so domain blocks are contiguous)
+plot_genes <- plot_genes[order(factor(rowData(spe)$domain_check[match(plot_genes, rownames(spe))],
+                                      levels = rev(domain_levels)))]
 if (length(plot_genes) == 0)
-    stop("No domain_check genes found in spe_dom!")
+    stop("No domain_check genes found in spe!")
+
 
 #  Generate the dotplot
 pdf(here(plot_dir, "simplified_dotplot_domain_genes.pdf"), height = 12, width = 8)
@@ -127,13 +138,13 @@ scDotPlot(
     features = plot_genes,
     group = "SpD_11",# x-axis grouping
     featureAnno = "domain_check",# row annotation for genes
-    groupAnno = "SpD_11", # top color bar
-    annoColors = list(SpD_11 = col_spd),
+    groupAnno = "SpD_11", # top color bar, default FALSE
+    annoColors = list(domain_check = col_domain, SpD_11 = col_spd),
     scale = TRUE, # centers and scales logcounts- relative gene expr across SpDs
     clusterRows = FALSE,
     clusterColumns = FALSE,
     groupLegends = FALSE,
-    flipPlot = TRUE
+    fontSize = 15
 )
 
 dev.off()
