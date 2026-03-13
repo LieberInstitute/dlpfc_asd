@@ -183,13 +183,13 @@ cat_qc_vars <- c("drop", "ManualAnnotation", "scran_high_lib_size_edge")
 
 for (var in cat_qc_vars) {
     column_data <- colData(spe_plot)[, var]
-    
+
     counts <- table(column_data, useNA = "ifany")
     print(counts)
-    
+
     total <- sum(counts)
     cat(paste0("Total: ", total, "\n"))
-    
+
     # Compute filtered count
     if (is.logical(column_data)) {
         n_filtered <- sum(column_data, na.rm = TRUE)
@@ -206,42 +206,42 @@ for (var in cat_qc_vars) {
     } else {
         n_filtered <- NA
     }
-    
+
     percent_filtered <- round(100 * n_filtered / length(column_data), 2)
     cat(paste0("Percent of total spots: ", percent_filtered, "%\n"))
 }
 
 # column_data spotsweeper outliers
-# FALSE  TRUE  <NA> 
+# FALSE  TRUE  <NA>
 # 73544   269  6058         ## out_tissue total=6058
 # Total: 79871
 # Percent of total spots: 0.34%
 # column_data
-# Manual Discard           <NA> 
-#           3268          76603 
+# Manual Discard           <NA>
+#           3268          76603
 # Total: 79871
 # Percent of total spots: 4.09%
 # column_data scran_high_lib_size_edge
-#  TRUE FALSE  <NA> 
-#  1659 72154  6058 
+#  TRUE FALSE  <NA>
+#  1659 72154  6058
 # Total: 79871
 # Percent of total spots: 2.08%
 
 
 ### if using only in_tissue spots: spe_plot
 # column_data
-# FALSE  TRUE 
-# 73544   269 
+# FALSE  TRUE
+# 73544   269
 # Total: 73813
 # Percent of total spots: 0.36%
 # column_data
-# Manual Discard           <NA> 
-#           3268          70545 
+# Manual Discard           <NA>
+#           3268          70545
 # Total: 73813
 # Percent of total spots: 4.43%
 # column_data
-#  TRUE FALSE 
-#  1659 72154 
+#  TRUE FALSE
+#  1659 72154
 # Total: 73813
 # Percent of total spots: 2.25%
 
@@ -251,7 +251,7 @@ for (var in cat_qc_vars) {
 #     pivot_longer(!c(sample_id), names_to = "metric", values_to = "value") |>
 #     group_by(sample_id, metric) |>
 #     summarise(median = median(value, na.rm = TRUE), .groups = "drop") # Handle NAs
-# 
+#
 # median_qc_metrics$metric <- as.factor(median_qc_metrics$metric)
 
 
@@ -276,7 +276,7 @@ table(pd_qc$sample_id) #.x)
 #     group_by(sample_id, metric) |>
 #     summarise(median_postQC = median(value)) |>
 #     left_join(median_qc_metrics |> rename(median_preQC = median))
-# 
+#
 # median_PostQC_metrics |>
 #     mutate(diff = median_postQC - median_preQC) |>
 #     group_by(metric) |>
@@ -286,8 +286,8 @@ table(pd_qc$sample_id) #.x)
 #   metric          `mean(diff)`
 #   <chr>                  <dbl>
 # 1 expr_chrM_ratio    -0.000533
-# 2 sum_gene          125.      
-# 3 sum_umi           456.     
+# 2 sum_gene          125.
+# 3 sum_umi           456.
 
 
 message("QCed total spots: ", ncol(spe))
@@ -322,7 +322,7 @@ message("QCed total spots: ", ncol(spe_filtered)) #68672
 
 # === Generate violin plots per QC variable ===
 # Filter to only in-tissue spots to remove NAs and speed up plotting
-spe_plot <- spe[, spe$in_tissue == TRUE] 
+spe_plot <- spe[, spe$in_tissue == TRUE]
 # QC variables
 qc_vars <- c(
   "sum_umi_outliers",
@@ -361,26 +361,26 @@ pdf(here(plot_dir, "QC_violin_plots.pdf"), width = 10, height = 5)
 
 # Loop through the names of the map (the outlier flags)
 plots <- lapply(names(metric_map), function(flag) {
-  
+
     metric <- metric_map[flag] # Get the corresponding numeric column
     plot_flag <- if(flag == "ManualAnnotation") "ManualAnnotation_clean" else flag
     p <- plotColData(
-        spe_plot, 
-        x = "sample_id", 
+        spe_plot,
+        x = "sample_id",
         y = metric, # This numeric column gives you the VIOLIN
         colour_by = plot_flag, # This logical column gives the COLOR
-        other_fields = "sample_id", 
-        point_size = 0.6, 
+        other_fields = "sample_id",
+        point_size = 0.6,
         #point_alpha = 0.5, #Transparent points to see overlaps
         #rasterise = TRUE
   )
-  
+
   # Log scale is required for 'sum' and 'detected' to see the violin shape clearly
-  p <- p + 
-      scale_y_log10() + 
+  p <- p +
+      scale_y_log10() +
       ggtitle(flag_labels[flag]) +
       facet_wrap(~sample_id, scales = "free_x", nrow = 1) +
-      labs(colour = flag) + 
+      labs(colour = flag) +
       theme_bw() +
       scale_colour_manual(values = c("FALSE" = "#5CACEE", "TRUE" = "red"))+
       theme(
@@ -392,7 +392,7 @@ plots <- lapply(names(metric_map), function(flag) {
           axis.line = element_line(colour = "black")
          # axis.title.x = element_blank()
       )
-  
+
   return(p)
 })
 
@@ -429,29 +429,85 @@ names(pal) <- domains
 postQC_data$BayesSpace_PCA_Harmony_k11 <-
     factor(postQC_data$BayesSpace_PCA_Harmony_k11, levels = domains)
 
-qc_vars <- c("sum_umi", "sum_gene", "expr_chrM_ratio")
-pdf(here(plot_dir, "postQC_metrics_per_Sp11D.pdf"), width = 10, height = 5)
-plots <- lapply(qc_vars, function(v) {
-    ggplot(
+domain_order <- c(
+  "Sp11D04",
+  "Sp11D01",
+  "Sp11D08",
+  "Sp11D09",
+  "Sp11D11",
+  "Sp11D02",
+  "Sp11D07",
+  "Sp11D06",
+  "Sp11D10",
+  "Sp11D05",
+  "Sp11D03"
+)
+domain_labels <- c(
+  "Vasc~SpD04",
+  "L1~SpD01",
+  "L1~SpD08",
+  "L2~SpD09",
+  "L3~SpD11",
+  "L4~SpD02",
+  "L5a~SpD07",
+  "L5b~SpD06",
+  "L6~SpD10",
+  "SWM~SpD05",
+  "DWM~SpD03"
+)
+
+postQC_data$layerAnno <-
+  factor(
+    postQC_data$BayesSpace_PCA_Harmony_k11,
+    levels = domain_order,
+    labels = domain_labels
+  )
+pal_layer <- pal[as.character(domain_order)]
+names(pal_layer) <- domain_labels
+
+qc_vars <- c("sum_umi", "sum_gene", "expr_chrM_ratio")  # metrics
+
+# Optional: per-variable y-axis trimming (NULL = no trimming)
+ylims_list <- list(
+  sum_umi  = quantile(postQC_data$sum_umi, c(0.01, 0.99), na.rm = TRUE),
+  sum_gene = NULL,
+  expr_chrM_ratio = quantile(postQC_data$expr_chrM_ratio, c(0.0005, 0.9995), na.rm = TRUE)
+)
+
+for(v in qc_vars) {
+
+    # File name
+    pdf_file <- here(plot_dir, paste0("postQC_", v, "_per_layer-Sp11D.pdf"))
+    pdf(pdf_file, width = 10, height = 5)
+
+    p <- ggplot(
         postQC_data,
-        aes(x = factor(BayesSpace_PCA_Harmony_k11), 
-            y = .data[[v]], fill = BayesSpace_PCA_Harmony_k11)
-        ) +
+        aes(x = layerAnno, y = .data[[v]], fill = layerAnno)
+    ) +
         geom_boxplot(outlier.shape = NA) +
-        scale_fill_manual(values = pal) +
+        scale_fill_manual(values = pal_layer) +
         labs(
-            x = "BayesSpace domain (k = 11)",
+            x = "Layer ~ spatial domain",
             y = v,
-            title = paste(v, "by spatial domain"),
             fill = "Spatial Domain"
         ) +
-        theme_bw() +
-        theme(axis.text.x = element_text(angle = 45, hjust = 1),
-            panel.grid = element_blank())
-})
-print(plots)
-dev.off()
+        theme_bw(base_size = 16) +
+        theme(
+            axis.text.x = element_text(angle = 45, hjust = 1, size = 14),
+            axis.text.y = element_text(size = 14),
+            axis.title.x = element_text(size = 16),
+            axis.title.y = element_text(size = 16),
+            panel.grid = element_blank()
+        )
 
+    # Add y-axis limits if defined
+    if(!is.null(ylims_list[[v]])) {
+        p <- p + coord_cartesian(ylim = ylims_list[[v]])
+    }
+
+    print(p)
+    dev.off()
+}
 postQC_data |>
     dplyr::filter(BayesSpace_PCA_Harmony_k11 == "Sp11D01") |>
     dplyr::summarise(
@@ -472,7 +528,7 @@ box_stats$out    # vector of outliers beyond whiskers
 ###########################
 spe <- readRDS(here("processed-data", "02_build_spe", "04_QC_spe", "final_dataset", "QC_final_spe_raw_app.rds"))
 dim(spe)
-spe_in <- spe[, spe$in_tissue == TRUE] 
+spe_in <- spe[, spe$in_tissue == TRUE]
 dim(spe_in)
 library(dplyr)
 
@@ -535,10 +591,10 @@ sum(is_dropped)
 # bs_k11 <- colData(spe_postQC)$BayesSpace_PCA_Harmony_k11
 #  names(bs_k11) <- base_barcode_postQC
 # sum(base_barcode_postQC %in% colnames(spe_in))
-# 
+#
 # # 4. Map each cluster (Sp11D01–Sp11D11)
 # clusters <- unique(bs_k11)
-# 
+#
 # # Map Sp11D01 from spe_postQC
 # spots_sp11d01 <- names(bs_k11)[bs_k11 == "Sp11D01"]
 # spots_sp11d01_in <- spots_sp11d01[spots_sp11d01 %in% colnames(spe_in)]
@@ -546,12 +602,12 @@ sum(is_dropped)
 # str(idx)
 # # Keep only non-dropped
 # # idx_kept <- idx[!is_dropped[idx]]
-# 
+#
 # colData(spe_in)$vis_clus_k11[idx] <- "Sp11D01"
-# 
+#
 # # Remaining = Other
 # colData(spe_in)$vis_clus_k11[is.na(colData(spe_in)$vis_clus_k11)] <- "Other"
-# 
+#
 # # Check counts
 # table(colData(spe_in)$vis_clus_k11)
 
@@ -594,7 +650,7 @@ vis_grid_clus(
 ##############
 ## simplified violin plot
 ################
-#create 4 levels 
+#create 4 levels
 colData(spe_in)$QC_status <- case_when(
   colData(spe_in)$ManualAnnotation == "Manual Discard" ~ "ManualAnnotation",
   as.character(colData(spe_in)$drop) == "TRUE" ~ "local_outliers",
@@ -634,7 +690,7 @@ label_map <- setNames(
 
 #  Define colors for QC_status
 qc_colors <- c(
-  "local_outliers" = "magenta",  
+  "local_outliers" = "magenta",
   "ManualAnnotation" = "orange",
   "scran_high_lib_size_edge" = "black",
   "kept" = "grey70"
@@ -689,12 +745,12 @@ spe_in <- spe_in[, order(colData(spe_in)$QC_status)] ## adress how the points ar
 p <- plotColData(spe_in, x = "sample_id", y = "sum_umi", colour_by = "QC_status",
    # jitter_type = TRUE,          # overlay points
     point_size = 0.2             # smaller points
-    ) 
+    )
 
-p<- p+ 
-    scale_y_log10() + 
-    scale_colour_manual(values = qc_colors)+ 
-    #geom_point(size = 0.3, alpha = 0.5) +  
+p<- p+
+    scale_y_log10() +
+    scale_colour_manual(values = qc_colors)+
+    #geom_point(size = 0.3, alpha = 0.5) +
     scale_x_discrete(labels = label_map) +  # colored sample IDs
     theme_bw() +
   theme(
@@ -732,7 +788,7 @@ ggsave(here(plot_dir, "violin_QC_overlay.png"), p, width = 10, height = 5)
 #     axis.text.x = element_text(angle = 45, hjust = 1),
 #     panel.grid = element_blank()
 #   )
-# 
+#
 # ggsave(
 #   filename = here(plot_dir, "violin_all_sample.png"),
 #   plot = p2,
