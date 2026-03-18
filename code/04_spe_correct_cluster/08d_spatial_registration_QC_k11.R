@@ -92,9 +92,24 @@ drop_domain <- "Sp11D01"
 
 spe_filtered <- spe[, spe[[cluster_var]] != drop_domain]
 
+domain_to_layer <- c(
+  "Sp11D04" = "Vasc",
+  "Sp11D08" = "L1",
+  "Sp11D09" = "L2",
+  "Sp11D11" = "L3",
+  "Sp11D02" = "L4",
+  "Sp11D07" = "L5a",
+  "Sp11D06" = "L5b",
+  "Sp11D10" = "L6",
+  "Sp11D05" = "SWM",
+  "Sp11D03" = "DWM"
+)
+
+spe_filtered$layer <- domain_to_layer[as.character(spe_filtered$BayesSpace_PCA_Harmony_k11)]
+cluster_var_new <- "layer"
 modeling_results_asd <- registration_wrapper(
     sce = spe_filtered,
-    var_registration = cluster_var,
+    var_registration = cluster_var_new,
     var_sample_id = "sample_id",
     covars = c("age", "diagnosis"),
     ## cannot apply covars to sex and race it has only 1 level run into contrast matrix error
@@ -152,16 +167,16 @@ cor_layer <- map2(layer_modeling_results, names(layer_modeling_results),
 print(cor_layer)
 
 desired_order <- c(
-  "Sp11D04",
-  "Sp11D08",
-  "Sp11D09",
-  "Sp11D11",
-  "Sp11D02",
-  "Sp11D07",
-  "Sp11D06",
-  "Sp11D10",
-  "Sp11D03",
-  "Sp11D05"   
+  "Vasc",
+  "L1",
+  "L2",
+  "L3",
+  "L4",
+  "L5a",
+  "L5b",
+  "L6",
+  "SWM",
+  "DWM"
 )
 cor_layer_ordered <- lapply(cor_layer, function(mat) {
   row_order <- intersect(desired_order, rownames(mat))
@@ -170,9 +185,9 @@ cor_layer_ordered <- lapply(cor_layer, function(mat) {
 
 cor_layer_ordered <- lapply(names(cor_layer_ordered), function(dataset) {
   mat <- cor_layer_ordered[[dataset]]
-  
+
   if (dataset == "HumanPilot") {
-    # Columns: reverse Layer1 → Layer6, WM last
+    # Columns: reverse Layer1 -> Layer6, WM last
     col_order <- c(paste0("Layer", 1:6), "WM")
     col_order <- intersect(col_order, colnames(mat))  # ensure names match
     mat <- mat[, col_order, drop = FALSE]
@@ -180,7 +195,7 @@ cor_layer_ordered <- lapply(names(cor_layer_ordered), function(dataset) {
     # Columns are already correct, keep as is
     mat <- mat
   }
-  
+
   mat
 })
 
@@ -222,7 +237,7 @@ cor_anno <- list(
 # 8  Sp11D10             good        Layer6                 L6
 # 9  Sp11D03             good            WM                 WM
 # 10 Sp11D05             good            WM                 WM
-# 
+#
 # $layer_anno_1$spatialDLPFC
 #    cluster layer_confidence           layer_label
 # 1  Sp11D04             good            L1~Sp11D01
@@ -254,21 +269,24 @@ anno_summary <- map2_dfr(
 
 anno_summary
 # # A tibble: 10 × 3
-#    cluster HumanPilot    spatialDLPFC         
-#    <chr>   <chr>         <chr>                
+#    cluster HumanPilot    spatialDLPFC
+#    <chr>   <chr>         <chr>
 #  1 Sp11D02 Layer4        L4~Sp11D08/L3~Sp11D05
-#  2 Sp11D03 WM            WM~Sp11D06           
-#  3 Sp11D04 Layer1        L1~Sp11D01           
+#  2 Sp11D03 WM            WM~Sp11D06
+#  3 Sp11D04 Layer1        L1~Sp11D01
 #  4 Sp11D05 WM            WM~Sp11D10/WM~Sp11D06
-#  5 Sp11D06 Layer5        L5~Sp11D04           
-#  6 Sp11D07 Layer5/Layer4 L5~Sp11D04           
+#  5 Sp11D06 Layer5        L5~Sp11D04
+#  6 Sp11D07 Layer5/Layer4 L5~Sp11D04
 #  7 Sp11D08 Layer1        L1~Sp11D02/L1~Sp11D09
-#  8 Sp11D09 Layer2        L2~Sp11D03           
-#  9 Sp11D10 Layer6        L6~Sp11D07           
+#  8 Sp11D09 Layer2        L2~Sp11D03
+#  9 Sp11D10 Layer6        L6~Sp11D07
 # 10 Sp11D11 Layer3        L3~Sp11D05/L2~Sp11D03
 
+
+
+
 # Only one element (k = 11)
-ca <- cor_anno       # get your correlation + annotation
+ca <- cor_anno       # get correlation + annotation
 name <- names(cor_anno)  # for messages
 
 k <- 11
@@ -276,7 +294,9 @@ knice <- "k11"
 message(Sys.time(), " - ", knice)
 
 # Create color palette
-asd_colors <- spd_cols_full[desired_order]
+#asd_colors <- spd_cols_full[desired_order]
+asd_colors <- spd_cols_full[names(domain_to_layer)]
+names(asd_colors) <- domain_to_layer
 
 pwalk(
     list(
@@ -296,7 +316,7 @@ pwalk(
         pdf(
             here(
                 plot_dir,
-                sprintf("QC_11_spatial_registration_heatmap_asd_%s_v_%s.pdf",
+                sprintf("postdrop_11_spatial_registration_heatmap_asd_%s_v_%s.pdf",
                         knice, dataset)
             ),
             height = 5, width = 5
