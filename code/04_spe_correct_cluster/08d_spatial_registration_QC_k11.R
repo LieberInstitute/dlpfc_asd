@@ -311,37 +311,50 @@ pwalk(
     ),
     function(cor_matrix, dataset, anno) {
         anno$cluster <- factor(anno$cluster, levels = rownames(cor_matrix))
-        # spatial domain color bar
         asd_colors_sub <- asd_colors[rownames(cor_matrix)]
-
-        # Reference colors
         ref_color <- if (dataset == "HumanPilot") spatialLIBD::libd_layer_colors else NULL
 
         dataset_title <- dataset_labels[[dataset]]
 
-        # Create heatmap
+        # Precompute annotation matrix
+        anno_matrix <- spatialLIBD:::create_annotation_matrix(anno, cor_matrix)
+
         pdf(
-            here(
-                plot_dir,
-                sprintf("postdrop_11_spatial_registration_heatmap_asd_%s_v_%s.pdf",
-                        knice, dataset)
-            ),
-            height = 5, width = 5
+            here(plot_dir,
+                 sprintf("postdrop_11_spatial_registration_heatmap_asd_%s_v_%s.pdf",
+                         knice, dataset)),
+            height = 6, width = 6
         )
+
         print(
             layer_stat_cor_plot(
                 cor_stats_layer = cor_matrix,
                 query_colors = asd_colors_sub,
                 reference_colors = ref_color,
-                annotation = anno,
                 cluster_columns = FALSE,
                 cluster_rows = FALSE,
                 row_title = "BayesSpace Clusters",
                 row_title_side = "right",
                 column_title = dataset_title,
-                column_title_side = "bottom"
+                column_title_side = "bottom",
+                row_names_gp = grid::gpar(fontsize = 18),
+                column_names_gp = grid::gpar(fontsize = 18),
+                column_title_gp = grid::gpar(fontsize = 20),
+                row_title_gp = grid::gpar(fontsize = 20),
+                heatmap_legend_param = list(
+                    title = "Cor",
+                    at = c(-1, 0, 1),
+                    title_gp = grid::gpar(fontsize = 18),
+                    labels_gp = grid::gpar(fontsize = 16)
+                ),
+                # Custom cell_fun draws the X/* marks with larger font
+                cell_fun = function(j, i, x, y, width, height, fill) {
+                    grid::grid.text(anno_matrix[i, j], x, y,
+                                     gp = grid::gpar(fontsize = 20))
+                }
             )
         )
+
         dev.off()
     }
 )
