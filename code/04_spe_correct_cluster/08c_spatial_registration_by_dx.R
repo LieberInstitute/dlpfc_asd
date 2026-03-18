@@ -46,14 +46,28 @@ names(spd_cols_full) <- levels_var_sorted
 drop_domain <- "Sp11D01"
 
 spe_filtered <- spe[, spe[[cluster_var]] != drop_domain]
+domain_to_layer <- c(
+  "Sp11D04" = "Vasc",
+  "Sp11D08" = "L1",
+  "Sp11D09" = "L2",
+  "Sp11D11" = "L3",
+  "Sp11D02" = "L4",
+  "Sp11D07" = "L5a",
+  "Sp11D06" = "L5b",
+  "Sp11D10" = "L6",
+  "Sp11D05" = "SWM",
+  "Sp11D03" = "DWM"
+)
 
+spe_filtered$layer <- domain_to_layer[as.character(spe_filtered$BayesSpace_PCA_Harmony_k11)]
+cluster_var_new <- "layer"
 
-spe_asd <- spe[, spe$diagnosis == "Autism"]
-spe_ctrl <- spe[, spe$diagnosis == "Control"]
+spe_asd <- spe_filtered[, spe_filtered$diagnosis == "Autism"]
+spe_ctrl <- spe_filtered[, spe_filtered$diagnosis == "Control"]
 
 asd_modeling_results <- registration_wrapper(
     sce = spe_asd,
-    var_registration = cluster_var, 
+    var_registration = cluster_var_new,
     var_sample_id = "sample_id",
     covars = c("age"),
     gene_ensembl = "gene_id",
@@ -63,7 +77,7 @@ asd_modeling_results <- registration_wrapper(
 
 ctrl_modeling_results <- registration_wrapper(
     sce = spe_ctrl,
-    var_registration = cluster_var,
+    var_registration = cluster_var_new,
     var_sample_id = "sample_id",
     covars = c("age"),
     gene_ensembl = "gene_id",
@@ -85,21 +99,22 @@ asd_vs_ctrl_cor <- layer_stat_cor(
 )
 
 desired_order <- c(
-  "Sp11D04",
-  "Sp11D08",
-  "Sp11D09",
-  "Sp11D11",
-  "Sp11D02",
-  "Sp11D07",
-  "Sp11D06",
-  "Sp11D10",
-  "Sp11D03",
-  "Sp11D05"   
+  "Vasc",
+  "L1",
+  "L2",
+  "L3",
+  "L4",
+  "L5a",
+  "L5b",
+  "L6",
+  "SWM",
+  "DWM"
 )
 
 asd_vs_ctrl_cor <- asd_vs_ctrl_cor[desired_order, desired_order]
 
-spd_cols <- spd_cols_full[desired_order]
+spd_cols <- spd_cols_full[names(domain_to_layer)]
+names(spd_cols) <- domain_to_layer
 
 anno <- annotate_registered_clusters(
   cor_stats_layer = asd_vs_ctrl_cor,
@@ -107,7 +122,7 @@ anno <- annotate_registered_clusters(
   cutoff_merge_ratio = 0.1
 )
 
-pdf(here(plot_dir, "spatial_registration_ASD_vs_NTC_k11_dropD01.pdf"),
+pdf(here(plot_dir, "postdrop_spatial_registration_ASD_vs_NTC_k11.pdf"),
     height = 5, width = 5)
 
 print(
