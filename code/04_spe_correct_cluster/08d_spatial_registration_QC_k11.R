@@ -218,11 +218,11 @@ cor_anno <- list(
 )
 
 ## save data
-# save(cor_anno,
-#     file = here(
-#         data_dir,
-#         "Q_11_spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
-#     ))
+save(cor_anno,
+    file = here(
+        data_dir,
+        "QC_k11_spatial_registration_asd_v_HP_DLPFC_cor_anno.Rdata"
+    ))
 
 # $layer_anno_1
 # $layer_anno_1$HumanPilot
@@ -298,6 +298,11 @@ message(Sys.time(), " - ", knice)
 asd_colors <- spd_cols_full[names(domain_to_layer)]
 names(asd_colors) <- domain_to_layer
 
+dataset_labels <- c(
+    "HumanPilot" = "Maynard, Collado-Torres (2021)",
+    "spatialDLPFC"  = "Maynard, Collado-Torres (2024)"
+)
+
 pwalk(
     list(
         cor_matrix = ca$cor_layer_ordered,
@@ -311,6 +316,8 @@ pwalk(
 
         # Reference colors
         ref_color <- if (dataset == "HumanPilot") spatialLIBD::libd_layer_colors else NULL
+
+        dataset_title <- dataset_labels[[dataset]]
 
         # Create heatmap
         pdf(
@@ -328,7 +335,11 @@ pwalk(
                 reference_colors = ref_color,
                 annotation = anno,
                 cluster_columns = FALSE,
-                cluster_rows = FALSE
+                cluster_rows = FALSE,
+                row_title = "BayesSpace Clusters",
+                row_title_side = "right",
+                column_title = dataset_title,
+                column_title_side = "bottom"
             )
         )
         dev.off()
