@@ -121,20 +121,35 @@ anno <- annotate_registered_clusters(
   confidence_threshold = 0.25,
   cutoff_merge_ratio = 0.1
 )
-
+# Precompute annotation matrix
+anno_matrix <- spatialLIBD:::create_annotation_matrix(anno, asd_vs_ctrl_cor)
 pdf(here(plot_dir, "postdrop_spatial_registration_ASD_vs_NTC_k11.pdf"),
-    height = 5, width = 5)
+    height = 6, width = 6)
 
 print(
-  spatialLIBD::layer_stat_cor_plot(
-    cor_stats_layer = asd_vs_ctrl_cor,
-    query_colors = spd_cols,
-    reference_colors = spd_cols,
-    annotation = anno,
-    cluster_columns = FALSE,
-    cluster_rows = FALSE,
-    row_title = "ASD",
-    column_title = "NTC"
+    spatialLIBD::layer_stat_cor_plot(
+        cor_stats_layer = asd_vs_ctrl_cor,
+        query_colors = spd_cols,
+        reference_colors = spd_cols,
+       # annotation = anno,
+        cluster_columns = FALSE,
+        cluster_rows = FALSE,
+        row_title = "ASD",
+        column_title = "NTC",
+        row_names_gp = grid::gpar(fontsize = 18),
+        column_names_gp = grid::gpar(fontsize = 18),
+        column_title_gp = grid::gpar(fontsize = 20),
+        row_title_gp = grid::gpar(fontsize = 20),
+        heatmap_legend_param = list(
+            title = "Cor",
+            at = c(-1, 0, 1),
+            title_gp = grid::gpar(fontsize = 18),
+            labels_gp = grid::gpar(fontsize = 16)
+        ),
+        # Custom cell_fun draws the X/* marks with larger font
+        cell_fun = function(j, i, x, y, width, height, fill) {
+            grid::grid.text(anno_matrix[i, j], x, y, gp = grid::gpar(fontsize = 20))
+        }
   )
 )
 
