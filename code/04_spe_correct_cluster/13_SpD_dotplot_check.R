@@ -36,34 +36,25 @@ spe
 rownames(spe) <- rowData(spe)$gene_name
 
 
-## add lookup table
-bayes_layers_final_dataset <-
-    get(load(
-        here(
-            "processed-data",
-            "04_spe_correct_cluster",
-            "final_dataset",
-            "08_spatial_registration_DLPFC",
-            "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
-        )
-    ))
-library("tidyverse")
-hp_k11 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k11$layer_anno_1$HumanPilot
-hp_k11 <- hp_k11 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
-lookup <- hp_k11 |>
-    select(cluster, layer_combo)
+## add layer names
+domain_to_layer <- c(
+  "Sp11D04" = "Vasc",
+  "Sp11D08" = "L1",
+  "Sp11D09" = "L2",
+  "Sp11D11" = "L3",
+  "Sp11D02" = "L4",
+  "Sp11D07" = "L5a",
+  "Sp11D06" = "L5b",
+  "Sp11D10" = "L6",
+  "Sp11D05" = "SWM",
+  "Sp11D03" = "DWM"
+)
 
-#add HP annotation to colData()
-colData(spe)$SpD_11 <- factor(lookup$layer_combo[
-    match(colData(spe)$BayesSpace_PCA_Harmony_k11, lookup$cluster)
-    ])
-colData(spe)$SpD_11 <- factor(gsub("L5/4~Sp11D07", "L5_4~Sp11D07", colData(spe)$SpD_11))
+spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k11)]
 
-spe$SpD_11
-levels(spe$SpD_11) <- gsub("Sp11D", "SpD", levels(spe$SpD_11))
-spe$SpD_11 <- factor(spe$SpD_11,
-                     levels = c("L1~SpD04", "L1~SpD08", "L2~SpD09", "L3~SpD11", "L4~SpD02", "L5_4~SpD07", "L5~SpD06",  "L6~SpD10", "WM~SpD05", "WM~SpD03" ))
-levels(spe$SpD_11)
+spe$layer <- factor(spe$layer,
+levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+levels(spe$layer)
 
 ### domain check dotplot
 library("scater")
@@ -76,7 +67,7 @@ domain_check <- list(
     L2   = c("HPCAL1", "CDH9"),
     L3   = c("ADCYAP1", "FREM3"),
     L4   = c("GPX3", "COL5A2"),
-    L5a  = c("TSHZ2", "VAT1L", "ETV1"),
+    L5a  = c("ETV1", "VAT1L", "TSHZ2"),
     L5b  = c("PCP4", "TRABD2A"),
     L6   = c("SMIM32", "PTPRU"),
     SWM   = c("FOXO6", "NXPH3"),
@@ -107,25 +98,18 @@ table(rowData(spe)$domain_check)
 library("Polychrome")
 # Full set of domains (including the dropped one)
 ## define color palette
-all_domains <- paste0("SpD", sprintf("%02d", 1:11))
+levels_var <- levels(colData(spe_original)[[cluster_var]])
+spd_cols_full <- Polychrome::palette36.colors(length(levels_var))
+names(spd_cols_full) <- levels_var
+colors_spd <- spd_cols_full[names(domain_to_layer)]
+names(colors_spd) <- domain_to_layer
 
-cols_all <- palette36.colors(length(all_domains))
-names(cols_all) <- all_domains
-bad_domain <- "SpD01"
-colors_spd <- cols_all[names(cols_all) != bad_domain]
-
-
-levels_spd <- levels(spe$SpD_11)
-spd_ids <- sub(".*~", "", levels_spd)
-col_spd <- colors_spd[spd_ids]
-names(col_spd) <- levels_spd
 
 # Keep only genes that exist in spe
 plot_genes <- unlist(domain_check)
 plot_genes <- plot_genes[plot_genes %in% rownames(spe)]
 # Order genes by domain_check factor (so domain blocks are contiguous)
-plot_genes <- plot_genes[order(factor(rowData(spe)$domain_check[match(plot_genes, rownames(spe))],
-                                      levels = rev(domain_levels)))]
+plot_genes <- plot_genes[order(factor(rowData(spe)$domain_check[match(plot_genes, rownames(spe))], levels = rev(domain_levels)))]
 if (length(plot_genes) == 0)
     stop("No domain_check genes found in spe!")
 
@@ -133,21 +117,29 @@ if (length(plot_genes) == 0)
 #  Generate the dotplot
 pdf(here(plot_dir, "simplified_dotplot_domain_genes.pdf"), height = 12, width = 8)
 
-scDotPlot(
+p <- scDotPlot(
     spe,
     features = plot_genes,
-    group = "SpD_11",# x-axis grouping
+    group = "layer",# x-axis grouping
     featureAnno = "domain_check",# row annotation for genes
-    groupAnno = "SpD_11", # top color bar, default FALSE
-    annoColors = list(domain_check = col_domain, SpD_11 = col_spd),
+    groupAnno = "layer", # top color bar, default FALSE
+    annoColors = list(domain_check = col_domain, layer = colors_spd),
     scale = TRUE, # centers and scales logcounts- relative gene expr across SpDs
     clusterRows = FALSE,
     clusterColumns = FALSE,
     groupLegends = FALSE,
-    fontSize = 15
+    fontSize = 20#
 )
 
+p[[1]]<- p[[1]]+theme(
+    text = element_text(size = 18),
+    legend.text = element_text(size = 18),
+    legend.title = element_text(size = 18),
+    axis.text = element_text(size = 18)
+)
+print(p)
 dev.off()
+
 #################################
 domain_check <- list(
     L4   = c("RORB", "TRABD2A", "FREM3"),
