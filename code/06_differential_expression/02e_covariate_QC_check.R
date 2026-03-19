@@ -13,7 +13,7 @@ library("here")
 library("sessioninfo")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "post_drop")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
 #if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 #### Set up dirs ####
@@ -24,19 +24,19 @@ k=11
 k_nice <- sprintf("%02d", k)  # Formatting k as two digits
 
 # Load the data from the .rds file for current value of k
-data_file <- file.path(data_dir, paste0("QC_final_dataset_summed_k", k_nice, ".rds"))
+data_file <- file.path(data_dir, paste0("postdrop_dataset_summed_k", k_nice, ".rds"))
 
 # Load the RDS file and extract relevant data
 data <- readRDS(data_file)
 
     # Extract the relevant columns from the loaded data
 plot_data <- as.data.frame(colData(data)) |>
-    select(sample_id, age, diagnosis, BayesSpace, nspots, sum_umi, expr_chrM_ratio, pmi)
+    select(sample_id, age, diagnosis, layer_anno, nspots, sum_umi, expr_chrM_ratio, pmi)
 
 ##Mean std error
 
 plot_summary <- plot_data |>
-  group_by(BayesSpace, diagnosis) |>
+  group_by(layer_anno, diagnosis) |>
   summarise(
     mean_val = mean(expr_chrM_ratio),
     sd_val = sd(expr_chrM_ratio),
@@ -44,7 +44,7 @@ plot_summary <- plot_data |>
     se_val = sd_val / sqrt(n),
     .groups = "drop"
   ) |>
-  mutate(x = as.numeric(factor(BayesSpace)))
+  mutate(x = as.numeric(factor(layer_anno)))
 #colorspace
 # c("#7F4A4A", "#6B7C8B") ##Burgundy-brown vs Blue-grey
 # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
@@ -64,28 +64,29 @@ plot_line <- ggplot(plot_summary,
 
   scale_x_continuous(
     breaks = unique(plot_summary$x),
-    labels = unique(plot_summary$BayesSpace)
+    labels = unique(plot_summary$layer_anno)
   ) +
 
   scale_color_manual(values = c("#4F6980", "#B66353")) +
   scale_fill_manual(values = c("#4F6980", "#B66353")) +
 
   theme_bw() +
-  xlab("BayesSpace Domain") +
-  ylab("Mean expr_chrM_ratio") +
+  xlab("Layer Label") +
+  ylab("Mean Mitochondrial expression ratio") +
 
   theme(
-    axis.text.x = element_text(size = 18, angle = 90, vjust = 0.5, hjust = 1),
-    axis.text.y = element_text(size = 18),
-    axis.title.x = element_text(size = 18),
-    axis.title.y = element_text(size = 18),
+    axis.text.x = element_text(size = 18, vjust = 0.5, hjust = 0.5, color = "black"),
+    axis.text.y = element_text(size = 18, color = "black"),
+    axis.title.x = element_text(size = 22, margin = margin(t = 10)),
+    axis.title.y = element_text(size = 22, margin = margin(r = 10)),
     plot.title  = element_text(size = 18),
-    legend.title = element_text(size = 18),
-    legend.text  = element_text(size = 18)
+    legend.title = element_text(size = 20),
+    legend.text  = element_text(size = 18),
+    legend.position = c(0.9, 0.9) ## legend positioninside the box
   )
 
 ggsave(
-  filename = here(plot_dir, paste0("expr_chrM_ratio_mean_SE_k", k_nice, ".png")),
+  filename = here(plot_dir, paste0("expr_chrM_ratio_mean_SE_k", k_nice, ".pdf")),
   plot = plot_line, width = 12, height = 8)
 
 
