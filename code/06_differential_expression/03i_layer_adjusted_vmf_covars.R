@@ -17,7 +17,7 @@ library("sessioninfo")
 
 #### Set up directories ####
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars", "final_dataset", "post_drop")
+data_dir <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars", "post_drop")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 
@@ -64,7 +64,7 @@ dge_pseudo <- calcNormFactors(dge_pseudo)
 ###################################
 message("only diagnosis model")
 dx_mod <- model.matrix(
-    ~ 0 + diagnosis + BayesSpace +sample_processing+nspots+age+RIN, 
+    ~ 0 + diagnosis + BayesSpace +sample_processing+nspots+age+RIN,
     colData(spe_pseudo)
 )
 stopifnot(is.fullrank(dx_mod))
@@ -80,6 +80,11 @@ contr <- makeContrasts(diagnosisAutism - diagnosisControl, levels = colnames(coe
 contr
 fit2 <- contrasts.fit(fit, contr)
 eb <- eBayes(fit2, trend = TRUE)
+tt <- topTable(eb, number = Inf, sort.by = "none")
+tt$gene_id <- rownames(tt)
+tt <- merge(tt, gene_map, by = "gene_id", all.x = TRUE, sort = FALSE)
+saveRDS(tt, file = here(data_dir, "tt_diagnosis_only.rds"))
+
 topTable(eb, number = 20)
 res <- decideTests(eb)
 summary(res)
@@ -119,7 +124,7 @@ write.csv(res_sig, here(data_dir,"Dx_only_FDR0.05.csv"), row.names = FALSE)
 ###################################
 message("diagnosis + expr_chrM_ratio model")
 dx_mod <- model.matrix(
-    ~ 0 + diagnosis + expr_chrM_ratio + BayesSpace +sample_processing+nspots+age+RIN, 
+    ~ 0 + diagnosis + expr_chrM_ratio + BayesSpace +sample_processing+nspots+age+RIN,
     colData(spe_pseudo)
 )
 stopifnot(is.fullrank(dx_mod))
@@ -166,7 +171,7 @@ write.csv(res_sig, here(data_dir,"no_interaction_chrM_slope_FDR0.05.csv"), row.n
 domains <- unique(spe_pseudo$BayesSpace)
 
 
-# LA model: this has BayesSpace as a covariate not as interaction term. 
+# LA model: this has BayesSpace as a covariate not as interaction term.
 # so we get the DEGs only at the global level.
 
 
