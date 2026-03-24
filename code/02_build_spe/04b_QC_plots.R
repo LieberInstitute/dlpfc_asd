@@ -469,9 +469,9 @@ qc_vars <- c("sum_umi", "sum_gene", "expr_chrM_ratio")  # metrics
 
 # Optional: per-variable y-axis trimming (NULL = no trimming)
 ylims_list <- list(
-  sum_umi  = quantile(postQC_data$sum_umi, c(0.01, 0.99), na.rm = TRUE),
-  sum_gene = NULL,
-  expr_chrM_ratio = quantile(postQC_data$expr_chrM_ratio, c(0.0005, 0.9995), na.rm = TRUE)
+  sum_umi  = quantile(postQC_data$sum_umi, c(0.01, 0.98), na.rm = TRUE),
+ sum_gene = NULL,
+ expr_chrM_ratio = quantile(postQC_data$expr_chrM_ratio, c(0.0005, 0.9995), na.rm = TRUE)
 )
 
 for(v in qc_vars) {
