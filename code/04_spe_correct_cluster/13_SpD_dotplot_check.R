@@ -94,7 +94,7 @@ rowData(spe)$domain_check <- factor(rowData(spe)$domain_check,
 table(rowData(spe)$domain_check)
 # Vasc   L1   L2   L3   L4  L5a  L5b  L6  SWM  DWM
 #    2    2    2    2    2    3    2    2   2    2
-
+cluster_var <- "BayesSpace_PCA_Harmony_k11"
 library("Polychrome")
 # Full set of domains (including the dropped one)
 ## define color palette
@@ -135,8 +135,13 @@ p[[1]]<- p[[1]]+theme(
     text = element_text(size = 18),
     legend.text = element_text(size = 18),
     legend.title = element_text(size = 18),
-    axis.text = element_text(size = 18)
-)
+    axis.text = element_text(size = 18),
+    axis.text.x = element_text(size = 18, color = "black"),
+    axis.text.y.right = element_text(size = 18, color = "black")
+)+
+  scale_size(range = c(2, 10)) +
+  scale_y_discrete(expand = expansion(mult = c(0.05,0.05)), position = "right") +
+  scale_x_discrete(expand = expansion(mult = c(0.05,0.05)))
 print(p)
 dev.off()
 
