@@ -1,4 +1,6 @@
 ## March 2026, Manisha Barse
+## script for making volcano plots for LA model with global DEGs and
+# DEGs from the interaction model per layer using voomLmFit
 
 library("spatialLIBD")
 library("HDF5Array")
@@ -23,7 +25,7 @@ LA_model<- readRDS(here(data_dir_LA, "tt_diagnosis_only.rds"))
 ## LA DEGs has gene names
 deg_model_LA <- read.csv(file = here(data_dir_LA,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
 LA_DEGs <- deg_model_LA$gene_name
-SFARI_gene <- c("HYDIN", "GSTM1", "GPC6", "HNRNPK", "SLC17A7", "PRODH", "ELOVL2", "SDC2", "ZNF559")
+SFARI_gene <- c("HYDIN", "GSTM1", "GPC6", "HNRNPK", "PRODH", "ELOVL2", "SDC2", "ZNF559")
 
 volcano_df <- LA_model |>
   mutate(
@@ -49,20 +51,20 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
   # Plot marker genes on top
   geom_point(
     data = subset(volcano_df, marker_type != "Other"),
-    aes(color = marker_type),
+    color = "black",
     #size = 2
   ) +
 
   geom_text_repel(
     data = label_df,#subset(volcano_df, marker_type != "Other"),
     aes(label = gene_name),
-    size = 3,
-      max.overlaps = Inf# allow all labels
+    color = "brown",
+    #family= "sans", #fontface="bold",
+    size = 6,
+    max.overlaps = Inf,# allow all labels
+    box.padding = 1.2,
+    point.padding = 0.1
   ) +
-
-  scale_color_manual(values = c(
-    "LA DEGs" = "maroon3"
-  )) +
 
   geom_vline(xintercept = 0, linetype = "dashed") +
 
@@ -70,10 +72,15 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
 
   xlab("logFC") +
   ylab("-log10(adj.P.Val)")
-
+p <-p+ theme(
+    axis.text.x = element_text(size = 18),     # tick labels
+    axis.text.y = element_text(size = 18),
+    axis.title.x = element_text(size = 20),
+    axis.title.y = element_text(size = 20)
+)
 
 plot_file <- file.path(plot_dir, "LA_volcano.pdf")
-ggsave(filename = plot_file, plot = p, width = 5, height = 5, dpi = 300)
+ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
 
 #############
 # layer 5a
@@ -90,7 +97,6 @@ volcano_df <- deg_model_vmf_5a |>
       TRUE ~ "Other"
     ),
     logFC_plot = logFC * 0.01
-          #sign(logFC) * log10(abs(logFC) + 1),  # compress extremes #pmax(pmin(logFC, 10), -10)
   )
 
 label_df <- volcano_df |> filter(gene_name %in% SFARI_gene)
@@ -107,30 +113,38 @@ p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
   # Plot marker genes on top
   geom_point(
     data = subset(volcano_df, marker_type != "Other"),
-    aes(color = marker_type),
-    #size = 2
+    color = "black",
+    size = 1
   ) +
 
   geom_text_repel(
-    data = label_df,#subset(volcano_df, marker_type != "Other"),
-    aes(label = gene_name),
-    size = 3,
-      max.overlaps = Inf# allow all labels
+    data = label_df, #subset(volcano_df, marker_type != "Other"),
+       aes(
+      x = logFC_plot,       # x coordinate of the point
+      y = neg_log10_p,      # y coordinate of the point
+      label = gene_name
+    ),
+    color = "brown",
+    #family= "sans", #fontface="bold",
+    size = 6,
+    max.overlaps = Inf,# allow all labels
+    box.padding = 1.5,
+    point.padding = 0.5
   ) +
-
-  scale_color_manual(values = c(
-    "L5a DEGs" = "maroon3"
-  )) +
 
   geom_vline(xintercept = 0, linetype = "dashed") +
 
   theme_bw() +
 
-  xlab(expression("Interaction Effect: " * Delta ~ log[2]*FC ~ "per 1% increase in MitoRatio")) +
+  xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in chrM Ratio")) +
   ylab("-log10(adj.P.Val)")
 p <-p+ theme(
     panel.background = element_rect(fill = "#FFC78A"),
-    plot.background  = element_rect(fill = "white")
+    plot.background  = element_rect(fill = "white"),
+    axis.text.x = element_text(size = 18),     # tick labels
+    axis.text.y = element_text(size = 18),
+    axis.title.x = element_text(size = 20),
+    axis.title.y = element_text(size = 20)
 )
 
 
@@ -168,37 +182,46 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
   # Plot marker genes on top
   geom_point(
     data = subset(volcano_df, marker_type != "Other"),
-    aes(color = marker_type),
-    #size = 2
+    color = "black",
+    size = 1
   ) +
 
   geom_text_repel(
     data = label_df, #subset(volcano_df, marker_type != "Other"),
-    aes(label = gene_name),
-    size = 3,
-      max.overlaps = Inf# allow all labels
+       aes(
+      x = logFC*0.01,       # x coordinate of the point
+      y = neg_log10_p,      # y coordinate of the point
+      label = gene_name
+    ),
+    color = "brown",
+    #family= "sans", #fontface="bold",
+    size = 6,
+    max.overlaps = Inf,# allow all labels
+    box.padding = 1.5,
+    point.padding = 0.5
   ) +
-
-  scale_color_manual(values = c(
-    "L4 DEGs" = "maroon3"
-  )) +
 
   geom_vline(xintercept = 0, linetype = "dashed") +
 
   theme_bw() +
 
-  xlab(expression("Interaction Effect: " * Delta ~ log[2]*FC ~ "per 1% increase in MitoRatio")) +
+  xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in chrM Ratio")) +
   ylab("-log10(adj.P.Val)")
 p <-p+ theme(
     panel.background = element_rect(fill = "#E4E1E3"),
-    plot.background  = element_rect(fill = "white")
+    plot.background  = element_rect(fill = "white"),
+    axis.text.x = element_text(size = 18),     # tick labels
+    axis.text.y = element_text(size = 18),
+    axis.title.x = element_text(size = 20),
+    axis.title.y = element_text(size = 20)
 )
-
 
 plot_file <- file.path(plot_dir, "L4_volcano2.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
 
+#############
 ##layer 3
+#############
 deg_model_vmf_3 <- readRDS(file = here(data_dir_vmf,"i_voomLmFit_L3.rds"))
 DEGs_vmf_3 <- read.csv(file = here(data_dir_vmf,"DEG_L3_FDR0.05.csv"), stringsAsFactors = FALSE)
 deg_model_vmf_3 |>
@@ -227,30 +250,38 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
   # Plot marker genes on top
   geom_point(
     data = subset(volcano_df, marker_type != "Other"),
-    aes(color = marker_type),
-    #size = 2
+    color = "black",
+    size = 1
   ) +
 
   geom_text_repel(
     data = label_df, #subset(volcano_df, marker_type != "Other"),
-    aes(label = gene_name),
-    size = 3,
-      max.overlaps = Inf# allow all labels
+       aes(
+      x = logFC*0.01,       # x coordinate of the point
+      y = neg_log10_p,      # y coordinate of the point
+      label = gene_name
+    ),
+    color = "brown",
+    #family= "sans", #fontface="bold",
+    size = 6,
+    max.overlaps = Inf,# allow all labels
+    box.padding = 1.5,
+    point.padding = 0.5
   ) +
-
-  scale_color_manual(values = c(
-    "L3 DEGs" = "maroon3"
-  )) +
 
   geom_vline(xintercept = 0, linetype = "dashed") +
 
   theme_bw() +
 
-  xlab(expression("Interaction Effect: " * Delta ~ log[2]*FC ~ "per 1% increase in MitoRatio")) +
+  xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in chrM Ratio")) +
   ylab("-log10(adj.P.Val)")
 p <-p+ theme(
     panel.background = element_rect(fill = "#91E4FF"),
-    plot.background  = element_rect(fill = "white")
+    plot.background  = element_rect(fill = "white"),
+    axis.text.x = element_text(size = 18),     # tick labels
+    axis.text.y = element_text(size = 18),
+    axis.title.x = element_text(size = 20),
+    axis.title.y = element_text(size = 20)
 )
 
 
