@@ -72,16 +72,16 @@ plot_line <- ggplot(plot_summary,
 
   theme_bw() +
   xlab("Layer Label") +
-  ylab("Mean Mitochondrial expression ratio") +
+  ylab("Mean chrM ratio") +
 
   theme(
-    axis.text.x = element_text(size = 18, vjust = 0.5, hjust = 0.5, color = "black"),
-    axis.text.y = element_text(size = 18, color = "black"),
-    axis.title.x = element_text(size = 22, margin = margin(t = 10)),
-    axis.title.y = element_text(size = 22, margin = margin(r = 10)),
+    axis.text.x = element_text(size = 28, vjust = 0.5, hjust = 0.5, color = "black"),
+    axis.text.y = element_text(size = 28, color = "black"),
+    axis.title.x = element_text(size = 30, margin = margin(t = 10)),
+    axis.title.y = element_text(size = 30, margin = margin(r = 10)),
     plot.title  = element_text(size = 18),
-    legend.title = element_text(size = 20),
-    legend.text  = element_text(size = 18),
+    legend.title = element_blank(),
+    legend.text  = element_text(size = 28),
     legend.position = c(0.9, 0.9) ## legend positioninside the box
   )
 
