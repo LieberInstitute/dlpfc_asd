@@ -119,6 +119,15 @@ modeling_results_asd <- registration_wrapper(
     min_ncells = 10
 )
 
+saveRDS( modeling_results_asd, file = here(
+        "processed-data",
+        "04_spe_correct_cluster",
+        "final_dataset",
+        "07_model_pseudobulk",
+        "BayesSpace_PCA_Harmony",
+        "modeling_results_postdrop.rds")
+)
+
 t_stat_asd <- modeling_results_asd$enrichment[, grep("^t_stat_", colnames(modeling_results_asd$enrichment))]
 colnames(t_stat_asd) <- gsub("^t_stat_", "", colnames(t_stat_asd))
 
