@@ -15,7 +15,7 @@ library("sessioninfo")
 #### Variance Partition data ####
 
 # List and filter Sp12 files
-sp12_files <- list.files(here("processed-data", "06_differential_expression", "02_covariate_analysis", "post_drop"), pattern = "~Sp11D", full.names = TRUE)
+sp12_files <- list.files(here("processed-data", "06_differential_expression", "02_covariate_analysis", "post_drop"), pattern = "varPartition_summary", full.names = TRUE)
 
 # Define a helper to read and label each file
 read_and_label <- function(file) {
@@ -47,14 +47,35 @@ varPart_heatmap <- function(my_form = "global", my_metric = "Mean"){
     # return(varPart_summary_matrix)
     col_fun = colorRamp2(c(0, max(varPart_summary_matrix)), c("white", "red"))
 
-    pdf(here(plot_dir, sprintf("rowSums_varPart_summary-%s-%s-Sp11.pdf", my_form, my_metric)), height = 8, width = 11)
-    print(Heatmap(varPart_summary_matrix,
+    pdf(here(plot_dir,
+        sprintf("rowSums_varPart_summary-%s-%s-Sp11.pdf", my_form, my_metric)
+    ), height = 5, width = 10)
+    print(
+        Heatmap(
+            varPart_summary_matrix,
             name = my_metric,
             col = col_fun,
             cluster_rows = FALSE,
             cluster_columns = TRUE,
-            column_title = sprintf("VarPart - %s", my_form)
-    ))
+            #column_title = "Variance Partition Summary",
+            # Increase font size of row names
+            row_names_gp = gpar(fontsize = 25),
+
+            # Increase font size of column names
+            column_names_gp = gpar(fontsize = 25),
+
+            # Increase font size of the heatmap title
+            #column_title_gp = gpar(fontsize = 22, fontface = "bold"),
+
+            # Increase legend text
+            heatmap_legend_param = list(
+                title_gp = gpar(fontsize = 25, fontface = "bold"),
+                labels_gp = gpar(fontsize = 22)
+            ),
+            # automatically calculate row name width
+    row_names_max_width = max_text_width(rownames(varPart_summary_matrix), gp = gpar(fontsize = 25))
+        )
+    )
     dev.off()
 
 }
