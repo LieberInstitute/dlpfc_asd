@@ -13,10 +13,10 @@ library("here")
 library("sessioninfo")
 
 # set up directories
-input_dir <- here("processed-data", "06_differential_expression", "03d_voomLmFit","final_dataset")
-data_dir <- here("processed-data", "06_differential_expression", "09_GO","final_dataset")
+input_dir <- here("processed-data", "06_differential_expression", "03d_voomLmFit","post_drop")
+data_dir <- here("processed-data", "06_differential_expression", "09_GO","post_drop")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
-plot_dir <- here("plots", "06_differential_expression", "09_GO_plots","final_dataset")
+plot_dir <- here("plots", "06_differential_expression", "09_GO_plots","post_drop")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 ##compile rds files##
@@ -253,17 +253,17 @@ dev.off()
 ############
 #code for shared and unique GO terms
 go_result <- readRDS(here(data_dir, "GO_result_voomLMFit_full.rds"))
-names(go_result)  
+names(go_result)
 library(dplyr)
 library(tidyverse)
 library(tidyr)
 library(purrr)
 bp_res <- go_result$BP@compareClusterResult
 # > colnames(go_result$BP@compareClusterResult)
-#  [1] "Cluster"          "DE_class_cluster" "ID"               "Description"     
-#  [5] "GeneRatio"        "BgRatio"          "RichFactor"       "FoldEnrichment"  
-#  [9] "zScore"           "pvalue"           "p.adjust"         "qvalue"          
-# [13] "geneID"           "Count"   
+#  [1] "Cluster"          "DE_class_cluster" "ID"               "Description"
+#  [5] "GeneRatio"        "BgRatio"          "RichFactor"       "FoldEnrichment"
+#  [9] "zScore"           "pvalue"           "p.adjust"         "qvalue"
+# [13] "geneID"           "Count"
 bp_res <- bp_res |>
     dplyr::filter(p.adjust < 0.05) |>      # only significant terms
     dplyr::select(ID, Description, DE_class_cluster)
@@ -369,19 +369,19 @@ extract_go_genes <- function(res) {
 # loop for BP / CC / MF
 # ---------------------------------------
 walk2(ont_list, file_suffix, function(ont, suffix) {
-    
+
     message("Processing ontology: ", ont)
-    
+
     # extract the compareCluster result table
     res <- go_result[[ont]]@compareClusterResult
-    
+
     # extract genes
     go_genes <- extract_go_genes(res)
-    
+
     # save CSV
     out_file <- here(data_dir, paste0("GO_sig_terms_genes_", suffix, ".csv"))
     write_csv(go_genes, out_file)
-    
+
     message("Saved: ", out_file)
 })
 
