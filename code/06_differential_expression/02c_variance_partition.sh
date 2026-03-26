@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH -p shared
-#SBATCH --mem=100G
+#SBATCH --mem=10G
 #SBATCH --job-name=02_VariancePartition
 #SBATCH -c 1
 #SBATCH -t 1-00:00:00
@@ -11,7 +11,7 @@
 
 ## Define loops and appropriately subset each variable for the array task ID
 #all_spd=(Sp11D01 Sp11D02 Sp11D03 Sp11D04 Sp11D05 Sp11D06 Sp11D07 Sp11D08 Sp11D09 Sp11D10 Sp11D11)
-all_spd=(L1~Sp11D04 L1~Sp11D08 L2~Sp11D09 L3~Sp11D11 L4~Sp11D02 L5_4~Sp11D07 L5~Sp11D06 L6~Sp11D10 WM~Sp11D03 WM~Sp11D05)
+all_spd=(Vasc L1 L2 L3 L4 L5a L5b L6 SWM DWM)
 spd=${all_spd[$(( $SLURM_ARRAY_TASK_ID / 1 % 10 ))]} #12 16
 
 ## Explicitly pipe script output to a log
