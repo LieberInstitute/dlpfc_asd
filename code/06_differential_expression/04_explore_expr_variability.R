@@ -32,13 +32,10 @@ spe_pseudo <-
     readRDS(
         file.path(
             data_dir,
-            paste0("QC_final_dataset_summed_k", k_nice, ".rds")
+            paste0("postdrop_dataset_summed_k", k_nice, ".rds")
         )
     )
-colData(spe_pseudo)$BayesSpace <- as.character(colData(spe_pseudo)$BayesSpace)
-colData(spe_pseudo)$BayesSpace <- factor(gsub(
-    "L5/4~Sp11D07", "L5_4~Sp11D07", colData(spe_pseudo)$BayesSpace))
-#stopifnot(opt$spd %in% levels(spe_pseudo$BayesSpace))
+
 #spe_pseudo <- logNormCounts(spe_pseudo, size.factors = NULL)
 assays(spe_pseudo)
 
@@ -47,26 +44,6 @@ rownames(logcounts_pseudobulk) <- rownames(assays(spe_pseudo)$counts)
 colnames(logcounts_pseudobulk) <- colnames(assays(spe_pseudo)$counts)
 assays(spe_pseudo)$logcounts <- logcounts_pseudobulk
 
-# ## add lookup table
-# bayes_layers_final_dataset <-
-#     get(load(
-#         here(
-#             "processed-data",
-#             "04_spe_correct_cluster",
-#             "final_dataset",
-#             "08_spatial_registration_DLPFC",
-#             "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
-#         )
-#     ))
-# library("tidyverse")
-# hp_k11 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k11$layer_anno_1$HumanPilot
-# hp_k11 <- hp_k11 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
-# lookup <- hp_k11 |>
-#     select(cluster, layer_combo)
-# #add to colData()
-# colData(spe_pseudo)$SpD_11 <- factor(lookup$layer_combo[
-#     match(colData(spe_pseudo)$BayesSpace_PCA_Harmony_k11, lookup$cluster)
-#     ])
 
 ## Adapted from https://github.com/LieberInstitute/Visium_SPG_AD/blob/6ef1a1225d3dcd115f6272711ab684d050711378/code/11_grey_matter_only/01_create_pseudobulk_data.R#L138-L156
 ## Explore the resulting data
@@ -198,7 +175,7 @@ covars <- c(
     "sample_processing",
     "slide",
     "diagnosis",
-    "BayesSpace",
+    "layer_anno",
     "RIN",
     "round",
     "nspots",
@@ -209,18 +186,31 @@ covars <- c(
 )
 
 library("Polychrome")
+## add layer names
+domain_to_layer <- c(
+  "Sp11D04" = "Vasc",
+  "Sp11D08" = "L1",
+  "Sp11D09" = "L2",
+  "Sp11D11" = "L3",
+  "Sp11D02" = "L4",
+  "Sp11D07" = "L5a",
+  "Sp11D06" = "L5b",
+  "Sp11D10" = "L6",
+  "Sp11D05" = "SWM",
+  "Sp11D03" = "DWM"
+)
 ## define color palette
 all_domains <- paste0("Sp11D", sprintf("%02d", 1:11))
 
-cols_all <- palette36.colors(length(all_domains))
-names(cols_all) <- all_domains
-bad_domain <- "Sp11D01"
-colors_spd <- cols_all[names(cols_all) != bad_domain]
+levels_var <- levels(spe_pseudo$BayesSpace_PCA_Harmony_k11)
+spd_cols_full <- Polychrome::palette36.colors(length(levels_var))
+names(spd_cols_full) <- levels_var
 
-levels_spd <- levels(spe_pseudo$BayesSpace)
-spd_ids <- sub(".*~", "", levels_spd)
-col_spd <- colors_spd[spd_ids]
-names(col_spd) <- levels_spd
+# Fixed palette
+col_spd <- spd_cols_full[names(domain_to_layer)]
+names(col_spd) <- domain_to_layer
+
+col_spd
 
 ## Plot PCs with different colors
 ## Each point here is a sample
@@ -230,21 +220,47 @@ for (var in covars) {
         spe_pseudo,#batch_2,
         #dimred = "multiBatchPCA",
         colour_by = var,
-        ncomponents = 10, #2
-        point_size = 1, #5,
+        ncomponents = 10, #2,
+        point_size = 1, #2,
         label_format = c("%s %02i", " (%i%%)"),
         percentVar = metadata(spe_pseudo)$PCA_var_explained
     )
-    if (var == "BayesSpace") {
-        p <- p + scale_color_manual("BayesSpace", values = col_spd)
+    if (var == "layer_anno") {
+        p <- p + scale_color_manual(name = "Layer", values = col_spd)
     }
-    # if (var == "Visium_Reagent") {
-    #     p <- p + scale_color_manual("Visium Reagent", values = colors_visium_reagent, aesthetics = "colour")
-    # }
+    p <- p + theme( axis.title = element_text(size = 16),
+          axis.text = element_blank(),           # remove numbers
+          axis.ticks = element_blank() )          # remove tick marks)
     print(p)
 }
 dev.off()
 
+pdf(file = file.path(plot_dir, paste0("PCA_Layer_PC2.pdf")), width = 4, height = 3)
+percentVar <- metadata(spe_pseudo)$PCA_var_explained
+p_layer <- plotPCA(
+    spe_pseudo,
+    colour_by = "layer_anno",
+    ncomponents = 2
+)  +scale_color_manual(name = "Layer", values = col_spd)
+# change point shape
+p_layer$layers[[1]]$aes_params$shape <- 16
+p_layer$layers[[1]]$aes_params$size <- 3
+p_layer$layers[[1]]$aes_params$alpha <- 0.7
+
+p_layer <- p_layer+
+    labs(
+    x = paste0("PC1 (", round(percentVar[1],1), "%)"),
+    y = paste0("PC2 (", round(percentVar[2],1), "%)")
+)+ theme(
+    axis.title = element_text(size = 18),
+    axis.text = element_blank(),# remove numbers
+    axis.ticks = element_blank(), # remove tick marks
+    legend.title = element_text(size = 16),
+    legend.text = element_text(size = 14)
+)
+
+print(p_layer)
+dev.off()
 
 ## Obtain percent of variance explained at the gene level
 ## using scater::getVarianceExplained()
@@ -333,7 +349,7 @@ p1 <- ggplot(tmp_all, aes(y=variable_f, x=variance, fill=variable)) +
   )
 
 # Save plot
-ggsave(file=here(plot_dir, "filterd_PC1_to_PC10_variance.png"),
+ggsave(file=here(plot_dir, "filterd_PC1_to_PC10_variance.pdf"),
        p1, bg="white", width=12, height=5)
 
 
