@@ -29,16 +29,14 @@ opt <- getopt(scec)
 print(opt)
 
 #### Load the data ####
-spe_pb <- readRDS(here(input_dir,"QC_final_dataset_summed_k11.rds"))
-colData(spe_pb)$BayesSpace <- as.character(colData(spe_pb)$BayesSpace)
-colData(spe_pb)$BayesSpace <- factor(gsub("L5/4~Sp11D07", "L5_4~Sp11D07", colData(spe_pb)$BayesSpace))
-stopifnot(opt$spd %in% levels(spe_pb$BayesSpace))
+spe_pb <- readRDS(here(input_dir,"postdrop_dataset_summed_k11.rds"))
+stopifnot(opt$spd %in% levels(spe_pb$layer_anno))
 #opt <- list(spd = "Sp12D08")
 
 spe_pb_full <- spe_pb
-#spe_pb<- spe_pb_full
+
 ## subset
-spe_pb <- spe_pb[,spe_pb$BayesSpace == opt$spd]
+spe_pb <- spe_pb[,spe_pb$layer_anno == opt$spd]
 message(sprintf("Subset to %s - %i spots", opt$spd, nrow(spe_pb)))
 # Create design matrix with interaction term
 design <- model.matrix(
@@ -85,11 +83,12 @@ pdf(here(cca_dir, sprintf("%s.pdf", opt$spd)))
 pheatmap(
     CCA,
     color = hcl.colors(50, "YlOrRd", rev = TRUE),
-    fontsize = 8,
+    fontsize = 18,
     border_color = "black",
-    cellwidth = 15,  # use numbers not unit()
-    cellheight = 15,  # same
-    main = opt$spd
+    cellwidth = 18,  # use numbers not unit()
+    cellheight = 18,  # same
+    main = opt$spd,
+    angle_col = 90   # rotate x-axis labels vertically
 )
 
 dev.off()
@@ -119,13 +118,7 @@ args(variancePartition::fitExtractVarPartModel)
 # summary(lmer_model)
 # required_vars <- c("diagnosis", "expr_chrM_ratio", "Visium_Reagent", "slide", "round", "nspots", "age", "pmi", "sum_umi")
 #
-# # Create a clean version of the dataframe with only the needed columns
-# pd_clean <- pd[, required_vars]
-# sapply(pd_clean, class)
-# spe_pb_clean <- spe_pb
-# colData(spe_pb_clean) <- colData(spe_pb)[, required_vars]
-# varPart <- fitExtractVarPartModel(exprObj = logcounts(spe_pb_clean), formula = covars, data = pd_clean)
-# varPart_test <- fitExtractVarPartModel(logcounts(spe_pb), covars_i, pd)
+
 
 vp_dir <- here(plot_dir, "variancePartition")
 if (!dir.exists(vp_dir)) dir.create(vp_dir, recursive = TRUE)
@@ -151,7 +144,7 @@ varPart_summary <- map2_dfr(my_forms, names(my_forms), function(formula, form_na
 
         outlier_df <- tibble(
             form = form_name,
-            BayesSpace = opt$spd,
+            layer_anno = opt$spd,
             covariate = target_covar,
             gene = outlier_genes,
             var_fraction = x[x %in% outliers]
@@ -167,13 +160,20 @@ varPart_summary <- map2_dfr(my_forms, names(my_forms), function(formula, form_na
     varPart_summary <- as.data.frame(apply(varPart, 2, summary)) |>
         rownames_to_column("metric") |>
         pivot_longer(!metric) |>
-        mutate(form = form_name, BayesSpace = opt$spd)
+        mutate(form = form_name, layer_anno = opt$spd)
 
     vp <- sortCols(varPart)
 
     # violin plot
-    vp_violin <- plotVarPart(vp) + labs(title = opt$spd, subtitle = form_name)
-    ggsave(vp_violin, filename = here(vp_dir, sprintf("violin_%s_%s.png", form_name, opt$spd)))
+    vp_violin <- plotVarPart(vp, ) + labs(title = opt$spd)+#, subtitle = form_name)+
+  theme(
+      plot.title = element_text(size = 22, hjust = 0.5, face = "bold"),
+      axis.title.y = element_text(size = 22),  # y-axis title font size
+      axis.text.x = element_text(vjust = 0.5, hjust = 1,
+          angle = 90, size = 18),  # rotate x-axis labels
+      axis.text.y = element_text(size = 18)   # increase y-axis tick labels
+  )
+    ggsave(vp_violin, filename = here(vp_dir, sprintf("violin_%s_%s.pdf", form_name, opt$spd)))
 
     return(varPart_summary)
 })
