@@ -471,7 +471,7 @@ qc_vars <- c("sum_umi", "sum_gene", "expr_chrM_ratio")  # metrics
 ylims_list <- list(
   sum_umi  = quantile(postQC_data$sum_umi, c(0.01, 0.98), na.rm = TRUE),
  sum_gene = NULL,
- expr_chrM_ratio = quantile(postQC_data$expr_chrM_ratio, c(0.0005, 0.9995), na.rm = TRUE)
+ expr_chrM_ratio = quantile(postQC_data$expr_chrM_ratio, c(0, 0.997), na.rm = TRUE)
 )
 
 for(v in qc_vars) {
@@ -493,10 +493,10 @@ for(v in qc_vars) {
         ) +
         theme_bw(base_size = 16) +
         theme(
-            axis.text.x = element_text(angle = 45, hjust = 1, size = 14),
-            axis.text.y = element_text(size = 14),
-            axis.title.x = element_text(size = 16),
-            axis.title.y = element_text(size = 16),
+            axis.text.x = element_text(angle = 45, hjust = 1, size = 16, colour = "black"),
+            axis.text.y = element_text(size = 16, colour = "black"),
+            axis.title.x = element_text(size = 18),
+            axis.title.y = element_text(size = 18),
             panel.grid = element_blank()
         )
 
@@ -655,11 +655,11 @@ colData(spe_in)$QC_status <- case_when(
   colData(spe_in)$ManualAnnotation == "Manual Discard" ~ "ManualAnnotation",
   as.character(colData(spe_in)$drop) == "TRUE" ~ "local_outliers",
   as.character(colData(spe_in)$scran_high_lib_size_edge) == "TRUE" ~ "scran_high_lib_size_edge",
-  TRUE ~ "kept"
+  TRUE ~ "spots retained"
 )
 colData(spe_in)$QC_status <- factor(
   colData(spe_in)$QC_status,
-  levels = c( "kept", "ManualAnnotation", "scran_high_lib_size_edge","local_outliers")
+  levels = c( "spots retained", "ManualAnnotation", "scran_high_lib_size_edge","local_outliers")
 )
 
 df_spots <- as.data.frame(colData(spe_in))
@@ -680,7 +680,7 @@ library(ggtext)
 
 sample_colors <- df_spots |>
   distinct(sample_id, diagnosis) |>
-  mutate(color = ifelse(diagnosis == "Control", "blue", "red"))
+  mutate(color = ifelse(diagnosis == "Control", "#4F6980", "#B66353"))
 
 label_map <- setNames(
   paste0("<span style='color:", sample_colors$color, "'>",
@@ -690,10 +690,10 @@ label_map <- setNames(
 
 #  Define colors for QC_status
 qc_colors <- c(
-  "local_outliers" = "magenta",
+  "local_outliers" = "brown4",
   "ManualAnnotation" = "orange",
   "scran_high_lib_size_edge" = "black",
-  "kept" = "grey70"
+  "spots retained" = "grey70"
 )
 
 library(ggplot2)
@@ -709,7 +709,11 @@ p <- ggplot(df_spots, aes(x = sample_id, fill = QC_status)) +
   ) +
   theme_bw() +
   theme(
-    axis.text.x = element_markdown(angle = 45, hjust = 1),
+    axis.title = element_text(size = 18),           # axis titles
+    axis.text = element_text(size = 14, colour = "black"),        # axis tick labels
+    axis.text.x = element_markdown(angle = 45, hjust = 1, size = 14),  # angled x-axis labels
+    legend.title = element_text(size = 16),        # legend title
+    legend.text = element_text(size = 14),          # legend labels
     panel.grid = element_blank()
   )
 
@@ -733,7 +737,7 @@ sample_colors <- colData(spe_in) |>
   as.data.frame() |>
   distinct(sample_id, diagnosis) |>
   mutate(diagnosis = as.character(diagnosis),
-      label_color = ifelse(diagnosis == "Control", "blue", "red"))
+      label_color = ifelse(diagnosis == "Control", "#4F6980", "#B66353"))
 
 label_map <- setNames(
   paste0("<span style='color:", sample_colors$label_color, "'>",
@@ -754,17 +758,24 @@ p<- p+
     scale_x_discrete(labels = label_map) +  # colored sample IDs
     theme_bw() +
   theme(
-    axis.text.x = element_markdown(angle = 45, hjust = 1),
+    axis.title = element_text(size = 18),           # axis titles
+    axis.text = element_text(size = 14, colour = "black"),        # axis tick labels
+    axis.text.x = element_markdown(angle = 45, hjust = 1, size = 14),  # angled x-axis labels
+    legend.title = element_text(size = 16),        # legend title
+    legend.text = element_text(size = 14),          # legend labels
     panel.grid = element_blank()
   ) +
   labs(
     y = "Sum UMI",
     x = "Sample ID",
     colour = "QC Category"
-  )
+  )+ guides(
+    colour = guide_legend(
+        override.aes = list(size = 3, alpha = 1)   # bigger points in legend
+    ))
 
 # Save
-ggsave(here(plot_dir, "violin_QC_overlay.png"), p, width = 10, height = 5)
+ggsave(here(plot_dir, "violin_QC_overlay.pdf"), p, width = 10, height = 5)
 # p2 <- ggplot(df_spots,
 #             aes(x = sample_id,
 #                 y = log10_umi,
