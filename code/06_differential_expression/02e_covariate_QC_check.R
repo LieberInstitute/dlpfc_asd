@@ -67,8 +67,8 @@ plot_line <- ggplot(plot_summary,
     labels = unique(plot_summary$layer_anno)
   ) +
 
-  scale_color_manual(values = c("#4F6980", "#B66353")) +
-  scale_fill_manual(values = c("#4F6980", "#B66353")) +
+  scale_color_manual(values = c("#4F6980", "#B66353"), labels = c("NTC", "ASD")) +
+  scale_fill_manual(values = c("#4F6980", "#B66353"), labels = c("NTC", "ASD")) +
 
   theme_bw() +
   xlab("Layer Label") +
@@ -82,7 +82,7 @@ plot_line <- ggplot(plot_summary,
     plot.title  = element_text(size = 18),
     legend.title = element_blank(),
     legend.text  = element_text(size = 28),
-    legend.position = c(0.9, 0.9) ## legend positioninside the box
+    legend.position = c(0.9, 0.9) ## legend position inside the box
   )
 
 ggsave(
