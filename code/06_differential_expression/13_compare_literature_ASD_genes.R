@@ -20,64 +20,46 @@ plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset", "redefine_models")
 
-#########################################################
-## read pseudoBulkDGE results for all genes in Sp12D08 ##
-#########################################################
-## layer information
-bayes_layers_test_probeset <-
-    get(load(
-        here(
-            "processed-data",
-            "04_spe_correct_cluster",
-            "test_probeset",
-            "08_spatial_registration_DLPFC",
-            "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
-        )
-    ))
-hp_k12 <- bayes_layers_test_probeset$BayesSpace_PCA_Harmony_k12$layer_anno_1$HumanPilot
-#hp_k12 <- bayes_layers_test_probeset$BayesSpace_PCA_Harmony_k12$layer_anno_25$HumanPilot #gives L2/3
-hp_k12 <- hp_k12 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
-# > hp_k12
-#    cluster layer_confidence   layer_label layer_label_simple  layer_combo
-# 1  Sp12D02             good        Layer1                 L1   L1~Sp12D02
-# 2  Sp12D10             good        Layer1                 L1   L1~Sp12D10
-# 3  Sp12D11             good        Layer1                 L1   L1~Sp12D11
-# 4  Sp12D01             good        Layer2                 L2   L2~Sp12D01
-# 5  Sp12D06             good        Layer2                 L2   L2~Sp12D06
-# 6  Sp12D03             good        Layer3                 L3   L3~Sp12D03
-# 7  Sp12D05             good        Layer4                 L4   L4~Sp12D05
-# 8  Sp12D08             good Layer5/Layer4               L5/4 L5/4~Sp12D08
-# 9  Sp12D07             good        Layer5                 L5   L5~Sp12D07
-# 10 Sp12D04             good        Layer6                 L6   L6~Sp12D04
-# 11 Sp12D09             good            WM                 WM   WM~Sp12D09
-# 12 Sp12D12             good            WM                 WM   WM~Sp12D12
-
-# use spatialLIBD::gene_set_enrichment(): https://github.com/LieberInstitute/spatialLIBD/pull/44
-# alternative greater
+data_dir_vmf <- here("processed-data", "06_differential_expression", "09_GO","post_drop")
 
 modeling_results_asd <- readRDS(
     here(
         "processed-data",
         "04_spe_correct_cluster",
-        "test_probeset",
+        "final_dataset",
         "07_model_pseudobulk",
         "BayesSpace_PCA_Harmony",
-        "modeling_results-BayesSpace_PCA_Harmony_k12.rds"
+        "modeling_results_postdrop.rds"
     ))
 # modeling_results_asd
 names(modeling_results_asd)
-
-#########################################
-## read ASD DEGs at FDR 10% in Sp12D08 ##
-#########################################
-deg_model4 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model4_k12_fdr1.csv"), stringsAsFactors = FALSE)
-deg_model6 <- read.csv(file = here(data_dir_DEGs, "DEG_names_model6_k12_fdr1.csv"), stringsAsFactors = FALSE)
-asd_deg_List <- list(
-    Model4_Up = deg_model4 |> filter(Regulation == "Upregulated")|> pull(EnsemblID),
-    Model4_Down = deg_model4 |> filter(Regulation == "Downregulated")|> pull(EnsemblID),
-    Model6_Up = deg_model6 |> filter(Regulation == "Upregulated")|> pull(EnsemblID),
-    Model6_Down = deg_model6 |> filter(Regulation == "Downregulated")|> pull(EnsemblID)
+# HumanPilot
+modeling_results <- fetch_data(type = "modeling_results")
+names(modeling_results)
+sig_genes_asd_k11 <- sig_genes_extract(
+    n = 100,
+    modeling_results = modeling_results_asd,
+    model_type = names(modeling_results)[2], ### use results from ASD dataset
+    reverse = FALSE,
+    sce_layer = fetch_data(type = "sce_layer")
 )
+write.csv(sig_genes_asd_k11,
+    here(data_dir_vmf, "sig_genes_asd_postdrop.csv"),row.names = FALSE)
+
+vmf_results <- read_excel(here(data_dir_vmf, "i_vlmf_DGE_results_all.xlsx"))
+colnames(vmf_results) <- sub("^vlmf_", "", colnames(vmf_results))
+vmf_results$cluster <- factor(vmf_results$cluster, levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+
+# split by layer cluster
+vmf_list <- split(vmf_results, vmf_results$cluster)
+
+# list elements follow the order of the factor levels
+names(vmf_list)
+# [1] "Vasc" "L1"   "L2"   "L3"   "L4"   "L5a"  "L5b"  "L6"   "SWM"  "DWM"
+
+colnames(vmf_list$L5a)
+# [1] "cluster"   "gene_id"   "gene_name" "gene_type" "logFC"     "AveExpr"   "t"
+# "P.Value"   "adj.P.Val" "B"
 
 # asd_deg_enrichment <- gene_set_enrichment(
 #     gene_list = asd_deg_List,
@@ -216,12 +198,25 @@ df_de_genes <- df_cluster_marker |>
     dplyr::filter(FDR_pVal_ASD_vs_CTL < 0.05 & abs(logFC_ASD_vs_CTL) >= 0.2 & pVal_ASD_vs_CTL < 0.001) |>
     distinct(gene_name, .keep_all = TRUE) ## additional criteria from github
 df_de_genes |> count(cell_type)
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
+spe_original <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
-    "test_probeset",
+    "final_dataset",
     "spe_ASD"
 ))
+message("Column names in spe:")
+colnames(colData(spe_original))
+
+## drop image data for pseudobulked objects
+spatialCoords(spe_original) <- NULL
+imgData(spe_original) <- NULL
+
+#make a cope of original spe.
+spe <- spe_original
+spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
+ncol(spe_original)
+ncol(spe)
+ dim(spe)
 
 rowdata_df <- as.data.frame(rowData(spe))
 # remove invalid gene names (dates, numbers)
@@ -295,15 +290,19 @@ enrichment_results = bind_rows(
 ) ##include all domains
 
 # create a lookup table with just the mapping
-lookup <- hp_k12 |>
-    select(cluster, layer_combo)
+# lookup <- hp_k12 |>
+#     select(cluster, layer_combo)
 
 # join and replace the 'test' column
-en_re <- enrichment_results |>
-    left_join(lookup, by = c("test" = "cluster")) |>
-    mutate(test = layer_combo) |>
-    select(-layer_combo)
+en_re <- enrichment_results #|>
+    # left_join(lookup, by = c("test" = "cluster")) |>
+    # mutate(test = layer_combo) |>
+    # select(-layer_combo)
+# Define the order
+desired_order <- c("Vasc","L1","L2","L3","L4","L5a","L5b","L6","SWM","DWM")
 
+# test' is a factor in that order
+en_re$test <- factor(en_re$test, levels = desired_order)
 ## add bar plot annotations for number of enriched genes from layers
 sig_genes <- sig_genes_extract(
     #n=100,
@@ -313,12 +312,12 @@ sig_genes <- sig_genes_extract(
     sce_layer = fetch_data(type = "sce_layer")
 )
 # join and replace the 'test' column
-sig_gene_labels <- sig_genes |>
-    left_join(lookup, by = c("test" = "cluster")) |>
-    mutate(test = layer_combo) |>
-    select(-layer_combo)
+sig_gene_labels <- sig_genes #|>
+    # left_join(lookup, by = c("test" = "cluster")) |>
+    # mutate(test = layer_combo) |>
+    # select(-layer_combo)
 
-sig_gene_labels <- sig_gene_labels[sig_gene_labels$fdr < 0.1, ]
+sig_gene_labels <- sig_gene_labels[sig_gene_labels$fdr < 0.05, ]
 n_sig_model <- as.list(table(sig_gene_labels$test)) #for row barplots
 
 ## use spatialLIBD::gene_set_enrichment_plot()
@@ -343,7 +342,7 @@ class(p)
 # [1] "Heatmap"
 # attr(,"package")
 # [1] "ComplexHeatmap"
-plot_file <- file.path(plot_dir, "update_asd_enrichment_OR.pdf")
+plot_file <- file.path(plot_dir, "modeling_asd_enrichment_OR2.pdf")
 pdf(file = plot_file, width = 8, height = 8)
 print(p)
 dev.off()
@@ -364,7 +363,7 @@ deg_sets <- c(
     lapply(pe_geneList, na.omit),
     twas_asd_geneList,
     df_sham_ecs_geneList,
-    df_tyssowki_args_geneList, 
+    df_tyssowki_args_geneList,
     Mol_Cascades
 )
 # Initialize an empty list to store problems
@@ -434,7 +433,7 @@ set_group_index <- c(
     rep(4, 2), # next 2 set group 4 (darkgreen)
     rep(5, 2),           # next 2 set group 5 (gold)
     rep(6, 1),
-    rep(7, 1), 
+    rep(7, 1),
     rep(8, 2)
 )
 
