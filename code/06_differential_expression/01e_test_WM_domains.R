@@ -250,30 +250,34 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
   # Plot marker genes on top
   geom_point(
     data = subset(volcano_df, marker_type != "Other"),
-    aes(color = marker_type),
-    #size = 2
+    aes(color = marker_type)
   ) +
 
+  # Labels for all genes
   geom_text_repel(
     data = subset(volcano_df, marker_type != "Other"),
-    aes(label = gene_name),
-    size = 3,
-      max.overlaps = Inf# allow all labels
+    aes(label = gene_name,
+        size = case_when(
+          marker_type %in% c("SWM", "DWM") ~ 6,  # bigger font for SWM/DWM
+          TRUE ~ 4                                # smaller font for others
+        )
+    ),
+    max.overlaps = Inf,
+    show.legend = FALSE
   ) +
 
-  scale_color_manual(values = c(
-    "SWM" = "green",
-    "DWM" = "red"
-  )) +
-
-  geom_vline(xintercept = 0, linetype = "dashed") +
+  scale_color_manual(values = c("SWM" = "green", "DWM" = "red"), guide = "none") +
 
   theme_bw() +
-
+  geom_vline(xintercept = 0, linetype = "dashed") +
   xlab("logFC") +
-  ylab("-log10(adj.P.Val)")
-
-
-plot_file <- file.path(plot_dir, "WM_volcano2.png")
+  ylab("-log10(adj.P.Val)") +
+  theme(
+    axis.text.x = element_text(size = 18, colour = "black"),
+    axis.text.y = element_text(size = 18, colour = "black"),
+    axis.title.x = element_text(size = 20),
+    axis.title.y = element_text(size = 20)
+  )
+plot_file <- file.path(plot_dir, "WM_volcano2.pdf")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
