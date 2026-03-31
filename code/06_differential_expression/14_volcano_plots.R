@@ -31,8 +31,8 @@ volcano_df <- LA_model |>
   mutate(
     neg_log10_p = -log10(adj.P.Val),
     marker_type = case_when(
-      gene_name %in% LA_DEGs ~ "LA DEGs",
-      #gene_name %in% SFARI_gene ~ "SFARI_high_syndromic",
+      gene_name %in% LA_DEGs & logFC > 0  ~ "Upregulated",
+      gene_name %in% LA_DEGs & logFC < 0  ~ "Downregulated",
       TRUE ~ "Other"
     )
   )
@@ -51,19 +51,26 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
   # Plot marker genes on top
   geom_point(
     data = subset(volcano_df, marker_type != "Other"),
-    color = "coral",
+    aes(color = marker_type)
     #size = 2
   ) +
-
+scale_color_manual(values = c(
+  "Upregulated" = "#B66353",
+  "Downregulated" = "#4F6980"
+))+
   geom_text_repel(
     data = label_df,#subset(volcano_df, marker_type != "Other"),
     aes(label = gene_name),
     color = "black",
-    #family= "sans", #fontface="bold",
     size = 6,
     max.overlaps = Inf,# allow all labels
-    box.padding = 1.2,
-    point.padding = 0.1
+    box.padding = 1.5,
+    force = 6,
+      force_pull=0.1,
+      nudge_y = 0.01,
+      nudge_x = 0.15,
+    point.padding = 0.3,
+      direction="both"
   ) +
 
   geom_vline(xintercept = 0, linetype = "dashed") +
@@ -79,7 +86,7 @@ p <-p+ theme(
     axis.title.y = element_text(size = 20)
 )
 
-plot_file <- file.path(plot_dir, "LA_volcano1.pdf")
+plot_file <- file.path(plot_dir, "LA_volcano2.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
 
 #############
