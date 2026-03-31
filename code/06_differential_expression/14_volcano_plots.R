@@ -44,21 +44,21 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
   # Plot background genes first
   geom_point(
     data = subset(volcano_df, marker_type == "Other"),
-    color = "grey40",
+    color = "grey60",
     alpha = 0.5
   ) +
 
   # Plot marker genes on top
   geom_point(
     data = subset(volcano_df, marker_type != "Other"),
-    color = "black",
+    color = "coral",
     #size = 2
   ) +
 
   geom_text_repel(
     data = label_df,#subset(volcano_df, marker_type != "Other"),
     aes(label = gene_name),
-    color = "brown",
+    color = "black",
     #family= "sans", #fontface="bold",
     size = 6,
     max.overlaps = Inf,# allow all labels
@@ -79,7 +79,7 @@ p <-p+ theme(
     axis.title.y = element_text(size = 20)
 )
 
-plot_file <- file.path(plot_dir, "LA_volcano.pdf")
+plot_file <- file.path(plot_dir, "LA_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
 
 #############
@@ -106,14 +106,14 @@ p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
   # Plot background genes first
   geom_point(
     data = subset(volcano_df, marker_type == "Other"),
-    color = "grey40",
+    color = "grey60",
     alpha = 0.5
   ) +
 
   # Plot marker genes on top
   geom_point(
     data = subset(volcano_df, marker_type != "Other"),
-    color = "black",
+    color = "#FEAF16",
     size = 1
   ) +
 
@@ -124,11 +124,11 @@ p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
       y = neg_log10_p,      # y coordinate of the point
       label = gene_name
     ),
-    color = "brown",
+    color = "black",
     #family= "sans", #fontface="bold",
     size = 6,
     max.overlaps = Inf,# allow all labels
-    box.padding = 1.5,
+    box.padding = 1.2,
     point.padding = 0.5
   ) +
 
@@ -139,8 +139,6 @@ p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
   xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in chrM Ratio")) +
   ylab("-log10(adj.P.Val)")
 p <-p+ theme(
-    panel.background = element_rect(fill = "#FFC78A"),
-    plot.background  = element_rect(fill = "white"),
     axis.text.x = element_text(size = 18),     # tick labels
     axis.text.y = element_text(size = 18),
     axis.title.x = element_text(size = 20),
@@ -148,7 +146,7 @@ p <-p+ theme(
 )
 
 
-plot_file <- file.path(plot_dir, "L5a_volcano2.pdf")
+plot_file <- file.path(plot_dir, "L5a_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
 
 
@@ -175,15 +173,18 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
   # Plot background genes first
   geom_point(
     data = subset(volcano_df, marker_type == "Other"),
-    color = "grey40",
+    color = "grey60",
     alpha = 0.5
   ) +
 
   # Plot marker genes on top
   geom_point(
     data = subset(volcano_df, marker_type != "Other"),
-    color = "black",
-    size = 1
+    shape = 21,
+    fill = "#E4E1E3",
+    col = "black",
+    size = 1,
+    stroke = 0.5
   ) +
 
   geom_text_repel(
@@ -193,7 +194,7 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
       y = neg_log10_p,      # y coordinate of the point
       label = gene_name
     ),
-    color = "brown",
+    color = "black",
     #family= "sans", #fontface="bold",
     size = 6,
     max.overlaps = Inf,# allow all labels
@@ -208,15 +209,13 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
   xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in chrM Ratio")) +
   ylab("-log10(adj.P.Val)")
 p <-p+ theme(
-    panel.background = element_rect(fill = "#E4E1E3"),
-    plot.background  = element_rect(fill = "white"),
     axis.text.x = element_text(size = 18),     # tick labels
     axis.text.y = element_text(size = 18),
     axis.title.x = element_text(size = 20),
     axis.title.y = element_text(size = 20)
 )
 
-plot_file <- file.path(plot_dir, "L4_volcano2.pdf")
+plot_file <- file.path(plot_dir, "L4_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
 
 #############
@@ -243,14 +242,14 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
   # Plot background genes first
   geom_point(
     data = subset(volcano_df, marker_type == "Other"),
-    color = "grey40",
+    color = "grey60",
     alpha = 0.5
   ) +
 
   # Plot marker genes on top
   geom_point(
     data = subset(volcano_df, marker_type != "Other"),
-    color = "black",
+    color = "#2ED9FF",
     size = 1
   ) +
 
@@ -261,7 +260,7 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
       y = neg_log10_p,      # y coordinate of the point
       label = gene_name
     ),
-    color = "brown",
+    color = "black",
     #family= "sans", #fontface="bold",
     size = 6,
     max.overlaps = Inf,# allow all labels
@@ -276,8 +275,6 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
   xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in chrM Ratio")) +
   ylab("-log10(adj.P.Val)")
 p <-p+ theme(
-    panel.background = element_rect(fill = "#91E4FF"),
-    plot.background  = element_rect(fill = "white"),
     axis.text.x = element_text(size = 18),     # tick labels
     axis.text.y = element_text(size = 18),
     axis.title.x = element_text(size = 20),
@@ -285,5 +282,5 @@ p <-p+ theme(
 )
 
 
-plot_file <- file.path(plot_dir, "L3_volcano2.pdf")
+plot_file <- file.path(plot_dir, "L3_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
