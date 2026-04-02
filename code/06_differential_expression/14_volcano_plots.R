@@ -57,7 +57,7 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
 scale_color_manual(values = c(
   "Upregulated" = "#B66353",
   "Downregulated" = "#4F6980"
-))+
+), guides)+
   geom_text_repel(
     data = label_df,#subset(volcano_df, marker_type != "Other"),
     aes(label = gene_name),
@@ -83,7 +83,8 @@ p <-p+ theme(
     axis.text.x = element_text(size = 18),     # tick labels
     axis.text.y = element_text(size = 18),
     axis.title.x = element_text(size = 20),
-    axis.title.y = element_text(size = 20)
+    axis.title.y = element_text(size = 20),
+    legend.position = "none"
 )
 
 plot_file <- file.path(plot_dir, "LA_volcano2.pdf")
@@ -100,7 +101,8 @@ volcano_df <- deg_model_vmf_5a |>
   mutate(
     neg_log10_p = -log10(adj.P.Val),
     marker_type = case_when(
-      gene_name %in% DEGs_vmf_5a$gene_name ~ "L5a DEGs",
+      gene_name %in% LA_DEGs & logFC > 0  ~ "Upregulated",
+      gene_name %in% LA_DEGs & logFC < 0  ~ "Downregulated",
       TRUE ~ "Other"
     ),
     logFC_plot = logFC * 0.01
