@@ -1,0 +1,905 @@
+**** Job starts ****
+Wed Nov 19 03:49:53 PM EST 2025
+**** JHPCE info ****
+User: mbarse
+Job id: 24341864
+Job name: 09b_GO_voomLmFit
+Node name: compute-119
+Task id: 
+Unloading conda_R/4.4.x
+Loading conda_R/4.5
+
+The following have been reloaded with a version change:
+  1) conda_R/4.4.x => conda_R/4.5
+
+
+Currently Loaded Modules:
+  1) JHPCE_ROCKY9_DEFAULT_ENV   4) git-lfs/3.4.0   7) conda/3-24.3.0
+  2) JHPCE_tools/3.0            5) ruby/3.2.2      8) conda_R/4.5
+  3) git-status-size/github     6) rmate/1.5.10
+
+ 
+
+Loading required package: colorout
+Loading required package: SingleCellExperiment
+Loading required package: SummarizedExperiment
+Loading required package: MatrixGenerics
+Loading required package: matrixStats
+
+Attaching package: ‘MatrixGenerics’
+
+The following objects are masked from ‘package:matrixStats’:
+
+    colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,
+    colCounts, colCummaxs, colCummins, colCumprods, colCumsums,
+    colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,
+    colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,
+    colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,
+    colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,
+    colWeightedMeans, colWeightedMedians, colWeightedSds,
+    colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,
+    rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,
+    rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,
+    rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,
+    rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,
+    rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,
+    rowWeightedMads, rowWeightedMeans, rowWeightedMedians,
+    rowWeightedSds, rowWeightedVars
+
+Loading required package: GenomicRanges
+Loading required package: stats4
+Loading required package: BiocGenerics
+Loading required package: generics
+
+Attaching package: ‘generics’
+
+The following objects are masked from ‘package:base’:
+
+    as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,
+    setequal, union
+
+
+Attaching package: ‘BiocGenerics’
+
+The following objects are masked from ‘package:stats’:
+
+    IQR, mad, sd, var, xtabs
+
+The following objects are masked from ‘package:base’:
+
+    anyDuplicated, aperm, append, as.data.frame, basename, cbind,
+    colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
+    get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,
+    order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
+    rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,
+    unsplit, which.max, which.min
+
+Loading required package: S4Vectors
+
+Attaching package: ‘S4Vectors’
+
+The following object is masked from ‘package:utils’:
+
+    findMatches
+
+The following objects are masked from ‘package:base’:
+
+    expand.grid, I, unname
+
+Loading required package: IRanges
+Loading required package: GenomeInfoDb
+Loading required package: Biobase
+Welcome to Bioconductor
+
+    Vignettes contain introductory material; view with
+    'browseVignettes()'. To cite Bioconductor, see
+    'citation("Biobase")', and for packages 'citation("pkgname")'.
+
+
+Attaching package: ‘Biobase’
+
+The following object is masked from ‘package:MatrixGenerics’:
+
+    rowMedians
+
+The following objects are masked from ‘package:matrixStats’:
+
+    anyMissing, rowMedians
+
+
+Attaching package: ‘dplyr’
+
+The following object is masked from ‘package:Biobase’:
+
+    combine
+
+The following objects are masked from ‘package:GenomicRanges’:
+
+    intersect, setdiff, union
+
+The following object is masked from ‘package:GenomeInfoDb’:
+
+    intersect
+
+The following objects are masked from ‘package:IRanges’:
+
+    collapse, desc, intersect, setdiff, slice, union
+
+The following objects are masked from ‘package:S4Vectors’:
+
+    first, intersect, rename, setdiff, setequal, union
+
+The following objects are masked from ‘package:BiocGenerics’:
+
+    combine, intersect, setdiff, setequal, union
+
+The following object is masked from ‘package:generics’:
+
+    explain
+
+The following object is masked from ‘package:matrixStats’:
+
+    count
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+
+Attaching package: ‘purrr’
+
+The following object is masked from ‘package:GenomicRanges’:
+
+    reduce
+
+The following object is masked from ‘package:IRanges’:
+
+    reduce
+
+
+clusterProfiler v4.16.0 Learn more at https://yulab-smu.top/contribution-knowledge-mining/
+
+Please cite:
+
+T Wu, E Hu, S Xu, M Chen, P Guo, Z Dai, T Feng, L Zhou, W Tang, L Zhan,
+X Fu, S Liu, X Bo, and G Yu. clusterProfiler 4.0: A universal
+enrichment tool for interpreting omics data. The Innovation. 2021,
+2(3):100141
+
+Attaching package: ‘clusterProfiler’
+
+The following object is masked from ‘package:purrr’:
+
+    simplify
+
+The following object is masked from ‘package:IRanges’:
+
+    slice
+
+The following object is masked from ‘package:S4Vectors’:
+
+    rename
+
+The following object is masked from ‘package:stats’:
+
+    filter
+
+enrichplot v1.28.4 Learn more at https://yulab-smu.top/contribution-knowledge-mining/
+
+Please cite:
+
+Guangchuang Yu, Li-Gen Wang, Guang-Rong Yan, Qing-Yu He. DOSE: an
+R/Bioconductor package for Disease Ontology Semantic and Enrichment
+analysis. Bioinformatics. 2015, 31(4):608-609
+Loading required package: AnnotationDbi
+
+Attaching package: ‘AnnotationDbi’
+
+The following object is masked from ‘package:clusterProfiler’:
+
+    select
+
+The following object is masked from ‘package:dplyr’:
+
+    select
+
+
+here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
+ [1] "cluster"      "seqnames"     "start"        "end"          "width"       
+ [6] "strand"       "source"       "type"         "gene_id"      "gene_version"
+[11] "gene_name"    "gene_type"    "gene_search"  "logFC"        "AveExpr"     
+[16] "t"            "P.Value"      "adj.P.Val"    "B"           
+[1] "L1~Sp11D01" "L1~Sp11D01" "L1~Sp11D01" "L1~Sp11D01" "L1~Sp11D01"
+[6] "L1~Sp11D01"
+List of 19
+ $ cluster     :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : chr [1:7543] "L1~Sp11D01" "L1~Sp11D01" "L1~Sp11D01" "L1~Sp11D01" ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : chr [1:10244] "L1~Sp11D04" "L1~Sp11D04" "L1~Sp11D04" "L1~Sp11D04" ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : chr [1:12304] "L1~Sp11D08" "L1~Sp11D08" "L1~Sp11D08" "L1~Sp11D08" ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : chr [1:14269] "L2~Sp11D09" "L2~Sp11D09" "L2~Sp11D09" "L2~Sp11D09" ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : chr [1:14514] "L3~Sp11D11" "L3~Sp11D11" "L3~Sp11D11" "L3~Sp11D11" ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : chr [1:14423] "L4~Sp11D02" "L4~Sp11D02" "L4~Sp11D02" "L4~Sp11D02" ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: chr [1:13909] "L5_4~Sp11D07" "L5_4~Sp11D07" "L5_4~Sp11D07" "L5_4~Sp11D07" ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : chr [1:14344] "L5~Sp11D06" "L5~Sp11D06" "L5~Sp11D06" "L5~Sp11D06" ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : chr [1:14386] "L6~Sp11D10" "L6~Sp11D10" "L6~Sp11D10" "L6~Sp11D10" ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : chr [1:12652] "WM~Sp11D03" "WM~Sp11D03" "WM~Sp11D03" "WM~Sp11D03" ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : chr [1:13313] "WM~Sp11D05" "WM~Sp11D05" "WM~Sp11D05" "WM~Sp11D05" ...
+ $ seqnames    :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : Factor w/ 39 levels "chr1","chr2",..: 1 18 10 5 5 5 9 19 19 17 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : Factor w/ 39 levels "chr1","chr2",..: 1 11 1 5 12 19 16 22 19 20 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : Factor w/ 39 levels "chr1","chr2",..: 7 7 19 9 7 11 17 19 7 20 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : Factor w/ 39 levels "chr1","chr2",..: 19 16 12 19 19 4 5 12 20 17 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : Factor w/ 39 levels "chr1","chr2",..: 11 14 6 1 18 5 19 11 1 19 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : Factor w/ 39 levels "chr1","chr2",..: 6 7 3 11 11 3 20 14 4 16 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: Factor w/ 39 levels "chr1","chr2",..: 10 13 10 8 1 10 8 17 11 25 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : Factor w/ 39 levels "chr1","chr2",..: 12 1 25 19 7 7 16 12 15 24 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : Factor w/ 39 levels "chr1","chr2",..: 19 5 20 15 19 12 2 19 19 19 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : Factor w/ 39 levels "chr1","chr2",..: 23 6 5 8 22 3 5 10 5 11 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : Factor w/ 39 levels "chr1","chr2",..: 20 2 3 19 9 10 15 2 2 17 ...
+ $ start       :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : int [1:7543] 182378098 26852043 102402617 150219491 659862 36596588 136975092 41966582 55675226 7646627 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : int [1:10244] 94896949 85957175 182378098 80960363 101696947 5158495 680224 45308968 39825350 37521206 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : int [1:12304] 98214624 146116002 48485271 133577081 44876299 115169218 67825503 35124513 54542325 57648392 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : int [1:14269] 49642209 11668455 51186936 4043303 50516892 2059327 58582221 48995149 49293394 82654973 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : int [1:14514] 303655 23346314 69672757 220690363 904871 58582221 40466241 67289300 165724293 49642209 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : int [1:14423] 2832332 101162509 52495338 107928448 303655 121631399 23079360 94376747 153684070 726936 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: int [1:13909] 27504174 38349849 103389041 81280536 2019329 93757840 106270144 38530031 46332905 10059 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : int [1:14344] 101696947 2019329 10059 38647649 102665368 34927292 726936 54575387 50702266 20575776 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : int [1:14386] 46647551 175796310 34704339 31326835 35143250 54575387 218959666 4444999 17601336 2714567 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : int [1:12652] 103330229 30908207 172768096 27633868 41433494 127629185 80960363 44959407 135476913 61799627 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : int [1:13313] 37521206 108449107 39467198 18571730 132162058 32009015 82836946 101696850 144364364 142789 ...
+ $ end         :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : int [1:7543] 182392206 26865771 102421539 150290093 693352 36688334 136981742 41997497 55709858 7657770 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : int [1:10244] 94927223 86069882 182392206 81230162 101744140 5340812 682870 45341955 39834201 37523690 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : int [1:12304] 98252232 148420998 48513935 133609389 44885530 115504957 67984378 35142451 54571080 57711536 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : int [1:14269] 49658642 11679152 51218062 4066899 50568435 2069089 58859394 48999375 49484297 82698698 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : int [1:14514] 309397 23352912 69867236 220699153 912172 58859394 40576464 67302485 165827755 49658642 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : int [1:14423] 2841959 101165569 52524495 107963482 309397 121660927 23086324 94390693 153706260 735525 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: int [1:13909] 27543207 38363619 103396492 81284777 2030758 93806272 106752694 38605952 46380554 10404 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : int [1:14344] 101744140 2030758 10404 38731589 102671663 35038271 735525 54588659 50765948 20593154 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : int [1:14386] 46661182 175884021 34713439 31435665 35154302 54588659 218962155 4457794 17688365 2721372 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : int [1:12652] 103332326 30914106 172771195 27676776 41446801 127672802 81230162 44995891 135889770 61829318 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : int [1:13313] 37523690 108509415 39529479 18577550 132244526 32056425 82986153 101894690 144521057 181650 ...
+ $ width       :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : int [1:7543] 14109 13729 18923 70603 33491 91747 6651 30916 34633 11144 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : int [1:10244] 30275 112708 14109 269800 47194 182318 2647 32988 8852 2485 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : int [1:12304] 37609 2304997 28665 32309 9232 335740 158876 17939 28756 63145 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : int [1:14269] 16434 10698 31127 23597 51544 9763 277174 4227 190904 43726 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : int [1:14514] 5743 6599 194480 8791 7302 277174 110224 13186 103463 16434 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : int [1:14423] 9628 3061 29158 35035 5743 29529 6965 13947 22191 8590 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: int [1:13909] 39034 13771 7452 4242 11430 48433 482551 75922 47650 346 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : int [1:14344] 47194 11430 346 83941 6296 110980 8590 13273 63683 17379 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : int [1:14386] 13632 87712 9101 108831 11053 13273 2490 12796 87030 6806 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : int [1:12652] 2098 5900 3100 42909 13308 43618 269800 36485 412858 29692 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : int [1:13313] 2485 60309 62282 5821 82469 47411 149208 197841 156694 38862 ...
+ $ strand      :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : Factor w/ 3 levels "+","-","*": 2 2 2 2 2 1 1 2 1 1 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : Factor w/ 3 levels "+","-","*": 2 2 2 1 1 2 1 1 2 1 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : Factor w/ 3 levels "+","-","*": 2 1 2 2 2 2 1 2 1 2 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : Factor w/ 3 levels "+","-","*": 1 1 2 2 2 1 1 2 2 2 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : Factor w/ 3 levels "+","-","*": 1 2 2 1 1 1 1 1 2 1 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : Factor w/ 3 levels "+","-","*": 2 2 1 1 1 2 2 2 1 1 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: Factor w/ 3 levels "+","-","*": 1 1 2 1 1 1 1 2 1 1 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : Factor w/ 3 levels "+","-","*": 1 1 1 1 2 2 1 2 2 1 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : Factor w/ 3 levels "+","-","*": 2 1 1 1 1 2 1 2 2 2 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : Factor w/ 3 levels "+","-","*": 1 1 2 1 2 1 1 1 1 2 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : Factor w/ 3 levels "+","-","*": 1 1 1 1 1 2 2 1 2 2 ...
+ $ source      :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 1 1 1 1 1 1 1 2 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 2 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : Factor w/ 2 levels "HAVANA","ENSEMBL": 1 1 1 1 1 1 1 1 1 1 ...
+ $ type        :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : Factor w/ 8 levels "gene","transcript",..: 1 1 1 1 1 1 1 1 1 1 ...
+ $ gene_id     :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : chr [1:7543] "ENSG00000135821" "ENSG00000171885" "ENSG00000059915" "ENSG00000070808" ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : chr [1:10244] "ENSG00000117519" "ENSG00000073921" "ENSG00000135821" "ENSG00000113319" ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : chr [1:12304] "ENSG00000205356" "ENSG00000174469" "ENSG00000142235" "ENSG00000196990" ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : chr [1:14269] "ENSG00000126461" "ENSG00000184602" "ENSG00000184271" "ENSG00000178951" ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : chr [1:14514] "ENSG00000185201" "ENSG00000092096" "ENSG00000168216" "ENSG00000162817" ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : chr [1:14423] "ENSG00000021355" "ENSG00000128564" "ENSG00000010327" "ENSG00000179331" ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: chr [1:13909] "ENSG00000099246" "ENSG00000120686" "ENSG00000173915" "ENSG00000164687" ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : chr [1:14344] "ENSG00000111666" "ENSG00000187730" "ENSG00000198840" "ENSG00000130402" ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : chr [1:14386] "ENSG00000197380" "ENSG00000145920" "ENSG00000078804" "ENSG00000169926" ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : chr [1:12652] "ENSG00000182916" "ENSG00000213780" "ENSG00000120129" "ENSG00000168077" ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : chr [1:13313] "ENSG00000053438" "ENSG00000135968" "ENSG00000168314" "ENSG00000221983" ...
+ $ gene_version:List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : chr [1:7543] "19" "18" "17" "17" ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : chr [1:10244] "16" "18" "19" "13" ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : chr [1:12304] "10" "23" "13" "10" ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : chr [1:14269] "15" "6" "18" "9" ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : chr [1:14514] "18" "19" "13" "7" ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : chr [1:14423] "13" "8" "10" "3" ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: chr [1:13909] "18" "12" "16" "11" ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : chr [1:14344] "11" "9" "2" "14" ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : chr [1:14386] "11" "15" "13" "11" ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : chr [1:12652] "8" "11" "6" "14" ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : chr [1:13313] "11" "22" "19" "8" ...
+ $ gene_name   :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : chr [1:7543] "GLUL" "AQP4" "PSD" "CAMK2A" ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : chr [1:10244] "CNN3" "PICALM" "GLUL" "RASGRF2" ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : chr [1:12304] "TECPR1" "CNTNAP2" "LMTK3" "FAM163B" ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : chr [1:14269] "SCAF1" "SNN" "POU6F1" "ZBTB7A" ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : chr [1:14514] "IFITM2" "SLC22A17" "LMBRD1" "C1orf115" ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : chr [1:14423] "SERPINB1" "VGF" "STAB1" "RAB39A" ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: chr [1:13909] "RAB18" "UFM1" "ATP5MK" "FABP5" ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : chr [1:14344] "CHPT1" "GABRD" "MT-ND3" "ACTN4" ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : chr [1:14386] "DACT3" "CPLX2" "TP53INP2" "KLF13" ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : chr [1:12652] "TCEAL7" "GTF2H4" "DUSP1" "SCARA3" ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : chr [1:13313] "NNAT" "GCC2" "MOBP" "UBA52" ...
+ $ gene_type   :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : chr [1:7543] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : chr [1:10244] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : chr [1:12304] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : chr [1:14269] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : chr [1:14514] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : chr [1:14423] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: chr [1:13909] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : chr [1:14344] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : chr [1:14386] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : chr [1:12652] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : chr [1:13313] "protein_coding" "protein_coding" "protein_coding" "protein_coding" ...
+ $ gene_search :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : chr [1:7543] "GLUL; ENSG00000135821" "AQP4; ENSG00000171885" "PSD; ENSG00000059915" "CAMK2A; ENSG00000070808" ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : chr [1:10244] "CNN3; ENSG00000117519" "PICALM; ENSG00000073921" "GLUL; ENSG00000135821" "RASGRF2; ENSG00000113319" ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : chr [1:12304] "TECPR1; ENSG00000205356" "CNTNAP2; ENSG00000174469" "LMTK3; ENSG00000142235" "FAM163B; ENSG00000196990" ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : chr [1:14269] "SCAF1; ENSG00000126461" "SNN; ENSG00000184602" "POU6F1; ENSG00000184271" "ZBTB7A; ENSG00000178951" ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : chr [1:14514] "IFITM2; ENSG00000185201" "SLC22A17; ENSG00000092096" "LMBRD1; ENSG00000168216" "C1orf115; ENSG00000162817" ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : chr [1:14423] "SERPINB1; ENSG00000021355" "VGF; ENSG00000128564" "STAB1; ENSG00000010327" "RAB39A; ENSG00000179331" ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: chr [1:13909] "RAB18; ENSG00000099246" "UFM1; ENSG00000120686" "ATP5MK; ENSG00000173915" "FABP5; ENSG00000164687" ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : chr [1:14344] "CHPT1; ENSG00000111666" "GABRD; ENSG00000187730" "MT-ND3; ENSG00000198840" "ACTN4; ENSG00000130402" ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : chr [1:14386] "DACT3; ENSG00000197380" "CPLX2; ENSG00000145920" "TP53INP2; ENSG00000078804" "KLF13; ENSG00000169926" ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : chr [1:12652] "TCEAL7; ENSG00000182916" "GTF2H4; ENSG00000213780" "DUSP1; ENSG00000120129" "SCARA3; ENSG00000168077" ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : chr [1:13313] "NNAT; ENSG00000053438" "GCC2; ENSG00000135968" "MOBP; ENSG00000168314" "UBA52; ENSG00000221983" ...
+ $ logFC       :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : num [1:7543] -33.9 -24.1 16.9 17.3 20 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : num [1:10244] -37.5 -38.2 -37 37 -39.7 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : num [1:12304] 20.2 21.4 15.4 19.3 19.4 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : num [1:14269] 29.7 43.5 30.3 23.7 28.3 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : num [1:14514] -93.1 28.9 -29 32.1 40.8 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : num [1:14423] -60 53.6 -67.2 -41.5 -89.4 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: num [1:13909] -40 -54.1 -92.5 -61.8 38.3 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : num [1:14344] -44.9 35.2 -79.7 29.5 27.3 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : num [1:14386] 29.2 37 27.8 36.8 23.3 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : num [1:12652] 31.4 -46.9 53.5 -44 -29.3 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : num [1:13313] 46.5 32.3 32.4 20.5 -35.5 ...
+ $ AveExpr     :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : num [1:7543] 10.02 9.06 9.47 10.33 9 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : num [1:10244] 8.14 7.37 9.76 7.18 6.15 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : num [1:12304] 6.8 6.42 7.69 6.01 7.35 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : num [1:14269] 7.75 7.62 6.77 8.49 8.61 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : num [1:14514] 2.9 10.08 6.49 8.42 7.05 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : num [1:14423] 2.87 8.82 3.79 3.53 2.77 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: num [1:13909] 6.62 5.31 3.79 3.56 7.74 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : num [1:14344] 6.04 7.37 9.98 7.03 6.74 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : num [1:14386] 6.78 9.83 7.31 6.34 8.47 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : num [1:12652] 5.81 5.32 6.77 5.41 6.24 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : num [1:13313] 8.26 5.83 10.31 7.8 6.99 ...
+ $ t           :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : num [1:7543] -3.82 -3.39 3.25 3.1 3.26 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : num [1:10244] -3.74 -3.81 -3.45 3.5 -4.16 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : num [1:12304] 3.69 3.91 3.38 3.95 3.39 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : num [1:14269] 4.6 4.42 4.56 4.06 4.06 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : num [1:14514] -7.87 5.66 -6.06 5.47 5.76 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : num [1:14423] -7.91 6.42 -6.51 -6.5 -6.84 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: num [1:13909] -6.45 -6.42 -6.44 -6.78 5.8 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : num [1:14344] -6.51 5.58 -5.22 4.88 4.8 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : num [1:14386] 5.28 4.85 4.94 4.5 3.95 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : num [1:12652] 4.58 -4.99 4.21 -4.65 -4.19 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : num [1:13313] 3.99 4.98 3.95 3.61 -4 ...
+ $ P.Value     :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : num [1:7543] 0.000875 0.002515 0.003492 0.005042 0.003461 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : num [1:10244] 0.001444 0.001234 0.002797 0.002502 0.000562 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : num [1:12304] 0.00179 0.00111 0.0035 0.00102 0.00343 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : num [1:14269] 0.000323 0.000463 0.000349 0.000967 0.000975 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : num [1:14514] 1.01e-06 4.43e-05 2.13e-05 6.29e-05 3.72e-05 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : num [1:14423] 8.39e-07 1.03e-05 8.80e-06 8.92e-06 4.91e-06 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: num [1:13909] 7.76e-06 8.19e-06 7.83e-06 4.22e-06 2.61e-05 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : num [1:14344] 8.18e-06 4.56e-05 9.06e-05 1.78e-04 2.08e-04 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : num [1:14386] 9.39e-05 2.12e-04 1.81e-04 4.29e-04 1.30e-03 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : num [1:12652] 0.000275 0.000117 0.000607 0.000235 0.000625 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : num [1:13313] 0.001049 0.000137 0.001143 0.002323 0.001026 ...
+ $ adj.P.Val   :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : num [1:7543] 0.761 0.761 0.761 0.761 0.761 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : num [1:10244] 0.917 0.917 0.917 0.917 0.917 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : num [1:12304] 0.662 0.662 0.662 0.662 0.662 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : num [1:14269] 0.185 0.185 0.185 0.185 0.185 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : num [1:14514] 0.0147 0.0337 0.0337 0.0337 0.0337 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : num [1:14423] 0.0121 0.0166 0.0166 0.0166 0.0166 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: num [1:13909] 0.0285 0.0285 0.0285 0.0285 0.0287 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : num [1:14344] 0.0927 0.0927 0.0927 0.0927 0.0927 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : num [1:14386] 0.468 0.468 0.468 0.468 0.468 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : num [1:12652] 0.413 0.413 0.413 0.413 0.413 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : num [1:13313] 0.958 0.958 0.958 0.958 0.958 ...
+ $ B           :List of 11
+  ..$ i_voomLmFit_L1~Sp11D01.rds  : num [1:7543] -4.59 -4.59 -4.59 -4.59 -4.59 ...
+  ..$ i_voomLmFit_L1~Sp11D04.rds  : num [1:10244] -4.59 -4.59 -4.59 -4.59 -4.59 ...
+  ..$ i_voomLmFit_L1~Sp11D08.rds  : num [1:12304] -3.65 -3.66 -3.71 -3.72 -3.72 ...
+  ..$ i_voomLmFit_L2~Sp11D09.rds  : num [1:14269] -3.45 -3.5 -3.55 -3.58 -3.59 ...
+  ..$ i_voomLmFit_L3~Sp11D11.rds  : num [1:14514] -3.59 -2.64 -2.65 -2.67 -2.72 ...
+  ..$ i_voomLmFit_L4~Sp11D02.rds  : num [1:14423] -3.56 -2.07 -3.19 -3.33 -3.62 ...
+  ..$ i_voomLmFit_L5_4~Sp11D07.rds: num [1:13909] -2.6 -2.92 -3.6 -3.61 -2.64 ...
+  ..$ i_voomLmFit_L5~Sp11D06.rds  : num [1:14344] -2.9 -2.91 -3 -3.11 -3.14 ...
+  ..$ i_voomLmFit_L6~Sp11D10.rds  : num [1:14386] -3.47 -3.49 -3.49 -3.66 -3.71 ...
+  ..$ i_voomLmFit_WM~Sp11D03.rds  : num [1:12652] -3.61 -3.64 -3.69 -3.7 -3.7 ...
+  ..$ i_voomLmFit_WM~Sp11D05.rds  : num [1:13313] -4.59 -4.59 -4.59 -4.59 -4.59 ...
+[[1]]
+# A tibble: 0 × 2
+# ℹ 2 variables: cluster <fct>, n <int>
+
+[[2]]
+# A tibble: 0 × 2
+# ℹ 2 variables: cluster <fct>, n <int>
+
+[[3]]
+# A tibble: 0 × 2
+# ℹ 2 variables: cluster <fct>, n <int>
+
+[[4]]
+# A tibble: 0 × 2
+# ℹ 2 variables: cluster <fct>, n <int>
+
+[[5]]
+# A tibble: 1 × 2
+  cluster        n
+  <fct>      <int>
+1 L3~Sp11D11  1279
+
+[[6]]
+# A tibble: 1 × 2
+  cluster        n
+  <fct>      <int>
+1 L4~Sp11D02  1355
+
+[[7]]
+# A tibble: 1 × 2
+  cluster          n
+  <fct>        <int>
+1 L5~4~Sp11D07   566
+
+[[8]]
+# A tibble: 0 × 2
+# ℹ 2 variables: cluster <fct>, n <int>
+
+[[9]]
+# A tibble: 0 × 2
+# ℹ 2 variables: cluster <fct>, n <int>
+
+[[10]]
+# A tibble: 0 × 2
+# ℹ 2 variables: cluster <fct>, n <int>
+
+[[11]]
+# A tibble: 0 × 2
+# ℹ 2 variables: cluster <fct>, n <int>
+
+[[1]]
+# A tibble: 0 × 10
+# ℹ 10 variables: cluster <fct>, gene_id <chr>, gene_name <chr>,
+#   gene_type <chr>, vlmf_logFC <dbl>, vlmf_AveExpr <dbl>, vlmf_t <dbl>,
+#   vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+[[2]]
+# A tibble: 0 × 10
+# ℹ 10 variables: cluster <fct>, gene_id <chr>, gene_name <chr>,
+#   gene_type <chr>, vlmf_logFC <dbl>, vlmf_AveExpr <dbl>, vlmf_t <dbl>,
+#   vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+[[3]]
+# A tibble: 0 × 10
+# ℹ 10 variables: cluster <fct>, gene_id <chr>, gene_name <chr>,
+#   gene_type <chr>, vlmf_logFC <dbl>, vlmf_AveExpr <dbl>, vlmf_t <dbl>,
+#   vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+[[4]]
+# A tibble: 0 × 10
+# ℹ 10 variables: cluster <fct>, gene_id <chr>, gene_name <chr>,
+#   gene_type <chr>, vlmf_logFC <dbl>, vlmf_AveExpr <dbl>, vlmf_t <dbl>,
+#   vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+[[5]]
+# A tibble: 1,279 × 10
+   cluster    gene_id         gene_name gene_type vlmf_logFC vlmf_AveExpr vlmf_t
+   <fct>      <chr>           <chr>     <chr>          <dbl>        <dbl>  <dbl>
+ 1 L3~Sp11D11 ENSG00000185201 IFITM2    protein_…      -93.1         2.90  -7.87
+ 2 L3~Sp11D11 ENSG00000092096 SLC22A17  protein_…       28.9        10.1    5.66
+ 3 L3~Sp11D11 ENSG00000168216 LMBRD1    protein_…      -29.0         6.49  -6.06
+ 4 L3~Sp11D11 ENSG00000162817 C1orf115  protein_…       32.1         8.42   5.47
+ 5 L3~Sp11D11 ENSG00000141433 ADCYAP1   protein_…       40.8         7.05   5.76
+ 6 L3~Sp11D11 ENSG00000152932 RAB3C     protein_…      -22.1         7.49  -5.36
+ 7 L3~Sp11D11 ENSG00000160460 SPTBN4    protein_…       22.7         8.47   5.26
+ 8 L3~Sp11D11 ENSG00000172932 ANKRD13D  protein_…       28.1         6.83   5.62
+ 9 L3~Sp11D11 ENSG00000143183 TMCO1     protein_…      -31.1         5.69  -6.34
+10 L3~Sp11D11 ENSG00000126461 SCAF1     protein_…       27.5         7.77   5.24
+# ℹ 1,269 more rows
+# ℹ 3 more variables: vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+[[6]]
+# A tibble: 1,355 × 10
+   cluster    gene_id         gene_name gene_type vlmf_logFC vlmf_AveExpr vlmf_t
+   <fct>      <chr>           <chr>     <chr>          <dbl>        <dbl>  <dbl>
+ 1 L4~Sp11D02 ENSG00000021355 SERPINB1  protein_…      -60.0        2.87   -7.91
+ 2 L4~Sp11D02 ENSG00000128564 VGF       protein_…       53.6        8.82    6.42
+ 3 L4~Sp11D02 ENSG00000010327 STAB1     protein_…      -67.2        3.79   -6.51
+ 4 L4~Sp11D02 ENSG00000179331 RAB39A    protein_…      -41.5        3.53   -6.50
+ 5 L4~Sp11D02 ENSG00000185201 IFITM2    protein_…      -89.4        2.77   -6.84
+ 6 L4~Sp11D02 ENSG00000180353 HCLS1     protein_…      -81.6        2.03   -7.01
+ 7 L4~Sp11D02 ENSG00000125810 CD93      protein_…     -130.         0.766  -6.51
+ 8 L4~Sp11D02 ENSG00000197249 SERPINA1  protein_…     -114.         0.271  -6.48
+ 9 L4~Sp11D02 ENSG00000137462 TLR2      protein_…     -145.        -1.06   -6.58
+10 L4~Sp11D02 ENSG00000103253 HAGHL     protein_…       23.6        6.84    6.15
+# ℹ 1,345 more rows
+# ℹ 3 more variables: vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+[[7]]
+# A tibble: 566 × 10
+   cluster      gene_id       gene_name gene_type vlmf_logFC vlmf_AveExpr vlmf_t
+   <fct>        <chr>         <chr>     <chr>          <dbl>        <dbl>  <dbl>
+ 1 L5~4~Sp11D07 ENSG00000099… RAB18     protein_…      -40.0         6.62  -6.45
+ 2 L5~4~Sp11D07 ENSG00000120… UFM1      protein_…      -54.1         5.31  -6.42
+ 3 L5~4~Sp11D07 ENSG00000173… ATP5MK    protein_…      -92.5         3.79  -6.44
+ 4 L5~4~Sp11D07 ENSG00000164… FABP5     protein_…      -61.8         3.56  -6.78
+ 5 L5~4~Sp11D07 ENSG00000187… GABRD     protein_…       38.3         7.74   5.80
+ 6 L5~4~Sp11D07 ENSG00000108… LGI1      protein_…      -31.1         6.21  -6.22
+ 7 L5~4~Sp11D07 ENSG00000164… OXR1      protein_…      -38.4         6.80  -5.66
+ 8 L5~4~Sp11D07 ENSG00000277… SRCIN1    protein_…       25.4         7.62   5.22
+ 9 L5~4~Sp11D07 ENSG00000149… DGKZ      protein_…       37.2         8.81   5.13
+10 L5~4~Sp11D07 ENSG00000198… MT-ND3    protein_…      -64.5        10.2   -5.23
+# ℹ 556 more rows
+# ℹ 3 more variables: vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+[[8]]
+# A tibble: 0 × 10
+# ℹ 10 variables: cluster <fct>, gene_id <chr>, gene_name <chr>,
+#   gene_type <chr>, vlmf_logFC <dbl>, vlmf_AveExpr <dbl>, vlmf_t <dbl>,
+#   vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+[[9]]
+# A tibble: 0 × 10
+# ℹ 10 variables: cluster <fct>, gene_id <chr>, gene_name <chr>,
+#   gene_type <chr>, vlmf_logFC <dbl>, vlmf_AveExpr <dbl>, vlmf_t <dbl>,
+#   vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+[[10]]
+# A tibble: 0 × 10
+# ℹ 10 variables: cluster <fct>, gene_id <chr>, gene_name <chr>,
+#   gene_type <chr>, vlmf_logFC <dbl>, vlmf_AveExpr <dbl>, vlmf_t <dbl>,
+#   vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+[[11]]
+# A tibble: 0 × 10
+# ℹ 10 variables: cluster <fct>, gene_id <chr>, gene_name <chr>,
+#   gene_type <chr>, vlmf_logFC <dbl>, vlmf_AveExpr <dbl>, vlmf_t <dbl>,
+#   vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+
+# A tibble: 11 × 2
+   cluster          n
+   <fct>        <int>
+ 1 L1~Sp11D01    7543
+ 2 L1~Sp11D04   10244
+ 3 L1~Sp11D08   12304
+ 4 L2~Sp11D09   14269
+ 5 L3~Sp11D11   14514
+ 6 L4~Sp11D02   14423
+ 7 L5~4~Sp11D07 13909
+ 8 L5~Sp11D06   14344
+ 9 L6~Sp11D10   14386
+10 WM~Sp11D03   12652
+11 WM~Sp11D05   13313
+# A tibble: 6 × 10
+  cluster    gene_id         gene_name gene_type  vlmf_logFC vlmf_AveExpr vlmf_t
+  <fct>      <chr>           <chr>     <chr>           <dbl>        <dbl>  <dbl>
+1 L1~Sp11D01 ENSG00000135821 GLUL      protein_c…      -33.9        10.0   -3.82
+2 L1~Sp11D01 ENSG00000171885 AQP4      protein_c…      -24.1         9.06  -3.39
+3 L1~Sp11D01 ENSG00000059915 PSD       protein_c…       16.9         9.47   3.25
+4 L1~Sp11D01 ENSG00000070808 CAMK2A    protein_c…       17.3        10.3    3.10
+5 L1~Sp11D01 ENSG00000171368 TPPP      protein_c…       20.0         9.00   3.26
+6 L1~Sp11D01 ENSG00000079215 SLC1A3    protein_c…      -23.8         8.91  -3.20
+# ℹ 3 more variables: vlmf_P.Value <dbl>, vlmf_adj.P.Val <dbl>, vlmf_B <dbl>
+# A tibble: 11 × 2
+   cluster          n
+   <fct>        <int>
+ 1 L1~Sp11D01    7543
+ 2 L1~Sp11D04   10244
+ 3 L1~Sp11D08   12304
+ 4 L2~Sp11D09   14269
+ 5 L3~Sp11D11   14514
+ 6 L4~Sp11D02   14423
+ 7 L5~4~Sp11D07 13909
+ 8 L5~Sp11D06   14344
+ 9 L6~Sp11D10   14386
+10 WM~Sp11D03   12652
+11 WM~Sp11D05   13313
+# A tibble: 3 × 2
+  cluster          n
+  <fct>        <int>
+1 L3~Sp11D11    1279
+2 L4~Sp11D02    1355
+3 L5~4~Sp11D07   566
+'select()' returned 1:many mapping between keys and columns
+Warning message:
+In bitr(DE_data$gene_id, fromType = "ENSEMBL", toType = "ENTREZID",  :
+  0.07% of input gene IDs are fail to map...
+Storing counts in `nn`, as `n` already present in input
+ℹ Use `name = "new_name"` to pick a new name.
+  n    nn
+1 1 14738
+2 2    98
+3 3     6
+# A tibble: 11 × 2
+   cluster          n
+   <fct>        <int>
+ 1 L1~Sp11D01    7598
+ 2 L1~Sp11D04   10320
+ 3 L1~Sp11D08   12392
+ 4 L2~Sp11D09   14366
+ 5 L3~Sp11D11   14612
+ 6 L4~Sp11D02   14520
+ 7 L5~4~Sp11D07 14004
+ 8 L5~Sp11D06   14444
+ 9 L6~Sp11D10   14482
+10 WM~Sp11D03   12745
+11 WM~Sp11D05   13407
+# A tibble: 6 × 2
+  DE_class_cluster      n
+  <chr>             <int>
+1 L3~Sp11D11_down     621
+2 L3~Sp11D11_up       668
+3 L4~Sp11D02_down     728
+4 L4~Sp11D02_up       635
+5 L5~4~Sp11D07_down   356
+6 L5~4~Sp11D07_up     214
+[1] 14938
+[1] "2752"  "361"   "5662"  "815"   "11076" "6507" 
+# A tibble: 6 × 2
+  DE_class_cluster      n
+  <chr>             <int>
+1 L3~Sp11D11_down     621
+2 L3~Sp11D11_up       668
+3 L4~Sp11D02_down     728
+4 L4~Sp11D02_up       635
+5 L5~4~Sp11D07_down   356
+6 L5~4~Sp11D07_up     214
+null device 
+          1 
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+Warning messages:
+1: In GOSemSim::godata(orgdb, ont = ont, keytype = keytype) :
+  use 'annoDb' instead of 'OrgDb'
+2: In GOSemSim::godata(orgdb, ont = ont, keytype = keytype) :
+  use 'annoDb' instead of 'OrgDb'
+3: In GOSemSim::godata(orgdb, ont = ont, keytype = keytype) :
+  use 'annoDb' instead of 'OrgDb'
+4: In calculateSimMatrix(cc_res$ID, orgdb = "org.Hs.eg.db", ont = ont,  :
+  Removed 1 terms that were not found in orgdb for MF
+null device 
+          1 
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+Skipping BP - L3~Sp11D11_up: Too few / invalid GO IDs
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+Skipping MF - L3~Sp11D11_up: Too few / invalid GO IDs
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+preparing gene to GO mapping data...
+preparing IC data...
+'select()' returned 1:many mapping between keys and columns
+There were 14 warnings (use warnings() to see them)
+null device 
+          1 
+[1] "Reproducibility information:"
+[1] "2025-11-19 15:58:20 EST"
+   user  system elapsed 
+485.424  13.405 505.697 
+─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.5.0 Patched (2025-05-21 r88220)
+ os       Rocky Linux 9.4 (Blue Onyx)
+ system   x86_64, linux-gnu
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       US/Eastern
+ date     2025-11-19
+ pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
+ quarto   NA
+
+─ Packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+ package              * version  date (UTC) lib source
+ abind                  1.4-8    2024-09-12 [2] CRAN (R 4.5.0)
+ AnnotationDbi        * 1.70.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ ape                    5.8-1    2024-12-16 [1] CRAN (R 4.5.0)
+ aplot                  0.2.9    2025-09-12 [1] CRAN (R 4.5.0)
+ askpass                1.2.1    2024-10-04 [2] CRAN (R 4.5.0)
+ Biobase              * 2.68.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocGenerics         * 0.54.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocParallel           1.42.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ Biostrings             2.76.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ bit                    4.6.0    2025-03-06 [2] CRAN (R 4.5.0)
+ bit64                  4.6.0-1  2025-01-16 [2] CRAN (R 4.5.0)
+ blob                   1.2.4    2023-03-17 [2] CRAN (R 4.5.0)
+ cachem                 1.1.0    2024-05-16 [2] CRAN (R 4.5.0)
+ cli                    3.6.5    2025-04-23 [2] CRAN (R 4.5.0)
+ clusterProfiler      * 4.16.0   2025-04-15 [1] Bioconductor 3.21 (R 4.5.0)
+ codetools              0.2-20   2024-03-31 [3] CRAN (R 4.5.0)
+ colorout             * 1.3-3    2025-07-31 [1] Github (jalvesaq/colorout@64863bb)
+ colorspace             2.1-1    2024-07-26 [2] CRAN (R 4.5.0)
+ cowplot                1.1.3    2024-01-22 [2] CRAN (R 4.5.0)
+ crayon                 1.5.3    2024-06-20 [2] CRAN (R 4.5.0)
+ data.table             1.17.2   2025-05-12 [2] CRAN (R 4.5.0)
+ DBI                    1.2.3    2024-06-02 [2] CRAN (R 4.5.0)
+ DelayedArray           0.34.1   2025-04-17 [2] Bioconductor 3.21 (R 4.5.0)
+ dichromat              2.0-0.1  2022-05-02 [2] CRAN (R 4.5.0)
+ digest                 0.6.37   2024-08-19 [2] CRAN (R 4.5.0)
+ DOSE                   4.2.0    2025-04-15 [1] Bioconductor 3.21 (R 4.5.0)
+ dplyr                * 1.1.4    2023-11-17 [2] CRAN (R 4.5.0)
+ enrichplot           * 1.28.4   2025-07-16 [1] Bioconductor 3.21 (R 4.5.0)
+ farver                 2.1.2    2024-05-13 [2] CRAN (R 4.5.0)
+ fastmap                1.2.0    2024-05-15 [2] CRAN (R 4.5.0)
+ fastmatch              1.1-6    2024-12-23 [2] CRAN (R 4.5.0)
+ fgsea                  1.34.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ fs                     1.6.6    2025-04-12 [2] CRAN (R 4.5.0)
+ generics             * 0.1.4    2025-05-09 [2] CRAN (R 4.5.0)
+ GenomeInfoDb         * 1.44.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ GenomeInfoDbData       1.2.14   2025-05-21 [2] Bioconductor
+ GenomicRanges        * 1.60.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ ggfun                  0.1.8    2024-12-03 [2] CRAN (R 4.5.0)
+ ggplot2              * 3.5.2    2025-04-09 [2] CRAN (R 4.5.0)
+ ggplotify              0.1.2    2023-08-09 [1] CRAN (R 4.5.0)
+ ggrepel                0.9.6    2024-09-07 [2] CRAN (R 4.5.0)
+ ggtangle               0.0.7    2025-06-30 [1] CRAN (R 4.5.0)
+ ggtree                 3.16.3   2025-07-16 [1] Bioconductor 3.21 (R 4.5.0)
+ glue                   1.8.0    2024-09-30 [2] CRAN (R 4.5.0)
+ GO.db                  3.21.0   2025-05-21 [2] Bioconductor
+ GOSemSim               2.34.0   2025-04-15 [1] Bioconductor 3.21 (R 4.5.0)
+ gridBase               0.4-7    2014-02-24 [1] CRAN (R 4.5.0)
+ gridGraphics           0.5-1    2020-12-13 [1] CRAN (R 4.5.0)
+ gson                   0.1.0    2023-03-07 [1] CRAN (R 4.5.0)
+ gtable                 0.3.6    2024-10-25 [2] CRAN (R 4.5.0)
+ here                 * 1.0.1    2020-12-13 [2] CRAN (R 4.5.0)
+ htmltools              0.5.8.1  2024-04-04 [2] CRAN (R 4.5.0)
+ httpuv                 1.6.16   2025-04-16 [2] CRAN (R 4.5.0)
+ httr                   1.4.7    2023-08-15 [2] CRAN (R 4.5.0)
+ igraph                 2.1.4    2025-01-23 [2] CRAN (R 4.5.0)
+ IRanges              * 2.42.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ jsonlite               2.0.0    2025-03-27 [2] CRAN (R 4.5.0)
+ KEGGREST               1.48.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ labeling               0.4.3    2023-08-29 [2] CRAN (R 4.5.0)
+ later                  1.4.2    2025-04-08 [2] CRAN (R 4.5.0)
+ lattice                0.22-7   2025-04-02 [3] CRAN (R 4.5.0)
+ lazyeval               0.2.2    2019-03-15 [2] CRAN (R 4.5.0)
+ lifecycle              1.0.4    2023-11-07 [2] CRAN (R 4.5.0)
+ magick                 2.8.6    2025-03-23 [2] CRAN (R 4.5.0)
+ magrittr               2.0.3    2022-03-30 [2] CRAN (R 4.5.0)
+ Matrix                 1.7-3    2025-03-11 [3] CRAN (R 4.5.0)
+ MatrixGenerics       * 1.20.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ matrixStats          * 1.5.0    2025-01-07 [2] CRAN (R 4.5.0)
+ memoise                2.0.1    2021-11-26 [2] CRAN (R 4.5.0)
+ mime                   0.13     2025-03-17 [2] CRAN (R 4.5.0)
+ nlme                   3.1-168  2025-03-31 [3] CRAN (R 4.5.0)
+ NLP                    0.3-2    2024-11-20 [1] CRAN (R 4.5.0)
+ openssl                2.3.2    2025-02-03 [2] CRAN (R 4.5.0)
+ org.Hs.eg.db         * 3.21.0   2025-05-21 [2] Bioconductor
+ patchwork              1.3.0    2024-09-16 [2] CRAN (R 4.5.0)
+ pheatmap               1.0.12   2019-01-04 [2] CRAN (R 4.5.0)
+ pillar                 1.10.2   2025-04-05 [2] CRAN (R 4.5.0)
+ pkgconfig              2.0.3    2019-09-22 [2] CRAN (R 4.5.0)
+ plyr                   1.8.9    2023-10-02 [2] CRAN (R 4.5.0)
+ png                    0.1-8    2022-11-29 [2] CRAN (R 4.5.0)
+ promises               1.3.2    2024-11-28 [2] CRAN (R 4.5.0)
+ purrr                * 1.0.4    2025-02-05 [2] CRAN (R 4.5.0)
+ qvalue                 2.40.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ R.methodsS3            1.8.2    2022-06-13 [2] CRAN (R 4.5.0)
+ R.oo                   1.27.1   2025-05-02 [2] CRAN (R 4.5.0)
+ R.utils                2.13.0   2025-02-24 [2] CRAN (R 4.5.0)
+ R6                     2.6.1    2025-02-15 [2] CRAN (R 4.5.0)
+ RColorBrewer           1.1-3    2022-04-03 [2] CRAN (R 4.5.0)
+ Rcpp                   1.0.14   2025-01-12 [2] CRAN (R 4.5.0)
+ reshape2               1.4.4    2020-04-09 [2] CRAN (R 4.5.0)
+ reticulate             1.42.0   2025-03-25 [2] CRAN (R 4.5.0)
+ rjson                  0.2.23   2024-09-16 [2] CRAN (R 4.5.0)
+ rlang                  1.1.6    2025-04-11 [2] CRAN (R 4.5.0)
+ rprojroot              2.0.4    2023-11-05 [2] CRAN (R 4.5.0)
+ rrvgo                * 1.20.0   2025-04-15 [1] Bioconductor 3.21 (R 4.5.0)
+ RSpectra               0.16-2   2024-07-18 [2] CRAN (R 4.5.0)
+ RSQLite                2.3.11   2025-05-04 [2] CRAN (R 4.5.0)
+ S4Arrays               1.8.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ S4Vectors            * 0.46.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ scales                 1.4.0    2025-04-24 [2] CRAN (R 4.5.0)
+ sessioninfo          * 1.2.3    2025-02-05 [2] CRAN (R 4.5.0)
+ shiny                  1.10.0   2024-12-14 [2] CRAN (R 4.5.0)
+ SingleCellExperiment * 1.30.1   2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
+ slam                   0.1-55   2024-11-13 [2] CRAN (R 4.5.0)
+ SparseArray            1.8.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ SpatialExperiment    * 1.18.1   2025-05-11 [2] Bioconductor 3.21 (R 4.5.0)
+ stringi                1.8.7    2025-03-27 [2] CRAN (R 4.5.0)
+ stringr                1.5.1    2023-11-14 [2] CRAN (R 4.5.0)
+ SummarizedExperiment * 1.38.1   2025-04-30 [2] Bioconductor 3.21 (R 4.5.0)
+ tibble                 3.2.1    2023-03-20 [2] CRAN (R 4.5.0)
+ tidyr                  1.3.1    2024-01-24 [2] CRAN (R 4.5.0)
+ tidyselect             1.2.1    2024-03-11 [2] CRAN (R 4.5.0)
+ tidytree               0.4.6    2023-12-12 [1] CRAN (R 4.5.0)
+ tm                     0.7-16   2025-02-19 [1] CRAN (R 4.5.0)
+ treeio                 1.32.0   2025-04-15 [1] Bioconductor 3.21 (R 4.5.0)
+ treemap                2.4-4    2023-05-25 [1] CRAN (R 4.5.0)
+ UCSC.utils             1.4.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ umap                   0.2.10.0 2023-02-01 [1] CRAN (R 4.5.0)
+ utf8                   1.2.5    2025-05-01 [2] CRAN (R 4.5.0)
+ vctrs                  0.6.5    2023-12-01 [2] CRAN (R 4.5.0)
+ withr                  3.0.2    2024-10-28 [2] CRAN (R 4.5.0)
+ wordcloud              2.6      2018-08-24 [1] CRAN (R 4.5.0)
+ writexl              * 1.5.4    2025-04-15 [1] CRAN (R 4.5.0)
+ xml2                   1.3.8    2025-03-14 [2] CRAN (R 4.5.0)
+ xtable                 1.8-4    2019-04-21 [2] CRAN (R 4.5.0)
+ XVector                0.48.0   2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ yulab.utils            0.2.0    2025-01-29 [2] CRAN (R 4.5.0)
+
+ [1] /users/mbarse/R/4.5
+ [2] /jhpce/shared/community/core/conda_R/4.5/R/lib64/R/site-library
+ [3] /jhpce/shared/community/core/conda_R/4.5/R/lib64/R/library
+ * ── Packages attached to the search path.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+**** Job ends ****
+Wed Nov 19 03:58:21 PM EST 2025
