@@ -13,12 +13,12 @@ library("sessioninfo")
 
 
 # load directories with our DEGs csv
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
+data_dir_vmf <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "post_drop")
 dir_pilot <- "/dcs04/lieber/lcolladotor/with10x_LIBD001/HumanPilot/Analysis/Layer_Guesses/"
 dir_lit <- here("processed-data","06_differential_expression", "literature_files")
 plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
-input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset", "redefine_models")
+data_dir_SpD <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
 
 data_dir_vmf <- here("processed-data", "06_differential_expression", "09_GO","post_drop")
 
@@ -82,12 +82,7 @@ asd_exome <- as.data.frame(asd_exome)
 colnames(asd_exome)
 ## get ensembl IDs
 asd_exome_geneList <- apply(asd_exome[,
-        c("ASC33_2014",
-            "SSC27_2014",
-            "ASC65_2015",
-            "ASC102_2018",
-            "ASD53",
-            "DDID49")], 2,
+        c("ASD53", "DDID49")], 2,
     function(x) {
         asd_exome$ensembl_gene_id[x == 1]
     }
@@ -107,17 +102,8 @@ asd_exome_enrichment <- gene_set_enrichment(
 ###############
 #### SFARI #####
 ###############
-### SFARI 2019 ###
-# asd_sfari <- read.csv(
-#     file.path(
-#         dir_pilot,
-#         "gene_sets/SFARI-Gene_genes_01-03-2020release_02-04-2020export.csv"
-#     ),
-#     as.is = TRUE
-# )
-
-### SFARI 2025 ###
-asd_sfari <- read.csv(here(dir_lit, "SFARI-Gene_genes_07-08-2025release_07-15-2025export.csv"))
+### SFARI 2026 ###
+asd_sfari <- read.csv(here(dir_lit, "SFARI-Gene_genes_03-14-2026release_03-19-2026export.csv"))
 
 colnames(asd_sfari)
 ## get gene names
@@ -150,18 +136,6 @@ pe_enrichment <- gene_set_enrichment(
     modeling_results = modeling_results_asd,
     model_type = "enrichment"
 )
-
-#################
-## brainseq  #### check the file location
-#################
-# ## DLPFC RiboZero
-# load(
-#     "/dcl01/ajaffe/data/lab/qsva_brain/brainseq_phase2_qsv/rdas/dxStats_dlpfc_filtered_qSVA_noHGoldQSV_matchDLPFC.rda"
-# )
-#
-# bs2_geneList = with(outGene,
-#     list(DE_BS2_SCZ.Up = ensemblID[logFC > 0 & adj.P.Val < 0.05],
-#         DE_BS2_SCZ.Down = ensemblID[logFC < 0 & adj.P.Val < 0.05]))
 
 ####################
 ### TWAS ASD set ###
@@ -249,24 +223,129 @@ Mol_cascades_enrichment <- gene_set_enrichment(
 )
 
 ##########################################
-### Sham vs ECS: Erik Nelson paper ###
+### DEGs from Broad Transcriptome 2022 ###
 ##########################################
-# these are mouse ensembl ids
-df_sham_ecs <- read.csv(here(dir_lit,"df_sham_ecs_human_orthologs_v100.csv"))
-df_sham_ecs_geneList <- list(Sham_vs_ECS=df_sham_ecs$Human_Ensembl_ID|> unique())
-df_sham_ecs_enrichment <- gene_set_enrichment(
-    gene_list = df_sham_ecs_geneList,
+whole_cortex <- read_xlsx(here(dir_lit, "41586_2022_5377_MOESM5_ESM.xlsx"), sheet = 2)
+whole_cortex_geneList <- list(
+    WholeCortex_ASD_Up = whole_cortex |> filter(WholeCortex_ASD_FDR<0.05 & WholeCortex_ASD_logFC >0) |> pull(ensembl_gene_id)|>unique(),
+    WholeCortex_ASD_Down = whole_cortex |> filter(WholeCortex_ASD_FDR<0.05 & WholeCortex_ASD_logFC <0) |> pull(ensembl_gene_id)|>unique()
+)
+
+whole_cortex_enrichment <- gene_set_enrichment(
+    gene_list = whole_cortex_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
+
+
+##########################################
+### DEGs from Zhang et.al 2023 ###
+##########################################
+ASD_subtype_I <- read_xlsx(here(dir_lit, "Zhang_et_al.xlsx"), sheet = 2)
+ASD_subtype_I_geneList <- list(
+    ASD_subtype_I_Up = ASD_subtype_I |> filter(`Change relative to other subtypes` == "up-regulated") |> pull(`Ensemble ID`)|>unique(),
+    ASD_subtype_I_Down = ASD_subtype_I |> filter(`Change relative to other subtypes` == "down-regulated") |> pull(`Ensemble ID`)|>unique()
+)
+
+ASD_subtype_I_enrichment <- gene_set_enrichment(
+    gene_list = ASD_subtype_I_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
+
+ASD_subtype_II <- read_xlsx(here(dir_lit, "Zhang_et_al.xlsx"), sheet = 3)
+ASD_subtype_II_geneList <- list(
+    ASD_subtype_II_Up = ASD_subtype_II |> filter(`Change relative to other subtypes` == "up-regulated") |> pull(`Ensemble ID`)|>unique(),
+    ASD_subtype_II_Down = ASD_subtype_II |> filter(`Change relative to other subtypes` == "down-regulated") |> pull(`Ensemble ID`)|>unique()
+)
+
+ASD_subtype_II_enrichment <- gene_set_enrichment(
+    gene_list = ASD_subtype_II_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
+
+ASD_subtype_III <- read_xlsx(here(dir_lit, "Zhang_et_al.xlsx"), sheet = 4)
+ASD_subtype_III_geneList <- list(
+    ASD_subtype_III_Up = ASD_subtype_III |> filter(`Change relative to other subtypes` == "up-regulated") |> pull(`Ensemble ID`)|>unique(),
+    ASD_subtype_III_Down = ASD_subtype_III |> filter(`Change relative to other subtypes` == "down-regulated") |> pull(`Ensemble ID`)|>unique()
+)
+
+ASD_subtype_III_enrichment <- gene_set_enrichment(
+    gene_list = ASD_subtype_III_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
+
+
+##########################################
+### L5a ###
+##########################################
+DEGs_vmf_5a <- read.csv(file = here(data_dir_vmf,"DEG_L5a_FDR0.05.csv"), stringsAsFactors = FALSE)
+DEGs_vmf_5a_geneList <- list(
+    vmf_L5a_DEGs_Up = DEGs_vmf_5a |> filter(logFC >0) |> pull(gene_id)|>unique(),
+    vmf_L5a_DEGs_Down = DEGs_vmf_5a |> filter(logFC <0) |> pull(gene_id)|>unique()
+)
+DEGs_vmf_5a_enrichment <- gene_set_enrichment(
+    gene_list = DEGs_vmf_5a_geneList,
     modeling_results = modeling_results_asd,
     model_type = "enrichment"
 )
 
 ##########################################
-### ARG list from Tyssowki et al 2018 ###
+### L4 ###
 ##########################################
-df_tyssowki_args <- read.csv(here(dir_lit, "df_tyssowki_human_orthologs_v100.csv"))
-df_tyssowki_args_geneList <- list(Tyssowki_2018=df_tyssowki_args$Human_Ensembl_ID|> unique())
-df_tyssowki_args_enrichment <- gene_set_enrichment(
-    gene_list = df_tyssowki_args_geneList,
+DEGs_vmf_4 <- read.csv(file = here(data_dir_vmf,"DEG_L4_FDR0.05.csv"), stringsAsFactors = FALSE)
+DEGs_vmf_4_geneList <- list(
+    vmf_L4_DEGs_Up = DEGs_vmf_4 |> filter(logFC >0) |> pull(gene_id)|>unique(),
+    vmf_L4_DEGs_Down = DEGs_vmf_4 |> filter(logFC <0) |> pull(gene_id)|>unique()
+)
+DEGs_vmf_4_enrichment <- gene_set_enrichment(
+    gene_list = DEGs_vmf_4_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
+
+##########################################
+### L3 ###
+##########################################
+DEGs_vmf_3 <- read.csv(file = here(data_dir_vmf,"DEG_L3_FDR0.05.csv"), stringsAsFactors = FALSE)
+DEGs_vmf_3_geneList <- list(
+    vmf_L3_DEGs_Up = DEGs_vmf_3 |> filter(logFC >0) |> pull(gene_id)|>unique(),
+    vmf_L3_DEGs_Down = DEGs_vmf_3 |> filter(logFC <0) |> pull(gene_id)|>unique()
+)
+DEGs_vmf_3_enrichment <- gene_set_enrichment(
+    gene_list = DEGs_vmf_3_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
+
+##########################################
+### LA ###
+##########################################
+data_dir_LA <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
+DEGs_LA <- read.csv(file = here(data_dir_LA,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
+DEGs_LA_geneList <- list(
+    LA_DEGs_Up = DEGs_LA |> filter(Regulation == "Upregulated") |> pull(gene_id)|>unique(),
+    LA_DEGs_Down = DEGs_LA |> filter(Regulation == "Downregulated") |> pull(gene_id)|>unique()
+)
+DEGs_LA_enrichment <- gene_set_enrichment(
+    gene_list = DEGs_LA_geneList,
+    modeling_results = modeling_results_asd,
+    model_type = "enrichment"
+)
+
+##########################################
+### unique vmf DEGs 1800 ###
+##########################################
+data_dir_vmf <- here("processed-data", "06_differential_expression", "09_GO","post_drop")
+unique_vmf_DEGs <- read.csv(file = here(data_dir_vmf,"unique_dataset_DEGs_by_cluster.csv"), stringsAsFactors = FALSE)
+unique_vmf_DEGs_geneList <- list(
+    unique_vmf_DEGs_Up = unique_vmf_DEGs |> filter(Regulation == "Upregulated") |> pull(gene_id)|>unique(),
+    unique_vmf_DEGs_Down = unique_vmf_DEGs |> filter(Regulation == "Downregulated") |> pull(gene_id)|>unique()
+)
+unique_vmf_DEGs_enrichment <- gene_set_enrichment(
+    gene_list = unique_vmf_DEGs_geneList,
     modeling_results = modeling_results_asd,
     model_type = "enrichment"
 )
@@ -276,17 +355,21 @@ df_tyssowki_args_enrichment <- gene_set_enrichment(
 ###############
 ## gene list ##
 enrichment_results = bind_rows(
-    #asd_deg_List,
-    #birnbaum_geneList,
 	asd_sfari_enrichment,
 	asd_exome_enrichment,
     pe_enrichment,
-    #bs2_geneList,
-    #ds_geneList,
-	twas_asd_enrichment,
-    df_sham_ecs_enrichment,
-    df_tyssowki_args_enrichment,
-    Mol_cascades_enrichment
+#	twas_asd_enrichment,
+    Mol_cascades_enrichment,
+    whole_cortex_enrichment,
+    ASD_subtype_I_enrichment,
+    ASD_subtype_II_enrichment,
+    ASD_subtype_III_enrichment,
+    DEGs_vmf_3_enrichment,
+    DEGs_vmf_4_enrichment,
+    DEGs_vmf_5a_enrichment,
+    DEGs_LA_enrichment,
+    unique_vmf_DEGs_enrichment
+
 ) ##include all domains
 
 # create a lookup table with just the mapping
@@ -304,12 +387,15 @@ desired_order <- c("Vasc","L1","L2","L3","L4","L5a","L5b","L6","SWM","DWM")
 # test' is a factor in that order
 en_re$test <- factor(en_re$test, levels = desired_order)
 ## add bar plot annotations for number of enriched genes from layers
+asd_layer <- readRDS(here(data_dir_SpD, "postdrop_spe_pseudobulk_only_SpD.rds"))
+
+
 sig_genes <- sig_genes_extract(
-    #n=100,
     modeling_results = modeling_results_asd,
     model_type = names(modeling_results_asd)[2],
     reverse = FALSE,#default
-    sce_layer = fetch_data(type = "sce_layer")
+    sce_layer = asd_layer,
+    n = nrow(asd_layer)
 )
 # join and replace the 'test' column
 sig_gene_labels <- sig_genes #|>
@@ -326,10 +412,17 @@ nested_list = list(
 	asd_sfari_geneList,
 	asd_exome_geneList,
     pe_geneList,
-	twas_asd_geneList,
-    df_sham_ecs_geneList,
-    df_tyssowki_args_geneList,
-    Mol_Cascades
+	#twas_asd_geneList,
+    Mol_Cascades,
+    whole_cortex_geneList,
+    ASD_subtype_I_geneList,
+    ASD_subtype_II_geneList,
+    ASD_subtype_III_geneList,
+    DEGs_vmf_3_geneList,
+    DEGs_vmf_4_geneList,
+    DEGs_vmf_5a_geneList,
+    DEGs_LA_geneList,
+    unique_vmf_DEGs_geneList
 )
 flat_list <- unlist(nested_list, recursive = FALSE)
 p <- gene_set_enrichment_plot(
@@ -343,7 +436,7 @@ class(p)
 # attr(,"package")
 # [1] "ComplexHeatmap"
 plot_file <- file.path(plot_dir, "modeling_asd_enrichment_OR2.pdf")
-pdf(file = plot_file, width = 8, height = 8)
+pdf(file = plot_file, width = 12, height = 8)
 print(p)
 dev.off()
 
