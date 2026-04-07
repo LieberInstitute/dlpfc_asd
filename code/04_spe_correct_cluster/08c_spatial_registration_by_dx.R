@@ -74,6 +74,7 @@ asd_modeling_results <- registration_wrapper(
     gene_name = "gene_name",
     min_ncells = 10
 )
+saveRDS(asd_modeling_results, file = here(data_dir, "modeling_results_ASD.rds"))
 
 ctrl_modeling_results <- registration_wrapper(
     sce = spe_ctrl,
@@ -84,6 +85,7 @@ ctrl_modeling_results <- registration_wrapper(
     gene_name = "gene_name",
     min_ncells = 10
 )
+saveRDS(ctrl_modeling_results, file = here(data_dir, "modeling_results_NTC.rds"))
 
 t_asd <- asd_modeling_results$enrichment[, grep("^t_stat_", colnames(asd_modeling_results$enrichment))]
 colnames(t_asd) <- gsub("^t_stat_", "", colnames(t_asd))
