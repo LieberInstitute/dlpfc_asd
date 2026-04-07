@@ -66,9 +66,9 @@ scale_color_manual(values = c(
     max.overlaps = Inf,# allow all labels
     box.padding = 1.5,
     force = 6,
-      force_pull=0.1,
-      nudge_y = 0.01,
-      nudge_x = 0.15,
+      force_pull=0.01,
+      nudge_y = 0.2,
+      nudge_x = 0.2,
     point.padding = 0.3,
       direction="both"
   ) +
@@ -101,8 +101,7 @@ volcano_df <- deg_model_vmf_5a |>
   mutate(
     neg_log10_p = -log10(adj.P.Val),
     marker_type = case_when(
-      gene_name %in% LA_DEGs & logFC > 0  ~ "Upregulated",
-      gene_name %in% LA_DEGs & logFC < 0  ~ "Downregulated",
+      gene_name %in% DEGs_vmf_5a$gene_name ~ "L5a DEGs",
       TRUE ~ "Other"
     ),
     logFC_plot = logFC * 0.01
@@ -138,7 +137,12 @@ p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
     size = 6,
     max.overlaps = Inf,# allow all labels
     box.padding = 1.2,
-    point.padding = 0.5
+    force = 6,
+      force_pull=0.1,
+      nudge_y = 0.2,
+      nudge_x = 0.2,
+    point.padding = 0.3,
+      direction="both"
   ) +
 
   geom_vline(xintercept = 0, linetype = "dashed") +
@@ -208,7 +212,11 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
     size = 6,
     max.overlaps = Inf,# allow all labels
     box.padding = 1.5,
-    point.padding = 0.5
+    force = 6,
+      force_pull=0.01,
+      nudge_y = 0.2,
+      nudge_x = 0.2,
+    point.padding = 0.3,
   ) +
 
   geom_vline(xintercept = 0, linetype = "dashed") +
@@ -274,7 +282,11 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
     size = 6,
     max.overlaps = Inf,# allow all labels
     box.padding = 1.5,
-    point.padding = 0.5
+    force = 6,
+      force_pull=0.01,
+      nudge_y = 0.1,
+      nudge_x = 0.2,
+    point.padding = 0.3,
   ) +
 
   geom_vline(xintercept = 0, linetype = "dashed") +
