@@ -36,12 +36,13 @@ names(modeling_results_asd)
 # HumanPilot
 modeling_results <- fetch_data(type = "modeling_results")
 names(modeling_results)
+asd_layer <- readRDS(here(data_dir_SpD, "postdrop_spe_pseudobulk_only_SpD.rds"))
 sig_genes_asd_k11 <- sig_genes_extract(
     n = 100,
     modeling_results = modeling_results_asd,
-    model_type = names(modeling_results)[2], ### use results from ASD dataset
+    model_type = names(modeling_results_asd)[2], ### use results from ASD dataset
     reverse = FALSE,
-    sce_layer = fetch_data(type = "sce_layer")
+    sce_layer = asd_layer
 )
 write.csv(sig_genes_asd_k11,
     here(data_dir_vmf, "sig_genes_asd_postdrop.csv"),row.names = FALSE)
@@ -428,8 +429,8 @@ flat_list <- unlist(nested_list, recursive = FALSE)
 p <- gene_set_enrichment_plot(
     enrichment = en_re,
     plot_SetSize_bar = TRUE,
-    gene_list_length = lapply(flat_list, length)
-   # model_sig_length = n_sig_model ##error
+    gene_list_length = lapply(flat_list, length),
+    model_sig_length = n_sig_model
 )
 class(p)
 # [1] "Heatmap"
