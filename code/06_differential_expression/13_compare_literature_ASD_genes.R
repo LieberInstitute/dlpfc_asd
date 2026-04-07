@@ -22,6 +22,21 @@ data_dir_SpD <- here("processed-data", "06_differential_expression", "01_pseudob
 
 data_dir_vmf <- here("processed-data", "06_differential_expression", "09_GO","post_drop")
 
+# Get the SLURM array task ID
+task_id <- as.integer(Sys.getenv("SLURM_ARRAY_TASK_ID"))
+
+# test interactively :
+task_id <- 1#2
+
+# Define your groups in the order of SLURM array
+groups <- c("NTC", "ASD")  # extend if more groups
+
+# Pick the group for this task
+group <- groups[task_id]
+
+# Construct the file path dynamically
+file_name <- paste0("modeling_results_", group, ".rds")
+
 modeling_results_asd <- readRDS(
     here(
         "processed-data",
@@ -29,13 +44,13 @@ modeling_results_asd <- readRDS(
         "final_dataset",
         "07_model_pseudobulk",
         "BayesSpace_PCA_Harmony",
-        "modeling_results_postdrop.rds"
+        file_name #"modeling_results_postdrop.rds" ##both Dx groups
     ))
 # modeling_results_asd
 names(modeling_results_asd)
-# HumanPilot
-modeling_results <- fetch_data(type = "modeling_results")
-names(modeling_results)
+# # HumanPilot
+# modeling_results <- fetch_data(type = "modeling_results")
+# names(modeling_results)
 asd_layer <- readRDS(here(data_dir_SpD, "postdrop_spe_pseudobulk_only_SpD.rds"))
 sig_genes_asd_k11 <- sig_genes_extract(
     n = 100,
@@ -436,7 +451,7 @@ class(p)
 # [1] "Heatmap"
 # attr(,"package")
 # [1] "ComplexHeatmap"
-plot_file <- file.path(plot_dir, "modeling_asd_enrichment_OR2.pdf")
+plot_file <- file.path(plot_dir, "modeling_asd_enrichment_OR_NTC.pdf")
 pdf(file = plot_file, width = 12, height = 8)
 print(p)
 dev.off()
