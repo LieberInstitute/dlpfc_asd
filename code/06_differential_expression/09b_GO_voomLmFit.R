@@ -107,7 +107,29 @@ DE_entrez <- DE_data |>
         DE_class_cluster = paste0(gsub("\\.", "-", cluster), "_", DE_class)
   )
 DE_entrez |> count(cluster)
+# # A tibble: 10 × 2
+#    cluster     n
+#    <fct>   <int>
+#  1 DWM     12745
+#  2 L1      12392
+#  3 L2      14366
+#  4 L3      14612
+#  5 L4      14520
+#  6 L5a     14004
+#  7 L5b     14444
+#  8 L6      14482
+#  9 SWM     13407
+# 10 Vasc    10320
 DE_entrez |> filter(DE_class != "None") |> count(DE_class_cluster)
+# # A tibble: 6 × 2
+#   DE_class_cluster     n
+#   <chr>            <int>
+# 1 L3_down            621
+# 2 L3_up              668
+# 3 L4_down            728
+# 4 L4_up              635
+# 5 L5a_down           356
+# 6 L5a_up             214
 
 ## check
 universe <- unique(DE_entrez$ENTREZID)
@@ -150,7 +172,7 @@ go_result_filtered <- map(go_result, function(x) {
 saveRDS(go_result, file = here(data_dir, "GO_result_voomLMFit.rds"))
 
 #### dot plots ####
-pdf(file = here(plot_dir,"i_vlmf_GO_dotplot_filtered.pdf"), width = 10, height = 10)
+pdf(file = here(plot_dir,"i_vlmf_GO_dotplot_filtered.pdf"), width = 8, height = 10)
 
 walk2(go_result_filtered, names(go_result_filtered), function(x, ont) {
   if(nrow(x@compareClusterResult) > 0) {
