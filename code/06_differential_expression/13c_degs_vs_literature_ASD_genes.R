@@ -1,5 +1,5 @@
 ## script for comparing different ASD datasets: Satterstrom, SFARI
-
+## this script is making the upset plot and the venn diagrams
 library("spatialLIBD")
 library("HDF5Array")
 library("readxl")
@@ -17,7 +17,7 @@ library("sessioninfo")
 
 dir_pilot <- "/dcs04/lieber/lcolladotor/with10x_LIBD001/HumanPilot/Analysis/Layer_Guesses/"
 #if (!dir.exists(input_dir)) dir.create(input_dir, recursive = TRUE)
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "final_dataset")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "post_drop")
 dir_lit <- here("processed-data","06_differential_expression", "literature_files")
 # data_dir <- here("processed-data", "06_differential_expression", "13_lit_ASD_genes", "final_dataset")
 # if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
@@ -59,45 +59,45 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 ### DEGs from ASD k=11, FDR =0.0.05
 ####################################
 
-vmf_layer3 <- read.csv(file = here(data_dir_DEGs, "i_DEG_L3~Sp11D11_FDR0.05.csv"), stringsAsFactors = FALSE)
-vmf_layer4 <- read.csv(file = here(data_dir_DEGs, "i_DEG_L4~Sp11D02_FDR0.05.csv"), stringsAsFactors = FALSE)
-vmf_layer54 <- read.csv(file = here(data_dir_DEGs, "i_DEG_L5_4~Sp11D07_FDR0.05.csv"), stringsAsFactors = FALSE)
+vmf_layer3 <- read.csv(file = here(data_dir_DEGs, "DEG_L3_FDR0.05.csv"), stringsAsFactors = FALSE)
+vmf_layer4 <- read.csv(file = here(data_dir_DEGs, "DEG_L4_FDR0.05.csv"), stringsAsFactors = FALSE)
+vmf_layer5a <- read.csv(file = here(data_dir_DEGs, "DEG_L5a_FDR0.05.csv"), stringsAsFactors = FALSE)
 vmf_layer3$Regulation <- ifelse(vmf_layer3$logFC < 0, "Downregulated", "Upregulated")
 vmf_layer4$Regulation <- ifelse(vmf_layer4$logFC < 0, "Downregulated", "Upregulated")
-vmf_layer54$Regulation <- ifelse(vmf_layer54$logFC < 0, "Downregulated", "Upregulated")
+vmf_layer5a$Regulation <- ifelse(vmf_layer5a$logFC < 0, "Downregulated", "Upregulated")
 asd_deg_List_alt_reg <- list(
-    L3_Sp11D11_Up = vmf_layer3 |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L3_Sp11D11_Down = vmf_layer3 |> filter(Regulation == "Downregulated")|> pull(gene_id),
-    L4_Sp11D02_Up = vmf_layer4 |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L4_Sp11D02_Down = vmf_layer4 |> filter(Regulation == "Downregulated")|> pull(gene_id),
-    L54_Sp11D07_Up = vmf_layer54 |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L54_Sp11D07_Down = vmf_layer54 |> filter(Regulation == "Downregulated")|> pull(gene_id)
+    L3_Up = vmf_layer3 |> filter(Regulation == "Upregulated")|> pull(gene_id),
+    L3_Down = vmf_layer3 |> filter(Regulation == "Downregulated")|> pull(gene_id),
+    L4_Up = vmf_layer4 |> filter(Regulation == "Upregulated")|> pull(gene_id),
+    L4_Down = vmf_layer4 |> filter(Regulation == "Downregulated")|> pull(gene_id),
+    L5a_Up = vmf_layer5a |> filter(Regulation == "Upregulated")|> pull(gene_id),
+    L5a_Down = vmf_layer5a |> filter(Regulation == "Downregulated")|> pull(gene_id)
 )
 
 asd_deg_List_same_reg <- list(
-    L3_Sp11D11_Up = vmf_layer3 |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L4_Sp11D02_Up = vmf_layer4 |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L54_Sp11D07_Up = vmf_layer54 |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L3_Sp11D11_Down = vmf_layer3 |> filter(Regulation == "Downregulated")|> pull(gene_id),
-    L4_Sp11D02_Down = vmf_layer4 |> filter(Regulation == "Downregulated")|> pull(gene_id),
-    L54_Sp11D07_Down = vmf_layer54 |> filter(Regulation == "Downregulated")|> pull(gene_id)
+    L3_Up = vmf_layer3 |> filter(Regulation == "Upregulated")|> pull(gene_id),
+    L4_Up = vmf_layer4 |> filter(Regulation == "Upregulated")|> pull(gene_id),
+    L5a_Up = vmf_layer5a |> filter(Regulation == "Upregulated")|> pull(gene_id),
+    L3_Down = vmf_layer3 |> filter(Regulation == "Downregulated")|> pull(gene_id),
+    L4_Down = vmf_layer4 |> filter(Regulation == "Downregulated")|> pull(gene_id),
+    L5a_Down = vmf_layer5a |> filter(Regulation == "Downregulated")|> pull(gene_id)
 )
 
 asd_deg_List_upreg <- list(
-    L3_Sp11D11_Up = vmf_layer3 |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L4_Sp11D02_Up = vmf_layer4 |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L54_Sp11D07_Up = vmf_layer54 |> filter(Regulation == "Upregulated")|> pull(gene_id)
+    L3_Up = vmf_layer3 |> filter(Regulation == "Upregulated")|> pull(gene_id),
+    L4_Up = vmf_layer4 |> filter(Regulation == "Upregulated")|> pull(gene_id),
+    L5a_Up = vmf_layer5a |> filter(Regulation == "Upregulated")|> pull(gene_id)
 )
 asd_deg_List_down_reg <- list(
-    L3_Sp11D11_Down = vmf_layer3 |> filter(Regulation == "Downregulated")|> pull(gene_id),
-    L4_Sp11D02_Down = vmf_layer4 |> filter(Regulation == "Downregulated")|> pull(gene_id),
-    L54_Sp11D07_Down = vmf_layer54 |> filter(Regulation == "Downregulated")|> pull(gene_id)
+    L3_Down = vmf_layer3 |> filter(Regulation == "Downregulated")|> pull(gene_id),
+    L4_Down = vmf_layer4 |> filter(Regulation == "Downregulated")|> pull(gene_id),
+    L5a_Down = vmf_layer5a |> filter(Regulation == "Downregulated")|> pull(gene_id)
 )
 #not separated by reg
 asd_deg_List_all <- list(
-    L3_Sp11D11_all = vmf_layer3 |> pull(gene_id),
-    L4_Sp11D02_all = vmf_layer4 |> pull(gene_id),
-    L54_Sp11D07_all = vmf_layer54 |> pull(gene_id)
+    L3_all = vmf_layer3 |> pull(gene_id),
+    L4_all = vmf_layer4 |> pull(gene_id),
+    L5a_all = vmf_layer5a |> pull(gene_id)
 )
 ## Adapted from https://github.com/LieberInstitute/spatialDLPFC/blob/53fcbf53ec3e03ac41083812695d62b678ea57e4/code/analysis/10_clinical_gene_set_enrichment/01_gene_sets_HumanPilot.R#L25-L74
 
@@ -140,7 +140,7 @@ satterstrom_all_genes <- list(Satterstrom_all_genes = all_Satterstrom_genes)
 ### SFARI #####
 ###############
 #"SFARI-Gene_genes_01-14-2026release_03-06-2026export.csv"
-asd_sfari <- read.csv(here(dir_lit, "SFARI-Gene_genes_07-08-2025release_07-15-2025export.csv"))
+asd_sfari <- read.csv(here(dir_lit, "SFARI-Gene_genes_03-14-2026release_03-19-2026export.csv"))
 colnames(asd_sfari)
 ## get gene names
 asd_sfari_geneList <- list(
@@ -247,11 +247,11 @@ any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
 #### UpSet plot ####
 
 set_colors <- c(
-  "#1F77B4","#1F77B4", "#1F77B4", "#1F77B4", "#1F77B4", "#1F77B4","#FF7F0E", "#2CA02C", "#D62728",
+  "#1F77B4","#1F77B4", "#1F77B4","#FF7F0E", "#2CA02C", "#D62728",
   "#F5C718"#, "#8C564B", "#E377C2"
 )
 names(set_colors) <- names(deg_sets_clean)
-p <- file.path(plot_dir, "same_reg_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs.pdf")
+p <- file.path(plot_dir, "all_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs.pdf")
 pdf(p, width = 15, height = 10)
 upset_data <- fromList(deg_sets_clean)
 UpSetR::upset(
@@ -260,7 +260,12 @@ UpSetR::upset(
     keep.order = T,
     order.by = "freq",
     nintersects = 100,
-    sets.bar.color = rev(set_colors) # also reverse the colors
+    sets.bar.color = rev(set_colors), # also reverse the colors
+    text.scale = 1.75,
+    #number.angles = 20,
+    mb.ratio = c(0.65,0.35),
+    point.size = 2.8,
+    line.size = 1.2
 )
 dev.off()
 
