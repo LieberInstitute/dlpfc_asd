@@ -250,141 +250,292 @@ for (ont in names(go_result_filtered)) {
 
 dev.off()
 
-############
-#code for shared and unique GO terms
-go_result <- readRDS(here(data_dir, "GO_result_voomLMFit_full.rds"))
-names(go_result)
+########################
+#clusterProfiler plots
+#######################
+LA_full_go<- readRDS(here(file.path(data_dir,"GO_result_LA_covars_Dx_only_full.rds")))
+go_result_filtered <- LA_full_go[
+  LA_full_go@compareClusterResult$p.adjust < 0.2
+]
+
 library(dplyr)
-library(tidyverse)
-library(tidyr)
-library(purrr)
-bp_res <- go_result$BP@compareClusterResult
-# > colnames(go_result$BP@compareClusterResult)
-#  [1] "Cluster"          "DE_class_cluster" "ID"               "Description"
-#  [5] "GeneRatio"        "BgRatio"          "RichFactor"       "FoldEnrichment"
-#  [9] "zScore"           "pvalue"           "p.adjust"         "qvalue"
-# [13] "geneID"           "Count"
-bp_res <- bp_res |>
-    dplyr::filter(p.adjust < 0.05) |>      # only significant terms
-    dplyr::select(ID, Description, DE_class_cluster)
 
-bp_matrix <- bp_res |>
-    mutate(present = 1) |> #values = 1 if GO term is present, 0 if absent.
-    pivot_wider(names_from = DE_class_cluster,
-        values_from = present,
-        values_fill = 0)
+df <- as.data.frame(LA_full_go)
 
-# collapse duplicates
-bp_matrix <- bp_matrix |>
-    group_by(ID, Description) |>
-    summarize(across(where(is.numeric), max), .groups = "drop")
+df_filtered <- df %>%
+  filter(p.adjust < 0.2) %>%
+  mutate(qscore = -log10(p.adjust))
 
-# convert to data frame (not tibble) for rownames assignment
-bp_matrix_df <- as.data.frame(bp_matrix)
+df_filtered <- df_filtered %>%
+  group_by(Cluster, ONTOLOGY) %>%
+  slice_min(p.adjust, n = 5) %>%
+  ungroup()
 
-# set row names to Description
-rownames(bp_matrix_df) <- bp_matrix_df$Description
+LA_go_filtered <- LA_full_go
+LA_go_filtered@compareClusterResult <- df_filtered
 
-# remove Description and ID columns
-bp_matrix_df$Description <- NULL
-bp_matrix_df$ID <- NULL
+library(enrichplot)
+library(ggplot2)
+library(ggh4x)
+# p <- ggplot(df_filtered,
+#        aes(x = qscore,
+#            y = reorder(Description, qscore))) +
+#   geom_col(aes(fill = ONTOLOGY)) +
+#   facet_grid2(
+#     ONTOLOGY ~ Cluster,
+#     scales = "free_y",
+#     space = "free_y"   # 👈 key line
+#   ) +
+#   geom_text(aes(label = Count), hjust = -0.2, size = 3) +
+#   scale_fill_brewer(palette = "Set2") +
+#   theme_bw()
+#
+# ggsave(here(plot_dir,"go_barplot1.png"), plot = p, width = 15, height = 12, dpi = 300)
 
-# convert to matrix
-bp_mat <- as.matrix(bp_matrix_df)
+# Keep top BP terms + all CC/MF (or you can also cap them equally)
+# --- 1. Trim GO terms (top 5 per ontology) ---
+df_plot <- df_filtered %>%
+  group_by(ONTOLOGY) %>%
+  arrange(p.adjust, .by_group = TRUE) %>%
+  slice_head(n = 15) %>%
+  ungroup()
 
-# check rownames
-head(rownames(bp_mat))
+# --- 2. Fix ontology order ---
+df_plot$ONTOLOGY <- factor(df_plot$ONTOLOGY,
+                           levels = c("BP", "CC", "MF"))
 
-# Count number of clusters where GO term is present
-row_categories <- rowSums(bp_mat)
-category <- case_when(
-    row_categories == 1 ~ "Unique",
-    row_categories == 2 ~ "Shared_2",
-    row_categories == ncol(bp_mat) ~ "Shared_all",
-    TRUE ~ "Shared_>2"
-)
+# --- 3. Plot with ggh4x (variable facet heights) ---
+p <- ggplot(df_plot,
+            aes(x = qscore,
+                y = reorder(Description, qscore))) +
+  geom_col(aes(fill = ONTOLOGY)) +
+  facet_grid2(
+    ONTOLOGY ~ Cluster,
+    scales = "free_y",
+    space = "free_y"   # makes BP taller, MF smaller
+  ) +
+  geom_text(aes(label = Count), hjust = -0.2, size = 3) +
+  scale_fill_brewer(palette = "Set2") +
+  labs(x = "-log10(adj p-value)", y = NULL) +
+  theme_bw()
+ggsave(here(plot_dir,"go_barplot_reduced_BP2.png"), plot = p, width = 10, height = 7, dpi = 300)
 
-library(ComplexHeatmap)
-library(circlize)
+# --- plot p.adjust color---
+p <- ggplot(df_plot,
+            aes(x = qscore,
+                y = reorder(Description, qscore))) +
+  geom_col(aes(fill = p.adjust)) +   # 👈 key change here
+  facet_grid2(
+    ONTOLOGY ~ Cluster,
+    scales = "free_y",
+    space = "free_y"
+  ) +
+  geom_text(aes(label = Count), hjust = -0.2, size = 3) +
 
-category <- factor(category, levels = c("Unique", "Shared_2", "Shared_>2", "Shared_all"))
+  # --- red-blue gradient like clusterProfiler vignette ---
+  scale_fill_gradient(
+    low = "coral",
+    high = "blue",
+    trans = "reverse"   # so more significant (smaller p) = red
+  ) +
 
-row_ha <- rowAnnotation(
-    GO_Term = category,
-    col = list(
-        GO_Term = c(
-            "Unique" = "orange",
-            "Shared_2" = "green3",
-            "Shared_>2" = "blue",
-            "Shared_all" = "red"
-        )
-    ),
-    show_annotation_name = TRUE
-)
+  labs(x = "-log10(adj p-value)", y = NULL, fill = "p.adjust") +
+  theme_bw()
+
+ggsave(here(plot_dir,"go_barplot_reduced_BP_padjust_color.png"), plot = p, width = 10, height = 7, dpi = 300)
 
 
-ht <- Heatmap(
-    bp_mat,
-    name = "Presence",
-    col = c("0" = "white", "1" = "gray27"),
-    show_row_names = TRUE,
-    show_column_names = TRUE,
-    cluster_rows = TRUE,
-    cluster_columns = FALSE,
-    right_annotation = row_ha,
-    row_names_gp = gpar(fontsize = 10),# reduce font size for many terms
-    border = TRUE,
-    width = unit(10, "cm")   # <<< shrink heatmap width
-)
-# Save to PDF
-pdf(here(plot_dir, "bp_GO_heatmap.pdf"), width = 15, height = 12)
-draw(ht)
-dev.off()
+#manhattan plot
+#BiocManager::install("enrichplot")
 
-# set ontology names and output file names
-ont_list <- c("BP", "CC", "MF")
-file_suffix <- c("BP", "CC", "MF")
+# --- prepare data ---
+df_filtered <- df %>%
+  filter(p.adjust < 0.2) %>%
+  mutate(qscore = -log10(p.adjust))
 
-# ---------------------------------------
-# extract DEG list per GO term
-# ---------------------------------------
-extract_go_genes <- function(res) {
-    res |>
-        filter(p.adjust < 0.05) |>      # only significant GO terms
-        separate_rows(geneID, sep = "/") |>   # split semicolon-slash separated gene IDs
-        group_by(ID, Description) |>
-        summarise(
-            genes = list(unique(geneID)),
-            clusters = list(unique(DE_class_cluster)),
-            n_genes = length(unique(geneID)),
-            .groups = "drop"
-        ) |>
-        mutate(
-            genes = sapply(genes, paste, collapse = ","),
-            clusters = sapply(clusters, paste, collapse = ",")
-        )
-}
+df_filtered <- df_filtered %>%
+  group_by(Cluster, ONTOLOGY) %>%
+  slice_min(p.adjust, n = 50) %>%
+  ungroup()
+df_manh <- df_filtered %>%
+  mutate(
+    neglogp = -log10(p.adjust),
+    ONTOLOGY = factor(ONTOLOGY, levels = c("BP", "CC", "MF"))
+  ) %>%
+  group_by(ONTOLOGY) %>%
+  arrange(p.adjust, .by_group = TRUE) %>%
+  mutate(term_index = row_number()) %>%
+  ungroup()
 
-# ---------------------------------------
-# loop for BP / CC / MF
-# ---------------------------------------
-walk2(ont_list, file_suffix, function(ont, suffix) {
+# --- plot ---
+p<-ggplot(df_manh, aes(
+  x = term_index,
+  y = neglogp,
+  color = ONTOLOGY,
+  size = Count
+)) +
+  geom_hline(
+    yintercept = -log10(0.01), #Start with the p-value threshold
+    linetype = "dashed",
+    color = "grey40"
+  ) +
+  geom_point(alpha = 0.8) +
+  facet_grid(Cluster ~ ONTOLOGY, scales = "free_x") +
+  scale_color_manual(values = c(
+    "BP" = "#F8766D",
+    "CC" = "#7CAE00",
+    "MF" = "#00A9FF"
+  )) +
+  scale_size_continuous(range = c(1, 4)) +
+  labs(
+    x = "GO term rank",
+    y = "-log10(adj p-value)"
+  ) +
+  theme_minimal() +
+  theme(
+    #legend.position = "none",
+    panel.border = element_blank(),
+    plot.background = element_rect(color = "black", fill = NA, linewidth = 0.8),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor.x = element_blank()
+  )
 
-    message("Processing ontology: ", ont)
-
-    # extract the compareCluster result table
-    res <- go_result[[ont]]@compareClusterResult
-
-    # extract genes
-    go_genes <- extract_go_genes(res)
-
-    # save CSV
-    out_file <- here(data_dir, paste0("GO_sig_terms_genes_", suffix, ".csv"))
-    write_csv(go_genes, out_file)
-
-    message("Saved: ", out_file)
-})
-
+ggsave(here(plot_dir,"go_manhattan.png"), plot = p, width = 7, height = 5, dpi = 300)
+######################################
+# #code for shared and unique GO terms
+# go_result <- readRDS(here(data_dir, "GO_result_voomLMFit_full.rds"))
+# names(go_result)
+# library(dplyr)
+# library(tidyverse)
+# library(tidyr)
+# library(purrr)
+# bp_res <- go_result$BP@compareClusterResult
+# # > colnames(go_result$BP@compareClusterResult)
+# #  [1] "Cluster"          "DE_class_cluster" "ID"               "Description"
+# #  [5] "GeneRatio"        "BgRatio"          "RichFactor"       "FoldEnrichment"
+# #  [9] "zScore"           "pvalue"           "p.adjust"         "qvalue"
+# # [13] "geneID"           "Count"
+# bp_res <- bp_res |>
+#     dplyr::filter(p.adjust < 0.05) |>      # only significant terms
+#     dplyr::select(ID, Description, DE_class_cluster)
+#
+# bp_matrix <- bp_res |>
+#     mutate(present = 1) |> #values = 1 if GO term is present, 0 if absent.
+#     pivot_wider(names_from = DE_class_cluster,
+#         values_from = present,
+#         values_fill = 0)
+#
+# # collapse duplicates
+# bp_matrix <- bp_matrix |>
+#     group_by(ID, Description) |>
+#     summarize(across(where(is.numeric), max), .groups = "drop")
+#
+# # convert to data frame (not tibble) for rownames assignment
+# bp_matrix_df <- as.data.frame(bp_matrix)
+#
+# # set row names to Description
+# rownames(bp_matrix_df) <- bp_matrix_df$Description
+#
+# # remove Description and ID columns
+# bp_matrix_df$Description <- NULL
+# bp_matrix_df$ID <- NULL
+#
+# # convert to matrix
+# bp_mat <- as.matrix(bp_matrix_df)
+#
+# # check rownames
+# head(rownames(bp_mat))
+#
+# # Count number of clusters where GO term is present
+# row_categories <- rowSums(bp_mat)
+# category <- case_when(
+#     row_categories == 1 ~ "Unique",
+#     row_categories == 2 ~ "Shared_2",
+#     row_categories == ncol(bp_mat) ~ "Shared_all",
+#     TRUE ~ "Shared_>2"
+# )
+#
+# library(ComplexHeatmap)
+# library(circlize)
+#
+# category <- factor(category, levels = c("Unique", "Shared_2", "Shared_>2", "Shared_all"))
+#
+# row_ha <- rowAnnotation(
+#     GO_Term = category,
+#     col = list(
+#         GO_Term = c(
+#             "Unique" = "orange",
+#             "Shared_2" = "green3",
+#             "Shared_>2" = "blue",
+#             "Shared_all" = "red"
+#         )
+#     ),
+#     show_annotation_name = TRUE
+# )
+#
+#
+# ht <- Heatmap(
+#     bp_mat,
+#     name = "Presence",
+#     col = c("0" = "white", "1" = "gray27"),
+#     show_row_names = TRUE,
+#     show_column_names = TRUE,
+#     cluster_rows = TRUE,
+#     cluster_columns = FALSE,
+#     right_annotation = row_ha,
+#     row_names_gp = gpar(fontsize = 10),# reduce font size for many terms
+#     border = TRUE,
+#     width = unit(10, "cm")   # <<< shrink heatmap width
+# )
+# # Save to PDF
+# pdf(here(plot_dir, "bp_GO_heatmap.pdf"), width = 15, height = 12)
+# draw(ht)
+# dev.off()
+#
+# # set ontology names and output file names
+# ont_list <- c("BP", "CC", "MF")
+# file_suffix <- c("BP", "CC", "MF")
+#
+# # ---------------------------------------
+# # extract DEG list per GO term
+# # ---------------------------------------
+# extract_go_genes <- function(res) {
+#     res |>
+#         filter(p.adjust < 0.05) |>      # only significant GO terms
+#         separate_rows(geneID, sep = "/") |>   # split semicolon-slash separated gene IDs
+#         group_by(ID, Description) |>
+#         summarise(
+#             genes = list(unique(geneID)),
+#             clusters = list(unique(DE_class_cluster)),
+#             n_genes = length(unique(geneID)),
+#             .groups = "drop"
+#         ) |>
+#         mutate(
+#             genes = sapply(genes, paste, collapse = ","),
+#             clusters = sapply(clusters, paste, collapse = ",")
+#         )
+# }
+#
+# # ---------------------------------------
+# # loop for BP / CC / MF
+# # ---------------------------------------
+# walk2(ont_list, file_suffix, function(ont, suffix) {
+#
+#     message("Processing ontology: ", ont)
+#
+#     # extract the compareCluster result table
+#     res <- go_result[[ont]]@compareClusterResult
+#
+#     # extract genes
+#     go_genes <- extract_go_genes(res)
+#
+#     # save CSV
+#     out_file <- here(data_dir, paste0("GO_sig_terms_genes_", suffix, ".csv"))
+#     write_csv(go_genes, out_file)
+#
+#     message("Saved: ", out_file)
+# })
+#
 
 #### Reproducibility information ####
 print("Reproducibility information:")
