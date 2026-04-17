@@ -646,6 +646,29 @@ vis_grid_clus(
   pdf_file = here(plot_dir, "spotplot_check-Sp11D01.pdf")
 )
 
+cluster_var <- "BayesSpace_PCA_Harmony_k11"
+drop_domain <- "Sp11D01"
+
+spe_filtered <- spe_postQC[, spe_postQC[[cluster_var]] != drop_domain]
+p_list <- vis_grid_gene(
+  spe = spe_filtered,
+  geneid = "expr_chrM_ratio",
+  height = 24,
+  width = 36,
+  point_size = 2,
+  return_plots = TRUE,
+  assayname = "counts"
+)
+
+p_list <- lapply(p_list, function(p) {
+  p + theme(
+    legend.title = element_text(size = 16),
+    legend.text  = element_text(size = 16)
+  )
+})
+pdf(here(plot_dir, "expr_chrM_ratio_postQC_postdrop.pdf"), height = 24, width = 36)
+print(cowplot::plot_grid(plotlist = p_list))
+dev.off()
 
 ##############
 ## simplified violin plot
