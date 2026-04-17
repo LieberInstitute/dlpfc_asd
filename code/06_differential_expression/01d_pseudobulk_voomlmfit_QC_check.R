@@ -257,37 +257,58 @@ class(spe)
 spatialCoords(spe) <- NULL
 imgData(spe) <- NULL
 
+spe_asd <- spe[, spe$diagnosis == "Autism"]
+spe_ctrl <- spe[, spe$diagnosis == "Control"]
+
+## Helper function: pseudobulk + normalize
+make_pseudobulk <- function(spe_obj, cluster_var) {
+  pb <- scuttle::aggregateAcrossCells(
+    spe_obj,
+    ids = spe_obj[[cluster_var]]
+  )
+
+  logcounts(pb) <- edgeR::cpm(
+    edgeR::calcNormFactors(pb),
+    log = TRUE,
+    prior.count = 1
+  )
+
+  return(pb)
+}
+
+## Convert to SCE (only if needed)
 spe <- as(spe, "SingleCellExperiment")
-# ## add syntacticly valid version of SpD
-# if(cluster_var == "SpD"){
-#     spe$SpD_syn <- factor(gsub("~", "_", spe$SpD), levels = gsub("~", "_", levels(spe$SpD)))
-#     table(spe$SpD_syn)
-#
-#     cluster_var <- "SpD_syn"
-# }
+spe_asd <- as(spe_asd, "SingleCellExperiment")
+spe_ctrl <- as(spe_ctrl, "SingleCellExperiment")
 
-#### pseudobulk ####
-message(Sys.time(), " make pseudobulk object on ", cluster_var)
-class(spe)
+message(Sys.time(), " make pseudobulk objects on ", cluster_var)
 
-spe_pseudo <- scuttle::aggregateAcrossCells(
-    spe,
-    ids = spe[[cluster_var]]
-)
+## Apply function
+spe_pseudo       <- make_pseudobulk(spe, cluster_var)
+spe_pseudo_asd   <- make_pseudobulk(spe_asd, cluster_var)
+spe_pseudo_ctrl  <- make_pseudobulk(spe_ctrl, cluster_var)
 
-message(sprintf("pseudobulk dims: %d row, %d col", nrow(spe_pseudo), ncol(spe_pseudo)))
+## Check dimensions
+message(sprintf(
+    "pseudobulk dims (full): %d genes x %d clusters",
+    nrow(spe_pseudo),
+    ncol(spe_pseudo)
+))
 
-## Compute the logcounts
-message(Sys.time(), " - normalize expression")
-logcounts(spe_pseudo) <- edgeR::cpm(edgeR::calcNormFactors(spe_pseudo),
-               log = TRUE,
-               prior.count = 1
-    )
+## Quick sanity check
+logcounts(spe_pseudo)[1:5, 1:5]
 
-logcounts(spe_pseudo)[1:5,1:5]
-
+## Save outputs
 message(Sys.time(), " - save data")
-saveRDS(spe_pseudo, file = here(data_dir, sprintf("postdrop_spe_pseudobulk_only_SpD.rds")))
+
+saveRDS(spe_pseudo,
+    file = here(data_dir, "postdrop_spe_pseudobulk_only_SpD.rds"))
+
+saveRDS(spe_pseudo_asd,
+    file = here(data_dir, "postdrop_spe_pseudobulk_only_SpD_asd.rds"))
+
+saveRDS(spe_pseudo_ctrl,
+    file = here(data_dir, "postdrop_spe_pseudobulk_only_SpD_ctrl.rds"))
 
 
 ################################################
@@ -315,6 +336,7 @@ colData(summed_DE)$sample_processing <- ifelse(colData(summed_DE)$sample_id %in%
 colData(summed_DE)$sample_processing <- as.factor(summed_DE$sample_processing)
 
 saveRDS(summed_DE, file = here(data_dir, paste0("postdrop_donor_summed_DE_k", k_nice, ".rds")))
+summed_DE<- readRDS(file.path(here(data_dir, "postdrop_donor_summed_DE_k11.rds")))
 # Define the k values to process
 k_values <- c(11)
 
@@ -365,7 +387,13 @@ names(spd_cols_full) <- levels_var
 # Fixed palette
 pal_all <- spd_cols_full[names(domain_to_layer)]
 names(pal_all) <- domain_to_layer
+tmp <- pal_all
 
+pal_all["L1"] <- tmp["L2"]
+pal_all["L2"] <- tmp["L1"]
+
+pal_all["SWM"] <- tmp["DWM"]
+pal_all["DWM"]  <- tmp["SWM"]
 # laminar order
 domain_order <- c(
   "Vasc",
@@ -385,7 +413,7 @@ library(tidyr)
 
 cd <- as.data.frame(colData(summed_DE))
 df_long <- cd |>
-    select(sample_id, diagnosis, nspots, all_of(domain_order)) |>
+    dplyr::select(sample_id, diagnosis, nspots, all_of(domain_order)) |>
     pivot_longer(
         cols = all_of(domain_order),
         names_to = "Layer",
@@ -479,7 +507,7 @@ p <- ggplot(df_long, aes(x = sample_id, y = Fraction, fill = Layer)) +
     legend.position = "right"
   )
 
-ggsave(p, filename = here(plot_dir,"order_dwm_proportion_plot.pdf"))
+ggsave(p, filename = here(plot_dir,"order_dwm_proportion_plot-color.pdf"))
 
 # ##
 # sample_order_spd05 <- df_long |>
