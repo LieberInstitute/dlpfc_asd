@@ -8,24 +8,35 @@ import matplotlib.pyplot as plt
 import tifffile
 import session_info
 
-sample_path = here(
-    'code', '01b_spaceranger_clean_probset', 'sample-list-21-03.txt'
-)
+# sample_path = here(
+#     'code', '01c_spaceranger_final_dataset', 'sample-list-21-03.txt'
+# )
+##read the final_dataset files
+sample_files = [
+    here('code', '01c_spaceranger_final_dataset', 'sample-list-25-09-08.txt'),
+    here('code', '01c_spaceranger_final_dataset', 'sample-list-25-09-15.txt'),
+    here('code', '01c_spaceranger_final_dataset', 'sample-list-25-09-19.txt')
+]
+
+sample_df = pd.concat(
+    [pd.read_csv(f, header=None, sep='\t') for f in sample_files],
+    ignore_index=True
+) 
 tissue_positions_path = here(
-    'processed-data', '01b_spaceranger_clean_probeset', '{}', 'outs',
+    'processed-data', '01c_spaceranger_final_dataset', '{}', 'outs',
     'spatial', 'tissue_positions.csv'
 )
 scale_factors_path = here(
-    'processed-data', '01b_spaceranger_clean_probeset', '{}', 'outs',
+    'processed-data', '01c_spaceranger_final_dataset', '{}', 'outs',
     'spatial', 'scalefactors_json.json'
 )
 nuclear_path = here(
-    'processed-data', '01b_spaceranger_clean_probeset', 'segmentation', '{}',
+    'processed-data', '01c_spaceranger_final_dataset', 'segmentation', '{}',
     'outs', 'nucleus_segmentations.geojson'
 )
 out_path = here('processed-data', '08_nuclear_counts', '{}.csv.gz')
 image_path = here('raw-data', 'images', '{}.tif')
-plot_dir = here('plots', '08_nuclear_counts')
+plot_dir = here('plots', '08_nuclear_counts', 'final_dataset')
 
 os.makedirs(os.path.join(plot_dir, 'segmentation_check'), exist_ok = True)
 os.makedirs(os.path.join(plot_dir, 'alignment_check'), exist_ok = True)
@@ -82,15 +93,20 @@ def join_and_count(nuc_gdf, spot_gdf, predicate, col_name):
 ################################################################################
 #   Main
 ################################################################################
-
-sample_ids = list(pd.read_csv(sample_path, header = None, sep = '\t').iloc[:,0])
+sample_ids = sample_df.iloc[:, 0].tolist()
+image_ids  = sample_df.iloc[:, 0].tolist() #for high res images
+#sample_ids = list(pd.read_csv(sample_path, header = None, sep = '\t').iloc[:,0])
 
 #   Fill in paths for this particular sample
-sample_id = sample_ids[int(os.getenv('SLURM_ARRAY_TASK_ID')) - 1]
+#sample_id = sample_ids[int(os.getenv('SLURM_ARRAY_TASK_ID')) - 1]
+task_id = int(os.getenv('SLURM_ARRAY_TASK_ID')) - 1
+sample_id = sample_ids[task_id]
+image_id  = image_ids[task_id]
 tissue_positions_path = str(tissue_positions_path).format(sample_id)
 nuclear_path = str(nuclear_path).format(sample_id)
 scale_factors_path = str(scale_factors_path).format(sample_id)
-image_path = str(image_path).format(sample_id)
+#image_path = str(image_path).format(sample_id)
+image_path = here('raw-data', 'images', f'{image_id}.tif')
 out_path = str(out_path).format(sample_id)
 
 #   Read in Visium spots as a GeoDataFrame consisting of Points
