@@ -5,9 +5,31 @@ library(tidyverse)
 library(sessioninfo)
 
 sample_path = here(
-    'code', '01b_spaceranger_clean_probset', 'sample-list-21-03.txt'
+    'code', '01c_spaceranger_final_dataset', 'sample-map.tsv'
 )
-count_path = here('processed-data', '08_nuclear_counts', '%s.csv.gz')
+#count_path = here('processed-data', '08_nuclear_counts', '%s.csv.gz')
+dir_path <- here("processed-data", "08_nuclear_counts")
+
+files <- list.files(
+  dir_path,
+  pattern = "\\.csv\\.gz$",
+  full.names = TRUE
+)
+
+file_info <- file.info(files)
+
+# keep latest 16 files
+n <- 16
+latest_files <- rownames(file_info)[
+  order(file_info$mtime, decreasing = TRUE)[1:n]
+]
+
+sample_ids_from_files <- basename(latest_files) |>
+  str_remove("\\.csv\\.gz$")
+
+# named vector: sample_id -> file path
+count_path <- setNames(latest_files, sample_ids_from_files)
+
 plot_dir = here('plots', '08_nuclear_counts')
 
 sample_ids = read_tsv(
@@ -25,26 +47,31 @@ sample_boxplot = function(count_df, var_name, filename) {
         ) |>
         pull(whisker_max) |>
         max()
-    
+
     p = ggplot(count_df, aes(x = sample_id, y = !!sym(var_name))) +
         geom_boxplot(outlier.shape = NA) +
         theme_bw(base_size = 20) +
         theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
         coord_cartesian(ylim = c(0, upper_bound)) +
         labs(x = 'Donor ID')
-    
+
     pdf(file.path(plot_dir, filename), width = 10, height = 4)
     print(p)
     dev.off()
 }
 
-#   Read in nuclear counts for all samples as one tibble
-count_df_list = list()
-for (sample_id in sample_ids) {
-    count_df_list[[sample_id]] = sprintf(count_path, sample_id) |>
-        read_csv(show_col_types = FALSE) |>
-        mutate(sample_id = sample_id)
-}
+#   Read in nuclear counts for all samples
+count_df_list <- lapply(names(count_path), function(sample_id) {
+
+  read_csv(
+    count_path[[sample_id]],
+    show_col_types = FALSE
+  ) |>
+    mutate(sample_id = sample_id)
+
+})
+count_df <- bind_rows(count_df_list)
+
 count_df = do.call(rbind, count_df_list) |>
     mutate(sample_id = paste0('Br', str_extract(sample_id, '[0-9]{4}$')))
 
