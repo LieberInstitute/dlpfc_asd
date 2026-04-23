@@ -4,8 +4,8 @@
 #SBATCH --job-name=01_count_nuclei
 #SBATCH -c 1
 #SBATCH -t 1-00:00:00
-#SBATCH -o ../../processed-data/08_nuclear_counts/logs/01_count_nuclei_%a.txt
-#SBATCH -e ../../processed-data/08_nuclear_counts/logs/01_count_nuclei_%a.txt
+#SBATCH -o ../../processed-data/08_nuclear_counts/logs/final_dataset/01_count_nuclei_%a.txt
+#SBATCH -e ../../processed-data/08_nuclear_counts/logs/final_dataset/01_count_nuclei_%a.txt
 #SBATCH --array=1-16%10
 
 set -e
