@@ -75,6 +75,7 @@ asd_modeling_results <- registration_wrapper(
     min_ncells = 10
 )
 saveRDS(asd_modeling_results, file = here(data_dir, "modeling_results_ASD.rds"))
+asd_modeling_results<- readRDS(file = here(data_dir, "modeling_results_ASD.rds"))
 
 ctrl_modeling_results <- registration_wrapper(
     sce = spe_ctrl,
@@ -86,6 +87,7 @@ ctrl_modeling_results <- registration_wrapper(
     min_ncells = 10
 )
 saveRDS(ctrl_modeling_results, file = here(data_dir, "modeling_results_NTC.rds"))
+ctrl_modeling_results<- readRDS(file = here(data_dir, "modeling_results_NTC.rds"))
 
 t_asd <- asd_modeling_results$enrichment[, grep("^t_stat_", colnames(asd_modeling_results$enrichment))]
 colnames(t_asd) <- gsub("^t_stat_", "", colnames(t_asd))
@@ -117,6 +119,15 @@ asd_vs_ctrl_cor <- asd_vs_ctrl_cor[desired_order, desired_order]
 
 spd_cols <- spd_cols_full[names(domain_to_layer)]
 names(spd_cols) <- domain_to_layer
+tmp <- spd_cols
+
+spd_cols["L1"] <- tmp["L2"]
+spd_cols["L2"] <- tmp["L1"]
+
+spd_cols["SWM"] <- tmp["DWM"]
+spd_cols["DWM"]  <- tmp["SWM"]
+# spd_cols <- spd_cols_full[names(domain_to_layer)]
+# names(spd_cols) <- domain_to_layer
 
 anno <- annotate_registered_clusters(
   cor_stats_layer = asd_vs_ctrl_cor,

@@ -127,7 +127,13 @@ saveRDS( modeling_results_asd, file = here(
         "BayesSpace_PCA_Harmony",
         "modeling_results_postdrop.rds")
 )
-
+# modeling_results_asd<- readRDS(file = here(
+#         "processed-data",
+#         "04_spe_correct_cluster",
+#         "final_dataset",
+#         "07_model_pseudobulk",
+#         "BayesSpace_PCA_Harmony",
+#         "modeling_results_postdrop.rds"))
 t_stat_asd <- modeling_results_asd$enrichment[, grep("^t_stat_", colnames(modeling_results_asd$enrichment))]
 colnames(t_stat_asd) <- gsub("^t_stat_", "", colnames(t_stat_asd))
 
@@ -306,6 +312,15 @@ message(Sys.time(), " - ", knice)
 #asd_colors <- spd_cols_full[desired_order]
 asd_colors <- spd_cols_full[names(domain_to_layer)]
 names(asd_colors) <- domain_to_layer
+tmp <- asd_colors
+
+asd_colors["L1"] <- tmp["L2"]
+asd_colors["L2"] <- tmp["L1"]
+
+asd_colors["SWM"] <- tmp["DWM"]
+asd_colors["DWM"]  <- tmp["SWM"]
+# asd_colors <- spd_cols_full[names(domain_to_layer)]
+# names(asd_colors) <- domain_to_layer
 
 dataset_labels <- c(
     "HumanPilot" = "Maynard, Collado-Torres (2021)",
