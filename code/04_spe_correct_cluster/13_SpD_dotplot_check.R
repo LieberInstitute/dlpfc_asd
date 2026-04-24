@@ -85,7 +85,7 @@ domain_check_tb <- tibble(gene = unlist(domain_check),
 rowData(spe)$domain_check <- domain_check_tb$domain_check[match(rownames(spe), domain_check_tb$gene)]
 
 domain_levels <- c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM","DWM")
-col_domain <- c("#FE00FA", "#B00068", "#1CFFCE", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#16FF32", "#F6222E")
+col_domain <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
 names(col_domain) <- domain_levels
 
 # Reassign domain_check as factor with these levels but reverse it for plotting
@@ -103,6 +103,15 @@ spd_cols_full <- Polychrome::palette36.colors(length(levels_var))
 names(spd_cols_full) <- levels_var
 colors_spd <- spd_cols_full[names(domain_to_layer)]
 names(colors_spd) <- domain_to_layer
+tmp <- colors_spd
+
+colors_spd["L1"] <- tmp["L2"]
+colors_spd["L2"] <- tmp["L1"]
+
+colors_spd["SWM"] <- tmp["DWM"]
+colors_spd["DWM"]  <- tmp["SWM"]
+# colors_spd <- spd_cols_full[names(domain_to_layer)]
+# names(colors_spd) <- domain_to_layer
 
 
 # Keep only genes that exist in spe
