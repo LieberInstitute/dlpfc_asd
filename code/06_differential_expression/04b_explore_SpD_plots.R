@@ -383,14 +383,14 @@ for (dom in domains) {
     message("P-values for ", dom, ":")
     print(pvals)
 
-    p_diag <- signif(pvals["diagnosisAutism"], 4)
-    p_batch <- signif(pvals["sample_processingbatch_2"], 4)
+    # p_diag <- signif(pvals["diagnosisAutism"], 4)
+    # p_batch <- signif(pvals["sample_processingbatch_2"], 4)
     p_int <- signif(pvals["diagnosisAutism:sample_processingbatch_2"], 4)
 
     # Combine p-value text for the plot
     p_text <- paste0(
-        "diagnosisAutism: p = ", p_diag, "\n",
-        "SP Batch_2: p = ", p_batch, "\n",
+        # "diagnosisAutism: p = ", p_diag, "\n",
+        # "SP Batch_2: p = ", p_batch, "\n",
         "Interaction: p = ", p_int
     )
     # Mean per group for slope lines
