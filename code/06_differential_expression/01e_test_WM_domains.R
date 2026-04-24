@@ -266,7 +266,7 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
     show.legend = FALSE
   ) +
 
-  scale_color_manual(values = c("SWM" = "green", "DWM" = "red"), guide = "none") +
+  scale_color_manual(values = c("SWM" = "red", "DWM" = "green"), guide = "none") +
 
   theme_bw() +
   geom_vline(xintercept = 0, linetype = "dashed") +
@@ -281,3 +281,10 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
 plot_file <- file.path(plot_dir, "WM_volcano2.pdf")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
+
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
