@@ -425,7 +425,13 @@ postQC_data <- as.data.frame(colData(spe_postQC))
 domains <- sort(unique(postQC_data$BayesSpace_PCA_Harmony_k11))
 pal <- palette36.colors(length(domains))
 names(pal) <- domains
+tmp <- pal
 
+pal["Sp11D08"] <- tmp["Sp11D09"]
+pal["Sp11D09"] <- tmp["Sp11D08"]
+
+pal["Sp11D03"] <- tmp["Sp11D05"]
+pal["Sp11D05"]  <- tmp["Sp11D03"]
 postQC_data$BayesSpace_PCA_Harmony_k11 <-
     factor(postQC_data$BayesSpace_PCA_Harmony_k11, levels = domains)
 
@@ -650,6 +656,10 @@ cluster_var <- "BayesSpace_PCA_Harmony_k11"
 drop_domain <- "Sp11D01"
 
 spe_filtered <- spe_postQC[, spe_postQC[[cluster_var]] != drop_domain]
+table(colData(spe_filtered)$diagnosis)
+#  Autism Control
+#   33346   32285
+
 p_list <- vis_grid_gene(
   spe = spe_filtered,
   geneid = "expr_chrM_ratio",
@@ -670,6 +680,38 @@ pdf(here(plot_dir, "expr_chrM_ratio_postQC_postdrop.pdf"), height = 24, width = 
 print(cowplot::plot_grid(plotlist = p_list))
 dev.off()
 
+dir_plots <- here("plots", "04_spe_correct_cluster", "final_dataset", "05_BayesSpace", "clusters_BayesSpace-PCA_Harmony", paste0("PCA_Harmony_k", k_nice),"update_colors")
+if(!dir.exists(dir_plots)) dir.create(dir_plots, showWarnings = FALSE, recursive = TRUE)
+p_list = vis_grid_clus(
+    spe = spe_filtered,
+    clustervar = cluster_var,
+    pdf_file = here(dir_plots, paste0("QC_",cluster_var, "-ALL.pdf")),
+    sort_clust = FALSE,
+    colors = pal,
+    spatial = FALSE,
+    point_size = 2
+)
+p_list = vis_grid_clus(
+    spe = spe_filtered,
+    clustervar = cluster_var,
+    pdf_file = here(dir_plots, paste0("QC_",cluster_var, "-ALL_with_tissue_layer..pdf")),
+    sort_clust = FALSE,
+    colors = pal,
+    spatial = TRUE,
+    point_size = 2
+)
+sample_ids <- unique(spe_filtered$sample_id)
+walk(sample_ids, function(samp){
+    spot_plot <- vis_clus(
+        spe = spe_filtered,
+        sampleid = samp,
+        clustervar = cluster_var,
+        # sort_clust = FALSE,
+        colors = pal,
+        point_size = 2
+    )
+    ggsave(spot_plot, filename = here(dir_plots, paste0("QC_",cluster_var, "-", samp, ".pdf")))
+})
 ##############
 ## simplified violin plot
 ################
