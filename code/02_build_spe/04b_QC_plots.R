@@ -634,14 +634,14 @@ vis_grid_clus(
 # Create a simplified cluster column
 colData(spe_postQC)$vis_clus_k11 <- ifelse(
   colData(spe_postQC)$BayesSpace_PCA_Harmony_k11 == "Sp11D01",
-  "Sp11D01",
-  "Other"
+  "SpD01",
+  "post_drop"
 )
 
 # Define colors
 vis_colors <- c(
-  Sp11D01 = "red",
-  Other   = "white"
+  SpD01 = "#5A5156",#"red",
+  post_drop   = "lightyellow2"
 )
 
 # Plot
@@ -649,6 +649,8 @@ vis_grid_clus(
   spe = spe_postQC,
   clustervar = "vis_clus_k11",
   colors = vis_colors,
+    point_size = 2,
+    guide_point_size = 4, # for legend
   pdf_file = here(plot_dir, "spotplot_check-Sp11D01.pdf")
 )
 
