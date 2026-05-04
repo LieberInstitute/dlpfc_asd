@@ -182,11 +182,10 @@ manual_annotations <- manual_annotations |>
 manual_annotations |> count(sample_id, ManualAnnotation)
 #   sample_id ManualAnnotation   n
 # 1    Br2708   Manual Discard 901
-# 2    Br5558   Manual Discard 109
-# 3    Br8007   Manual Discard 741
-# 4    Br8218   Manual Discard 864
-# 5    Br8469   Manual Discard 484
-# 6    Br8580   Manual Discard 278
+# 2    Br8007   Manual Discard 741
+# 3    Br8218   Manual Discard 864
+# 4    Br8469   Manual Discard 484
+# 5    Br8580   Manual Discard 278
 
 manual_annotations$key <- paste(manual_annotations$spot_name, manual_annotations$sample_id, sep = "_")
 
@@ -197,8 +196,8 @@ pd <- pd |>
 
 pd |> count(ManualAnnotation)
 #   ManualAnnotation     n
-# 1   Manual Discard  3377
-# 2             <NA> 76494
+# 1   Manual Discard  3268
+# 2             <NA> 76603
 
 # Update qc_anno_all to include manual annotations
 pd <- pd %>%
@@ -223,48 +222,57 @@ unique(pd$qc_anno_all)
 
 pd |> count(qc_anno_all, in_tissue)
 #       qc_anno_all in_tissue     n
-# 1            None      TRUE 64613
-# 2  manual-discard      TRUE  3377
-# 3   scran-discard      TRUE  3036
-# 4 scran-edge-high      TRUE  1716
-# 5  scran-edge-low      TRUE   174
-# 6     ss-outliers      TRUE   227
-# 7            <NA>     FALSE  6728
+# 1            None      TRUE 64972
+# 2  manual-discard      TRUE  3268
+# 3   scran-discard      TRUE  3255
+# 4 scran-edge-high      TRUE  1638
+# 5  scran-edge-low      TRUE   445
+# 6     ss-outliers      TRUE   235
+# 7            <NA>     FALSE  6058
 
 pd |>
     filter(in_tissue) |>
     count(drop) |>
     mutate(percent = 100*n/sum(spe$in_tissue))
 #    drop     n    percent
-# 1 FALSE 72875 99.6335945
-# 2  TRUE   268  0.3664055
+# 1 FALSE 73544 99.6355656
+# 2  TRUE   269  0.3644344
 
 
 
 pd|> count(in_tissue, qc_anno_all)
 ###after adding manual annotations####
 #   in_tissue     qc_anno_all     n
-# 1     FALSE            <NA>  6728
-# 2      TRUE            None 64613
-# 3      TRUE  manual-discard  3377
-# 4      TRUE   scran-discard  3036
-# 5      TRUE scran-edge-high  1716
-# 6      TRUE  scran-edge-low   174
-# 7      TRUE     ss-outliers   227
+# 1     FALSE            <NA>  6058
+# 2      TRUE            None 64972
+# 3      TRUE  manual-discard  3268
+# 4      TRUE   scran-discard  3255
+# 5      TRUE scran-edge-high  1638
+# 6      TRUE  scran-edge-low   445
+# 7      TRUE     ss-outliers   235
 
 
 pd |> count(in_tissue, ManualAnnotation, scran_qc_anno, ss_qc_anno, drop)
 #   in_tissue ManualAnnotation scran_qc_anno  ss_qc_anno  drop     n
-# 1     FALSE             <NA>          <NA>        <NA>    NA  6728
-# 2      TRUE   Manual Discard scran-discard     ss-None FALSE  2706
-# 3      TRUE   Manual Discard scran-discard ss-outliers  TRUE    39
-# 4      TRUE   Manual Discard    scran-None     ss-None FALSE   630
+# 1     FALSE             <NA>          <NA>        <NA>    NA  6058
+# 2      TRUE   Manual Discard scran-discard     ss-None FALSE  2611
+# 3      TRUE   Manual Discard scran-discard ss-outliers  TRUE    32
+# 4      TRUE   Manual Discard    scran-None     ss-None FALSE   623
 # 5      TRUE   Manual Discard    scran-None ss-outliers  TRUE     2
-# 6      TRUE             <NA> scran-discard     ss-None FALSE  3226
-# 7      TRUE             <NA> scran-discard ss-outliers  TRUE    75
-# 8      TRUE             <NA>    scran-None     ss-None FALSE 66313
-# 9      TRUE             <NA>    scran-None ss-outliers  TRUE   152
+# 6      TRUE             <NA> scran-discard     ss-None FALSE  3716
+# 7      TRUE             <NA> scran-discard ss-outliers  TRUE    87
+# 8      TRUE             <NA>    scran-None     ss-None FALSE 66594
+# 9      TRUE             <NA>    scran-None ss-outliers  TRUE   148
 
+pd <- pd |>
+  mutate(qc_anno_drop = case_when(
+    !is.na(ManualAnnotation) & ManualAnnotation == "Manual Discard" ~ "manual-discard",  # Prioritize manual discard
+    #is.na(ManualAnnotation) & in_tissue ~ "None",  # Handle NA values for ManualAnnotation, set to "None" if in_tissue is TRUE
+    as.logical(local_outliers) ~ "ss-outliers",
+    as.logical(scran_high_lib_size_edge) ~ "scran-edge-high",
+    !in_tissue ~ NA,
+    TRUE ~ "None"  # Label spots with no annotations as "none"
+  ))
 
 spe$local_outliers <- pd$local_outliers
 spe$scran_qc_anno <- pd$scran_qc_anno
@@ -272,26 +280,7 @@ spe$ss_qc_anno <- pd$ss_qc_anno
 spe$qc_anno_all <- pd$qc_anno_all
 spe$ManualAnnotation <- pd$ManualAnnotation
 spe$drop<- pd$drop
-
-qc_colors <- c(`ss-out_edge` = "#06F8EC",
-               `scran-out_edge` = "#87BBFF",
-               out_edge = "#097FE0",
-               `ss-fold` = "#91FA11",
-               `scran-fold` = "#05F8A3",
-               fold = "#4BA402",
-               `ss-out_tissue` ="#FFCAD4",
-               `scran-out_tissue` ="#FB9D88",
-               out_tissue ="#F24018",
-               `ss-tail` = "#FFF899",
-               `scran-tail` = "#EDDD00",
-               tail = "#FE7215",
-               `ss-vessel` ="#FD6092",
-               `scran-vessel` ="#FA73E6",
-               vessel ="#BB1EF4",
-               `scran-edge` = "brown",
-               `ss-None` = "white",
-               `scran-None` = "black",
-               None = "grey50")
+spe$qc_anno_drop<- pd$qc_anno_drop
 
 short_qc_colors<- c(
     "ss-outliers" = "#FF69B4",
@@ -315,6 +304,69 @@ map(sample_order,
         colors = short_qc_colors
     ))
 dev.off()
+
+spe_filtered <- spe[, spe$in_tissue != FALSE]
+spe_filtered$qc_anno_drop <- recode(
+    spe_filtered$qc_anno_drop,
+    "ss-outliers" = "local_outliers",
+    "manual-discard" = "ManualAnnotation",
+    "None" = "spots retained",
+    "scran-edge-high" = "scran_edge_high"
+)
+colData(spe_filtered)$qc_anno_drop <- factor(
+    colData(spe_filtered)$qc_anno_drop,
+    levels = c(
+        "spots retained",
+        "ManualAnnotation",
+        "scran_edge_high",
+        "local_outliers"
+    )
+)
+paper_qc_colors<- c(
+    "local_outliers" = "brown4",
+    "scran_edge_high" = "black",
+    "ManualAnnotation" = "orange",
+    "spots retained" = "grey50")
+
+vis_grid_clus(
+    spe = spe_filtered,
+    clustervar = "qc_anno_drop",
+    colors = paper_qc_colors,
+    point_size = 2,
+    guide_point_size = 3, #for legend
+    pdf_file = here(plot_dir, "QC_spotplot_all.pdf"),
+   # legend.text = element_text(size = 20)
+)
+library(purrr)
+library(patchwork)
+
+p_list <- map(sample_order, \(sid) {
+    vis_clus(
+        spe = spe_filtered,
+        sampleid = sid,
+        clustervar = "qc_anno_drop",
+        colors = paper_qc_colors,
+        point_size = 1.25,
+        guide_point_size = 4
+    ) +
+    theme(
+        legend.text = element_text(size = 20)
+    )
+})
+
+p_grid <- wrap_plots(p_list) +
+    plot_layout(guides = "collect") &
+    theme(
+        legend.position = "right",
+        legend.text = element_text(size = 24
+    ))
+ggsave(
+    here(plot_dir, "QC_spotplot_all1.pdf"),
+    p_grid,
+    width = 24,
+    height = 16
+)
+
 
 median_qc_metrics <- pd |>
     filter(in_tissue) |>
