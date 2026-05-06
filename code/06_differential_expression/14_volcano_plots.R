@@ -150,16 +150,31 @@ p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
   ) +
     geom_vline(xintercept = 0, linetype = "dashed") +
     theme_bw()+
-    xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in chrM Ratio")) +
-    ylab("-log10(adj.P.Val)")
+    xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in Mito Ratio")) +
+    ylab(expression(-log[10](FDR)))
 
 p <-p+ theme(
-    axis.text.x = element_text(size = 18),     # tick labels
-    axis.text.y = element_text(size = 18),
+    axis.text.x = element_text(size = 20, color = "black"),     # tick labels
+    axis.text.y = element_text(size = 20, color = "black"),
     axis.title.x = element_text(size = 20),
     axis.title.y = element_text(size = 20)
 )
 
+p <- p +
+    annotate("segment",
+           x = -1.5, xend = -1.5, y = 0.1, yend = 0.25,
+           color = "#4F6980", linewidth = 1.1,
+           arrow = arrow(length = unit(0.15, "cm"))) +
+    annotate("segment",
+           x = 0.8, xend = 0.8, y = 0.1, yend = 0.25,
+           color = "#B66353", linewidth = 1.1,
+           arrow = arrow(length = unit(0.15, "cm")))+
+
+    annotate("text", x = -1.3, y = 0.1, label = "NTC", vjust = 0,
+        color="#4F6980", size=7) +
+
+    annotate("text", x = 1, y = 0.1, label = "ASD", vjust = 0,
+        color="#B66353", size=7)
 
 plot_file <- file.path(plot_dir, "L5a_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
@@ -216,20 +231,31 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
         nudge_x = 0.2,
         point.padding = 0.3,
     )+
-
     geom_vline(xintercept = 0, linetype = "dashed") +
-
     theme_bw()+
-
-    xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in chrM Ratio")) +
-    ylab("-log10(adj.P.Val)")
+    xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in Mito Ratio")) +
+    ylab(expression(-log[10](FDR)))
 p <-p+ theme(
     axis.text.x = element_text(size = 18),     # tick labels
     axis.text.y = element_text(size = 18),
     axis.title.x = element_text(size = 20),
     axis.title.y = element_text(size = 20)
 )
+p <- p +
+    annotate("segment",
+           x = -1.5, xend = -1.5, y = 0.1, yend = 0.25,
+           color = "#4F6980", linewidth = 1.1,
+           arrow = arrow(length = unit(0.15, "cm"))) +
+    annotate("segment",
+           x = 0.8, xend = 0.8, y = 0.1, yend = 0.25,
+           color = "#B66353", linewidth = 1.1,
+           arrow = arrow(length = unit(0.15, "cm")))+
 
+    annotate("text", x = -1.2, y = 0.1, label = "NTC", vjust = 0,
+        color="#4F6980", size=7) +
+
+    annotate("text", x = 1.1, y = 0.1, label = "ASD", vjust = 0,
+        color="#B66353", size=7)
 plot_file <- file.path(plot_dir, "L4_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
 
@@ -291,15 +317,29 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
 
   theme_bw() +
 
-  xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in chrM Ratio")) +
-  ylab("-log10(adj.P.Val)")
+  xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in Mito Ratio")) +
+  ylab(expression(-log[10](FDR)))
 p <-p+ theme(
-    axis.text.x = element_text(size = 18),     # tick labels
-    axis.text.y = element_text(size = 18),
+    axis.text.x = element_text(size = 20),     # tick labels
+    axis.text.y = element_text(size = 20),
     axis.title.x = element_text(size = 20),
     axis.title.y = element_text(size = 20)
 )
+p <- p +
+    annotate("segment",
+           x = -1.5, xend = -1.5, y = 0.1, yend = 0.25,
+           color = "#4F6980", linewidth = 1.1,
+           arrow = arrow(length = unit(0.15, "cm"))) +
+    annotate("segment",
+           x = 0.8, xend = 0.8, y = 0.1, yend = 0.25,
+           color = "#B66353", linewidth = 1.1,
+           arrow = arrow(length = unit(0.15, "cm")))+
 
+    annotate("text", x = -1.3, y = 0.1, label = "NTC", vjust = 0,
+        color="#4F6980", size=7) +
+
+    annotate("text", x = 1, y = 0.1, label = "ASD", vjust = 0,
+        color="#B66353", size=7)
 
 plot_file <- file.path(plot_dir, "L3_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
