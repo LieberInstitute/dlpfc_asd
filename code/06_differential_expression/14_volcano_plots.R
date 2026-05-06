@@ -76,8 +76,8 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
     ylab(expression(-log[10](FDR)))
 
 p <-p+ theme(
-    axis.text.x = element_text(size = 20),     # tick labels
-    axis.text.y = element_text(size = 20),
+    axis.text.x = element_text(size = 20, color = "black"),     # tick labels
+    axis.text.y = element_text(size = 20, color = "black"),
     axis.title.x = element_text(size = 20),
     axis.title.y = element_text(size = 20),
     legend.position = "none"
@@ -86,10 +86,12 @@ y_pos <- min(volcano_df$neg_log10_p) - 0.5
 
 p<-p +
     annotate("segment", x = -2.3, xend = -2.8, y = y_pos, yend = y_pos,
-        color = "#4F6980", arrow = arrow(length = unit(0.15, "cm"))) +
+        color = "#4F6980", linewidth = 1.1,
+        arrow = arrow(length = unit(0.15, "cm"))) +
 
     annotate("segment", x = 1.3, xend = 1.8, y = y_pos, yend = y_pos,
-        color="#B66353", arrow = arrow(length = unit(0.15, "cm"))) +
+        color="#B66353", linewidth = 1.1,
+        arrow = arrow(length = unit(0.15, "cm"))) +
 
     annotate("text", x = -2, y = y_pos, label = "NTC", vjust = 0,
         color="#4F6980", size=7) +
@@ -236,8 +238,8 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
     xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in Mito Ratio")) +
     ylab(expression(-log[10](FDR)))
 p <-p+ theme(
-    axis.text.x = element_text(size = 18),     # tick labels
-    axis.text.y = element_text(size = 18),
+    axis.text.x = element_text(size = 20, color = "black"),     # tick labels
+    axis.text.y = element_text(size = 20, color = "black"),
     axis.title.x = element_text(size = 20),
     axis.title.y = element_text(size = 20)
 )
@@ -320,8 +322,8 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
   xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in Mito Ratio")) +
   ylab(expression(-log[10](FDR)))
 p <-p+ theme(
-    axis.text.x = element_text(size = 20),     # tick labels
-    axis.text.y = element_text(size = 20),
+    axis.text.x = element_text(size = 20, color = "black"),     # tick labels
+    axis.text.y = element_text(size = 20, color = "black"),
     axis.title.x = element_text(size = 20),
     axis.title.y = element_text(size = 20)
 )
