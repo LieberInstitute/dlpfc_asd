@@ -28,64 +28,74 @@ LA_DEGs <- deg_model_LA$gene_name
 SFARI_gene <- c("HYDIN", "GSTM1", "GPC6", "HNRNPK", "PRODH", "ELOVL2", "SDC2", "ZNF559")
 
 volcano_df <- LA_model |>
-  mutate(
-    neg_log10_p = -log10(adj.P.Val),
-    marker_type = case_when(
-      gene_name %in% LA_DEGs & logFC > 0  ~ "Upregulated",
-      gene_name %in% LA_DEGs & logFC < 0  ~ "Downregulated",
-      TRUE ~ "Other"
+    mutate(
+        neg_log10_p = -log10(adj.P.Val),
+        marker_type = case_when(
+            gene_name %in% LA_DEGs & logFC > 0  ~ "Upregulated",
+            gene_name %in% LA_DEGs & logFC < 0  ~ "Downregulated",
+            TRUE ~ "Other"
+        )
     )
-  )
 
 label_df <- volcano_df |> filter(gene_name %in% SFARI_gene)
 
 p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
 
-  # Plot background genes first
-  geom_point(
-    data = subset(volcano_df, marker_type == "Other"),
-    color = "grey60",
-    alpha = 0.5
-  ) +
+    # Plot background genes first
+    geom_point(
+        data = subset(volcano_df, marker_type == "Other"),
+        color = "grey60",
+        alpha = 0.5
+    ) +
 
-  # Plot marker genes on top
-  geom_point(
-    data = subset(volcano_df, marker_type != "Other"),
-    aes(color = marker_type)
-    #size = 2
-  ) +
-scale_color_manual(values = c(
-  "Upregulated" = "#B66353",
-  "Downregulated" = "#4F6980"
-), guides)+
-  geom_text_repel(
-    data = label_df,#subset(volcano_df, marker_type != "Other"),
-    aes(label = gene_name),
-    color = "black",
-    size = 6,
-    max.overlaps = Inf,# allow all labels
-    box.padding = 1.5,
-    force = 6,
-      force_pull=0.01,
-      nudge_y = 0.2,
-      nudge_x = 0.2,
-    point.padding = 0.3,
-      direction="both"
-  ) +
+    # Plot marker genes on top
+    geom_point(data = subset(volcano_df, marker_type != "Other"),
+        aes(color = marker_type) #size = 2
+        ) +
+    scale_color_manual(values = c(
+        "Upregulated" = "#B66353",
+        "Downregulated" = "#4F6980"
+    ), guides)+
+    geom_text_repel(
+        data = label_df, #subset(volcano_df, marker_type != "Other"),
+        aes(label = gene_name),
+        color = "black",
+        size = 6,
+        max.overlaps = Inf, # allow all labels
+        box.padding = 1.2,
+        force = 2,
+        force_pull = 0.6,
+        nudge_y = 0.3,
+        nudge_x = 0.6,
+        point.padding = 0.1,
+        direction = "both"
+    ) +
+    geom_vline(xintercept = 0, linetype = "dashed") +
+    theme_bw() +
+    xlab("logFC") +
+    ylab(expression(-log[10](FDR)))
 
-  geom_vline(xintercept = 0, linetype = "dashed") +
-
-  theme_bw() +
-
-  xlab("logFC") +
-  ylab("-log10(adj.P.Val)")
 p <-p+ theme(
-    axis.text.x = element_text(size = 18),     # tick labels
-    axis.text.y = element_text(size = 18),
+    axis.text.x = element_text(size = 20),     # tick labels
+    axis.text.y = element_text(size = 20),
     axis.title.x = element_text(size = 20),
     axis.title.y = element_text(size = 20),
     legend.position = "none"
 )
+y_pos <- min(volcano_df$neg_log10_p) - 0.5
+
+p<-p +
+    annotate("segment", x = -2.3, xend = -2.8, y = y_pos, yend = y_pos,
+        color = "#4F6980", arrow = arrow(length = unit(0.15, "cm"))) +
+
+    annotate("segment", x = 1.3, xend = 1.8, y = y_pos, yend = y_pos,
+        color="#B66353", arrow = arrow(length = unit(0.15, "cm"))) +
+
+    annotate("text", x = -2, y = y_pos, label = "NTC", vjust = 0,
+        color="#4F6980", size=7) +
+
+    annotate("text", x = 1, y = y_pos, label = "ASD", vjust = 0,
+        color="#B66353", size=7)
 
 plot_file <- file.path(plot_dir, "LA_volcano2.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
@@ -98,59 +108,51 @@ DEGs_vmf_5a <- read.csv(file = here(data_dir_vmf,"DEG_L5a_FDR0.05.csv"), strings
 
 SFARI_gene <- c("SHANK1", "SHANK3", "CNOT3", "PTEN", "FOXG1")
 volcano_df <- deg_model_vmf_5a |>
-  mutate(
-    neg_log10_p = -log10(adj.P.Val),
-    marker_type = case_when(
-      gene_name %in% DEGs_vmf_5a$gene_name ~ "L5a DEGs",
-      TRUE ~ "Other"
-    ),
-    logFC_plot = logFC * 0.01
-  )
+    mutate(
+        neg_log10_p = -log10(adj.P.Val),
+        marker_type = case_when(gene_name %in% DEGs_vmf_5a$gene_name ~ "L5a DEGs",
+            TRUE ~ "Other"),
+        logFC_plot = logFC * 0.01
+    )
 
 label_df <- volcano_df |> filter(gene_name %in% SFARI_gene)
 
 p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
 
-  # Plot background genes first
-  geom_point(
-    data = subset(volcano_df, marker_type == "Other"),
-    color = "grey60",
-    alpha = 0.5
+    # Plot background genes first
+    geom_point(
+        data = subset(volcano_df, marker_type == "Other"),
+        color = "grey60",
+        alpha = 0.5
+    )+
+
+    # Plot marker genes on top
+    geom_point(
+        data = subset(volcano_df, marker_type != "Other"),
+        color = "#FEAF16",
+        size = 1
+    ) +
+
+    geom_text_repel(data = label_df, #subset(volcano_df, marker_type != "Other"),
+        aes(x = logFC_plot, # x coordinate of the point
+            y = neg_log10_p, # y coordinate of the point
+            label = gene_name),
+        color = "black",
+        #family= "sans", #fontface="bold",
+        size = 6, max.overlaps = Inf, # allow all labels
+        box.padding = 1.2,
+        force = 6,
+        force_pull = 0.1,
+        nudge_y = 0.2,
+        nudge_x = 0.2,
+        point.padding = 0.3,
+        direction = "both"
   ) +
+    geom_vline(xintercept = 0, linetype = "dashed") +
+    theme_bw()+
+    xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in chrM Ratio")) +
+    ylab("-log10(adj.P.Val)")
 
-  # Plot marker genes on top
-  geom_point(
-    data = subset(volcano_df, marker_type != "Other"),
-    color = "#FEAF16",
-    size = 1
-  ) +
-
-  geom_text_repel(
-    data = label_df, #subset(volcano_df, marker_type != "Other"),
-       aes(
-      x = logFC_plot,       # x coordinate of the point
-      y = neg_log10_p,      # y coordinate of the point
-      label = gene_name
-    ),
-    color = "black",
-    #family= "sans", #fontface="bold",
-    size = 6,
-    max.overlaps = Inf,# allow all labels
-    box.padding = 1.2,
-    force = 6,
-      force_pull=0.1,
-      nudge_y = 0.2,
-      nudge_x = 0.2,
-    point.padding = 0.3,
-      direction="both"
-  ) +
-
-  geom_vline(xintercept = 0, linetype = "dashed") +
-
-  theme_bw() +
-
-  xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in chrM Ratio")) +
-  ylab("-log10(adj.P.Val)")
 p <-p+ theme(
     axis.text.x = element_text(size = 18),     # tick labels
     axis.text.y = element_text(size = 18),
@@ -173,58 +175,54 @@ deg_model_vmf_4 |>
   select(gene_name)
 SFARI_gene <- c("SHANK1", "SHANK3", "CNTNAP2", "FOXG1", "SIN3A")
 volcano_df <- deg_model_vmf_4 |>
-  mutate(
-    neg_log10_p = -log10(adj.P.Val),
-    marker_type = case_when(
-      gene_name %in% DEGs_vmf_4$gene_name ~ "L4 DEGs",
-      TRUE ~ "Other"
+    mutate(
+        neg_log10_p = -log10(adj.P.Val),
+        marker_type = case_when(gene_name %in% DEGs_vmf_4$gene_name ~ "L4 DEGs",
+            TRUE ~ "Other")
     )
-  )
 label_df <- volcano_df |> filter(gene_name %in% SFARI_gene)
 p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
 
-  # Plot background genes first
-  geom_point(
-    data = subset(volcano_df, marker_type == "Other"),
-    color = "grey60",
-    alpha = 0.5
-  ) +
+    # Plot background genes first
+    geom_point(
+        data = subset(volcano_df, marker_type == "Other"),
+        color = "grey60",
+        alpha = 0.5
+    ) +
 
-  # Plot marker genes on top
-  geom_point(
-    data = subset(volcano_df, marker_type != "Other"),
-    shape = 21,
-    fill = "#E4E1E3",
-    col = "black",
-    size = 1,
-    stroke = 0.5
-  ) +
+    # Plot marker genes on top
+    geom_point(
+        data = subset(volcano_df, marker_type != "Other"),
+        shape = 21,
+        fill = "#E4E1E3",
+        col = "black",
+        size = 1,
+        stroke = 0.5
+    ) +
 
-  geom_text_repel(
-    data = label_df, #subset(volcano_df, marker_type != "Other"),
-       aes(
-      x = logFC*0.01,       # x coordinate of the point
-      y = neg_log10_p,      # y coordinate of the point
-      label = gene_name
-    ),
-    color = "black",
-    #family= "sans", #fontface="bold",
-    size = 6,
-    max.overlaps = Inf,# allow all labels
-    box.padding = 1.5,
-    force = 6,
-      force_pull=0.01,
-      nudge_y = 0.2,
-      nudge_x = 0.2,
-    point.padding = 0.3,
-  ) +
+    geom_text_repel(
+        data = label_df, #subset(volcano_df, marker_type != "Other"),
+        aes(x = logFC * 0.01, # x coordinate of the point
+            y = neg_log10_p, # y coordinate of the point
+            label = gene_name),
+        color = "black",
+        #family= "sans", #fontface="bold",
+        size = 6,
+        max.overlaps = Inf, # allow all labels
+        box.padding = 1.5,
+        force = 6,
+        force_pull = 0.01,
+        nudge_y = 0.2,
+        nudge_x = 0.2,
+        point.padding = 0.3,
+    )+
 
-  geom_vline(xintercept = 0, linetype = "dashed") +
+    geom_vline(xintercept = 0, linetype = "dashed") +
 
-  theme_bw() +
+    theme_bw()+
 
-  xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in chrM Ratio")) +
-  ylab("-log10(adj.P.Val)")
+    xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in chrM Ratio")) +
+    ylab("-log10(adj.P.Val)")
 p <-p+ theme(
     axis.text.x = element_text(size = 18),     # tick labels
     axis.text.y = element_text(size = 18),
