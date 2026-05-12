@@ -25,8 +25,8 @@ LA_model<- readRDS(here(data_dir_LA, "tt_diagnosis_only.rds"))
 ## LA DEGs has gene names
 deg_model_LA <- read.csv(file = here(data_dir_LA,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
 LA_DEGs <- deg_model_LA$gene_name
-SFARI_gene <- c("HYDIN", "GSTM1", "GPC6", "HNRNPK", "PRODH", "ELOVL2", "SDC2", "ZNF559")
-
+SFARI_gene <- c("HYDIN", "GSTM1",  "HNRNPK", "PRODH", "ELOVL2", "ZNF559", "SDC2")
+#, "SDC2", "GPC6",
 volcano_df <- LA_model |>
     mutate(
         neg_log10_p = -log10(adj.P.Val),
@@ -60,14 +60,14 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
         data = label_df, #subset(volcano_df, marker_type != "Other"),
         aes(label = gene_name),
         color = "black",
-        size = 6,
+        size = 8,
         max.overlaps = Inf, # allow all labels
-        box.padding = 1.2,
-        force = 2,
-        force_pull = 0.6,
-        nudge_y = 0.3,
-        nudge_x = 0.6,
-        point.padding = 0.1,
+        box.padding = 2,
+        force = 6,
+        force_pull = 0.1,
+        nudge_y = 0.2,
+        nudge_x = 0.3,
+        point.padding = 0.3,
         direction = "both"
     ) +
     geom_vline(xintercept = 0, linetype = "dashed") +
@@ -75,29 +75,32 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
     xlab("logFC") +
     ylab(expression(-log[10](FDR)))
 
-p <-p+ theme(
-    axis.text.x = element_text(size = 20, color = "black"),     # tick labels
-    axis.text.y = element_text(size = 20, color = "black"),
-    axis.title.x = element_text(size = 20),
-    axis.title.y = element_text(size = 20),
-    legend.position = "none"
+p <-p+ coord_cartesian(
+    xlim = c(min(volcano_df$logFC), max(volcano_df$logFC) + 0.5)
+)+ theme(
+    axis.text.x = element_text(size = 25, color = "black"),     # tick labels
+    axis.text.y = element_text(size = 25, color = "black"),
+    axis.title.x = element_text(size = 25),
+    axis.title.y = element_text(size = 25),
+    legend.position = "none",
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3)
 )
-y_pos <- min(volcano_df$neg_log10_p) - 0.5
+y_pos <- 0.1# min(volcano_df$neg_log10_p) + 0.5
 
 p<-p +
-    annotate("segment", x = -2.3, xend = -2.8, y = y_pos, yend = y_pos,
+    annotate("segment", x = -2.4, xend = -3, y = y_pos, yend = y_pos,
         color = "#4F6980", linewidth = 1.1,
-        arrow = arrow(length = unit(0.15, "cm"))) +
+        arrow = arrow(length = unit(0.35, "cm"), type = "closed")) +
 
-    annotate("segment", x = 1.3, xend = 1.8, y = y_pos, yend = y_pos,
+    annotate("segment", x = 1.8, xend = 2.4, y = y_pos, yend = y_pos,
         color="#B66353", linewidth = 1.1,
-        arrow = arrow(length = unit(0.15, "cm"))) +
+        arrow = arrow(length = unit(0.35, "cm"), type = "closed")) +
 
     annotate("text", x = -2, y = y_pos, label = "NTC", vjust = 0,
-        color="#4F6980", size=7) +
+        color="#4F6980", size=10) +
 
-    annotate("text", x = 1, y = y_pos, label = "ASD", vjust = 0,
-        color="#B66353", size=7)
+    annotate("text", x = 1.4, y = y_pos, label = "ASD", vjust = 0,
+        color="#B66353", size=10)
 
 plot_file <- file.path(plot_dir, "LA_volcano2.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
@@ -141,7 +144,7 @@ p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
             label = gene_name),
         color = "black",
         #family= "sans", #fontface="bold",
-        size = 6, max.overlaps = Inf, # allow all labels
+        size = 8, max.overlaps = Inf, # allow all labels
         box.padding = 1.2,
         force = 6,
         force_pull = 0.1,
@@ -156,27 +159,28 @@ p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
     ylab(expression(-log[10](FDR)))
 
 p <-p+ theme(
-    axis.text.x = element_text(size = 20, color = "black"),     # tick labels
-    axis.text.y = element_text(size = 20, color = "black"),
-    axis.title.x = element_text(size = 20),
-    axis.title.y = element_text(size = 20)
+    axis.text.x = element_text(size = 25, color = "black"),     # tick labels
+    axis.text.y = element_text(size = 25, color = "black"),
+    axis.title.x = element_text(size = 25),
+    axis.title.y = element_text(size = 25),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3)
 )
 
 p <- p +
     annotate("segment",
-           x = -1.5, xend = -1.5, y = 0.1, yend = 0.25,
+           x = -1.6, xend = -1.6, y = 0.1, yend = 0.3,
            color = "#4F6980", linewidth = 1.1,
-           arrow = arrow(length = unit(0.15, "cm"))) +
+           arrow = arrow(length = unit(0.35, "cm"), type = "closed")) +
     annotate("segment",
-           x = 0.8, xend = 0.8, y = 0.1, yend = 0.25,
+           x = 0.7, xend = 0.7, y = 0.1, yend = 0.3,
            color = "#B66353", linewidth = 1.1,
-           arrow = arrow(length = unit(0.15, "cm")))+
+           arrow = arrow(length = unit(0.35, "cm"), type = "closed"))+
 
-    annotate("text", x = -1.3, y = 0.1, label = "NTC", vjust = 0,
-        color="#4F6980", size=7) +
+    annotate("text", x = -1.35, y = 0.1, label = "NTC", vjust = 0,
+        color="#4F6980", size=10) +
 
-    annotate("text", x = 1, y = 0.1, label = "ASD", vjust = 0,
-        color="#B66353", size=7)
+    annotate("text", x = 0.95, y = 0.1, label = "ASD", vjust = 0,
+        color="#B66353", size=10)
 
 plot_file <- file.path(plot_dir, "L5a_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
@@ -224,7 +228,7 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
             label = gene_name),
         color = "black",
         #family= "sans", #fontface="bold",
-        size = 6,
+        size = 8,
         max.overlaps = Inf, # allow all labels
         box.padding = 1.5,
         force = 6,
@@ -238,26 +242,28 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
     xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in Mito Ratio")) +
     ylab(expression(-log[10](FDR)))
 p <-p+ theme(
-    axis.text.x = element_text(size = 20, color = "black"),     # tick labels
-    axis.text.y = element_text(size = 20, color = "black"),
-    axis.title.x = element_text(size = 20),
-    axis.title.y = element_text(size = 20)
+    axis.text.x = element_text(size = 25, color = "black"),     # tick labels
+    axis.text.y = element_text(size = 25, color = "black"),
+    axis.title.x = element_text(size = 25),
+    axis.title.y = element_text(size = 25),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3)
 )
+
 p <- p +
     annotate("segment",
-           x = -1.5, xend = -1.5, y = 0.1, yend = 0.25,
+           x = -1.6, xend = -1.6, y = 0.1, yend = 0.3,
            color = "#4F6980", linewidth = 1.1,
-           arrow = arrow(length = unit(0.15, "cm"))) +
+           arrow = arrow(length = unit(0.35, "cm"), type = "closed")) +
     annotate("segment",
-           x = 0.8, xend = 0.8, y = 0.1, yend = 0.25,
+           x = 0.8, xend = 0.8, y = 0.1, yend = 0.3,
            color = "#B66353", linewidth = 1.1,
-           arrow = arrow(length = unit(0.15, "cm")))+
+           arrow = arrow(length = unit(0.35, "cm"), type = "closed"))+
 
-    annotate("text", x = -1.2, y = 0.1, label = "NTC", vjust = 0,
-        color="#4F6980", size=7) +
+    annotate("text", x = -1.25, y = 0.1, label = "NTC", vjust = 0,
+        color="#4F6980", size=10) +
 
-    annotate("text", x = 1.1, y = 0.1, label = "ASD", vjust = 0,
-        color="#B66353", size=7)
+    annotate("text", x = 1.15, y = 0.1, label = "ASD", vjust = 0,
+        color="#B66353", size=10)
 plot_file <- file.path(plot_dir, "L4_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
 
@@ -305,7 +311,7 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
     ),
     color = "black",
     #family= "sans", #fontface="bold",
-    size = 6,
+    size = 8,
     max.overlaps = Inf,# allow all labels
     box.padding = 1.5,
     force = 6,
@@ -322,26 +328,28 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
   xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in Mito Ratio")) +
   ylab(expression(-log[10](FDR)))
 p <-p+ theme(
-    axis.text.x = element_text(size = 20, color = "black"),     # tick labels
-    axis.text.y = element_text(size = 20, color = "black"),
-    axis.title.x = element_text(size = 20),
-    axis.title.y = element_text(size = 20)
+    axis.text.x = element_text(size = 25, color = "black"),     # tick labels
+    axis.text.y = element_text(size = 25, color = "black"),
+    axis.title.x = element_text(size = 25),
+    axis.title.y = element_text(size = 25),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3)
 )
+
 p <- p +
     annotate("segment",
-           x = -1.5, xend = -1.5, y = 0.1, yend = 0.25,
+           x = -1.5, xend = -1.5, y = 0.1, yend = 0.3,
            color = "#4F6980", linewidth = 1.1,
-           arrow = arrow(length = unit(0.15, "cm"))) +
+           arrow = arrow(length = unit(0.35, "cm"), type = "closed")) +
     annotate("segment",
-           x = 0.8, xend = 0.8, y = 0.1, yend = 0.25,
+           x = 0.9, xend = 0.9, y = 0.1, yend = 0.3,
            color = "#B66353", linewidth = 1.1,
-           arrow = arrow(length = unit(0.15, "cm")))+
+           arrow = arrow(length = unit(0.35, "cm"), type = "closed"))+
 
-    annotate("text", x = -1.3, y = 0.1, label = "NTC", vjust = 0,
-        color="#4F6980", size=7) +
+    annotate("text", x = -1.23, y = 0.1, label = "NTC", vjust = 0,
+        color="#4F6980", size=10) +
 
-    annotate("text", x = 1, y = 0.1, label = "ASD", vjust = 0,
-        color="#B66353", size=7)
+    annotate("text", x = 1.17, y = 0.1, label = "ASD", vjust = 0,
+        color="#B66353", size=10)
 
 plot_file <- file.path(plot_dir, "L3_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
