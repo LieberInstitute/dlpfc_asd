@@ -313,6 +313,9 @@ spe_filtered$qc_anno_drop <- recode(
     "None" = "spots retained",
     "scran-edge-high" = "scran_edge_high"
 )
+table(spe_filtered$qc_anno_drop)
+  # local_outliers ManualAnnotation  scran_edge_high   spots retained
+  #            235             3268             1638            68672
 colData(spe_filtered)$qc_anno_drop <- factor(
     colData(spe_filtered)$qc_anno_drop,
     levels = c(
@@ -333,12 +336,22 @@ vis_grid_clus(
     clustervar = "qc_anno_drop",
     colors = paper_qc_colors,
     point_size = 2,
-    guide_point_size = 3, #for legend
+    guide_point_size = 4, #for legend
     pdf_file = here(plot_dir, "QC_spotplot_all.pdf"),
    # legend.text = element_text(size = 20)
 )
 library(purrr)
 library(patchwork)
+
+# ## return_plots=TRUE
+# p_list <- vis_grid_clus(
+#     spe = spe_filtered,
+#     clustervar = "qc_anno_drop",
+#     colors = paper_qc_colors,
+#     point_size = 1.2,
+#     guide_point_size = 4,
+#     return_plots = TRUE
+# )
 
 p_list <- map(sample_order, \(sid) {
     vis_clus(
@@ -346,7 +359,7 @@ p_list <- map(sample_order, \(sid) {
         sampleid = sid,
         clustervar = "qc_anno_drop",
         colors = paper_qc_colors,
-        point_size = 1.25,
+        point_size = 1.2,#1.25,
         guide_point_size = 4
     ) +
     theme(

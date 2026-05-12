@@ -654,6 +654,27 @@ vis_grid_clus(
   pdf_file = here(plot_dir, "spotplot_check-Sp11D01.pdf")
 )
 
+p_list <- vis_grid_clus(
+    spe = spe_postQC,
+    clustervar = "vis_clus_k11",
+    colors = vis_colors,
+    point_size = 1.2,
+    guide_point_size = 4,
+    return_plots = TRUE
+)
+p_grid <- wrap_plots(p_list) +
+    plot_layout(guides = "collect") &
+    theme(
+        legend.position = "right",
+        legend.text = element_text(size = 24
+    ))
+ggsave(
+    here(plot_dir, "spotplot_check-Sp11D01_v2.pdf"),
+    p_grid,
+    width = 24,
+    height = 16
+)
+
 cluster_var <- "BayesSpace_PCA_Harmony_k11"
 drop_domain <- "Sp11D01"
 
