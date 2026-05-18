@@ -1,5 +1,5 @@
 ## script for comparing different ASD datasets: Satterstrom, SFARI
-## this script is making the upset plot and the venn diagrams
+## this script is making the Upset plot and the venn diagrams
 library("spatialLIBD")
 library("HDF5Array")
 library("readxl")
@@ -99,6 +99,17 @@ asd_deg_List_all <- list(
     L4_all = vmf_layer4 |> pull(gene_id),
     L5a_all = vmf_layer5a |> pull(gene_id)
 )
+
+###############
+## LA DEGs ##
+##############
+data_dir_LA <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
+
+## LA DEGs has gene names
+deg_model_LA <- read.csv(file = here(data_dir_LA,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
+
+LA_deg_List_all <- list(LA_all = deg_model_LA |> pull(gene_id))
+
 ## Adapted from https://github.com/LieberInstitute/spatialDLPFC/blob/53fcbf53ec3e03ac41083812695d62b678ea57e4/code/analysis/10_clinical_gene_set_enrichment/01_gene_sets_HumanPilot.R#L25-L74
 
 ##################################
@@ -172,17 +183,17 @@ DE_psychENCODE_all_genes <- list(DE_psychENCODE_all_genes = unique(unlist(pe_gen
 ### TWAS ASD set ###
 ####################
 ## PE
-twas_asd <- as.data.frame(read_excel(
-    file.path(dir_pilot, "gene_sets/aat8127_Table_S4.xlsx"),
-    sheet = "ASD.TWAS"
-))
-twas_asd$TWAS.FDR <- p.adjust(twas_asd$TWAS.P, "fdr")
-twas_asd_geneList = list(
-    TWAS_PE_ASD.Up = twas_asd$GeneID[twas_asd$TWAS.Z > 0 & twas_asd$TWAS.FDR < 0.05],
-    TWAS_PE_ASD.Down = twas_asd$GeneID[twas_asd$TWAS.Z < 0 & twas_asd$TWAS.FDR < 0.05]
-)
-
-TWAS_PE_ASD_all_genes <- list(TWAS_PE_ASD_all_genes = unique(unlist(twas_asd_geneList)))
+# twas_asd <- as.data.frame(read_excel(
+#     file.path(dir_pilot, "gene_sets/aat8127_Table_S4.xlsx"),
+#     sheet = "ASD.TWAS"
+# ))
+# twas_asd$TWAS.FDR <- p.adjust(twas_asd$TWAS.P, "fdr")
+# twas_asd_geneList = list(
+#     TWAS_PE_ASD.Up = twas_asd$GeneID[twas_asd$TWAS.Z > 0 & twas_asd$TWAS.FDR < 0.05],
+#     TWAS_PE_ASD.Down = twas_asd$GeneID[twas_asd$TWAS.Z < 0 & twas_asd$TWAS.FDR < 0.05]
+# )
+#
+# TWAS_PE_ASD_all_genes <- list(TWAS_PE_ASD_all_genes = unique(unlist(twas_asd_geneList)))
 #### UpSet plot #####
 # deg_sets <- c(
 #     asd_deg_List_down_reg,#asd_deg_List_same_reg, asd_deg_List_all, asd_deg_List_down_reg,asd_deg_List_upreg
@@ -193,11 +204,12 @@ TWAS_PE_ASD_all_genes <- list(TWAS_PE_ASD_all_genes = unique(unlist(twas_asd_gen
 # )
 
 deg_sets <- c(
-    asd_deg_List_upreg,#asd_deg_List_all asd_deg_List_alt_reg asd_deg_List_same_reg, asd_deg_List_down_reg, asd_deg_List_down_reg,asd_deg_List_upreg
+    asd_deg_List_all,#asd_deg_List_all asd_deg_List_alt_reg asd_deg_List_same_reg, asd_deg_List_down_reg, asd_deg_List_down_reg,asd_deg_List_upreg
+    LA_deg_List_all,
     lapply(SFARI_all_genes, na.omit),
-    satterstrom_all_genes,
-    lapply(DE_psychENCODE_all_genes, na.omit),
-    TWAS_PE_ASD_all_genes
+   # satterstrom_all_genes,
+    lapply(DE_psychENCODE_all_genes, na.omit)#,
+    #TWAS_PE_ASD_all_genes
 )
 # Initialize an empty list to store problems
 problems <- list()
@@ -244,29 +256,31 @@ deg_sets_clean <- lapply(deg_sets, function(x) {
 #check if any NA still exists
 any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
 
+names(deg_sets_clean) <- c("L3_all", "L4_all","L5a_all","LA_all", "SFARI", "DE_PE")
 #### UpSet plot ####
 
 set_colors <- c(
-  "#1F77B4","#1F77B4", "#1F77B4", "#FF7F0E", "#2CA02C", "#D62728",
-  "#F5C718"#, "#8C564B", "#E377C2"
+  "#1F77B4","#1F77B4", "#1F77B4", "#2CA02C", "#FF7F0E", "#D62728"#,
+  # "#8C564B", "#E377C2",  ,"#F5C718"
 )
 names(set_colors) <- names(deg_sets_clean)
-p <- file.path(plot_dir, "up_reg_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs.pdf")
-pdf(p, width = 15, height = 10)
+p <- file.path(plot_dir, "fig2_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs.pdf")
+pdf(p, width = 28, height = 12)
 upset_data <- fromList(deg_sets_clean)
-UpSetR::upset(
+plot <- UpSetR::upset(
     upset_data,
     sets = rev(names(deg_sets_clean)), #reverse to get desired order #names(deg_sets)
     keep.order = T,
     order.by = "freq",
-    nintersects = 100,
+    nintersects = 20,
     sets.bar.color = rev(set_colors), # also reverse the colors
-    text.scale = 1.4,
+    text.scale = 5,
     #number.angles = 20,
-    mb.ratio = c(0.65,0.35),
-    point.size = 2.5,
-    line.size = 1.2
+    mb.ratio = c(0.6,0.4),
+    point.size = 7.5,
+    line.size = 3
 )
+print(plot, newpage = FALSE)
 dev.off()
 
 
