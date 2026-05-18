@@ -256,32 +256,33 @@ deg_sets_clean <- lapply(deg_sets, function(x) {
 #check if any NA still exists
 any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
 
-names(deg_sets_clean) <- c("L3_all", "L4_all","L5a_all","LA_all", "SFARI", "DE_PE")
+names(deg_sets_clean) <- c("L3", "L4","L5a","LA", "SFARI", "DE_PE")
 #### UpSet plot ####
 
 set_colors <- c(
-  "#1F77B4","#1F77B4", "#1F77B4", "#2CA02C", "#FF7F0E", "#D62728"#,
+  "#56B4E9","#56B4E9", "#56B4E9", "#D62728", "#009E73", "#CC79A7" #"#D62728"#,
   # "#8C564B", "#E377C2",  ,"#F5C718"
 )
+# https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
 names(set_colors) <- names(deg_sets_clean)
 
 highlight_sets <- list(
-  "L3_all", "L4_all","L5a_all",
-  c("L3_all", "L4_all"),
-  c("L4_all","L5a_all"),
-  c("L3_all", "L5a_all"),
-  c("L3_all", "L4_all","L5a_all")
+  "L3", "L4","L5a",
+  c("L3", "L4"),
+  c("L4","L5a"),
+  c("L3", "L5a"),
+  c("L3", "L4","L5a")
 )
 queries_list <- lapply(highlight_sets, function(x) {
   list(
     query = intersects,
     params = as.list(x),
-    color = "#1F77B4",
+    color = "#56B4E9",
     active = TRUE
   )
 })
 p <- file.path(plot_dir, "fig2_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs.pdf")
-pdf(p, width = 28, height = 12)
+pdf(p, width = 30, height = 12)
 upset_data <- fromList(deg_sets_clean)
 plot <- UpSetR::upset(
     upset_data,
@@ -296,6 +297,7 @@ plot <- UpSetR::upset(
     point.size = 7.5,
     line.size = 2.5,
     queries = queries_list,
+    mainbar.y.label = "Intersection Size\n(Top 20)"
 )
 print(plot, newpage = FALSE)
 dev.off()
