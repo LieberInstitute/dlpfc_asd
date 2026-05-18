@@ -366,12 +366,25 @@ p_list <- map(sample_order, \(sid) {
         legend.text = element_text(size = 20)
     )
 })
-
-p_grid <- wrap_plots(p_list) +
+names(p_list) <- sample_order
+# Add sample labels on the left
+p_list2 <- Map(
+    function(p, nm) {
+        p +
+            labs(title = NULL, tag = nm) +
+            theme(
+                plot.tag = element_text(size = 26, angle=90), #face = "bold"
+                plot.tag.position = c(0.03, 0.5)  # left-center, closer to panel
+            )
+    },
+    p_list,
+    names(p_list)
+)
+p_grid <- wrap_plots(p_list2) +
     plot_layout(guides = "collect") &
     theme(
         legend.position = "right",
-        legend.text = element_text(size = 24
+        legend.text = element_text(size = 30
     ))
 ggsave(
     here(plot_dir, "QC_spotplot_all1.pdf"),
