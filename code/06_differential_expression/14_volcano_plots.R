@@ -96,10 +96,10 @@ p<-p +
         color="#B66353", linewidth = 1.1,
         arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
 
-    annotate("text", x = -2, y = y_pos, label = "NTC", vjust = 0,
+    annotate("text", x = -1.9, y = y_pos, label = "NTC", vjust = 0,
         color="#4F6980", size=14) +
 
-    annotate("text", x = 1.4, y = y_pos, label = "ASD", vjust = 0,
+    annotate("text", x = 1.33, y = y_pos, label = "ASD", vjust = 0,
         color="#B66353", size=14)
 
 plot_file <- file.path(plot_dir, "LA_volcano2.pdf")
@@ -158,7 +158,9 @@ p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
     xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in Mito Ratio")) +
     ylab(expression(-log[10](FDR)))
 
-p <-p+ theme(
+p <-p+ coord_cartesian(
+    xlim = c(min(volcano_df$logFC_plot), max(volcano_df$logFC_plot) + 0.5)
+) + theme(
     axis.text.x = element_text(size = 25, color = "black"),     # tick labels
     axis.text.y = element_text(size = 25, color = "black"),
     axis.title.x = element_text(size = 25),
@@ -176,10 +178,10 @@ p <- p +
            color = "#B66353", linewidth = 1.1,
            arrow = arrow(length = unit(0.5, "cm"), type = "closed"))+
 
-    annotate("text", x = -1.35, y = 0.1, label = "NTC", vjust = 0,
+    annotate("text", x = -1.24, y = 0.1, label = "NTC", vjust = 0,
         color="#4F6980", size=14) +
 
-    annotate("text", x = 0.9, y = 0.1, label = "ASD", vjust = 0,
+    annotate("text", x = 1, y = 0.1, label = "ASD", vjust = 0,
         color="#B66353", size=14)
 
 plot_file <- file.path(plot_dir, "L5a_volcano1.pdf")
@@ -241,28 +243,31 @@ p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
     theme_bw()+
     xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in Mito Ratio")) +
     ylab(expression(-log[10](FDR)))
-p <-p+ theme(
+p <-p+ coord_cartesian(
+    xlim = c(min(volcano_df$logFC*0.01), max(volcano_df$logFC*0.01) + 0.5)
+) + theme(
     axis.text.x = element_text(size = 25, color = "black"),     # tick labels
     axis.text.y = element_text(size = 25, color = "black"),
     axis.title.x = element_text(size = 25),
     axis.title.y = element_text(size = 25),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3)
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3),
+    plot.margin = margin(t = 10, b=10, r=10, l=10) #to fix clip off issue on top left
 )
 
 p <- p +
     annotate("segment",
-           x = -1.75, xend = -1.75, y = 0.1, yend = 0.35,
+           x = -1.9, xend = -1.9, y = 0.1, yend = 0.35,
            color = "#4F6980", linewidth = 1.1,
            arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
     annotate("segment",
-           x = 0.65, xend = 0.65, y = 0.1, yend = 0.35,
+           x = 0.7, xend = 0.7, y = 0.1, yend = 0.35,
            color = "#B66353", linewidth = 1.1,
            arrow = arrow(length = unit(0.5, "cm"), type = "closed"))+
 
-    annotate("text", x = -1.25, y = 0.1, label = "NTC", vjust = 0,
+    annotate("text", x = -1.3, y = 0.1, label = "NTC", vjust = 0,
         color="#4F6980", size=14) +
 
-    annotate("text", x = 1.15, y = 0.1, label = "ASD", vjust = 0,
+    annotate("text", x = 1.3, y = 0.1, label = "ASD", vjust = 0,
         color="#B66353", size=14)
 plot_file <- file.path(plot_dir, "L4_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
