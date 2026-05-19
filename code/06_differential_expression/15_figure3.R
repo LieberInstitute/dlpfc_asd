@@ -15,6 +15,9 @@ set.seed(123)
 data_dir_LA_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
 data_dir_LSIM_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "post_drop")
 
+plot_dir <- here("plots", "06_differential_expression", "15_figure3")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+
 LA_DEGs = read.csv(here(data_dir_LA_DEGs, "Dx_only_FDR0.05.csv"))
 LSIM_layer3 <- read.csv(file = here(data_dir_LSIM_DEGs, "DEG_L3_FDR0.05.csv"), stringsAsFactors = FALSE)
 LSIM_layer4 <- read.csv(file = here(data_dir_LSIM_DEGs, "DEG_L4_FDR0.05.csv"), stringsAsFactors = FALSE)
@@ -90,28 +93,28 @@ GO_unique_LSIM_filt <- GO_unique_LSIM |>
 
 GO_all <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
 #check
-GO_all <- GO_all |>
-    mutate(Dataset = case_when(
-        grepl("L3", Dataset) ~ "L3",
-        grepl("L4", Dataset) ~ "L4",
-        grepl("L5a", Dataset) ~ "L5a",
-        Dataset == "LA" ~ "LA",
-        TRUE ~ Dataset
-    ))
-GO_all_expanded <- GO_all |>
-    separate_rows(geneID, sep = "/") |>
-    mutate(gene_name = geneID)
-
-plot_df <- GO_all_expanded |>
-  left_join(
-    DEG_all,
-    by = c("gene_name", "Dataset")
-  )
-plot_df <- plot_df |>
-    mutate(Regulation = Regulation.y) |>
-    select(-Regulation.x, -Regulation.y) #(x is up and down)
-plot_df <- plot_df |> distinct(ID, gene_name, Dataset, .keep_all = TRUE)
-
+# GO_all <- GO_all |>
+#     mutate(Dataset = case_when(
+#         grepl("L3", Dataset) ~ "L3",
+#         grepl("L4", Dataset) ~ "L4",
+#         grepl("L5a", Dataset) ~ "L5a",
+#         Dataset == "LA" ~ "LA",
+#         TRUE ~ Dataset
+#     ))
+# GO_all_expanded <- GO_all |>
+#     separate_rows(geneID, sep = "/") |>
+#     mutate(gene_name = geneID)
+#
+# plot_df <- GO_all_expanded |>
+#   left_join(
+#     DEG_all,
+#     by = c("gene_name", "Dataset")
+#   )
+# plot_df <- plot_df |>
+#     mutate(Regulation = Regulation.y) |>
+#     select(-Regulation.x, -Regulation.y) #(x is up and down)
+# plot_df <- plot_df |> distinct(ID, gene_name, Dataset, .keep_all = TRUE)
+GO_plot <- bind_rows(GO_LA_filt, GO_all_LSIM_filt)
 selected_GO <- c(
     "GO:0016591",
     #"GO:0000428",
@@ -121,72 +124,55 @@ selected_GO <- c(
     "GO:1902554"
    # "GO:0001710"
 )
+GO_plot <- GO_plot |> filter(ID %in% selected_GO)
+GO_plot <- GO_plot |>
+    mutate(Layer = case_when(
+        Dataset == "LA" ~ "LA",
+        grepl("L3", Cluster) ~ "L3",
+        grepl("L4", Cluster) ~ "L4",
+        grepl("L5a", Cluster) ~ "L5a",
+        TRUE ~ "Other"
+    ))
 
-plot_df <- plot_df |> filter(ID %in% selected_GO)
-
-# Optional: shorten GO labels
-go_labels <- plot_df |>
-    distinct(ID, Description) |>
-    mutate(GO_short = paste0("GO", row_number()))
-
-plot_df <- plot_df |> left_join(go_labels, by = c("ID", "Description"))
-
-plot_df <- plot_df |>
-    group_by(ID) |>
-    mutate(gene_name = factor(gene_name, levels = unique(gene_name))) |>
-    ungroup()
+GO_plot <- GO_plot |>
+    distinct(ID, Layer, Regulation, .keep_all = TRUE)
 
 
-p <- ggplot(plot_df,
-            aes(
-              x = GO_short,
-              y = gene_name,
-              fill = logFC,
-              size = -log10(adj.P.Val)
-            )) +
+# Order GO terms
+GO_plot <- GO_plot |>
+    mutate(Description = factor(Description, levels = rev(unique(Description))))
 
-  geom_point(shape = 21, color = "black") +
+p1 <- ggplot(GO_plot, aes(x = Count, y = Description, fill = Layer)) +
 
-  facet_grid(
-    Regulation ~ Dataset,
-    scales = "free_y",
-    space = "free_y"
+  geom_col(
+    position = position_dodge2(width = 0.9, preserve = "single"),
+    alpha = 0.8,
+    width = 0.7
   ) +
 
-  scale_fill_gradient2(
-    low = "blue",
-    mid = "white",
-    high = "red",
-    midpoint = 0,
-    name = "logFC"
+  geom_text(
+    data = label_df,
+    aes(x = 0.3, y = Description, label = Description),
+    inherit.aes = FALSE,
+    hjust = 0,
+    size = 3
   ) +
 
-  scale_size_continuous(
-    name = "-log10(adj.P.Val)"
-  ) +
+  facet_wrap(~ Regulation, nrow = 1) +
 
   theme_bw() +
 
+  labs(x = "Gene Count", y = NULL, fill = "Layer") +
+
   theme(
-    axis.text.x = element_text(angle = 45, hjust = 1),
-    strip.background = element_blank(),
-    panel.grid.major = element_line(color = "grey90"),
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank(),
     legend.position = "bottom"
   ) +
+  coord_cartesian(clip = "off")
 
-  labs(
-    x = "GO Terms",
-    y = "Genes",
-    caption = paste(unique(go_labels$GO_short),
-                    unique(go_labels$Description),
-                    collapse = "\n")
-  )
 
-##fix logFC scale for LSIM
-plot_dir <- here("plots", "06_differential_expression", "15_figure3")
-if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
-
-plot_file <- file.path(plot_dir, "TF_custom_plot.pdf")
-ggsave(filename = plot_file, plot = p, width = 20, height = 10, dpi = 300)
+plot_file <- file.path(plot_dir, "TF_bar_plot.pdf")
+ggsave(filename = plot_file, plot = p1, width = 10, height = 5, dpi = 300)
 
 
