@@ -176,3 +176,30 @@ plot_file <- file.path(plot_dir, "TF_bar_plot.pdf")
 ggsave(filename = plot_file, plot = p1, width = 10, height = 5, dpi = 300)
 
 
+### vertical bar graph version
+library(stringr)
+
+GO_plot <- GO_plot |>
+    mutate(Description_wrap = str_wrap(Description, width = 25))
+
+p2 <- ggplot(GO_plot, aes(x = Description_wrap, y = Count, fill = Layer)) +
+
+  geom_col(
+    position = position_dodge2(width = 0.9, preserve = "single"),
+    alpha = 0.8,
+    width = 0.7
+  ) +
+
+  facet_wrap(~ Regulation, nrow = 1) +
+
+  theme_bw() +
+
+  labs(x = NULL, y = "Gene Count", fill = "Layer") +
+
+  theme(
+    axis.text.x = element_text(angle = 0, vjust = 0.5, hjust = 0.5),
+    legend.position = "bottom"
+  )
+
+plot_file <- file.path(plot_dir, "TF_bar_plot_vertical.pdf")
+ggsave(filename = plot_file, plot = p2, width = 8, height = 5, dpi = 300)
