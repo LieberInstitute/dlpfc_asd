@@ -33,9 +33,18 @@ LSIM_all_layers <- dplyr::bind_rows(
 
 LSIM_unique_DEGs = read.csv(here("processed-data", "06_differential_expression","09_GO", "post_drop", "unique_dataset_DEGs_by_cluster.csv")) #1800
 
+cluster_map <- c(
+  "L3"   = "L3",
+  "L4"   = "L4",
+  "L5_4" = "L5a"   #  key fix
+)
+# LSIM_unique_DEGs <- LSIM_unique_DEGs |>
+#     mutate(cluster_short = sub("~.*", "", cluster))
 LSIM_unique_DEGs <- LSIM_unique_DEGs |>
-    mutate(cluster_short = sub("~.*", "", cluster))
-
+  mutate(
+    cluster_raw = sub("~.*", "", cluster),
+    cluster_short = recode(cluster_raw, !!!cluster_map)
+  )
 LA_DEGs_std <- LA_DEGs |>
     mutate(Dataset = "LA") |>
     select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
@@ -86,7 +95,7 @@ GO_unique_LSIM_filt <- GO_unique_LSIM |>
         Dataset = case_when(
             grepl("L3", Cluster_short) ~ "L3_unique",
             grepl("L4", Cluster_short) ~ "L4_unique",
-            grepl("L5a", Cluster_short) ~ "L5a_unique"
+            grepl("L5_4", Cluster_short) ~ "L5a_unique"
         ),
         Regulation = ifelse(grepl("_up", Cluster_short), "up", "down")
     )
@@ -141,35 +150,49 @@ GO_plot <- GO_plot |>
 # Order GO terms
 GO_plot <- GO_plot |>
     mutate(Description = factor(Description, levels = rev(unique(Description))))
-
+label_df <- GO_plot |>
+  group_by(ID, Description) |>
+  summarise(
+    x = max(Count) + 0.5,   # or slightly beyond longest bar
+    y = Description,
+    .groups = "drop"
+  )
 p1 <- ggplot(GO_plot, aes(x = Count, y = Description, fill = Layer)) +
-
-  geom_col(
-    position = position_dodge2(width = 0.9, preserve = "single"),
-    alpha = 0.8,
-    width = 0.7
-  ) +
-
-  geom_text(
-    data = label_df,
-    aes(x = 0.3, y = Description, label = Description),
-    inherit.aes = FALSE,
-    hjust = 0,
-    size = 3
-  ) +
-
-  facet_wrap(~ Regulation, nrow = 1) +
-
-  theme_bw() +
-
-  labs(x = "Gene Count", y = NULL, fill = "Layer") +
-
-  theme(
-    axis.text.y = element_blank(),
-    axis.ticks.y = element_blank(),
-    legend.position = "bottom"
-  ) +
-  coord_cartesian(clip = "off")
+    
+    geom_col(
+        position = position_dodge2(width = 0.5, preserve = "single"),
+        # alpha = 0.8,
+        width = 0.7,
+        color = "black",
+        linewidth = 0.3
+    ) +
+    scale_fill_manual(values = c(
+        "LA" = "#B279A2",
+        "L3" = "#2ED9FF",
+        "L4" = "#E4E1E3",
+        "L5a" = "#FEAF16"
+    )) +
+    
+    geom_text(
+        data = label_df,
+        aes(x = 0.3, y = Description, label = Description),
+        inherit.aes = FALSE,
+        hjust = 0,
+        size = 3
+    ) +
+    
+    facet_wrap( ~ Regulation, nrow = 1) +
+    
+    theme_bw() +
+    
+    labs(x = "Gene Count", y = NULL, fill = "Layer") +
+    
+    theme(
+        axis.text.y = element_blank(),
+        axis.ticks.y = element_blank(),
+        legend.position = "bottom"
+    ) +
+    coord_cartesian(clip = "off")
 
 
 plot_file <- file.path(plot_dir, "TF_bar_plot.pdf")
@@ -183,23 +206,28 @@ GO_plot <- GO_plot |>
     mutate(Description_wrap = str_wrap(Description, width = 25))
 
 p2 <- ggplot(GO_plot, aes(x = Description_wrap, y = Count, fill = Layer)) +
-
-  geom_col(
-    position = position_dodge2(width = 0.9, preserve = "single"),
-    alpha = 0.8,
-    width = 0.7
-  ) +
-
-  facet_wrap(~ Regulation, nrow = 1) +
-
-  theme_bw() +
-
-  labs(x = NULL, y = "Gene Count", fill = "Layer") +
-
-  theme(
-    axis.text.x = element_text(angle = 0, vjust = 0.5, hjust = 0.5),
-    legend.position = "bottom"
-  )
+    geom_col(
+        position = position_dodge2(width = 0.5, preserve = "single"),
+       # alpha = 0.8,
+        width = 0.7,
+        color = "black",
+        linewidth = 0.3
+    ) +
+    scale_fill_manual(values = c(
+        "LA" = "#B279A2",
+        "L3" = "#2ED9FF",
+        "L4" = "#E4E1E3",
+        "L5a" = "#FEAF16"
+    ))+
+    facet_wrap( ~ Regulation, nrow = 1) +
+    
+    theme_bw() +
+    
+    labs(x = NULL, y = "Gene Count", fill = "Layer") +
+    
+    theme(axis.text.x = element_text(
+        angle = 0, vjust = 0.5),#, hjust = 0.5),
+        legend.position = "bottom")
 
 plot_file <- file.path(plot_dir, "TF_bar_plot_vertical.pdf")
 ggsave(filename = plot_file, plot = p2, width = 8, height = 5, dpi = 300)
