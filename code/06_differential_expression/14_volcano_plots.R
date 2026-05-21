@@ -85,22 +85,22 @@ p <-p+ coord_cartesian(
     legend.position = "none",
     panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3)
 )
-y_pos <- 0.1# min(volcano_df$neg_log10_p) + 0.5
-
-p<-p +
-    annotate("segment", x = -2.6, xend = -3.3, y = y_pos, yend = y_pos,
-        color = "#4F6980", linewidth = 1.1,
-        arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
-
-    annotate("segment", x = 2, xend = 2.7, y = y_pos, yend = y_pos,
-        color="#B66353", linewidth = 1.1,
-        arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
-
-    annotate("text", x = -1.9, y = y_pos, label = "NTC", vjust = 0,
-        color="#4F6980", size=14) +
-
-    annotate("text", x = 1.33, y = y_pos, label = "ASD", vjust = 0,
-        color="#B66353", size=14)
+# y_pos <- 0.1# min(volcano_df$neg_log10_p) + 0.5
+# 
+# p<-p +
+#     annotate("segment", x = -2.6, xend = -3.3, y = y_pos, yend = y_pos,
+#         color = "#4F6980", linewidth = 1.1,
+#         arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
+# 
+#     annotate("segment", x = 2, xend = 2.7, y = y_pos, yend = y_pos,
+#         color="#B66353", linewidth = 1.1,
+#         arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
+# 
+#     annotate("text", x = -1.9, y = y_pos, label = "NTC", vjust = 0,
+#         color="#4F6980", size=14) +
+# 
+#     annotate("text", x = 1.33, y = y_pos, label = "ASD", vjust = 0,
+#         color="#B66353", size=14)
 
 plot_file <- file.path(plot_dir, "LA_volcano2.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
@@ -170,16 +170,16 @@ p <-p+ coord_cartesian(
 
 p <- p +
     annotate("segment",
-           x = -1.7, xend = -1.7, y = 0.1, yend = 0.35,
-           color = "#4F6980", linewidth = 1.1,
+           x = -1.7, xend = -1.7, y = 0.35, yend = 0.1,
+           color = "#B66353", linewidth = 1.1,
            arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
     annotate("segment",
            x = 0.55, xend = 0.55, y = 0.1, yend = 0.35,
            color = "#B66353", linewidth = 1.1,
            arrow = arrow(length = unit(0.5, "cm"), type = "closed"))+
 
-    annotate("text", x = -1.24, y = 0.1, label = "NTC", vjust = 0,
-        color="#4F6980", size=14) +
+    annotate("text", x = -1.24, y = 0.1, label = "ASD", vjust = 0,
+        color="#B66353", size=14) +
 
     annotate("text", x = 1, y = 0.1, label = "ASD", vjust = 0,
         color="#B66353", size=14)
@@ -256,16 +256,16 @@ p <-p+ coord_cartesian(
 
 p <- p +
     annotate("segment",
-           x = -1.9, xend = -1.9, y = 0.1, yend = 0.35,
-           color = "#4F6980", linewidth = 1.1,
+           x = -1.9, xend = -1.9, y = 0.35, yend = 0.1,
+           color = "#B66353", linewidth = 1.1,
            arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
     annotate("segment",
            x = 0.7, xend = 0.7, y = 0.1, yend = 0.35,
            color = "#B66353", linewidth = 1.1,
            arrow = arrow(length = unit(0.5, "cm"), type = "closed"))+
 
-    annotate("text", x = -1.3, y = 0.1, label = "NTC", vjust = 0,
-        color="#4F6980", size=14) +
+    annotate("text", x = -1.3, y = 0.1, label = "ASD", vjust = 0,
+        color="#B66353", size=14) +
 
     annotate("text", x = 1.3, y = 0.1, label = "ASD", vjust = 0,
         color="#B66353", size=14)
@@ -342,19 +342,27 @@ p <-p+ theme(
 
 p <- p +
     annotate("segment",
-           x = -1.6, xend = -1.6, y = 0.1, yend = 0.35,
-           color = "#4F6980", linewidth = 1.1,
+           x = -1.6, xend = -1.6, y = 0.35, yend = 0.1,
+           color = "#B66353", linewidth = 1.1,
            arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
     annotate("segment",
            x = 0.8, xend = 0.8, y = 0.1, yend = 0.35,
            color = "#B66353", linewidth = 1.1,
            arrow = arrow(length = unit(0.5, "cm"), type = "closed"))+
 
-    annotate("text", x = -1.19, y = 0.1, label = "NTC", vjust = 0,
-        color="#4F6980", size=14) +
+    annotate("text", x = -1.19, y = 0.1, label = "ASD", vjust = 0,
+        color="#B66353", size=14) +
 
     annotate("text", x = 1.21, y = 0.1, label = "ASD", vjust = 0,
         color="#B66353", size=14)
 
 plot_file <- file.path(plot_dir, "L3_volcano1.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
+
+
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
