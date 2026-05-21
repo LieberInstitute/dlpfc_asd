@@ -231,3 +231,159 @@ p2 <- ggplot(GO_plot, aes(x = Description_wrap, y = Count, fill = Layer)) +
 
 plot_file <- file.path(plot_dir, "TF_bar_plot_vertical.pdf")
 ggsave(filename = plot_file, plot = p2, width = 8, height = 5, dpi = 300)
+
+
+## story 2: Cellular Metabolic Deficiencies and Mitochondrial Dysfunction
+GO_all <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
+#GO_plot <- bind_rows(GO_LA_filt, GO_all_LSIM_filt)
+selected_GO2 <- c(
+"GO:0003954",
+"GO:0098803",
+"GO:0005743",
+"GO:0033108",
+"GO:0005744",
+"GO:0045259",
+"GO:0140662",
+"GO:0051082",
+"GO:0004601",
+"GO:0016209",
+"GO:0051409",
+"GO:0006631",
+"GO:0047617")
+
+# Prepare plotting dataframe
+
+GO_plot2 <- GO_all |>
+    
+    filter(ID %in% selected_GO2) |>
+    
+    mutate(
+        Layer = case_when(
+    Dataset == "LA" ~ "LA",
+
+    grepl("^L3", Cluster) |
+        grepl("^L3", Cluster_short) ~ "L3",
+
+    grepl("^L4", Cluster) |
+        grepl("^L4", Cluster_short) ~ "L4",
+
+    grepl("^L5a", Cluster) |
+        grepl("^L5_4", Cluster) |
+        grepl("^L5a", Cluster_short) |
+        grepl("^L5_4", Cluster_short) ~ "L5a",
+
+    TRUE ~ "Other"
+),
+        
+        # use FDR
+        FDR = p.adjust,
+        
+        # better plotting scale
+        neglogFDR = -log10(FDR),
+        
+        # wrap GO descriptions
+        Description_wrap = str_wrap(Description, width = 35)
+    ) |>
+    
+    distinct(
+        ID,
+        Layer,
+        Regulation,
+        .keep_all = TRUE
+    )
+
+# Order GO terms
+GO_order <- GO_plot2 |>
+    group_by(Description_wrap) |>
+    summarise(maxFDR = max(neglogFDR, na.rm = TRUE)) |>
+    arrange(maxFDR)
+
+GO_plot2$Description_wrap <- factor(
+    GO_plot2$Description_wrap,
+    levels = GO_order$Description_wrap
+)
+
+
+
+p_custom <- ggplot(
+    GO_plot2,
+    aes(
+        y = Description_wrap,
+        x = neglogFDR,
+        color = Layer
+    )
+) +
+
+    # horizontal lines
+    geom_segment(
+        aes(
+            x = 0,
+            xend = neglogFDR,
+            y = Description_wrap,
+            yend = Description_wrap
+        ),
+        linewidth = 1.2#,
+       # alpha = 0.9
+    ) +
+
+    # endpoint dots
+    geom_point(
+        aes(size = Count, fill= Layer),
+        shape = 21,
+        stroke = 0.7,      # black border thickness
+        color = "black"
+        #fill = "white"
+    ) +
+
+    # custom layer colors
+    scale_color_manual(
+        values = c(
+            "LA" = "#B279A2",
+            "L3" = "#2ED9FF",
+            "L4" = "#E4E1E3",
+            "L5a" = "#FEAF16")
+    ) +
+scale_fill_manual(
+    values = c(
+        "LA" = "#B279A2",
+        "L3" = "#2ED9FF",
+        "L4" = "#E4E1E3",
+        "L5a" = "#FEAF16"
+    )
+) +
+    scale_size_continuous(
+        name = "Gene Count",
+        range = c(3, 10)
+    ) +
+
+    facet_wrap(
+        ~ Regulation,
+        nrow = 1
+    ) +
+
+    labs(
+        x = expression(-log[10]("FDR")),
+        y = NULL,
+        color = "Layer"
+    ) +
+
+    theme_bw() +
+
+    theme(
+        legend.position = "bottom",
+        
+        strip.background = element_blank(),
+        
+        panel.grid.major.y = element_blank(),
+        panel.grid.minor = element_blank(),
+        
+        axis.text.y = element_text(size = 10),
+        
+        axis.text.x = element_text(size = 10)
+    )
+
+plot_file <- file.path(plot_dir, "story2.1.pdf")
+ggsave(filename = plot_file, plot = p_custom, width = 8, height = 5, dpi = 300)
+
+
+
