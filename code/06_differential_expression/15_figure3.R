@@ -10,7 +10,7 @@ library(here)
 
 set.seed(123)
 
-### #TODO: separate LSIM categories into unique and full
+### #TODO: separate LSIM categories into unique and full-- the DEGs have same statistics from Full- so okay
 
 data_dir_LA_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
 data_dir_LSIM_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "post_drop")
@@ -36,7 +36,7 @@ LSIM_unique_DEGs = read.csv(here("processed-data", "06_differential_expression",
 cluster_map <- c(
   "L3"   = "L3",
   "L4"   = "L4",
-  "L5_4" = "L5a"   #  key fix
+  "L5_4" = "L5a"   # fix
 )
 # LSIM_unique_DEGs <- LSIM_unique_DEGs |>
 #     mutate(cluster_short = sub("~.*", "", cluster))
@@ -101,28 +101,7 @@ GO_unique_LSIM_filt <- GO_unique_LSIM |>
     )
 
 GO_all <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
-#check
-# GO_all <- GO_all |>
-#     mutate(Dataset = case_when(
-#         grepl("L3", Dataset) ~ "L3",
-#         grepl("L4", Dataset) ~ "L4",
-#         grepl("L5a", Dataset) ~ "L5a",
-#         Dataset == "LA" ~ "LA",
-#         TRUE ~ Dataset
-#     ))
-# GO_all_expanded <- GO_all |>
-#     separate_rows(geneID, sep = "/") |>
-#     mutate(gene_name = geneID)
-#
-# plot_df <- GO_all_expanded |>
-#   left_join(
-#     DEG_all,
-#     by = c("gene_name", "Dataset")
-#   )
-# plot_df <- plot_df |>
-#     mutate(Regulation = Regulation.y) |>
-#     select(-Regulation.x, -Regulation.y) #(x is up and down)
-# plot_df <- plot_df |> distinct(ID, gene_name, Dataset, .keep_all = TRUE)
+
 GO_plot <- bind_rows(GO_LA_filt, GO_all_LSIM_filt)
 selected_GO <- c(
     "GO:0016591",
@@ -240,7 +219,7 @@ heatmap_df <- heatmap_df |>
 heatmap_df <- heatmap_df |>
     filter(!is.na(Description), !is.na(gene))
 #########################
-## FULL grid for borders 
+## Full grid for borders 
 ##########################
 
 cell_df <- expand_grid(
@@ -278,7 +257,7 @@ logfc_df <- expand_grid(
     left_join(logfc_df, by = c("gene_name", "Dataset"))
 
 ######################################
-## Position annotation ABOVE heatmap 
+## Position annotation above heatmap 
 ######################################
 
 n_go <- length(go_order)
@@ -394,209 +373,429 @@ p <- ggplot() +
 plot_file <- file.path(plot_dir, "TF_heatmap_tile_stack.pdf")
 ggsave(plot_file, p, width = 15, height = 10, dpi = 300)
 
-# label_df <- GO_plot |>
-#   group_by(ID, Description) |>
-#   summarise(
-#     x = max(Count) + 0.5,   # or slightly beyond longest bar
-#     y = Description,
-#     .groups = "drop"
-#   )
-# p1 <- ggplot(GO_plot, aes(x = Count, y = Description, fill = Layer)) +
-#     
-#     geom_col(
-#         position = position_dodge2(width = 0.5, preserve = "single"),
-#         # alpha = 0.8,
-#         width = 0.7,
-#         color = "black",
-#         linewidth = 0.3
-#     ) +
-#     scale_fill_manual(values = c(
-#         "LA" = "#B279A2",
-#         "L3" = "#2ED9FF",
-#         "L4" = "#E4E1E3",
-#         "L5a" = "#FEAF16"
-#     )) +
-#     
-#     geom_text(
-#         data = label_df,
-#         aes(x = 0.3, y = Description, label = Description),
-#         inherit.aes = FALSE,
-#         hjust = 0,
-#         size = 3
-#     ) +
-#     
-#     facet_wrap( ~ Regulation, nrow = 1) +
-#     
-#     theme_bw() +
-#     
-#     labs(x = "Gene Count", y = NULL, fill = "Layer") +
-#     
-#     theme(
-#         axis.text.y = element_blank(),
-#         axis.ticks.y = element_blank(),
-#         legend.position = "bottom"
-#     ) +
-#     coord_cartesian(clip = "off")
-# 
-# 
-# plot_file <- file.path(plot_dir, "TF_bar_plot.pdf")
-# ggsave(filename = plot_file, plot = p1, width = 10, height = 5, dpi = 300)
 
-
-
-
-
+##########################################################################
 ## story 2: Cellular Metabolic Deficiencies and Mitochondrial Dysfunction
-GO_all <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
-#GO_plot <- bind_rows(GO_LA_filt, GO_all_LSIM_filt)
+##########################################################################
 selected_GO2 <- c(
-"GO:0003954",
-"GO:0098803",
-"GO:0005743",
-"GO:0033108",
-"GO:0005744",
-"GO:0045259",
-"GO:0140662",
-"GO:0051082",
-"GO:0004601",
-"GO:0016209",
-"GO:0051409",
-"GO:0006631",
-"GO:0047617")
-
-# Prepare plotting dataframe
-
-GO_plot2 <- GO_all |>
-    
-    filter(ID %in% selected_GO2) |>
-    
-    mutate(
-        Layer = case_when(
-    Dataset == "LA" ~ "LA",
-
-    grepl("^L3", Cluster) |
-        grepl("^L3", Cluster_short) ~ "L3",
-
-    grepl("^L4", Cluster) |
-        grepl("^L4", Cluster_short) ~ "L4",
-
-    grepl("^L5a", Cluster) |
-        grepl("^L5_4", Cluster) |
-        grepl("^L5a", Cluster_short) |
-        grepl("^L5_4", Cluster_short) ~ "L5a",
-
-    TRUE ~ "Other"
-),
-        
-        # use FDR
-        FDR = p.adjust,
-        
-        # better plotting scale
-        neglogFDR = -log10(FDR),
-        
-        # wrap GO descriptions
-        Description_wrap = str_wrap(Description, width = 35)
-    ) |>
-    
-    distinct(
-        ID,
-        Layer,
-        Regulation,
-        .keep_all = TRUE
-    )
-
-# Order GO terms
-GO_order <- GO_plot2 |>
-    group_by(Description_wrap) |>
-    summarise(maxFDR = max(neglogFDR, na.rm = TRUE)) |>
-    arrange(maxFDR)
-
-GO_plot2$Description_wrap <- factor(
-    GO_plot2$Description_wrap,
-    levels = GO_order$Description_wrap
+    "GO:0003954",
+    "GO:0098803",
+    "GO:0005743",
+    "GO:0033108",
+    "GO:0005744",
+    "GO:0045259",
+    "GO:0140662",
+    "GO:0051082",
+    "GO:0004601",
+    "GO:0016209",
+    "GO:0051409",
+    "GO:0006631",
+    "GO:0047617"
 )
 
+# Prepare plotting dataframe
+GO_plot2 <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
 
+GO_plot2 <- GO_plot2 |> filter(ID %in% selected_GO2)
 
-p_custom <- ggplot(
-    GO_plot2,
-    aes(
-        y = Description_wrap,
-        x = neglogFDR,
-        color = Layer
+table(GO_plot2$Dataset, GO_plot2$ID)
+
+## Define plotting layers
+GO_plot2 <- GO_plot2 |>
+    mutate(
+        Layer = case_when(
+            Dataset == "L3" ~ "L3",
+            Dataset == "L4" ~ "L4",
+            Dataset == "L5a" ~ "L5a",
+
+            Dataset == "L3_unique" ~ "L3_unique",
+            Dataset == "L4_unique" ~ "L4_unique",
+            Dataset == "L5a_unique" ~ "L5a_unique",
+
+            TRUE ~ NA_character_
+        )
+    ) |>
+    filter(!is.na(Layer))
+
+## Ordered layers
+layers <- c("L3", "L3_unique", "L4", "L4_unique", "L5a", "L5a_unique")
+
+####################################
+## extract GO -> gene relationships
+###################################
+
+GO_genes <- GO_plot2 |>
+    select(ID, Description, Layer, geneID) |>
+    distinct() |>
+    separate_rows(geneID, sep = "/") |>
+    rename(gene = geneID)
+
+#############################
+## add DEG logFC information
+############################
+
+GO_genes2 <- GO_genes |>
+
+    ## map unique layers back to parent DEG layer
+    mutate(
+        DEG_layer = case_when(
+            Layer %in% c("L3", "L3_unique") ~ "L3",
+            Layer %in% c("L4", "L4_unique") ~ "L4",
+            Layer %in% c("L5a", "L5a_unique") ~ "L5a"
+        )
+    ) |>
+
+    ## join DEG values
+    left_join(
+        DEG_all |>
+            filter(Dataset %in% c("L3", "L4", "L5a")) |>
+            select(
+                gene_name,
+                Dataset,
+                logFC
+            ) |>
+            distinct(),
+
+        by = c(
+            "gene" = "gene_name",
+            "DEG_layer" = "Dataset"
+        )
     )
-) +
 
-    # horizontal lines
-    geom_segment(
-        aes(
-            x = 0,
-            xend = neglogFDR,
-            y = Description_wrap,
-            yend = Description_wrap
+#####################
+## select top genes
+####################
+
+top_genes <- GO_genes2 |>
+    group_by(ID, Description, gene) |>
+    summarise(
+        max_abs_logFC = ifelse(
+            all(is.na(logFC)),
+            NA,
+            max(abs(logFC), na.rm = TRUE)
         ),
-        linewidth = 1.2#,
-       # alpha = 0.9
+        .groups = "drop"
+    ) |>
+    filter(!is.na(max_abs_logFC)) |>
+    group_by(ID) |>
+    slice_max(
+        max_abs_logFC,
+        n = 3,
+        with_ties = FALSE
+    )
+
+GO_genes_top <- GO_genes2 |>
+    semi_join(
+        top_genes,
+        by = c("ID", "Description", "gene")
+    ) |>
+    filter(
+        !is.na(Description),
+        !is.na(gene)
+    )
+
+###########################
+## create plotting matrix
+#########################
+
+heatmap_df <- expand_grid(
+    ID = unique(GO_genes_top$ID),
+    gene = unique(GO_genes_top$gene),
+    Layer = layers
+) |>
+    left_join(
+        GO_genes_top |>
+            mutate(present = TRUE) |>
+            select(
+                ID,
+                Description,
+                gene,
+                Layer,
+                present
+            ),
+        by = c("ID", "gene", "Layer")
+    ) |>
+    filter(!is.na(Description)) |>
+    mutate(
+        present = replace_na(present, FALSE)
+    )
+
+#####################
+## factor ordering
+####################
+
+gene_order <- heatmap_df |> distinct(gene) |> pull(gene)
+
+go_order <- heatmap_df |> distinct(Description) |> pull(Description)
+
+heatmap_df <- heatmap_df |>
+    mutate(
+        gene_factor = factor(gene, levels = gene_order),
+        go_factor = factor(Description, levels = rev(go_order))
+    )
+
+######################
+## Tile positioning
+#####################
+
+heatmap_df <- heatmap_df |>
+    mutate(
+
+        ## identify unique layers
+        is_unique = grepl("_unique$", Layer),
+
+        ## same fill color for unique/non-unique
+        base_layer = case_when(
+            str_detect(Layer, "^L3") ~ "L3",
+            str_detect(Layer, "^L4") ~ "L4",
+            str_detect(Layer, "^L5a") ~ "L5a"
+        ),
+
+        ## vertical stacking
+        layer_offset = case_when(
+            Layer == "L3" ~ 0.50,
+            Layer == "L3_unique" ~ 0.30,
+
+            Layer == "L4" ~ 0.10,
+            Layer == "L4_unique" ~ -0.10,
+
+            Layer == "L5a" ~ -0.30,
+            Layer == "L5a_unique" ~ -0.50
+        ),
+
+        ## plot positions
+        x = as.numeric(gene_factor),
+        y = as.numeric(go_factor) + layer_offset,
+
+        ## fill groups
+        fill_group = ifelse(
+            present,
+            base_layer,
+            "Absent"
+        )
+    )
+
+######################
+## Full border grid
+####################
+
+cell_df <- expand_grid(
+    gene_factor = factor(
+        gene_order,
+        levels = gene_order
+    ),
+
+    go_factor = factor(
+        rev(go_order),
+        levels = rev(go_order)
+    )
+) |>
+    mutate(
+        x_cell = as.numeric(gene_factor),
+        y_cell = as.numeric(go_factor)
+    )
+
+####################################
+## Stripe overlay for unique layers
+###################################
+
+stripe_df <- heatmap_df |>
+    filter(
+        present,
+        is_unique
+    ) |>
+    mutate(
+
+        x1 = x - 0.40,
+        x2 = x - 0.15,
+        x3 = x + 0.10,
+
+        x1end = x - 0.15,
+        x2end = x + 0.10,
+        x3end = x + 0.35,
+
+        y1 = y - 0.12,
+        y2 = y - 0.12,
+        y3 = y - 0.12,
+
+        y1end = y + 0.12,
+        y2end = y + 0.12,
+        y3end = y + 0.12
+    )
+
+###########################
+## top annotation (logFC)
+###########################
+
+genes_used <- gene_order
+
+logfc_df <- DEG_all |>
+    filter(Dataset %in% layers, gene_name %in% genes_used) |>
+    mutate(logFC = logFC / 100) |>
+    select(gene_name, Dataset, logFC) |>
+    distinct()
+
+############################################################
+## complete annotation grid
+############################################################
+
+logfc_df <- expand_grid(gene_name = genes_used, Dataset = layers) |>
+    left_join(logfc_df, by = c("gene_name", "Dataset"))
+
+############################################################
+## Annotation positions
+############################################################
+
+n_go <- length(go_order)
+gap <- 0.8
+
+annotation_y <- c(
+    L3 = n_go + gap + 2.4,
+    #L3_unique = n_go + gap + 2.0,
+    
+    L4 = n_go + gap + 1.6,
+    #L4_unique = n_go + gap + 1.2,
+
+    L5a = n_go + gap + 0.8#,
+    #L5a_unique = n_go + gap + 0.4
+)
+
+logfc_df <- logfc_df |>
+    mutate(
+        gene_factor = factor(gene_name, levels = genes_used),
+        x = as.numeric(gene_factor),
+        y = annotation_y[Dataset]
+    )
+
+annotation_border_df <- logfc_df |> distinct(x, y)
+
+##############
+## Plot
+##############
+
+p <- ggplot() +
+
+    ## top annotation borders
+    geom_tile(
+        data = annotation_border_df,
+        aes(x = x, y = y),
+        width = 0.9,
+        height = 0.32,
+        fill = NA,
+        color = "black",
+        linewidth = 0.4
     ) +
 
-    # endpoint dots
-    geom_point(
-        aes(size = Count, fill= Layer),
-        shape = 21,
-        stroke = 0.7,      # black border thickness
+    ## top annotation heatmap
+    geom_tile(
+        data = logfc_df,
+        aes(x = x, y = y, fill = logFC),
+        width = 0.9,
+        height = 0.32,
+        color = "black",
+        linewidth = 0.4
+    ) +
+
+    ## logFC scale
+    scale_fill_gradient2(
+        low = "#2166AC",
+        mid = "white",
+        high = "#B2182B",
+        midpoint = 0,
+        na.value = "grey20",
+        name = "logFC"
+    ) +
+
+    ggnewscale::new_scale_fill() +
+
+    ## full outer border grid
+    geom_tile(
+        data = cell_df,
+        aes(x = x_cell, y = y_cell),
+        width = 1,
+        height = 1,
+        fill = NA,
+        color = "black",
+        linewidth = 0.4
+    ) +
+
+    ## stacked heatmap tiles
+    geom_tile(
+        data = heatmap_df,
+        aes(x = x, y = y, fill = fill_group),
+        width = 0.9,
+        height = 0.18,
+        color = "black",
+        linewidth = 0.2
+    ) +
+
+    ## stripes for unique layers
+    geom_segment(
+        data = stripe_df,
+        aes(x = x1, xend = x1end, y = y1, yend = y1end),
+        inherit.aes = FALSE,
+        linewidth = 0.35,
         color = "black"
-        #fill = "white"
     ) +
 
-    # custom layer colors
-    scale_color_manual(
+    geom_segment(
+        data = stripe_df,
+        aes(x = x2, xend = x2end, y = y2, yend = y2end),
+        inherit.aes = FALSE,
+        linewidth = 0.35,
+        color = "black"
+    ) +
+
+    geom_segment(
+        data = stripe_df,
+        aes(x = x3, xend = x3end, y = y3, yend = y3end),
+        inherit.aes = FALSE,
+        linewidth = 0.35,
+        color = "black"
+    ) +
+
+    ## layer colors
+    scale_fill_manual(
         values = c(
-            "LA" = "#B279A2",
-            "L3" = "#2ED9FF",
-            "L4" = "#E4E1E3",
-            "L5a" = "#FEAF16")
-    ) +
-scale_fill_manual(
-    values = c(
-        "LA" = "#B279A2",
-        "L3" = "#2ED9FF",
-        "L4" = "#E4E1E3",
-        "L5a" = "#FEAF16"
-    )
-) +
-    scale_size_continuous(
-        name = "Gene Count",
-        range = c(3, 10)
+            L3 = "#2ED9FF",
+            L4 = "#E4E1E3",
+            L5a = "#FEAF16",
+            Absent = "grey50"
+        ),
+        name = "GO overlap"
     ) +
 
-    facet_wrap(
-        ~ Regulation,
-        nrow = 1
+    ## axes
+    scale_x_continuous(
+        breaks = seq_along(gene_order),
+        labels = gene_order,
+        expand = c(0, 0)
     ) +
 
-    labs(
-        x = expression(-log[10]("FDR")),
-        y = NULL,
-        color = "Layer"
+    scale_y_continuous(
+        breaks = c(seq_along(go_order), annotation_y),
+        labels = c(rev(go_order), names(annotation_y)),
+        expand = c(0, 0)
     ) +
 
-    theme_bw() +
-
+    coord_fixed(clip = "off") +
+    
+    ## theme
+    theme_minimal(base_size = 14) +
     theme(
-        legend.position = "bottom",
-        
-        strip.background = element_blank(),
-        
-        panel.grid.major.y = element_blank(),
-        panel.grid.minor = element_blank(),
-        
-        axis.text.y = element_text(size = 10),
-        
-        axis.text.x = element_text(size = 10)
-    )
+        panel.grid = element_blank(),
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.text.y = element_text(size = 13),
+        axis.title.x = element_text(size = 18, face = "bold"),
+        axis.title.y = element_text(size = 18, face = "bold"),
+        legend.title = element_text(face = "bold")
+    ) +
 
-plot_file <- file.path(plot_dir, "story2.1.pdf")
-ggsave(filename = plot_file, plot = p_custom, width = 8, height = 5, dpi = 300)
+    labs(x = "Genes", y = "Enriched Term")
 
-
+############
+## Save
+##########
+plot_file <- file.path(plot_dir, "mito_heatmap_unique_layers2.pdf")
+ggsave(filename = plot_file, plot = p, width = 16, height = 11, dpi = 300)
 
