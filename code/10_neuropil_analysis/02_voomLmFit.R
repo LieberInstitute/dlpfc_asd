@@ -6,6 +6,7 @@ library("data.table")
 library("edgeR")
 library("limma")
 library("SingleCellExperiment")
+library("here")
 
 #### Set up dirs ####
 data_dir <- here("processed-data", "10_neuropil_analysis", "postdrop")
@@ -99,6 +100,136 @@ lmf_summary_i
 # 5 L5b              0         0         0
 # 6 L6               0         0         0
 
+#############################
+##check overlap with iDEGs
+#############################
+neu_idegs <- read.csv(here(data_dir,"DEG_L2_FDR0.05.csv"))
+
+neu_idegs |> count(cluster, Regulation)
+#   cluster    Regulation  n
+# 1      L2 Downregulated  9
+# 2      L2   Upregulated 28
+
+data_dir_LSIM_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "post_drop")
+LSIM_layer3 <- read.csv(file = here(data_dir_LSIM_DEGs, "DEG_L3_FDR0.05.csv"), stringsAsFactors = FALSE)
+LSIM_layer4 <- read.csv(file = here(data_dir_LSIM_DEGs, "DEG_L4_FDR0.05.csv"), stringsAsFactors = FALSE)
+LSIM_layer5a <- read.csv(file = here(data_dir_LSIM_DEGs, "DEG_L5a_FDR0.05.csv"), stringsAsFactors = FALSE)
+LSIM_layer3$Regulation <- ifelse(LSIM_layer3$logFC < 0, "Downregulated", "Upregulated")
+LSIM_layer4$Regulation <- ifelse(LSIM_layer4$logFC < 0, "Downregulated", "Upregulated")
+LSIM_layer5a$Regulation <- ifelse(LSIM_layer5a$logFC < 0, "Downregulated", "Upregulated")
+LSIM_all_layers <- dplyr::bind_rows(
+  LSIM_layer3,
+  LSIM_layer4,
+  LSIM_layer5a
+)
+
+colnames(LSIM_all_layers)
+
+
+length(intersect(neu_idegs$gene_id, LSIM_all_layers$gene_id))
+
+overlap_df <- neu_idegs |>
+    inner_join(LSIM_all_layers,
+        by = "gene_id",
+        suffix = c(".neu", ".lsim"))
+
+overlap_df |>
+    distinct(gene_id, gene_name.neu, cluster.neu, cluster.lsim) |>
+    arrange(gene_name.neu)
+
+overlap_summary <- overlap_df |>
+    select(
+        gene_id,
+        gene_name = gene_name.neu,
+        cluster_neu = cluster.neu,
+        cluster_lsim = cluster.lsim,
+        Regulation_neu = Regulation.neu,
+        Regulation_lsim = Regulation.lsim,
+        logFC_neu = logFC.neu,
+        logFC_lsim = logFC.lsim,
+        adj.P.Val_neu = adj.P.Val.neu,
+        adj.P.Val_lsim = adj.P.Val.lsim
+    ) ##82 total:
+
+# sum(overlap_summary$Regulation_neu == overlap_summary$Regulation_lsim, na.rm = TRUE) ## all 82
+overlap_summary |>
+    mutate(match_status = case_when(
+        is.na(Regulation_neu) | is.na(Regulation_lsim) ~ "NA",
+        Regulation_neu == Regulation_lsim ~ "Match", 
+        TRUE ~ "Mismatch"
+  )) |>
+  count(match_status)
+
+overlap_df |>
+    distinct(gene_id, cluster.neu, Regulation.neu) |>
+    count(cluster.neu, Regulation.neu)
+
+#   cluster.neu Regulation.neu  n
+# 1          L2  Downregulated  7
+# 2          L2    Upregulated 27
+
+
+##save
+write.csv(
+    overlap_summary,
+    file = file.path(data_dir, "overlap_neu_LSIM.csv"),
+    row.names = FALSE
+)
+
+
+
+full_df <- neu_idegs |>
+    select(
+        gene_id,
+        gene_name.neu = gene_name,
+        cluster_neu = cluster,
+        Regulation_neu = Regulation,
+        logFC_neu = logFC,
+        adj.P.Val_neu = adj.P.Val
+    ) |>
+    full_join(
+        LSIM_all_layers |>
+            select(
+                gene_id,
+                gene_name.lsim = gene_name,
+                cluster_lsim = cluster,
+                Regulation_lsim = Regulation,
+                logFC_lsim = logFC,
+                adj.P.Val_lsim = adj.P.Val
+            ),
+        by = "gene_id"
+    )
+
+full_df <- full_df |>
+    mutate(
+        Regulation_neu = trimws(as.character(Regulation_neu)),
+        Regulation_lsim = trimws(as.character(Regulation_lsim)),
+        
+        match_status = case_when(
+            is.na(Regulation_neu) & is.na(Regulation_lsim) ~ "NA_both_missing",
+            is.na(Regulation_neu) ~ "Only_LSIM",
+            is.na(Regulation_lsim) ~ "Only_NEU",
+            Regulation_neu == Regulation_lsim ~ "Match",
+            TRUE ~ "Mismatch"
+        )
+    )
+full_df |> count(match_status)
+#   match_status    n
+# 1        Match   82
+# 2    Only_LSIM 3118
+# 3     Only_NEU    3
+
+write.csv(
+    overlap_summary,
+    file = file.path(data_dir, "overlap_neu_LSIM.csv"),
+    row.names = FALSE
+)
+
+write.csv(
+    full_df,
+    file = file.path(data_dir, "neu_LSIM_degs_comparison_full.csv"),
+    row.names = FALSE
+)
 
 message("=====================================================================")
 ## Reproducibility information

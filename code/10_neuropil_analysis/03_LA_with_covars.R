@@ -103,6 +103,107 @@ res_sig <- res_sig[, c(
 write.csv(res_sig, here(data_dir,"Dx_only_FDR0.05.csv"), row.names = FALSE)
 
 
+##############################
+##check overlap with LAM DEGs
+##############################
+neu_degs <- read.csv(here(data_dir,"Dx_only_FDR0.05.csv"))
+
+neu_degs |> count(Regulation)
+#      Regulation   n
+# 1 Downregulated 126
+# 2   Upregulated  26
+
+data_dir_LA_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
+LA_DEGs = read.csv(here(data_dir_LA_DEGs, "Dx_only_FDR0.05.csv"))
+
+length(intersect(neu_degs$gene_id, LA_DEGs$gene_id)) #[1] 19
+
+overlap_df <- neu_degs |>
+    inner_join(LA_DEGs,
+        by = "gene_id",
+        suffix = c(".neu", ".lam"))
+
+overlap_df |>
+    distinct(gene_id, gene_name.neu) |>
+    arrange(gene_name.neu)
+
+overlap_summary <- overlap_df |>
+    select(
+        gene_id,
+        gene_name = gene_name.neu,
+        Regulation_neu = Regulation.neu,
+        Regulation_lam = Regulation.lam,
+        logFC_neu = logFC.neu,
+        logFC_lam = logFC.lam,
+        adj.P.Val_neu = adj.P.Val.neu,
+        adj.P.Val_lam = adj.P.Val.lam
+    ) ##19 
+
+overlap_summary |>
+    mutate(match_status = case_when(
+        is.na(Regulation_neu) | is.na(Regulation_lam) ~ "NA",
+        Regulation_neu == Regulation_lam ~ "Match", 
+        FALSE ~ "Mismatch"
+  )) |>
+  count(match_status)
+
+overlap_df |> count(Regulation.neu)
+#   Regulation.neu  n
+# 1  Downregulated 18
+# 2    Upregulated  1
+
+write.csv(
+    overlap_summary,
+    file = file.path(data_dir, "overlap_neu_LAM.csv"),
+    row.names = FALSE
+)
+
+
+full_df <- neu_degs |>
+    select(
+        gene_id,
+        gene_name.neu = gene_name,
+        Regulation_neu = Regulation,
+        logFC_neu = logFC,
+        adj.P.Val_neu = adj.P.Val
+    ) |>
+    full_join(
+        LA_DEGs |>
+            select(
+                gene_id,
+                gene_name.lam = gene_name,
+                Regulation_lam = Regulation,
+                logFC_lam = logFC,
+                adj.P.Val_lam = adj.P.Val
+            ),
+        by = "gene_id"
+    )
+
+full_df <- full_df |>
+    mutate(
+        Regulation_neu = trimws(as.character(Regulation_neu)),
+        Regulation_lam = trimws(as.character(Regulation_lam)),
+        
+        match_status = case_when(
+            is.na(Regulation_neu) & is.na(Regulation_lam) ~ "NA_both_missing",
+            is.na(Regulation_neu) ~ "Only_LAM",
+            is.na(Regulation_lam) ~ "Only_NEU",
+            Regulation_neu == Regulation_lam ~ "Match",
+            TRUE ~ "Mismatch"
+        )
+    )
+full_df |> count(match_status)
+#   match_status   n
+# 1        Match  19
+# 2     Only_LAM 101
+# 3     Only_NEU 133
+
+write.csv(
+    full_df,
+    file = file.path(data_dir, "neu_LAM_degs_comparison_full.csv"),
+    row.names = FALSE
+)
+
 message("=====================================================================")
 ## Reproducibility information
 print("Reproducibility information:")
