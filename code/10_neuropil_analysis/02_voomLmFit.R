@@ -9,11 +9,11 @@ library("SingleCellExperiment")
 library("here")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "10_neuropil_analysis", "postdrop")
-
+input_dir  <- here("processed-data", "10_neuropil_analysis", "01_pseudobulk_neu_postdrop")
+data_dir <-  here("processed-data", "10_neuropil_analysis", "02_voomLmFit")
 
 #### load pseudobulk objects ####
-sce_pb <-readRDS(file = here(data_dir, sprintf("summed_k_neuropil.rds")))
+sce_pb <-readRDS(here(input_dir, "summed_k_neuropil.rds"))
 
 clusters <- levels(sce_pb$layer)
 names(clusters) <- clusters
@@ -66,7 +66,7 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
         arrange(adj.P.Val)
 
     message("Done - Save data")
-    #saveRDS(v.swt.e.tt, file = here(data_dir, sprintf("i_voomLmFit_%s.rds", clus)))
+    saveRDS(v.swt.e.tt, file = here(data_dir, sprintf("i_voomLmFit_%s.rds", clus)))
 
     # # Apply thresholds
      degs_list <- list(

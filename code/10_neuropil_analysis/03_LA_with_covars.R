@@ -8,10 +8,11 @@ library("limma")
 library("SingleCellExperiment")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "10_neuropil_analysis", "postdrop")
-
+input_dir <- here("processed-data", "10_neuropil_analysis", "01_pseudobulk_neu_postdrop")
+data_dir <-  here("processed-data", "10_neuropil_analysis", "03_LA_with_covars")
+    
 #### load pseudobulk objects ####
-summed_k <-readRDS(file = here(data_dir, sprintf("summed_k_neuropil.rds")))
+summed_k <-readRDS(input_dir, sprintf("summed_k_neuropil.rds"))
 keep_layers <- c("L1","L2","L3","L4","L5a","L5b","L6")
 spe_pseudo <- summed_k[, summed_k$layer %in% keep_layers]
 
