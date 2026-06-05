@@ -275,4 +275,11 @@ for(ont in names(go_result_filtered)) {
 
 dev.off()
 
+message("=====================================================================")
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
 
