@@ -78,9 +78,15 @@ coef_name <- "diagnosisAutism:expr_chrM_ratio"
 
 
 ############## for loop: ##################
-# Formula to test
-formula_to_use <- ~ diagnosis * expr_chrM_ratio + ncells +age +RIN
-coef_name <- "diagnosisAutism:expr_chrM_ratio"
+# for ptocessAssays()
+formula_proc <- ~ diagnosis * expr_chrM_ratio + age + RIN + sample_processing
+#formula_proc <- ~ diagnosis * expr_chrM_ratio + age + RIN
+#formula_proc <- ~ diagnosis + (1 | sample_processing) #error
+#formula_proc <- ~ diagnosis * expr_chrM_ratio + age + RIN + sample_processing #error
+# Include random effect here
+formula_dream <- ~ diagnosis * expr_chrM_ratio + age + RIN + (1 | sample_processing)
+
+coef_name <- "diagnosis:expr_chrM_ratio"#"diagnosisAutism:expr_chrM_ratio"
 res_list <- list()
 
 for (domain in assayNames(pb_dreamlet)) {
@@ -94,7 +100,7 @@ for (domain in assayNames(pb_dreamlet)) {
   expr_chrM <- colSums(assay(pb_subset, 1)[is_mito_dreamlet, , drop = FALSE])
   sum_umi <- colSums(assay(pb_subset, 1))
   expr_chrM_ratio <- expr_chrM / sum_umi
-  ncells <- ncell_mat[colnames(pb_subset), domain]
+  # ncells <- ncell_mat[colnames(pb_subset), domain]
 
   # --- Clean and merge metrics into aggr_means ---
   aggr_meta <- metadata(pb_subset)$aggr_means |> as.data.frame()
@@ -104,11 +110,11 @@ for (domain in assayNames(pb_dreamlet)) {
     SpD_11 = domain,
     sample_id = colnames(pb_subset),
     expr_chrM_ratio = expr_chrM_ratio,
-    ncells = ncells,
+    # ncells = ncells,
     stringsAsFactors = FALSE
   )
 
-  aggr_meta <- aggr_meta %>%
+  aggr_meta <- aggr_meta |>
     left_join(metrics_df, by = c("SpD_11", "sample_id"))
 
   metadata(pb_subset)$aggr_means <- aggr_meta
@@ -117,9 +123,13 @@ for (domain in assayNames(pb_dreamlet)) {
   message(Sys.time(), "  Running processAssays for domain: ", domain)
   res_proc <- processAssays(
     sceObj = pb_subset,
-    formula = formula_to_use,
+    formula = formula_proc,
     assays = domain,
-    min.count = 10,
+    min.samples = 1, # default = 4
+    min.count = 1, # default = 5
+    min.prop = 0.01, # default = 0.4,
+    min.total.count = 1, # default = 15 in processOneAssay()
+    min.cells = 10, # default = 5 in processOneAssay()
     BPPARAM = SerialParam()
   )
 
@@ -128,7 +138,7 @@ for (domain in assayNames(pb_dreamlet)) {
   print(details(res_proc))
 
   # Run differential expression with dreamlet
-  res_dl <- dreamlet(res_proc, formula_to_use)
+  res_dl <- dreamlet(res_proc, formula_dream)
 
   # Names of estimated coefficients
   coef_names <- coefNames(res_dl)
@@ -156,7 +166,7 @@ for (domain in assayNames(pb_dreamlet)) {
     )
 }
 
-res_list
+#res_list
 library(dplyr)
 
 # Extract full results for the domain
