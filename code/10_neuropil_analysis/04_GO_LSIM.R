@@ -194,58 +194,6 @@ extract_go_genes <- function(res, ontology) {
         group_by(ID, Description) |>
         summarise(
             genes = paste(unique(geneID), collapse = ","),
-            clusters = paste(unique(DE_class_cluster), collapse = ","),
-            n_genes = n_distinct(geneID),
-            .groups = "drop"
-        ) |>
-        mutate(Ontology = ontology) |>
-        dplyr::select(ID, Ontology, Description, genes, clusters, n_genes)
-}
-
-# ---------------------------------------
-# loop for BP / CC / MF
-# ---------------------------------------
-ont_list <- c("BP", "CC", "MF")
-
-go_genes_all <- map_dfr(
-    ont_list,
-    ~ extract_go_genes(
-        go_result[[.x]]@compareClusterResult,
-        ontology = .x
-    )
-)
-
-write_csv(
-    go_genes_all,
-    here(data_dir, "GO_sig_terms_genes_all.csv")
-)
-
-# ---------------------------------------
-# extract DEG list per GO term
-# ---------------------------------------
-extract_go_genes <- function(res, ontology) {
-
-    res <- res |>
-        filter(p.adjust < 0.05)
-
-    if (nrow(res) == 0) {
-        return(
-            tibble(
-                ID = character(),
-                Ontology = character(),
-                Description = character(),
-                genes = character(),
-                clusters = character(),
-                n_genes = integer()
-            )
-        )
-    }
-
-    res |>
-        separate_rows(geneID, sep = "/") |>
-        group_by(ID, Description) |>
-        summarise(
-            genes = paste(unique(geneID), collapse = ","),
             clusters = paste(unique(DE_class), collapse = ","),
             n_genes = n_distinct(geneID),
             .groups = "drop"
