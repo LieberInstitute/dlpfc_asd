@@ -8,6 +8,8 @@ library("tidyr")
 library("dplyr")
 library("scuttle")
 library("edgeR")
+library("tidyr")
+library("EnhancedVolcano")
 library("readxl")
 library("ggrepel")
 library("here")
@@ -28,41 +30,43 @@ LAM_DE_results$Regulation <- ifelse(
   ifelse(LAM_DE_results$logFC < 0 & LAM_DE_results$adj.P.Val<0.05, "Downregulated", "NS")
 )
 
-library("tidyr")
-library("EnhancedVolcano")
-
 
 # Enhanced Volcano Plot Function
 create_volcano_plot <- function(de_results, model_name, plot_dir) {
-  pdf_file_path <- file.path(plot_dir, paste0("volcano_", model_name, ".pdf"))
-  #de_results <- de_results[[domain]]
-  de_results <- de_results[!is.na(de_results$adj.P.Val) & !is.na(de_results$logFC), ]
-  keyvals <- c(
-  Upregulated   = "#B66353",
-  Downregulated = "#4F6980",
-  NS            = "grey80"
-)[de_results$Regulation]
-names(keyvals) <- de_results$Regulation
-  pdf(file = pdf_file_path, width = 8, height = 8)
-  plot(EnhancedVolcano(
-      de_results,
-    lab = de_results$gene_name,
-    x = 'logFC',
-    y = 'adj.P.Val',
-    pCutoff = 0.05,
-      FCcutoff = 0,
-      xlim = c(-2, 2),
-    ylim = c(0,4),
- colCustom = keyvals,
-  xlab = bquote(Log[2]~FC),
-  ylab = bquote(-Log[10]~adj.P.value),
-  #legendPosition = "right",
-    title = "Neuropil LAM volcano plot",
-      drawConnectors = TRUE,
-      max.overlaps = 20,
-      colAlpha = 0.5
-  ))
-  dev.off()
+    pdf_file_path <- file.path(plot_dir, paste0("volcano_", model_name, ".pdf"))
+    #de_results <- de_results[[domain]]
+    de_results <- de_results[!is.na(de_results$adj.P.Val) &
+            !is.na(de_results$logFC), ]
+    keyvals <- c(
+        Upregulated   = "#B66353",
+        Downregulated = "#4F6980",
+        NS            = "grey80"
+    )[de_results$Regulation]
+    names(keyvals) <- de_results$Regulation
+    pdf(file = pdf_file_path,
+        width = 8,
+        height = 8)
+    plot(
+        EnhancedVolcano(
+            de_results,
+            lab = de_results$gene_name,
+            x = 'logFC',
+            y = 'adj.P.Val',
+            pCutoff = 0.05,
+            FCcutoff = 0,
+            xlim = c(-2, 2),
+            ylim = c(0, 4),
+            colCustom = keyvals,
+            xlab = bquote(Log[2] ~ FC),
+            ylab = bquote(-Log[10] ~ adj.P.value),
+            #legendPosition = "right",
+            title = "Neuropil LAM volcano plot",
+            drawConnectors = TRUE,
+            max.overlaps = 20,
+            colAlpha = 0.8
+        )
+    )
+    dev.off()
 }
 
 create_volcano_plot(LAM_DE_results, "LAM", plot_dir)
@@ -89,39 +93,55 @@ LSIM_DE_results$Regulation <- ifelse(
 
 LSIM_DE_results$dLogFC <- (LSIM_DE_results$logFC)/100
 create_volcano_plot <- function(de_results, model_name, plot_dir) {
-  pdf_file_path <- file.path(plot_dir, paste0("volcano_", model_name, "-v2.pdf"))
-  #de_results <- de_results[[domain]]
-  de_results <- de_results[!is.na(de_results$adj.P.Val) & !is.na(de_results$logFC), ]
-  keyvals <- c(
-  Upregulated   = "#B00068", #"#B66353",
-  Downregulated = "#B00068",# "#4F6980",
-  NS            = "grey80"
-)[de_results$Regulation]
-names(keyvals) <- de_results$Regulation
-
-  pdf(file = pdf_file_path, width = 8, height = 8)
-  plot(EnhancedVolcano(
-      de_results,
-    lab = de_results$gene_name,
-    x = 'dLogFC',
-    y = 'adj.P.Val',
-    pCutoff = 0.05,
-      FCcutoff = 0,
-      xlim = c(-2, 2),
-    ylim = c(0,2.5),
- colCustom = keyvals,
-      # shape = c(19, 6, 2),
-      # legendLabels = c("NS", "ASD", "ASD"),
-  xlab = expression(Delta~Log[2]~FC~"per 1% increase MitoRatio"),
-  ylab = bquote(-Log[10]~adj.P.value),
-  #legendPosition = "right",
-    title = "Neuropil LSIM L2 volcano plot",
-      drawConnectors = TRUE,
-      max.overlaps = 25,
-      colAlpha = 0.9
-  )
-)
-  dev.off()
+    pdf_file_path <- file.path(plot_dir, paste0("volcano_", model_name, ".pdf"))
+    de_results <- de_results[!is.na(de_results$adj.P.Val) &
+            !is.na(de_results$logFC), ]
+    
+    keyvals.shape <- ifelse(
+        de_results$dLogFC > 0 & de_results$adj.P.Val < 0.05,
+        24,
+        ifelse(de_results$dLogFC < 0 & de_results$adj.P.Val < 0.05, 25, 19)
+    )
+    
+    names(keyvals.shape)[keyvals.shape == 24] <- "ASD_up"
+    names(keyvals.shape)[keyvals.shape == 25] <- "ASD_down"
+    names(keyvals.shape)[keyvals.shape == 19] <- "NS"
+    
+    keyvals.colour <- ifelse(
+        de_results$Regulation %in% c("Upregulated", "Downregulated"),
+        "#B00068",
+        "grey80"
+    )
+    
+    names(keyvals.colour)[keyvals.colour == "#B00068"] <- "L2_neuropil"
+    names(keyvals.colour)[keyvals.colour == "grey80"]  <- "NS"
+    print(table(keyvals.shape))
+    print(table(keyvals.shape, de_results$dLogFC > 0))
+    
+    pdf(file = pdf_file_path,
+        width = 8,
+        height = 8)
+    print(
+        EnhancedVolcano(
+            de_results,
+            lab = de_results$gene_name,
+            x = 'dLogFC',
+            y = 'adj.P.Val',
+            pCutoff = 0.05,
+            FCcutoff = 0,
+            xlim = c(-2, 2),
+            ylim = c(0, 2.5),
+            colCustom = keyvals.colour,
+            shapeCustom = keyvals.shape,
+            xlab = expression(Delta ~ Log[2] ~ FC ~ "per 1% increase MitoRatio"),
+            ylab = bquote(-Log[10] ~ adj.P.value),
+            title = "Neuropil LSIM L2 volcano plot",
+            drawConnectors = TRUE,
+            max.overlaps = 30,
+            colAlpha = 0.9
+        )
+    )
+    dev.off()
 }
 
 create_volcano_plot(LSIM_DE_results, "LSIM L2", plot_dir)
@@ -134,56 +154,3 @@ options(width = 120)
 session_info()
 
 
-# create_volcano_plot <- function(de_results, model_name, plot_dir) {
-#   pdf_file_path <- file.path(plot_dir, paste0("volcano_", model_name, "-v2.pdf"))
-#   #de_results <- de_results[[domain]]
-#   de_results <- de_results[!is.na(de_results$adj.P.Val) & !is.na(de_results$logFC), ]
-#   de_results$Direction <- ifelse(
-#   de_results$adj.P.Val < 0.05 & de_results$logFC > 0, "Up cases",
-#   ifelse(de_results$adj.P.Val < 0.05 & de_results$logFC < 0, "Down cases", "NS")
-# )
-#   de_results$Direction <- factor(
-#   de_results$Direction,
-#   levels = c("NS", "Up cases", "Down cases")
-# )
-#  col_custom <- c(
-#   "Up cases"   = "#B00068",
-#   "Down cases" = "#B00068",
-#   "NS"         = "grey80"
-# )[de_results$Direction]
-#  shape_custom <- c(
-#   "Up cases"   = 24,  # triangle up
-#   "Down cases" = 25,  # triangle down
-#   "NS"         = 19   # circle
-# ) 
-# print(dim(de_results))
-# print(head(de_results$logFC))
-# print(range(de_results$dLogFC, na.rm = TRUE))
-#   pdf(file = pdf_file_path, width = 8, height = 8)
-#   print(EnhancedVolcano(
-#       de_results,
-#     lab = de_results$gene_name,
-#     x = 'dLogFC',
-#     y = 'adj.P.Val',
-#     pCutoff = 0.05,
-#       FCcutoff = 0,
-#       xlim = c(-2, 2),
-#     ylim = c(0,2.5),
-#  colCustom = col_custom,
-#       shape = c(19, 24, 24, 19),
-#       # shapeCustom = shape_custom,
-#       legendLabels = c("NS", "cases", "cases", "NS"),
-#   xlab = expression(Delta~Log[2]~FC~"per 1% increase MitoRatio"),
-#   ylab = bquote(-Log[10]~adj.P.value),
-#   #legendPosition = "right",
-#     title = "Neuropil LSIM L2 volcano plot",
-#       drawConnectors = TRUE,
-#       max.overlaps = 25,
-#       colAlpha = 0.9
-#   )
-# )
-#   dev.off()
-# }
-# 
-# create_volcano_plot(LSIM_DE_results, "LSIM L2", plot_dir)
-# 
