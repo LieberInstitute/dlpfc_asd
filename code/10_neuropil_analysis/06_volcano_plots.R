@@ -144,7 +144,7 @@ create_volcano_plot <- function(de_results, model_name, plot_dir) {
     dev.off()
 }
 
-create_volcano_plot(LSIM_DE_results, "LSIM L2", plot_dir)
+create_volcano_plot(LSIM_DE_results, "LSIM_L2", plot_dir)
 
 ## Reproducibility information
 print("Reproducibility information:")
