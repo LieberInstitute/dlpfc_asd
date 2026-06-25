@@ -90,6 +90,13 @@ ggsave(
   plot = plot_line, width = 12, height = 8)
 
 
+p_values_mito <- compare_means(
+    expr_chrM_ratio ~ diagnosis,
+    data = plot_data,
+    group.by = "layer_anno",
+    method = "t.test"
+)
+
 # ####
 # ## make it smooth()
 # plot_line <- ggplot(plot_summary,
