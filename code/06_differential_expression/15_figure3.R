@@ -186,7 +186,7 @@ table(GO_plot3$Dataset, GO_plot3$ID)
 ###################################
 ### #TODO: make it a function; currently usung the code interactively
 ## Define plotting layers
-GO_plot3 <- GO_plot |>
+GO_plot3 <- GO_plot2 |>
     mutate(
         Layer = case_when(
             Dataset == "L3" ~ "L3",
@@ -314,17 +314,16 @@ heatmap_df <- expand_grid(
 
 gene_order <- heatmap_df |> distinct(gene) |> pull(gene)
 
-# ##story 1
-gene_order <- setdiff(gene_order, c("PRKX"))
+# ##story 1 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
+# gene_order <- setdiff(gene_order, c("PRKX"))
 
-#go_order <- heatmap_df |> distinct(Description) |> pull(Description)
 library(stringr)
 
-go_labels <- GO_plot |>
+go_labels <- GO_plot2 |>
     filter(ID %in% unique(GO_genes_plot$ID)) |>
     distinct(ID, Description) |>
     mutate(
-        Description_wrapped = str_wrap(Description, width = 23)
+        Description_wrapped = str_wrap(Description, width = 25)
     )
 heatmap_df <- heatmap_df |>
     select(-Description) |>
@@ -742,7 +741,7 @@ scale_linetype_manual(
 plot_file <- file.path(plot_dir, "vmf_story1.pdf")
 ggsave(filename = plot_file, plot = p, width = 12, height = 6, dpi = 300)
 
-plot_file <- file.path(plot_dir, "story2_all_vmf.pdf")
+plot_file <- file.path(plot_dir, "vmf_story2.pdf")
 ggsave(plot_file, p, width = 15, height = 10, dpi = 300)
 
 plot_file <- file.path(plot_dir, "allvmf_synaptic_heatmap_unique_layers3.pdf")
