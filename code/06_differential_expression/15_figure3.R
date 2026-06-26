@@ -747,5 +747,5 @@ ggsave(filename = plot_file, plot = p, width = 12, height = 6, dpi = 300)
 plot_file <- file.path(plot_dir, "vmf_story2.pdf")
 ggsave(plot_file, p, width = 15, height = 10, dpi = 300)
 
-plot_file <- file.path(plot_dir, "vmf_synaptic_test.pdf")
+plot_file <- file.path(plot_dir, "vmf_story3.pdf")
 ggsave(filename = plot_file, plot = p, width = 15, height = 10, dpi = 300)
