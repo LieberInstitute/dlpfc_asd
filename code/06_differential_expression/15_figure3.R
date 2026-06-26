@@ -186,7 +186,7 @@ table(GO_plot3$Dataset, GO_plot3$ID)
 ###################################
 ### #TODO: make it a function; currently usung the code interactively
 ## Define plotting layers
-GO_plot3 <- GO_plot2 |>
+GO_plot3 <- GO_plot3 |>
     mutate(
         Layer = case_when(
             Dataset == "L3" ~ "L3",
@@ -317,9 +317,12 @@ gene_order <- heatmap_df |> distinct(gene) |> pull(gene)
 # ##story 1 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
 # gene_order <- setdiff(gene_order, c("PRKX"))
 
+# ##story 3 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
+gene_order <- setdiff(gene_order, c("TLR2", "FCGR1BP", "KCNK15"))
+
 library(stringr)
 
-go_labels <- GO_plot2 |>
+go_labels <- GO_plot3 |>
     filter(ID %in% unique(GO_genes_plot$ID)) |>
     distinct(ID, Description) |>
     mutate(
@@ -744,5 +747,5 @@ ggsave(filename = plot_file, plot = p, width = 12, height = 6, dpi = 300)
 plot_file <- file.path(plot_dir, "vmf_story2.pdf")
 ggsave(plot_file, p, width = 15, height = 10, dpi = 300)
 
-plot_file <- file.path(plot_dir, "allvmf_synaptic_heatmap_unique_layers3.pdf")
-ggsave(filename = plot_file, plot = p, width = 14, height = 10, dpi = 300)
+plot_file <- file.path(plot_dir, "vmf_synaptic_test.pdf")
+ggsave(filename = plot_file, plot = p, width = 15, height = 10, dpi = 300)
