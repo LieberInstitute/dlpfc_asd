@@ -186,7 +186,7 @@ table(GO_plot3$Dataset, GO_plot3$ID)
 ###################################
 ### #TODO: make it a function; currently usung the code interactively
 ## Define plotting layers
-GO_plot3 <- GO_plot3 |>
+GO_plot3 <- GO_plot |>
     mutate(
         Layer = case_when(
             Dataset == "L3" ~ "L3",
@@ -314,7 +314,29 @@ heatmap_df <- expand_grid(
 
 gene_order <- heatmap_df |> distinct(gene) |> pull(gene)
 
-go_order <- heatmap_df |> distinct(Description) |> pull(Description)
+# ##story 1
+gene_order <- setdiff(gene_order, c("PRKX"))
+
+#go_order <- heatmap_df |> distinct(Description) |> pull(Description)
+library(stringr)
+
+go_labels <- GO_plot |>
+    filter(ID %in% unique(GO_genes_plot$ID)) |>
+    distinct(ID, Description) |>
+    mutate(
+        Description_wrapped = str_wrap(Description, width = 23)
+    )
+heatmap_df <- heatmap_df |>
+    select(-Description) |>
+    left_join(
+        go_labels,
+        by = "ID"
+    ) |>
+    mutate(
+        Description = Description_wrapped
+    ) |>
+    select(-Description_wrapped)
+go_order <- go_labels$Description_wrapped
 
 heatmap_df <- heatmap_df |>
     mutate(
@@ -325,8 +347,7 @@ heatmap_df <- heatmap_df |>
 # ###########################
 # ## top annotation (logFC)
 # ###########################
-# 
- genes_used <- gene_order
+genes_used <- gene_order
 
 logfc_df <- DEG_all |>
     filter(Dataset %in% layers, gene_name %in% genes_used) |>
