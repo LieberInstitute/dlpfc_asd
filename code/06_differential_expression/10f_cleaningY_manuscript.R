@@ -1,0 +1,304 @@
+library("SummarizedExperiment")
+library("tidyverse")
+library("jaffelab")
+library("edgeR")
+library("ggplot2")
+library("readr")
+library("ggpubr")
+library("here")
+library("sessioninfo")
+
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit","final_dataset")
+plot_dir <- here("plots", "06_differential_expression", "10_boxplots_cleaningY", "final_dataset")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+
+#load data
+dom <-"L5_4~Sp11D07"
+
+#load data
+pb_data <- readRDS(here(data_dir,"QC_final_dataset_summed_k11.rds"))
+dim(pb_data) ##[1] 18019   160
+
+if (dom=="L5_4~Sp11D07") {
+    colData(pb_data)$BayesSpace <- factor(gsub(
+        "L5/4~Sp11D07", "L5_4~Sp11D07", colData(pb_data)$BayesSpace
+    ))
+}
+counts <- assays(pb_data)$counts
+# Calculate CPM and apply log2 transformation with pseudocount
+# find("cpm")
+# [1] "package:SingleCellExperiment" "package:edgeR"
+log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)
+
+# Store log2 CPM in the assays list
+assays(pb_data)$log2_cpm <- log2_cpm
+
+domain_of_interest <- dom #all DEGs from the domain
+keep <- colData(pb_data)$BayesSpace == domain_of_interest
+pb_domain <- pb_data[, keep]
+
+## residualize expression
+gexprs = assays(pb_domain)$log2_cpm #gene expression for domain of interest
+#gexprs = assays(pb_data)$logcounts
+
+# define model
+pd <- colData(pb_domain)
+pd$age <- as.numeric(pd$age)
+pd$diagnosis <- factor(pd$diagnosis, levels = c("Control", "Autism"))
+pd$sample_id <- as.factor(pd$sample_id)
+
+## LSIM ######
+mod <- model.matrix(~ diagnosis * expr_chrM_ratio + sample_processing + nspots + age +RIN, data= pd)
+# desired order of column names
+desired_order <- c("(Intercept)",
+                   "diagnosisAutism",
+                   "expr_chrM_ratio",
+                   "diagnosisAutism:expr_chrM_ratio",
+                   "sample_processingbatch_2",
+                   "nspots",
+                   "age",
+                   "RIN")
+
+# Reorder the columns of the model matrix
+mod <- mod[, desired_order]
+n_terms_protect = 4 #preserve the first 4 columns, cleanout the sample_procesing, age, nspots and RIN
+
+# read the DEGs csv 10% FDR
+deg_model <- read.csv(file = here(data_dir_DEGs, paste0("i_DEG_",dom,"_FDR0.05.csv")), stringsAsFactors = FALSE)
+deg_model$Regulation <- ifelse(deg_model$logFC < 0, "Negative", "Positive")
+
+plot_path <- file.path(plot_dir, paste0("iDEG_SHANK3_",dom,"_FDR0.05.pdf"))
+pdf(plot_path, width = 6, height = 4)
+
+# Clean expression matrix only once
+y_clean <- cleaningY(gexprs, mod, P = n_terms_protect)
+
+gene_name <- "SHANK3"#trimws(deg_model$gene_name[i])
+regulation <- trimws(deg_model$Regulation[deg_model$gene_name == gene_name])
+
+gene_id <- which(rowData(pb_domain)$gene_name == gene_name)
+if (length(gene_id) == 0) {
+    message("Gene not found: ", dQuote(gene_name))
+    next
+}
+
+# Extract gene expression
+gene_expr <- y_clean[gene_id, ]
+
+# Add to metadata
+pd$gene_expr <- gene_expr
+pd$expr_chrM_ratio <- mod[, "expr_chrM_ratio"]
+
+pd$diagnosis <- as.factor(pd$diagnosis)
+
+# Fit model
+fit_gene <- lm(gene_expr ~ diagnosis * expr_chrM_ratio, data = pd)
+summary_fit <- summary(fit_gene)
+
+# Extract coefficients and p-values
+beta1 <- summary_fit$coefficients["diagnosisAutism", "Estimate"]
+p_beta1 <- summary_fit$coefficients["diagnosisAutism", "Pr(>|t|)"]
+t_beta1 <- summary_fit$coefficients["diagnosisAutism", "t value"]
+beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Estimate"]
+p_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Pr(>|t|)"]
+t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
+
+label_text <- paste0(
+    "Delta*log[2]*FC~(per~\"1%\"~increase~label):", round(beta3 / 100, 3),
+    "~~p_value==", signif(p_beta3, 2), "~~t==", signif(t_beta3, 2)
+)
+
+max_x <- max(pd$expr_chrM_ratio, na.rm = TRUE)
+
+  # Create plot
+p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
+    scale_color_manual(values = c("#4F6980", "#B66353"),
+        labels = c("NTC", "ASD")) +
+    geom_point(size = 2, alpha = 0.7)+
+    geom_smooth(method = "lm",  se = TRUE, fullrange = TRUE) +  # extend lines across plot
+    scale_x_continuous(limits = c(0, max_x)) +
+    geom_vline(xintercept = 0,
+        linetype = "dashed", color = "gray30")+
+        annotate(
+            "text",
+            x = 0.01,
+            y = min(pd$gene_expr, na.rm = TRUE) - 2,
+            label = label_text,
+            hjust = 0,
+            size = 3, parse = TRUE
+        )+
+ # coord_cartesian(clip = "off") +
+    labs(
+        title = paste("L5a iDEG:", gene_name, "(", regulation, "Slope Difference)"),
+        y = "Gene Expression (log2 CPM) \n - Covariates",
+        x = "MitoRatio"
+    )+
+    theme_bw() +
+    theme(legend.position = c(0.9, 0.2),  ## legend position inside the box
+        plot.margin = margin(10, 15, 15, 10)
+ )
+# Print to PDF
+print(p)
+
+dev.off()
+
+
+######## LAM ##############
+##**check postdrop pseudobulk
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
+plot_dir <- here("plots", "06_differential_expression", "10c_cleaningY_LA", "post_drop", "blockby-sample_id_other_covars")
+
+
+dim(pb_data) #[1] 18019   160
+# to match the LR and LA models: revised genes, recalculated on filtered samples
+rowData(pb_data)$high_expr_group_sample_id <- filterByExpr(pb_data, group = pb_data$sample_id)
+rowData(pb_data)$high_expr_group_cluster <- filterByExpr(pb_data, group = pb_data$SpD_11)
+pb_data <- pb_data[rowData(pb_data)$high_expr_group_sample_id==T & rowData(pb_data)$high_expr_group_cluster==T,]
+dim(pb_data) ##14220   160
+
+with(rowData(pb_data), table(high_expr_group_sample_id, high_expr_group_cluster))
+spe_keep.genes = rownames(pb_data)[rowData(pb_data)$high_expr_group_sample_id & rowData(pb_data)$high_expr_group_cluster]
+
+pb_data <- pb_data[spe_keep.genes, ]
+dim(pb_data) #[1] 14220   160
+
+counts <- assays(pb_data)$counts
+log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)
+assays(pb_data)$log2_cpm <- log2_cpm
+gexprs <- assays(pb_data)$log2_cpm # gexprs: full log2 CPM
+
+## add layer names
+domain_to_layer <- c(
+  "L1~Sp11D04" = "Vasc",
+  "L1~Sp11D08" = "L1",
+  "L2~Sp11D09" = "L2",
+  "L3~Sp11D11" = "L3",
+  "L4~Sp11D02" = "L4",
+  "L5_4~Sp11D07" = "L5a",
+  "L5~Sp11D06" = "L5b",
+  "L6~Sp11D10" = "L6",
+  "WM~Sp11D05" = "SWM",
+  "WM~Sp11D03" = "DWM"
+)
+
+pb_data$layer <- domain_to_layer[as.character(pb_data$SpD_11)]
+
+pb_data$layer <- factor(pb_data$layer,
+levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+levels(pb_data$layer)
+
+# colData
+pd <- as.data.frame(colData(pb_data))
+pd$age <- as.numeric(pd$age)
+pd$diagnosis <- factor(pd$diagnosis, levels = c("Control", "Autism"))
+pd$sample_id <- as.factor(pd$sample_id)
+
+# Domains
+domains <- unique(pd$BayesSpace)
+
+
+mod_no_inter <- model.matrix(
+    ~ 0 + diagnosis +SpD_11 + sample_processing +nspots+age+RIN,
+    data = pd
+)
+colnames(mod_no_inter)
+
+
+# Reorder
+# Columns to protect
+protect_cols <- c("diagnosisControl", "diagnosisAutism")
+
+    # Reorder: domain-specific terms at the front, other covariates at the end
+    other_cols <- setdiff(colnames(mod_no_inter), protect_cols)
+    desired_order <- c(protect_cols, other_cols)
+mod_no_inter <- mod_no_inter[, desired_order]
+
+P_no_inter <- length(protect_cols)
+y_clean_no_inter <- cleaningY(gexprs, mod_no_inter, P = P_no_inter)
+
+#dir.create(here(plot_dir, "dx_only"))
+plot_no_inter <- here(plot_dir, "dx_only")
+if (!dir.exists(plot_no_inter)) dir.create(plot_no_inter, recursive = TRUE)
+# read the DEGs csv 5% FDR
+
+deg_model_no_inter <- read.csv(file = here(data_dir_DEGs,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
+pd<-as.data.frame(pd)
+
+pd$diagnosis <- factor(
+    pd$diagnosis,
+    levels = c("Control", "Autism"),
+    labels = c("NTC", "ASD")
+)
+
+domain_levels <- c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM","DWM")
+spd_cols <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
+names(spd_cols) <- domain_levels
+
+plot_path_no_inter <- file.path(plot_no_inter, "PRODH_FDR0.05.pdf")
+pdf(plot_path_no_inter, width = 5, height = 4)
+
+    gene_name <- "PRODH" #trimws(deg_model_no_inter$gene_name[i]) 
+    regulation <- trimws(deg_model_no_inter$Regulation[deg_model_no_inter$gene_name==gene_name]) #Downregulated
+
+    gene_id <- which(rowData(pb_data)$gene_name == gene_name)
+    if (length(gene_id) == 0) {
+        message("Gene not found: ", dQuote(gene_name))
+        next
+    }
+
+    # Extract gene expression
+    gene_expr <- y_clean_no_inter[gene_id, ]
+
+    # Add to metadata
+    pd$gene_expr <- gene_expr
+    pd$diagnosis <- as.factor(pd$diagnosis)
+    
+    # Compute stats
+    stat_res <- compare_means(gene_expr ~ diagnosis, data = pd, method = "t.test")
+
+ 
+    # Create plot with p-value and t-stat
+    p <- ggplot(pd, aes(x = diagnosis, y = gene_expr)) +
+        geom_boxplot(aes(group = diagnosis), outlier.shape = NA) +
+        geom_jitter(
+            aes(color = layer),
+            width = 0.2,
+            height = 0,
+            size = 1.2
+        ) +
+        scale_color_manual(values = spd_cols) +
+        stat_compare_means(method = "t.test", label = "p.format", aes(label = paste0(
+            "p = ", ..p.format.., "\nt = ", round(..statistic.., 2)
+        ))) +
+        labs(
+            title = paste("LAM DEG:", gene_name, "(",regulation,")"),
+            y = "Gene Expression (log2 CPM) \n - Covariates",
+            x = "Diagnosis",
+            color = "Layer"
+        ) +
+        theme_bw()
+    
+    p <- p+guides(
+        color = guide_legend(
+            ncol = 1,
+            byrow = TRUE,
+            title.theme = element_text(size = 8),
+            label.theme = element_text(size = 8)
+        )
+    ) +
+    theme(
+        legend.key.height = unit(0.2, "cm"),
+        legend.key.width  = unit(0.35, "cm")
+    )
+    # theme(legend.title = element_text(size = 6),
+    #     legend.text = element_text(size = 6))
+    # Print to PDF
+    print(p)
+
+
+dev.off()   
+
+
+
+
