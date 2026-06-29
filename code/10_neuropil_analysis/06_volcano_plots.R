@@ -30,13 +30,26 @@ LAM_DE_results$Regulation <- ifelse(
   ifelse(LAM_DE_results$logFC < 0 & LAM_DE_results$adj.P.Val<0.05, "Downregulated", "NS")
 )
 
+# read overlapping genes with whole LAM model and neuropil LAM
+overlapping_genes <- read.csv(here(input_dir, "overlap_neu_LAM.csv"))
+
+# csv has a column called gene_name
+label_genes <- overlapping_genes$gene_name
 
 # Enhanced Volcano Plot Function
 create_volcano_plot <- function(de_results, model_name, plot_dir) {
-    pdf_file_path <- file.path(plot_dir, paste0("volcano_", model_name, ".pdf"))
+    pdf_file_path <- file.path(plot_dir, paste0("volcano_", model_name, "_overlap.pdf"))
     #de_results <- de_results[[domain]]
     de_results <- de_results[!is.na(de_results$adj.P.Val) &
             !is.na(de_results$logFC), ]
+
+    # only label overlapping genes
+    de_results$label <- ifelse(
+        de_results$gene_name %in% label_genes,
+        de_results$gene_name,
+        ""
+    )
+    
     keyvals <- c(
         Upregulated   = "#B66353",
         Downregulated = "#4F6980",
@@ -49,7 +62,7 @@ create_volcano_plot <- function(de_results, model_name, plot_dir) {
     plot(
         EnhancedVolcano(
             de_results,
-            lab = de_results$gene_name,
+            lab = de_results$label,  #only overlap genes labeled
             x = 'logFC',
             y = 'adj.P.Val',
             pCutoff = 0.05,
@@ -62,7 +75,7 @@ create_volcano_plot <- function(de_results, model_name, plot_dir) {
             #legendPosition = "right",
             title = "Neuropil LAM volcano plot",
             drawConnectors = TRUE,
-            max.overlaps = 20,
+            max.overlaps = 40,
             colAlpha = 0.8
         )
     )
