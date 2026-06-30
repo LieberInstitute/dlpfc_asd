@@ -10,7 +10,7 @@ library("here")
 library("sessioninfo")
 
 input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-plot_dir <- here("plots", "06_differential_expression", "14_spotplots", "final_dataset", "LSIM")
+plot_dir <- here("plots", "06_differential_expression", "16_escher_spotplots", "post_drop", "LSIM")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
@@ -104,16 +104,16 @@ gene_id <- which(rowData(sce_pb)$gene_name == gene_of_interest)
 
 # # Extract expression for that gene
 spe$gene_expr <- assays(spe)$logcounts[gene_id, ]
-# expr_range <- range(
-#     spe$gene_expr,
-#     na.rm = TRUE
-# )
-# expr_range
-expr_limits <- quantile(
+expr_range <- range(
     spe$gene_expr,
-    probs = c(0, 0.98),
     na.rm = TRUE
 )
+expr_range
+# expr_limits <- quantile(
+#     spe$gene_expr,
+#     probs = c(0, 0.98),
+#     na.rm = TRUE
+# )
 #####################
 # Spot plot
 library(scales)
@@ -128,7 +128,7 @@ for (i in seq_len(nrow(pd_ordered))) {
 
   # subset ONE sample (spot-level!)
   spe_sub <- spe[, spe$sample_id == sid]
-  spe_sub$gene_expr_LSIM <- ifelse(
+  spe_sub$SHANK3 <- ifelse(
     spe_sub$layer == c("L3","L4","L5a"),
     spe_sub$gene_expr,
     NA
@@ -155,7 +155,7 @@ for (i in seq_len(nrow(pd_ordered))) {
       point_size = 0.8, stroke = 0.2
   ) |>
   add_fill(
-      var = "gene_expr_LSIM",
+      var = "SHANK3",
       point_size = 0.78
   )+
     ggtitle(paste0(
@@ -163,7 +163,7 @@ for (i in seq_len(nrow(pd_ordered))) {
       " | MitoRatio=",
       round(pd_ordered$expr_chrM_ratio[i], 3)
     )) +
-      scale_fill_gradient(low = "lightsalmon", high = "firebrick4", na.value = "transparent", limits = expr_limits, oob = scales::squish)+
+      scale_fill_gradient(low = "lightsalmon", high = "firebrick4", na.value = "transparent", limits = expr_range)+#, oob = scales::squish)+
       scale_color_manual(values = spd_cols_light)+
       coord_fixed() +
       theme(
@@ -190,7 +190,7 @@ p_all <- wrap_plots(plots_grid, ncol = 4, nrow = 4, guides = "collect")
 
 
 ggsave(
-    filename = file.path(plot_dir, paste0("LSIM_SHANK3_escheR_spotplots-positve-association-98.pdf")),
+    filename = file.path(plot_dir, paste0("SHANK3_escheR_spotplots-positve-association.pdf")),
     plot = p_all,
     width = 10,
     height = 16,
@@ -202,6 +202,9 @@ ggsave(
 
 ###############
 ##LAM######
+plot_dir <- here("plots", "06_differential_expression", "16_escher_spotplots", "post_drop", "LAM")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+
 spd_cols <- c("grey70", "grey70", "grey70", "grey70", "grey70", "grey70", "grey70", "grey70", "grey70", "grey70")
 names(spd_cols) <- domain_levels
 gene_of_interest <- "PRODH" 
@@ -293,7 +296,7 @@ p_all <- wrap_plots(plots_grid, ncol = 4, nrow = 4, guides = "collect")
 
 
 ggsave(
-    filename = file.path(plot_dir, paste0("LAM_PRODH_escheR_spotplots-no-layers.pdf")),
+    filename = file.path(plot_dir, paste0("PRODH_escheR_spotplots-no-layers.pdf")),
     plot = p_all,
     width = 10,
     height = 16,
