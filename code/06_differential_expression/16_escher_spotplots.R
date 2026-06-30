@@ -199,7 +199,49 @@ ggsave(
 )
 
 
+##boxplots
+spe_sub <- spe[, spe$sample_id == "Br8580"] #ASD #Br2371 NTC
+plot_df <- data.frame(
+    Layer = spe_sub$layer,
+    gene_expr = spe_sub$gene_expr
+) |>
+    subset(Layer %in% c("L3","L4","L5a"))
 
+p<-ggplot(plot_df,
+       aes(x = Layer,
+           y = gene_expr,
+           fill = Layer)) +
+    geom_boxplot(
+        na.rm = TRUE,
+        outlier.shape = NA
+    ) +
+    scale_fill_manual(
+        values = c(
+            L3 = "#2ED9FF",
+            L4 = "#E4E1E3",
+            L5a = "#FEAF16"
+        )
+    ) +
+    theme_bw() +
+    labs(
+        x = "Layer",
+        y = "SHANK3 expression"
+    ) + coord_cartesian(ylim = c(0, 3))+
+    theme(
+        axis.text.x = element_text(size = 18, color = "black"),
+        axis.text.y = element_text(size = 18, color = "black"),
+        axis.title.x = element_text(size = 18, face = "bold"),
+        axis.title.y = element_text(size = 20, face = "bold"),
+        legend.title = element_text(face = "bold")
+    )
+ggsave(
+    filename = file.path(plot_dir, paste0("SHANK3_LSIM_boxplots_Br8580.pdf")),
+    plot = p,
+    width = 5,
+    height = 5,
+    units = "in",
+    dpi = 300
+)
 ###############
 ##LAM######
 plot_dir <- here("plots", "06_differential_expression", "16_escher_spotplots", "post_drop", "LAM")
