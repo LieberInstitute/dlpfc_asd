@@ -97,6 +97,27 @@ p_values_mito <- compare_means(
     method = "t.test"
 )
 
+library(lme4)
+library(lmerTest)
+#Is there a global shift in mitochondrial ratio between NTC and ASD after accounting for differences among layers?
+fit <- lmer(
+    expr_chrM_ratio ~ diagnosis + layer_anno + (1 | sample_id),
+    data = plot_data
+)
+summary(fit) # diagnosisAutism  0.1608   
+anova(fit)
+# Type III Analysis of Variance Table with Satterthwaite's method
+#               Sum Sq    Mean Sq NumDF DenDF F value    Pr(>F)    
+# diagnosis  0.0005195 0.00051948     1    14  2.1933    0.1608    
+# layer_anno 0.0244400 0.00271555     9   135 11.4650 3.164e-13 ***
+
+#whether the lines behave differently across layers
+fit <- lmer(
+    expr_chrM_ratio ~ diagnosis * layer_anno + (1 | donor_id),
+    data = plot_data
+)
+
+anova(fit)
 # ####
 # ## make it smooth()
 # plot_line <- ggplot(plot_summary,
