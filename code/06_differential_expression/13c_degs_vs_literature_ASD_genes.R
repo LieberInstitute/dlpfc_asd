@@ -164,7 +164,7 @@ asd_sfari_geneList <- list(
 all_SFARI_genes <- unique(unlist(asd_sfari_geneList))
 
 # Check the number of unique genes
-length(all_SFARI_genes) #1075, (1227 including SFARI_all)
+length(all_SFARI_genes) #1081 jan 2026
 
 SFARI_all_genes <- list(SFARI_high_syndromic_genes = all_SFARI_genes)
 ######################
@@ -256,28 +256,28 @@ deg_sets_clean <- lapply(deg_sets, function(x) {
 #check if any NA still exists
 any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
 
-names(deg_sets_clean) <- c("L3", "L4","L5a","LA", "SFARI", "DE_PE")
+names(deg_sets_clean) <- c("LSIM L3", "LSIM L4","LSIM L5a","LAM", "SFARI", "DE_PE")
 #### UpSet plot ####
 
 set_colors <- c(
-  "#56B4E9","#56B4E9", "#56B4E9", "#D62728", "#009E73", "#CC79A7" #"#D62728"#,
+  "#009E73","#009E73", "#009E73", "#D62728", "grey50", "grey50" #"#D62728"#,
   # "#8C564B", "#E377C2",  ,"#F5C718"
 )
 # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
 names(set_colors) <- names(deg_sets_clean)
 
 highlight_sets <- list(
-  "L3", "L4","L5a",
-  c("L3", "L4"),
-  c("L4","L5a"),
-  c("L3", "L5a"),
-  c("L3", "L4","L5a")
+  "LSIM L3", "LSIM L4","LSIM L5a",
+  c("LSIM L3", "LSIM L4"),
+  c("LSIM L4","LSIM L5a"),
+  c("LSIM L3", "LSIM L5a"),
+  c("LSIM L3", "LSIM L4","LSIM L5a")
 )
 queries_list <- lapply(highlight_sets, function(x) {
   list(
     query = intersects,
     params = as.list(x),
-    color = "#56B4E9",
+    color = "#009E73",#"#56B4E9",
     active = TRUE
   )
 })
@@ -307,7 +307,7 @@ dev.off()
 ######################################################
 ### combined DEG and Literature genes table #########
 ######################################################
-combined_vmf_df <- rbind(vmf_layer3, vmf_layer4, vmf_layer54)
+combined_vmf_df <- rbind(vmf_layer3, vmf_layer4, vmf_layer5a)
 combined_vmf_df <- combined_vmf_df |> select(cluster, gene_id, gene_name,logFC,
     AveExpr, t,	P.Value, adj.P.Val,	B, Regulation)
 # length(unique(combined_vmf_df$gene_id)) ##2155
@@ -437,18 +437,18 @@ library("ggVennDiagram")
 LA_data_dir_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
 LA_dx_only_degs <- read.csv(file = here(LA_data_dir_DEGs,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
 DEG_LA_vmf_sets <- list(
-    LA_dx_only = LA_dx_only_degs |> pull(gene_name),
-    L3_Sp11D11 = vmf_layer3 |> pull(gene_name),
-    L4_Sp11D02 = vmf_layer4 |> pull(gene_name),
-    L54_Sp11D07 = vmf_layer54 |> pull(gene_name)
+    LAM = LA_dx_only_degs |> pull(gene_name),
+    LSIM_L3 = vmf_layer3 |> pull(gene_name),
+    LSIM_L4 = vmf_layer4 |> pull(gene_name),
+    LSIM_L5a = vmf_layer5a |> pull(gene_name)
 )
 
 p <- ggvenn(
     DEG_LA_vmf_sets,
     fill_alpha = 0.3, # default is 0.5
-    text_size = 4,
+    text_size = 5,
     stroke_size = 0.5,
-    set_name_size = 4,
+    set_name_size = 5,
     show_percentage = FALSE
 )+
     coord_cartesian(clip = 'off') +
@@ -459,38 +459,39 @@ p <- ggvenn(
         panel.background = element_rect(fill = "white", color = NA),
         plot.background = element_rect(fill = "white", color = NA)
     )
-plot_file <- file.path(plot_dir, "deg_dx_only_LA_vmf_fdr0.05.png")
+plot_file <- file.path(plot_dir, "deg_dx_only_LA_vmf_fdr0.05.pdf")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 LA_dx_only <- lapply(
-    DEG_LA_vmf_sets[names(DEG_LA_vmf_sets) != "LA_dx_only"], function(x)
-        intersect(DEG_LA_vmf_sets$LA_dx_only, x)
+    DEG_LA_vmf_sets[names(DEG_LA_vmf_sets) != "LAM"], function(x)
+        intersect(DEG_LA_vmf_sets$LAM, x)
 )
 
-# $L3_Sp11D11
+# > LA_dx_only
+# $LSIM_L3
 # [1] "HNRNPK"  "C3orf18" "TMEM220"
-#
-# $L4_Sp11D02
-#  [1] "GPAM"    "MERTK"   "HNRNPK"  "C3orf18" "RNF43"   "ZNF727"  "PER3"
+# 
+# $LSIM_L4
+#  [1] "GPAM"    "MERTK"   "HNRNPK"  "C3orf18" "RNF43"   "ZNF727"  "PER3"   
 #  [8] "RLBP1"   "NQO1"    "EYA2"    "GOLIM4"  "GJB6"    "TNFSF13"
-#
-# $L54_Sp11D07
+# 
+# $LSIM_L5a
 # character(0)
 
 DEG_LA_sets <- list(
-    LA_dx_only = LA_dx_only_degs |> pull(gene_id),
-    SFARI_high_syndromic = data.frame(SFARI_all_genes) |> pull(SFARI_high_syndromic_genes)|>na.omit(),
-    Satterstrom_all = data.frame(satterstrom_all_genes) |> pull(Satterstrom_all_genes),
-    DE_psychENCODE = data.frame(DE_psychENCODE_all_genes) |> pull(DE_psychENCODE_all_genes)|>na.omit(),
-    TWAS_PE_ASD_all= data.frame(TWAS_PE_ASD_all_genes) |> pull(TWAS_PE_ASD_all_genes)
+    LAM = LA_dx_only_degs |> pull(gene_id),
+    SFARI = data.frame(SFARI_all_genes) |> pull(SFARI_high_syndromic_genes)|>na.omit(),
+    #Satterstrom_all = data.frame(satterstrom_all_genes) |> pull(Satterstrom_all_genes),
+    DE_PE = data.frame(DE_psychENCODE_all_genes) |> pull(DE_psychENCODE_all_genes)|>na.omit()
+    #TWAS_PE_ASD_all= data.frame(TWAS_PE_ASD_all_genes) |> pull(TWAS_PE_ASD_all_genes)
 
 )
 
 p <- ggvenn(
     DEG_LA_sets,
     fill_alpha = 0.3, # default is 0.5
-    text_size = 4,
+    text_size = 5,
     stroke_size = 0.5,
-    set_name_size = 4,
+    set_name_size = 5,
     show_percentage = FALSE
 )+
     coord_cartesian(clip = 'off') +
@@ -501,7 +502,7 @@ p <- ggvenn(
         panel.background = element_rect(fill = "white", color = NA),
         plot.background = element_rect(fill = "white", color = NA)
     )
-plot_file <- file.path(plot_dir, "deg_dx_only_LA_Lit.png")
+plot_file <- file.path(plot_dir, "deg_dx_only_LA_Lit.pdf")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
 LA_dx_only <- lapply(
