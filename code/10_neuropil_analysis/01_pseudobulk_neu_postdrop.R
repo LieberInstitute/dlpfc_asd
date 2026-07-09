@@ -9,7 +9,7 @@ library("sessioninfo")
 
 #### Set up dirs ####
 # cell_type_col <- "cellType_broad_hc"
-data_dir <- here("processed-data", "10_neuropil_analysis", "postdrop")
+data_dir <- here("processed-data", "10_neuropil_analysis", "01_pseudobulk_neu_postdrop")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 #### Load the data ####
@@ -252,6 +252,179 @@ summed_k$sample_processing <- as.factor(summed_k$sample_processing)
 
 saveRDS(summed_k, file = here(data_dir, sprintf("summed_k_neuropil.rds")))
 
+summed_k <- readRDS(here(data_dir, sprintf("summed_k_neuropil.rds")))
+###########################################
+###layer composition of the neuropil spots
+library("compositions")
+plot_dir <- here("plots", "10_neuropil_analysis", "01_pseudobulk_neu_postdrop")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+
+summed_DE <- aggregateAcrossCells(
+    spe_neuropil,
+    DataFrame(
+        reg_sample_id = spe_neuropil$sample_id
+    )
+)
+summed_DE
+dim(summed_DE) #[1] 18019    16
+
+# Rename ncells to nspots
+colData(summed_DE)$nspots <- colData(summed_DE)$ncells
+colData(summed_DE)$ncells <- NULL  # Remove the old column
+colnames(summed_DE) <- summed_DE$sample_id
+
+summed_DE$diagnosis <- factor(summed_DE$diagnosis, levels = c("Control", "Autism"))
+colData(summed_DE)$sample_processing <- ifelse(colData(summed_DE)$sample_id %in% problematic_samples, "batch_2", "batch_1")
+colData(summed_DE)$sample_processing <- as.factor(summed_DE$sample_processing)
+
+saveRDS(summed_DE, file = here(data_dir, paste0("donor_summed_DE_k11_neuropil.rds")))
+#summed_DE<- readRDS(file.path(here(data_dir, "donor_summed_DE_k11_neuropil.rds")))
+# Define the k values to process
+k_values <- c(11)
+
+# Loop over each k value and calculate the number of cells per (sample_id + BayesSpace cluster)
+for (k in k_values) {
+    k_nice <- sprintf("%02d", k)  # Format k value
+
+    # Get BayesSpace cluster assignments for the current k
+    cluster_ids <- spe_neuropil$layer
+
+    # Create a data frame with sample_id and cluster_ids
+    df <- data.frame(sample_id = spe_neuropil$sample_id, cluster_ids = cluster_ids)
+
+    # Create a table between sample_id and cluster_ids
+    k_table <- table(df$sample_id, df$cluster_ids)
+
+    # Add a 'Total' column to the table by summing across rows (sum of cells for each sample_id)
+    k_table <- cbind(k_table, Total = rowSums(k_table))
+
+    # Add a ncells from summed_DE
+    k_table <- cbind(k_table, nspots = summed_DE$nspots)
+    #k_table_subset <- k_table[colnames(summed_DE), grepl("^Sp", colnames(k_table))]
+    k_table_subset <- k_table[colnames(summed_DE), seq_len(ncol(k_table) - 2)]
+
+    ## Compute ILR
+    k_table_ilr <- ilr(k_table_subset)
+    ## Note that this is basically the same as
+    ## ilr(k_table_subset / rowSums(k_table_subset))
+    ##rowSums(k_table_subset / rowSums(k_table_subset))  equal to 1
+    #colnames(k_table_ilr) <- paste0("ILR_SpD", k_nice, "_", seq_len(ncol(k_table_ilr)))
+    colnames(k_table_ilr) <- paste0("ILR_SpD", k_nice, "_", seq_len(ncol(k_table_ilr)))
+
+    colData(summed_DE) <- cbind(colData(summed_DE), k_table_subset, as.data.frame(k_table_ilr))
+
+    # Print the table of cell counts per sample_id and cluster
+    message("Cell counts per sample_id and cluster for k=", k_nice)
+    print(k_table)
+    message("-------------------------------------------------------------")
+}
+
+library("Polychrome")
+
+# Full set of domains (including the dropped one)
+levels_var <- levels(spe_neuropil$BayesSpace_PCA_Harmony_k11)
+spd_cols_full <- Polychrome::palette36.colors(length(levels_var))
+names(spd_cols_full) <- levels_var
+
+# Fixed palette
+pal_all <- spd_cols_full[names(domain_to_layer)]
+names(pal_all) <- domain_to_layer
+tmp <- pal_all
+
+pal_all["L1"] <- tmp["L2"]
+pal_all["L2"] <- tmp["L1"]
+
+pal_all["SWM"] <- tmp["DWM"]
+pal_all["DWM"]  <- tmp["SWM"]
+# laminar order
+domain_order <- c(
+  "Vasc",
+  "L1",
+  "L2",
+  "L3",
+  "L4",
+  "L5a",
+  "L5b",
+  "L6",
+  "SWM",
+  "DWM"
+)
+
+library(dplyr)
+library(tidyr)
+
+cd <- as.data.frame(colData(summed_DE))
+df_long <- cd |>
+    dplyr::select(sample_id, diagnosis, nspots, all_of(domain_order)) |>
+    pivot_longer(
+        cols = all_of(domain_order),
+        names_to = "Layer",
+        values_to = "count"
+    ) |>
+    mutate(Fraction = count / nspots,
+        Layer = factor(Layer, levels = domain_order))
+
+sample_order <- df_long |>
+    distinct(sample_id, diagnosis) |>
+    mutate(diagnosis = factor(diagnosis, levels = c("Control", "Autism"))) |>
+    arrange(diagnosis, sample_id) |>
+    pull(sample_id)
+
+df_long <- df_long |>
+    mutate(sample_id = factor(sample_id, levels = sample_order))
+
+n_control =8
+library(ggtext)
+
+label_colors <- with(
+  df_long |>
+    distinct(sample_id, diagnosis) |>
+    mutate(
+      sample_id_new = ifelse(
+        diagnosis == "Control",
+        paste0(sample_id, "_NTC"),
+        paste0(sample_id, "_ASD")
+      ),
+      label = ifelse(
+        diagnosis == "Control",
+        paste0("<span style='color:#4F6980'>", sample_id_new, "</span>"),
+        paste0("<span style='color:#B66353'>", sample_id_new, "</span>")
+      )
+    ),
+  setNames(label, sample_id)
+)
+
+sample_order_spd05 <- df_long |>
+  filter(Layer == "DWM") |>
+  arrange(Fraction) |>
+  pull(sample_id)
+
+df_long <- df_long |>
+  mutate(sample_id = factor(sample_id, levels = sample_order_spd05))
+p <- ggplot(df_long, aes(x = sample_id, y = Fraction, fill = Layer)) +
+  geom_bar(stat = "identity", position = "stack") +
+  theme_bw() +
+  labs(
+    #title = "BayesSpace Composition Across Samples (ordered by DWM)",
+    x = "Sample ID",
+    y = "Neuropil Layer Proportion per Sample",
+    fill = "Layer Label"
+  ) +
+  scale_fill_manual(values = pal_all) +
+  scale_x_discrete(labels = label_colors) +
+  theme(
+    axis.text.x = ggtext::element_markdown(angle = 90, vjust = 0.5,  hjust = 0.5, size = 18),
+    axis.text.y = element_text(size = 18),
+    axis.title.x = element_text(size = 20, margin = margin(t = 10)),
+    axis.title.y = element_text(size = 20, margin = margin(r = 10)),
+    #plot.title = element_text(size = 14),
+
+    legend.title = element_text(size = 18),
+    legend.text = element_text(size = 18),
+    legend.position = "right"
+  )
+
+ggsave(p, filename = here(plot_dir,"order_dwm_proportion_plot-color.pdf"))
 
 message("=====================================================================")
 ## Reproducibility information
