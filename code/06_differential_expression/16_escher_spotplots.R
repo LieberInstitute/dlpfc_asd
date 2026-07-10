@@ -109,6 +109,11 @@ expr_range <- range(
     na.rm = TRUE
 )
 expr_range
+
+spe$mito_expr <- spe$expr_chrM
+
+range(spe$mito_expr, na.rm = TRUE)
+summary(spe$mito_expr)
 # expr_limits <- quantile(
 #     spe$gene_expr,
 #     probs = c(0, 0.98),
@@ -199,6 +204,98 @@ ggsave(
 )
 
 
+##############
+#### spotplots with mito ratio
+# Spot plot
+library(scales)
+expr_range <- range(spe$expr_chrM_ratio, na.rm = TRUE ) 
+expr_range
+expr_limits <- quantile(
+    spe$expr_chrM_ratio,
+    probs = c(0, 0.95),
+    na.rm = TRUE
+)
+spd_cols_light <- spd_cols#alpha(spd_cols, 0.5)
+plots <- vector("list", length = nrow(pd_ordered))
+names(plots) <- pd_ordered$sample_id
+
+for (i in seq_len(nrow(pd_ordered))) {
+
+  sid <- pd_ordered$sample_id[i]
+
+  # subset ONE sample (spot-level!)
+  spe_sub <- spe[, spe$sample_id == sid]
+  spe_sub$MitoRatio <- ifelse(
+    spe_sub$layer == c("L3","L4","L5a"),
+    spe_sub$expr_chrM_ratio,
+    NA
+)
+
+  plots[[sid]] <-
+    make_escheR(spe_sub) |>
+    # add_ground(var = "layer", colors = spd_cols, point_size = 0.7) |>
+    # add_fill(var = "gene_expr", point_size = 0.5) +
+       add_ground(
+      var = "layer",
+      colors = c(
+          "Vasc" = "white",
+          "L1" = "white",
+          "L2" = "white",
+          "L3" = "black",
+          "L4" = "black",
+          "L5a" = "black",
+          "L5b" = "white",
+          "L6" = "white",
+          "SWM" = "white",
+          "DWM" = "white"
+      ),
+      point_size = 0.8, stroke = 0.2
+  ) |>
+  add_fill(
+      var = "MitoRatio",
+      point_size = 0.78
+  )+
+    ggtitle(paste0(
+      sid,
+      " | MitoRatio=",
+      round(pd_ordered$expr_chrM_ratio[i], 3)
+    )) +
+      scale_fill_gradient(low = "lightblue3", high = "navyblue", na.value = "transparent", limits = expr_limits, oob = scales::squish)+
+      scale_color_manual(values = spd_cols_light)+
+      coord_fixed() +
+      theme(
+          plot.margin = margin(2, 2, 2, 2),
+          axis.title = element_blank(),
+          axis.text = element_blank(),
+          axis.ticks = element_blank()
+      )
+}
+
+library("patchwork")
+
+# Compute 4x4 grid order
+plots_grid <- vector("list", length = nrow(pd_ordered))
+for (i in seq_len(nrow(pd_ordered))) {
+  # row = row order, column = global_col
+  row_idx <- pd_ordered$row[i]
+  col_idx <- pd_ordered$global_col[i]
+  # patchwork arranges by vector order, so we convert row/col to a single index:
+  plots_grid[[(row_idx - 1) * 4 + col_idx]] <- plots[[ pd_ordered$sample_id[i] ]]
+}
+p_all <- wrap_plots(plots_grid, ncol = 4, nrow = 4, guides = "collect")
+# ensures correct aspect ratio
+
+
+ggsave(
+    filename = file.path(plot_dir, paste0("SHANK3_escheR_MitoRatio.pdf")),
+    plot = p_all,
+    width = 10,
+    height = 16,
+    units = "in",
+    dpi = 300
+)
+
+###################
 ##boxplots
 spe_sub <- spe[, spe$sample_id == "Br8580"] #ASD #Br2371 NTC
 plot_df <- data.frame(
