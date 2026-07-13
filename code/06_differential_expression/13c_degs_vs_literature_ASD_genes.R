@@ -513,6 +513,32 @@ LA_dx_only <- lapply(
 id_to_name <- setNames(LA_dx_only_degs$gene_name, LA_dx_only_degs$gene_id)
 
 LA_dx_only_names <- lapply(LA_dx_only, function(x) id_to_name[x])
+
+LSIM_unique_DEGs = read.csv(here("processed-data", "06_differential_expression","09_GO", "post_drop", "unique_dataset_DEGs_by_cluster.csv"))
+LSIM_unique_all <- unique(LSIM_unique_DEGs$gene_id)
+DEG_LA_unique <- list(
+    LAM = LA_dx_only_degs |> pull(gene_id),
+    LSIM_unique = LSIM_unique_all
+)
+
+p <- ggvenn(
+    DEG_LA_unique,
+    fill_alpha = 0.3, # default is 0.5
+    text_size = 8,
+    stroke_size = 0.5,
+    set_name_size = 8,
+    show_percentage = FALSE
+)+
+    coord_cartesian(clip = 'off') +
+    theme_void() +
+    theme(
+        plot.margin = margin(50, 50, 50, 50),
+        legend.position = "none",
+        panel.background = element_rect(fill = "white", color = NA),
+        plot.background = element_rect(fill = "white", color = NA)
+    )
+plot_file <- file.path(plot_dir, "LAM_LSIM_unique.pdf")
+ggsave(filename = plot_file, plot = p, width = 8, height = 6, dpi = 300)
 #
 #
 # DEG_LA_sets <- list(
