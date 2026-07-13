@@ -120,7 +120,71 @@ pd |>
         max = max(num_nuclei_within)
     )
 
+message("Percent neuropil spots by diagnosis within each SpD")
+pd |>
+    group_by(layer, diagnosis) |>
+    summarise(
+        n_spots = n(),
+        n_neuropil = sum(num_nuclei_within == 0),
+        p_neuropil = 100 * n_neuropil / n_spots,
+        .groups = "drop"
+    ) |>
+    rename(
+        SpD = layer,
+        Diagnosis = diagnosis,
+        `Totallayer layer spots` = n_spots,
+        `Neuropil layer spots` = n_neuropil,
+        `% Neuropil` = p_neuropil
+    )
 
+##########neuropil stacked barplot#######
+plot_df <- pd |>
+    filter(!layer %in% c("Vasc", "SWM", "DWM")) |>
+    mutate(
+        spot_type = if_else(
+            num_nuclei_within == 0,
+            "Neuropil",
+            "Non-neuropil"
+        )
+    ) |>
+    mutate(
+        diagnosis = recode(
+            diagnosis,
+            "Control" = "NTC",
+            "Autism" = "ASD"
+        )
+    ) |>
+    count(layer, diagnosis, spot_type) |>
+    group_by(layer, diagnosis) |>
+    mutate(
+        prop = n / sum(n)
+    ) |>
+    ungroup()
+library(ggplot2)
+library(scales)
+p<-ggplot(plot_df,
+       aes(x = layer, y = prop, fill = spot_type)) +
+    geom_col(width = 0.8) +
+    facet_wrap(~diagnosis) +
+    scale_y_continuous(breaks = c(0, 0.25, 0.5, 0.75, 1)) +#labels = percent_format()
+    scale_fill_manual(
+        values = c(
+            "Neuropil" = "darkgreen",
+            "Non-neuropil" = "grey70"
+        )
+    ) +
+    labs(
+        x = "Layer",
+        y = "Proportion of Neuropil spots",
+        fill = NULL
+    ) +
+    theme_bw()
+
+plot_file <- file.path(plot_dir, "neuropil_prop.pdf")
+ggsave(filename = plot_file, plot = p, width = 6, height = 4, dpi = 300)
+
+##############################################
+### check nuclei_intersect
 message("summary by SpD: nuclei_intersect")
 pd |>
     group_by(layer) |>
@@ -136,8 +200,7 @@ pd |>
     rename(SpD = layer)
 
 
-
-
+#################################################
 neuropil_counts <- pd |>
     mutate(neuropil = num_nuclei_intersect == 0) |>
     filter(neuropil) |>
