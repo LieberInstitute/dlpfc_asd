@@ -160,6 +160,16 @@ plot_df <- pd |>
         prop = n / sum(n)
     ) |>
     ungroup()
+
+##reorder groups
+plot_df <- plot_df |>
+    mutate(
+        spot_type = factor(
+            spot_type,
+            levels = c("Non-neuropil", "Neuropil")
+        )
+    )
+
 library(ggplot2)
 library(scales)
 p<-ggplot(plot_df,
