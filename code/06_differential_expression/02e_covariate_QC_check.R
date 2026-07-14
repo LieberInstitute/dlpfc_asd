@@ -72,7 +72,7 @@ plot_line <- ggplot(plot_summary,
 
   theme_bw() +
   xlab("Layer Label") +
-  ylab("Mean Mito Ratio") +
+  ylab("Mean MitoRatio") +
 
   theme(
     axis.text.x = element_text(size = 28, vjust = 0.5, hjust = 0.5, color = "black"),
