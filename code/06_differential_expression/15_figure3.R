@@ -186,7 +186,7 @@ table(GO_plot3$Dataset, GO_plot3$ID)
 ###################################
 ### #TODO: make it a function; currently usung the code interactively
 ## Define plotting layers
-GO_plot3 <- GO_plot |>
+GO_plot3 <- GO_plot2 |>
     mutate(
         Layer = case_when(
             Dataset == "L3" ~ "L3",
@@ -317,8 +317,8 @@ gene_order <- heatmap_df |> distinct(gene) |> pull(gene)
 # ##story 1 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
 # gene_order <- setdiff(gene_order, c("PRKX"))
 
-##story 3 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
-gene_order <- setdiff(gene_order, c("TLR2", "FCGR1BP", "KCNK15"))
+# ##story 3 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
+# gene_order <- setdiff(gene_order, c("TLR2", "FCGR1BP", "KCNK15"))
 
 library(stringr)
 
@@ -524,10 +524,10 @@ max_fc <- max(logfc_df$logFC, na.rm = TRUE)
 # library(ggtext)
 
 ##story1
-bold_genes <- c("GTF2H5", "GTF2B","GTF2A2", "GTF2H4", "POLR2J3", "SNAPC1")
+# bold_genes <- c("GTF2H5", "GTF2B","GTF2A2", "GTF2H4", "POLR2J3", "SNAPC1")
 
-# #story2
-# bold_genes <- c("ATG5","DNAJA1", "GCLC", "MT-ND3", "HSPD1", "NDUFA5", "UQCRFS1", "CYCS", "COX20", "COX7B", "PRDX1", "PRDX3", "ALOX5AP", "S100A9", "ATP5MK", "ATP5F1C", "IL1B", "ABCD3")
+#story2
+bold_genes <- c("ATG5","DNAJA1", "GCLC", "MT-ND3", "HSPD1", "NDUFA5", "UQCRFS1", "CYCS", "COX20", "COX7B", "PRDX1", "PRDX3", "ALOX5AP", "S100A9", "ATP5MK", "ATP5F1C", "IL1B", "ABCD3")
     
 # #story3
 # bold_genes <- c("TTBK1", "BRSK1", "CPLX2", "SLC17A7", "SHANK3", "ARC", "ELFN2", "PTPRS")
@@ -741,7 +741,7 @@ scale_linetype_manual(
     ## theme
     #################
 
-    theme_minimal(base_size = 14) +
+    theme_minimal(base_size = 16) +
 
     theme(
         panel.grid = element_blank(),
@@ -749,11 +749,11 @@ scale_linetype_manual(
             angle = 90,
             hjust = 1,
             vjust = 0.5,
-            size = 12
+            size = 16
         ), 
-        axis.text.y = element_text(size = 14),
-        axis.title.x = element_text(size = 18, face = "bold"),
-        axis.title.y = element_text(size = 18, face = "bold"),
+        axis.text.y = element_text(size = 18),
+        axis.title.x = element_text(size = 22, face = "bold"),
+        axis.title.y = element_text(size = 22, face = "bold"),
         legend.title = element_text(face = "bold")
     ) +
 
@@ -767,7 +767,7 @@ plot_file <- file.path(plot_dir, "vmf_story1.pdf")
 ggsave(filename = plot_file, plot = p, width = 12, height = 6, dpi = 300)
 
 plot_file <- file.path(plot_dir, "vmf_story2.pdf")
-ggsave(plot_file, p, width = 15, height = 10, dpi = 300)
+ggsave(plot_file, p, width = 24, height = 10, dpi = 300)
 
 plot_file <- file.path(plot_dir, "vmf_story3.pdf")
 ggsave(filename = plot_file, plot = p, width = 15, height = 10, dpi = 300)
