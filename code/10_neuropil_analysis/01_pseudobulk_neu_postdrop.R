@@ -12,6 +12,9 @@ library("sessioninfo")
 data_dir <- here("processed-data", "10_neuropil_analysis", "01_pseudobulk_neu_postdrop")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
+plot_dir <- here("plots", "10_neuropil_analysis", "01_pseudobulk_neu_postdrop")
+if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
+
 #### Load the data ####
 ## message(Sys.time(), " - Load HDF5 SPE")
 # spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
@@ -126,20 +129,21 @@ pd |>
     summarise(
         n_spots = n(),
         n_neuropil = sum(num_nuclei_within == 0),
-        p_neuropil = 100 * n_neuropil / n_spots,
+        #p_neuropil = 100 * n_neuropil / n_spots,
+        prop_neuropil = n_neuropil / n_spots,
         .groups = "drop"
     ) |>
     rename(
         SpD = layer,
         Diagnosis = diagnosis,
-        `Totallayer layer spots` = n_spots,
+        `Total layer spots` = n_spots,
         `Neuropil layer spots` = n_neuropil,
-        `% Neuropil` = p_neuropil
+        `Prop Neuropil` = prop_neuropil
     )
 
 ##########neuropil stacked barplot#######
 plot_df <- pd |>
-    filter(!layer %in% c("Vasc", "SWM", "DWM")) |>
+    #filter(!layer %in% c("Vasc", "SWM", "DWM")) |>
     mutate(
         spot_type = if_else(
             num_nuclei_within == 0,
@@ -188,10 +192,42 @@ p<-ggplot(plot_df,
         y = "Proportion of Neuropil spots",
         fill = NULL
     ) +
-    theme_bw()
+    theme_bw(base_size = 14)
 
 plot_file <- file.path(plot_dir, "neuropil_prop.pdf")
-ggsave(filename = plot_file, plot = p, width = 6, height = 4, dpi = 300)
+ggsave(filename = plot_file, plot = p, width = 10, height = 5, dpi = 300)
+
+df_wide <- plot_df |>
+    dplyr::select(layer, diagnosis, spot_type, prop) |>
+    pivot_wider(names_from = spot_type,
+        values_from = prop,
+        names_glue = "{spot_type}_prop")
+
+# # A tibble: 14 × 4
+#    layer diagnosis Neuropil_prop `Non-neuropil_prop`
+#    <fct> <chr>             <dbl>               <dbl>
+#  1 L1    ASD              0.180                0.820
+#  2 L1    NTC              0.155                0.845
+#  3 L2    ASD              0.0723               0.928
+#  4 L2    NTC              0.0726               0.927
+#  5 L3    ASD              0.0797               0.920
+#  6 L3    NTC              0.0762               0.924
+#  7 L4    ASD              0.0579               0.942
+#  8 L4    NTC              0.0586               0.941
+#  9 L5a   ASD              0.0571               0.943
+# 10 L5a   NTC              0.0512               0.949
+# 11 L5b   ASD              0.0562               0.944
+# 12 L5b   NTC              0.0418               0.958
+# 13 L6    ASD              0.0686               0.931
+# 14 L6    NTC              0.0611               0.939
+
+plot_df |>
+    filter(spot_type == "Neuropil") |>
+    summarise(total_neuropil = sum(n))
+# A tibble: 1 × 1
+#   total_neuropil
+#            <int>
+# 1           3884
 
 ##############################################
 ### check nuclei_intersect
@@ -329,8 +365,6 @@ summed_k <- readRDS(here(data_dir, sprintf("summed_k_neuropil.rds")))
 ###########################################
 ###layer composition of the neuropil spots
 library("compositions")
-plot_dir <- here("plots", "10_neuropil_analysis", "01_pseudobulk_neu_postdrop")
-if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 summed_DE <- aggregateAcrossCells(
     spe_neuropil,
