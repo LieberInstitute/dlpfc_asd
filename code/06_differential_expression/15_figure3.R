@@ -186,7 +186,7 @@ table(GO_plot3$Dataset, GO_plot3$ID)
 ###################################
 ### #TODO: make it a function; currently usung the code interactively
 ## Define plotting layers
-GO_plot3 <- GO_plot3 |>
+GO_plot3 <- GO_plot |>
     mutate(
         Layer = case_when(
             Dataset == "L3" ~ "L3",
@@ -317,7 +317,7 @@ gene_order <- heatmap_df |> distinct(gene) |> pull(gene)
 # ##story 1 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
 # gene_order <- setdiff(gene_order, c("PRKX"))
 
-# ##story 3 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
+##story 3 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
 gene_order <- setdiff(gene_order, c("TLR2", "FCGR1BP", "KCNK15"))
 
 library(stringr)
@@ -519,6 +519,27 @@ min_fc <- min(logfc_df$logFC, na.rm = TRUE)
 max_fc <- max(logfc_df$logFC, na.rm = TRUE)
 
 ##########################################
+## HIGHLIGHT GENES FROM SHEMATICS
+##########################################
+# library(ggtext)
+
+##story1
+bold_genes <- c("GTF2H5", "GTF2B","GTF2A2", "GTF2H4", "POLR2J3", "SNAPC1")
+
+# #story2
+# bold_genes <- c("ATG5","DNAJA1", "GCLC", "MT-ND3", "HSPD1", "NDUFA5", "UQCRFS1", "CYCS", "COX20", "COX7B", "PRDX1", "PRDX3", "ALOX5AP", "S100A9", "ATP5MK", "ATP5F1C", "IL1B", "ABCD3")
+    
+# #story3
+# bold_genes <- c("TTBK1", "BRSK1", "CPLX2", "SLC17A7", "SHANK3", "ARC", "ELFN2", "PTPRS")
+
+gene_labels <- lapply(gene_order, function(g) {
+    if (g %in% bold_genes) {
+        bquote(bold(.(g)))
+    } else {
+        g
+    }
+})
+##########################################
              ## PLOT
 ##########################################
 
@@ -696,7 +717,7 @@ scale_linetype_manual(
 
     scale_x_continuous(
         breaks = seq_along(gene_order),
-        labels = gene_order,
+        labels = gene_labels,#gene_order,
         expand = c(0, 0)
     ) +
 
@@ -726,9 +747,10 @@ scale_linetype_manual(
         panel.grid = element_blank(),
         axis.text.x = element_text(
             angle = 90,
-            hjust = 1, 
-            vjust = 0.5
-        ),
+            hjust = 1,
+            vjust = 0.5,
+            size = 12
+        ), 
         axis.text.y = element_text(size = 14),
         axis.title.x = element_text(size = 18, face = "bold"),
         axis.title.y = element_text(size = 18, face = "bold"),
