@@ -75,6 +75,10 @@ create_volcano_plot <- function(de_results, model_name, plot_dir) {
             #legendPosition = "right",
             title = "Neuropil LAM volcano plot",
             drawConnectors = TRUE,
+            arrowheads = TRUE,
+            colConnectors = 'black',
+            typeConnectors = 'closed',
+            widthConnectors = 0.75,
             max.overlaps = 40,
             colAlpha = 0.8
         )
