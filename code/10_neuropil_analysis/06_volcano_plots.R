@@ -53,12 +53,12 @@ create_volcano_plot <- function(de_results, model_name, plot_dir) {
     keyvals <- c(
         Upregulated   = "#B66353",
         Downregulated = "#4F6980",
-        NS            = "grey80"
+        NS            = "grey60"
     )[de_results$Regulation]
     names(keyvals) <- de_results$Regulation
     pdf(file = pdf_file_path,
-        width = 8,
-        height = 8)
+        width = 12,
+        height = 10)
     plot(
         EnhancedVolcano(
             de_results,
@@ -67,21 +67,40 @@ create_volcano_plot <- function(de_results, model_name, plot_dir) {
             y = 'adj.P.Val',
             pCutoff = 0.05,
             FCcutoff = 0,
-            xlim = c(-2, 2),
-            ylim = c(0, 4),
+            xlim = c(-1.6, 1.1),
+            ylim = c(0, 3.4),
             colCustom = keyvals,
-            xlab = bquote(Log[2] ~ FC),
-            ylab = bquote(-Log[10] ~ adj.P.value),
-            #legendPosition = "right",
-            title = "Neuropil LAM volcano plot",
+            xlab = bquote(log[2] ~FC),
+            ylab = bquote(-log[10] ~ (FDR)),
             drawConnectors = TRUE,
-            arrowheads = TRUE,
+            arrowheads = FALSE, ## FALSE for no arrows
             colConnectors = 'black',
-            typeConnectors = 'closed',
-            widthConnectors = 0.75,
-            max.overlaps = 40,
-            colAlpha = 0.8
-        )
+            #typeConnectors = 'closed', ## comment for default
+            widthConnectors = 0.75, ## comment for default
+            max.overlaps = Inf,
+            colAlpha = 0.9,
+            cutoffLineType = "blank",
+            border = "full",
+            #borderWidth = 5,
+            pointSize = 4,
+            labSize = 9 #default 5
+        ) +
+    geom_vline(
+        xintercept = 0,
+        linetype = "dashed",
+        linewidth = 0.5,
+        colour = "black"
+    ) + theme_bw() + theme(
+         panel.border = element_rect(
+        colour = "black",
+        fill = NA,
+        linewidth = 1
+    ),
+    axis.text.x = element_text(size = 35, color = "black"),
+    axis.text.y = element_text(size = 35, color = "black"),
+    axis.title.x = element_text(size = 40),
+    axis.title.y = element_text(size = 40)
+)
     )
     dev.off()
 }
