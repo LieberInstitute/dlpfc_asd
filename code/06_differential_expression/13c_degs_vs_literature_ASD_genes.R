@@ -62,9 +62,12 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 vmf_layer3 <- read.csv(file = here(data_dir_DEGs, "DEG_L3_FDR0.05.csv"), stringsAsFactors = FALSE)
 vmf_layer4 <- read.csv(file = here(data_dir_DEGs, "DEG_L4_FDR0.05.csv"), stringsAsFactors = FALSE)
 vmf_layer5a <- read.csv(file = here(data_dir_DEGs, "DEG_L5a_FDR0.05.csv"), stringsAsFactors = FALSE)
-vmf_layer3$Regulation <- ifelse(vmf_layer3$logFC < 0, "Downregulated", "Upregulated")
-vmf_layer4$Regulation <- ifelse(vmf_layer4$logFC < 0, "Downregulated", "Upregulated")
-vmf_layer5a$Regulation <- ifelse(vmf_layer5a$logFC < 0, "Downregulated", "Upregulated")
+vmf_layer3$Regulation <- ifelse(vmf_layer3$logFC < 0, "Negative", "Positive")
+vmf_layer4$Regulation <- ifelse(vmf_layer4$logFC < 0, "Negative", "Positive")
+vmf_layer5a$Regulation <- ifelse(vmf_layer5a$logFC < 0, "Negative", "Positive")
+## combine for supplemental table
+combined_vmf <- rbind(vmf_layer3, vmf_layer4, vmf_layer5a)
+
 asd_deg_List_alt_reg <- list(
     L3_Up = vmf_layer3 |> filter(Regulation == "Upregulated")|> pull(gene_id),
     L3_Down = vmf_layer3 |> filter(Regulation == "Downregulated")|> pull(gene_id),
@@ -167,6 +170,7 @@ all_SFARI_genes <- unique(unlist(asd_sfari_geneList))
 length(all_SFARI_genes) #1081 jan 2026
 
 SFARI_all_genes <- list(SFARI_high_syndromic_genes = all_SFARI_genes)
+
 ######################
 ## psychENCODE DEGs ##
 ######################
@@ -179,6 +183,26 @@ pe_geneList = with(
         )
 )
 DE_psychENCODE_all_genes <- list(DE_psychENCODE_all_genes = unique(unlist(pe_geneList)))
+
+#####################################################
+## combined LSIM iDEGs with lit genes for supp table
+####################################################
+combined_vmf$SFARI <- combined_vmf$gene_id %in% SFARI_all_genes$SFARI_high_syndromic_genes
+combined_vmf$DE_PE <- combined_vmf$gene_id %in% DE_psychENCODE_all_genes$DE_psychENCODE_all_genes
+
+combined_vmf$LSIM_unique <- !combined_vmf$SFARI & !combined_vmf$DE_PE
+
+head(combined_vmf)
+combined_vmf <- combined_vmf |>
+    select(
+        -c(
+            seqnames, start, end, width, strand, source, type, gene_version, 
+            gene_type, gene_search
+        )
+    )
+library(writexl)
+file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "post_drop", "LSIM_iDEGs_lit_genes.xlsx"))
+write_xlsx(combined_vmf, path = file_path)
 ####################
 ### TWAS ASD set ###
 ####################
@@ -436,6 +460,22 @@ library("ggVennDiagram")
 
 LA_data_dir_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
 LA_dx_only_degs <- read.csv(file = here(LA_data_dir_DEGs,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
+
+#####################################################
+## combined LSIM iDEGs with lit genes for supp table
+####################################################
+LA_dx_only_degs$SFARI <- LA_dx_only_degs$gene_id %in% SFARI_all_genes$SFARI_high_syndromic_genes
+LA_dx_only_degs$DE_PE <- LA_dx_only_degs$gene_id %in% DE_psychENCODE_all_genes$DE_psychENCODE_all_genes
+
+#LA_dx_only_degs$LSIM_unique <- !LA_dx_only_degs$SFARI & !LA_dx_only_degs$DE_PE
+
+head(LA_dx_only_degs)
+file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "post_drop", "LAM_DEGs_lit_genes.xlsx"))
+write_xlsx(LA_dx_only_degs, path = file_path)
+
+#######################
+#### venn diagrams ###
+#######################
 DEG_LA_vmf_sets <- list(
     LAM = LA_dx_only_degs |> pull(gene_name),
     LSIM_L3 = vmf_layer3 |> pull(gene_name),
