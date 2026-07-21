@@ -102,6 +102,30 @@ table(spe$SpD, spe$BayesSpace_colors)
 # reducedDims(spe)$`10x_tsne` <- NULL
 # reducedDims(spe)$`10x_umap` <- NULL
 
+
+nuc_count_fn <- list.files(here("processed-data","08_nuclear_counts"), pattern = ".csv.gz", full.names = TRUE)
+
+nuc_count <- map_dfr(nuc_count_fn, ~read.csv(gzfile(.x), row.names = 1))
+dim(nuc_count)
+head(nuc_count)
+
+# match key
+# spe$key2 <- sub("_Br[0-9]+$", paste0("_", spe$spaceranger_id), spe$key)
+spe$key2 <- mapply(
+    function(key, sid) {
+        sub("_Br[0-9]+$", paste0("_", sid), key)
+    },
+    spe$key,
+    spe$spaceranger_id,
+    USE.NAMES = FALSE
+)
+table(spe$key2 %in% rownames(nuc_count))
+
+spe$num_nuclei_within <- nuc_count[spe$key2, "num_nuclei_within"]
+spe$num_nuclei_intersect <- nuc_count[spe$key2, "num_nuclei_intersect"]
+spe$centroid_within <- nuc_count[spe$key2, "centroid_within"]
+
+
 spe
 
 saveRDS(spe, here("code", "05_spatialLIBD_app", "spe_ASD_postQC_app_final.rds"))
