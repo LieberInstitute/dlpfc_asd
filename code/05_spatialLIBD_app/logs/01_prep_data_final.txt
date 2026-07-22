@@ -1,17 +1,13 @@
 **** Job starts ****
-Wed Oct 15 11:49:23 AM EDT 2025
+Wed Jul 22 12:32:45 PM EDT 2026
 **** JHPCE info ****
 User: mbarse
-Job id: 23368413
+Job id: 34335967
 Job name: 01_prep_data
-Node name: compute-168
+Node name: compute-176
 Task id: 
-Unloading conda_R/4.4.x
+Unloading conda_R/4.5
 Loading conda_R/4.5
-
-The following have been reloaded with a version change:
-  1) conda_R/4.4.x => conda_R/4.5
-
 
 Currently Loaded Modules:
   1) JHPCE_ROCKY9_DEFAULT_ENV   4) git-lfs/3.4.0   7) conda/3-24.3.0
@@ -146,35 +142,200 @@ The following object is masked from ‘package:rhdf5’:
 
     h5ls
 
+── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.4     ✔ readr     2.1.5
+✔ forcats   1.0.0     ✔ stringr   1.5.1
+✔ ggplot2   4.0.3     ✔ tibble    3.2.1
+✔ lubridate 1.9.4     ✔ tidyr     1.3.1
+✔ purrr     1.0.4     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ lubridate::%within%() masks IRanges::%within%()
+✖ dplyr::collapse()     masks IRanges::collapse()
+✖ dplyr::combine()      masks Biobase::combine(), BiocGenerics::combine()
+✖ dplyr::count()        masks matrixStats::count()
+✖ dplyr::desc()         masks IRanges::desc()
+✖ tidyr::expand()       masks Matrix::expand(), S4Vectors::expand()
+✖ dplyr::filter()       masks stats::filter()
+✖ dplyr::first()        masks S4Vectors::first()
+✖ dplyr::lag()          masks stats::lag()
+✖ tidyr::pack()         masks Matrix::pack()
+✖ ggplot2::Position()   masks BiocGenerics::Position(), base::Position()
+✖ purrr::reduce()       masks GenomicRanges::reduce(), IRanges::reduce()
+✖ dplyr::rename()       masks S4Vectors::rename()
+✖ lubridate::second()   masks S4Vectors::second()
+✖ lubridate::second<-() masks S4Vectors::second<-()
+✖ purrr::simplify()     masks DelayedArray::simplify()
+✖ dplyr::slice()        masks IRanges::slice()
+✖ tidyr::unpack()       masks Matrix::unpack()
+ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
-2025-10-15 11:49:35.797584 - Load HDF5 SPE
-187.57 MB
+2026-07-22 12:33:00.030404 - Load HDF5 SPE
+Column names in spe:
+ [1] "sample_id"                       "in_tissue"                      
+ [3] "array_row"                       "array_col"                      
+ [5] "X10x_graphclust"                 "X10x_kmeans_10_clusters"        
+ [7] "X10x_kmeans_2_clusters"          "X10x_kmeans_3_clusters"         
+ [9] "X10x_kmeans_4_clusters"          "X10x_kmeans_5_clusters"         
+[11] "X10x_kmeans_6_clusters"          "X10x_kmeans_7_clusters"         
+[13] "X10x_kmeans_8_clusters"          "X10x_kmeans_9_clusters"         
+[15] "key"                             "sum_umi"                        
+[17] "sum_gene"                        "expr_chrM"                      
+[19] "expr_chrM_ratio"                 "ManualAnnotation"               
+[21] "slide"                           "array"                          
+[23] "brain_id"                        "diagnosis"                      
+[25] "race"                            "sex"                            
+[27] "age"                             "pmi"                            
+[29] "spaceranger_id"                  "overlaps_tissue"                
+[31] "scran_low_lib_size_low_mito"     "scran_discard"                  
+[33] "scran_low_lib_size"              "scran_low_n_features"           
+[35] "scran_high_subsets_Mito_percent" "scran_high_lib_size"            
+[37] "edge_spots"                      "edge_distance"                  
+[39] "scran_low_lib_size_edge"         "scran_high_lib_size_edge"       
+[41] "local_outliers"                  "scran_qc_anno"                  
+[43] "ss_qc_anno"                      "qc_anno_all"                    
+[45] "drop"                            "round"                          
+[47] "scran_quick_cluster"             "sizeFactor"                     
+[49] "BayesSpace_PCA_Harmony_k02"      "BayesSpace_PCA_Harmony_k03"     
+[51] "BayesSpace_PCA_Harmony_k04"      "BayesSpace_PCA_Harmony_k05"     
+[53] "BayesSpace_PCA_Harmony_k06"      "BayesSpace_PCA_Harmony_k07"     
+[55] "BayesSpace_PCA_Harmony_k08"      "BayesSpace_PCA_Harmony_k09"     
+[57] "BayesSpace_PCA_Harmony_k10"      "BayesSpace_PCA_Harmony_k11"     
+[59] "BayesSpace_PCA_Harmony_k12"      "BayesSpace_PCA_Harmony_k13"     
+[61] "BayesSpace_PCA_Harmony_k14"      "BayesSpace_PCA_Harmony_k15"     
+[63] "BayesSpace_PCA_Harmony_k16"      "BayesSpace_PCA_Harmony_k17"     
+[65] "BayesSpace_PCA_Harmony_k18"      "BayesSpace_PCA_Harmony_k19"     
+[67] "BayesSpace_PCA_Harmony_k20"      "BayesSpace_PCA_Harmony_k21"     
+[69] "BayesSpace_PCA_Harmony_k22"      "BayesSpace_PCA_Harmony_k23"     
+[71] "BayesSpace_PCA_Harmony_k24"      "BayesSpace_PCA_Harmony_k25"     
+[73] "BayesSpace_PCA_Harmony_k26"      "BayesSpace_PCA_Harmony_k27"     
+[75] "BayesSpace_PCA_Harmony_k28"     
+[1] 68672
+[1] 65631
+[1] 18019 65631
+
+Attaching package: ‘janitor’
+
+The following objects are masked from ‘package:stats’:
+
+    chisq.test, fisher.test
+
+181.51 MB
 [1] "counts"    "logcounts"
-2025-10-15 11:50:45.20435 - Convert Assays
+2026-07-22 12:34:36.422574 - Convert Assays
+ [1] "Vasc" "L1"   "L2"   "L3"   "L4"   "L5a"  "L5b"  "L6"   "SWM"  "DWM" 
+      
+       #16FF32 #1CFFCE #2ED9FF #3283FE #90AD1C #B00068 #E4E1E3 #F6222E #FE00FA
+  Vasc       0       0       0       0       0       0       0       0    1594
+  L1         0    5146       0       0       0       0       0       0       0
+  L2         0       0       0       0       0    8570       0       0       0
+  L3         0       0    9071       0       0       0       0       0       0
+  L4         0       0       0       0       0       0    8779       0       0
+  L5a        0       0       0       0       0       0       0       0       0
+  L5b        0       0       0    7026       0       0       0       0       0
+  L6         0       0       0       0    8768       0       0       0       0
+  SWM        0       0       0       0       0       0       0    5677       0
+  DWM     5921       0       0       0       0       0       0       0       0
+      
+       #FEAF16
+  Vasc       0
+  L1         0
+  L2         0
+  L3         0
+  L4         0
+  L5a     5079
+  L5b        0
+  L6         0
+  SWM        0
+  DWM        0
+[1] 109824      4
+                                      num_nuclei_within num_nuclei_intersect
+GTCACTTCCTTCTAGA-1_V43T01-059_A1_8007                 0                    0
+CACGGTCTCCTTACGA-1_V43T01-059_A1_8007                 8                    9
+ATAGCTGCGGATAAGA-1_V43T01-059_A1_8007                10                   10
+GTCAGTATGTCCGGCG-1_V43T01-059_A1_8007                16                   18
+ATGTACCAGTTACTCG-1_V43T01-059_A1_8007                 4                   10
+ACGCTCAGTGCACCGT-1_V43T01-059_A1_8007                 1                    6
+                                      num_nuclei_centroid_within
+GTCACTTCCTTCTAGA-1_V43T01-059_A1_8007                          0
+CACGGTCTCCTTACGA-1_V43T01-059_A1_8007                          8
+ATAGCTGCGGATAAGA-1_V43T01-059_A1_8007                         10
+GTCAGTATGTCCGGCG-1_V43T01-059_A1_8007                         17
+ATGTACCAGTTACTCG-1_V43T01-059_A1_8007                          7
+ACGCTCAGTGCACCGT-1_V43T01-059_A1_8007                          4
+                                      nuclear_coverage
+GTCACTTCCTTCTAGA-1_V43T01-059_A1_8007       0.00000000
+CACGGTCTCCTTACGA-1_V43T01-059_A1_8007       0.05224322
+ATAGCTGCGGATAAGA-1_V43T01-059_A1_8007       0.06930019
+GTCAGTATGTCCGGCG-1_V43T01-059_A1_8007       0.09315393
+ATGTACCAGTTACTCG-1_V43T01-059_A1_8007       0.06278092
+ACGCTCAGTGCACCGT-1_V43T01-059_A1_8007       0.03454942
+
+ TRUE 
+65631 
 class: SpatialExperiment 
-dim: 18019 68672 
+dim: 18019 65631 
 metadata(0):
 assays(2): counts logcounts
 rownames(18019): ENSG00000187634 ENSG00000188976 ... ENSG00000198695
   ENSG00000198727
 rowData names(7): source type ... gene_type gene_search
-colnames(68672): AACACGTGCATCGCAC-1 AACACTTGGCAAGGAA-1 ...
+colnames(65631): AACACGTGCATCGCAC-1 AACACTTGGCAAGGAA-1 ...
   TGTTGGATGGACTTCT-1.15 TGTTGGCCAGACCTAC-1.15
-colData names(76): sample_id in_tissue ... BayesSpace_PCA_Harmony_k28
-  sample_processing
+colData names(83): sample_id in_tissue ... num_nuclei_within
+  num_nuclei_intersect
 reducedDimNames(10): 10x_pca 10x_tsne ... UMAP.HARMONY TSNE.HARMONY
 mainExpName: NULL
 altExpNames(0):
 spatialCoords names(2) : pxl_col_in_fullres pxl_row_in_fullres
 imgData names(4): sample_id image_id data scaleFactor
-Load modeling and pseudobulked results from registartion_wrapper()
+7.47 GB
+3.83 GB
+Make modeling and pseudobulked results from registartion_wrapper() post drop
+2026-07-22 12:48:00.173456 make pseudobulk object
+2026-07-22 12:48:05.718423 dropping 0 pseudo-bulked samples that are below 'min_ncells'.
+2026-07-22 12:48:05.772533 drop lowly expressed genes
+2026-07-22 12:48:05.999505 normalize expression
+2026-07-22 12:48:08.772707 saving sce_pseudo to /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/05_spatialLIBD_app/spe_pseudobulk-SpD.rds
+2026-07-22 12:48:11.084962 create model matrix
+2026-07-22 12:48:11.210999 run duplicateCorrelation()
+2026-07-22 12:48:30.568151 The estimated correlation is: 0.373567247315732
+2026-07-22 12:48:30.571548 computing enrichment statistics
+2026-07-22 12:48:34.217265 extract and reformat enrichment results
+2026-07-22 12:48:34.257522 running the baseline pairwise model
+2026-07-22 12:48:34.564161 computing pairwise statistics
+2026-07-22 12:48:35.25862 computing F-statistics
+reading modeling results post-drop
+      
+       #16FF32 #1CFFCE #2ED9FF #3283FE #90AD1C #B00068 #E4E1E3 #F6222E #FE00FA
+  Vasc       0       0       0       0       0       0       0       0      16
+  L1         0      16       0       0       0       0       0       0       0
+  L2         0       0       0       0       0      16       0       0       0
+  L3         0       0      16       0       0       0       0       0       0
+  L4         0       0       0       0       0       0      16       0       0
+  L5a        0       0       0       0       0       0       0       0       0
+  L5b        0       0       0      16       0       0       0       0       0
+  L6         0       0       0       0      16       0       0       0       0
+  SWM        0       0       0       0       0       0       0      16       0
+  DWM       16       0       0       0       0       0       0       0       0
+      
+       #FEAF16
+  Vasc       0
+  L1         0
+  L2         0
+  L3         0
+  L4         0
+  L5a       16
+  L5b        0
+  L6         0
+  SWM        0
+  DWM        0
 nrow significant genes:
-[1] 1729594
-save significant genes object at k=11
+[1] 1436220
+save significant genes object at k=11 post-drop
 [1] "Reproducibility information:"
-[1] "2025-10-15 11:57:40 EDT"
-   user  system elapsed 
-448.875  18.025 496.338 
+[1] "2026-07-22 12:49:42 EDT"
+    user   system  elapsed 
+ 979.197   22.037 1016.781 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -185,7 +346,7 @@ save significant genes object at k=11
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-10-15
+ date     2026-07-22
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -215,6 +376,7 @@ save significant genes object at k=11
  blob                   1.2.4     2023-03-17 [2] CRAN (R 4.5.0)
  bslib                  0.9.0     2025-01-30 [2] CRAN (R 4.5.0)
  cachem                 1.1.0     2024-05-16 [2] CRAN (R 4.5.0)
+ cellranger             1.1.0     2016-07-27 [2] CRAN (R 4.5.0)
  circlize               0.4.16    2024-02-20 [2] CRAN (R 4.5.0)
  cli                    3.6.5     2025-04-23 [2] CRAN (R 4.5.0)
  clue                   0.3-66    2024-11-13 [2] CRAN (R 4.5.0)
@@ -234,13 +396,14 @@ save significant genes object at k=11
  dichromat              2.0-0.1   2022-05-02 [2] CRAN (R 4.5.0)
  digest                 0.6.37    2024-08-19 [2] CRAN (R 4.5.0)
  doParallel             1.0.17    2022-02-07 [2] CRAN (R 4.5.0)
- dplyr                  1.1.4     2023-11-17 [2] CRAN (R 4.5.0)
+ dplyr                * 1.1.4     2023-11-17 [2] CRAN (R 4.5.0)
  DT                     0.33      2024-04-04 [2] CRAN (R 4.5.0)
  edgeR                  4.6.2     2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
  ExperimentHub          2.16.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  farver                 2.1.2     2024-05-13 [2] CRAN (R 4.5.0)
  fastmap                1.2.0     2024-05-15 [2] CRAN (R 4.5.0)
  filelock               1.0.3     2023-12-11 [2] CRAN (R 4.5.0)
+ forcats              * 1.0.0     2023-01-29 [2] CRAN (R 4.5.0)
  foreach                1.5.2     2022-02-02 [2] CRAN (R 4.5.0)
  generics             * 0.1.4     2025-05-09 [2] CRAN (R 4.5.0)
  GenomeInfoDb         * 1.44.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
@@ -249,7 +412,7 @@ save significant genes object at k=11
  GenomicRanges        * 1.60.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  GetoptLong             1.0.5     2020-12-15 [2] CRAN (R 4.5.0)
  ggbeeswarm             0.7.2     2023-04-29 [2] CRAN (R 4.5.0)
- ggplot2                3.5.2     2025-04-09 [2] CRAN (R 4.5.0)
+ ggplot2              * 4.0.3     2026-04-22 [1] CRAN (R 4.5.0)
  ggrepel                0.9.6     2024-09-07 [2] CRAN (R 4.5.0)
  GlobalOptions          0.1.2     2020-06-10 [2] CRAN (R 4.5.0)
  glue                   1.8.0     2024-09-30 [2] CRAN (R 4.5.0)
@@ -259,6 +422,7 @@ save significant genes object at k=11
  h5mread              * 1.0.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  HDF5Array            * 1.36.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  here                 * 1.0.1     2020-12-13 [2] CRAN (R 4.5.0)
+ hms                    1.1.3     2023-03-21 [2] CRAN (R 4.5.0)
  htmltools              0.5.8.1   2024-04-04 [2] CRAN (R 4.5.0)
  htmlwidgets            1.6.4     2023-12-06 [2] CRAN (R 4.5.0)
  httpuv                 1.6.16    2025-04-16 [2] CRAN (R 4.5.0)
@@ -266,6 +430,7 @@ save significant genes object at k=11
  IRanges              * 2.42.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  irlba                  2.3.5.1   2022-10-03 [2] CRAN (R 4.5.0)
  iterators              1.0.14    2022-02-05 [2] CRAN (R 4.5.0)
+ janitor              * 2.2.1     2024-12-22 [1] CRAN (R 4.5.0)
  jquerylib              0.1.4     2021-04-26 [2] CRAN (R 4.5.0)
  jsonlite               2.0.0     2025-03-27 [2] CRAN (R 4.5.0)
  KEGGREST               1.48.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
@@ -276,6 +441,7 @@ save significant genes object at k=11
  limma                  3.64.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  lobstr                 1.1.2     2022-06-22 [2] CRAN (R 4.5.0)
  locfit                 1.5-9.12  2025-03-05 [2] CRAN (R 4.5.0)
+ lubridate            * 1.9.4     2024-12-08 [2] CRAN (R 4.5.0)
  magick                 2.8.6     2025-03-23 [2] CRAN (R 4.5.0)
  magrittr               2.0.3     2022-03-30 [2] CRAN (R 4.5.0)
  Matrix               * 1.7-3     2025-03-11 [3] CRAN (R 4.5.0)
@@ -290,12 +456,14 @@ save significant genes object at k=11
  png                    0.1-8     2022-11-29 [2] CRAN (R 4.5.0)
  prettyunits            1.2.0     2023-09-24 [2] CRAN (R 4.5.0)
  promises               1.3.2     2024-11-28 [2] CRAN (R 4.5.0)
- purrr                  1.0.4     2025-02-05 [2] CRAN (R 4.5.0)
+ purrr                * 1.0.4     2025-02-05 [2] CRAN (R 4.5.0)
  R6                     2.6.1     2025-02-15 [2] CRAN (R 4.5.0)
  rappdirs               0.3.3     2021-01-31 [2] CRAN (R 4.5.0)
  RColorBrewer           1.1-3     2022-04-03 [2] CRAN (R 4.5.0)
  Rcpp                   1.0.14    2025-01-12 [2] CRAN (R 4.5.0)
  RCurl                  1.98-1.17 2025-03-22 [2] CRAN (R 4.5.0)
+ readr                * 2.1.5     2024-01-10 [2] CRAN (R 4.5.0)
+ readxl               * 1.4.5     2025-03-07 [2] CRAN (R 4.5.0)
  rematch2               2.1.2     2020-05-01 [2] CRAN (R 4.5.0)
  restfulr               0.0.15    2022-06-16 [2] CRAN (R 4.5.0)
  rhdf5                * 2.52.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
@@ -310,6 +478,7 @@ save significant genes object at k=11
  rtracklayer            1.68.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  S4Arrays             * 1.8.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  S4Vectors            * 0.46.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ S7                     0.2.1     2025-11-14 [1] CRAN (R 4.5.0)
  sass                   0.4.10    2025-04-11 [2] CRAN (R 4.5.0)
  ScaledMatrix           1.16.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  scales                 1.4.0     2025-04-24 [2] CRAN (R 4.5.0)
@@ -320,19 +489,26 @@ save significant genes object at k=11
  shiny                  1.10.0    2024-12-14 [2] CRAN (R 4.5.0)
  shinyWidgets           0.9.0     2025-02-21 [2] CRAN (R 4.5.0)
  SingleCellExperiment * 1.30.1    2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
+ snakecase              0.11.1    2023-08-27 [1] CRAN (R 4.5.0)
  SparseArray          * 1.8.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  SpatialExperiment    * 1.18.1    2025-05-11 [2] Bioconductor 3.21 (R 4.5.0)
  spatialLIBD          * 1.20.1    2025-05-01 [2] Bioconductor 3.21 (R 4.5.0)
  statmod                1.5.0     2023-01-06 [2] CRAN (R 4.5.0)
+ stringi                1.8.7     2025-03-27 [2] CRAN (R 4.5.0)
+ stringr              * 1.5.1     2023-11-14 [2] CRAN (R 4.5.0)
  SummarizedExperiment * 1.38.1    2025-04-30 [2] Bioconductor 3.21 (R 4.5.0)
- tibble                 3.2.1     2023-03-20 [2] CRAN (R 4.5.0)
- tidyr                  1.3.1     2024-01-24 [2] CRAN (R 4.5.0)
+ tibble               * 3.2.1     2023-03-20 [2] CRAN (R 4.5.0)
+ tidyr                * 1.3.1     2024-01-24 [2] CRAN (R 4.5.0)
  tidyselect             1.2.1     2024-03-11 [2] CRAN (R 4.5.0)
+ tidyverse            * 2.0.0     2023-02-22 [2] CRAN (R 4.5.0)
+ timechange             0.3.0     2024-01-18 [2] CRAN (R 4.5.0)
+ tzdb                   0.5.0     2025-03-15 [2] CRAN (R 4.5.0)
  UCSC.utils             1.4.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  vctrs                  0.6.5     2023-12-01 [2] CRAN (R 4.5.0)
  vipor                  0.4.7     2023-12-18 [2] CRAN (R 4.5.0)
  viridis                0.6.5     2024-01-29 [2] CRAN (R 4.5.0)
  viridisLite            0.4.2     2023-05-02 [2] CRAN (R 4.5.0)
+ withr                  3.0.2     2024-10-28 [2] CRAN (R 4.5.0)
  XML                    3.99-0.18 2025-01-01 [2] CRAN (R 4.5.0)
  xtable                 1.8-4     2019-04-21 [2] CRAN (R 4.5.0)
  XVector                0.48.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
@@ -345,4 +521,4 @@ save significant genes object at k=11
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Wed Oct 15 11:57:41 AM EDT 2025
+Wed Jul 22 12:49:44 PM EDT 2026
