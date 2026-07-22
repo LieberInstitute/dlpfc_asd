@@ -1,6 +1,7 @@
 library("spatialLIBD")
 library("HDF5Array")
 library("Matrix")
+library("tidyverse")
 library("here")
 library("readxl")
 library("sessioninfo")
@@ -23,7 +24,16 @@ spe <- spe_original
 spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
 ncol(spe_original)
 ncol(spe)
- dim(spe) # 18019 65631
+dim(spe) # 18019 65631
+
+## age single digit after decimal
+#spe$age <- round(spe$age, 1) #"rounds to nearest even"
+library(janitor)
+spe$age <- round_half_up(spe$age, 1)
+
+
+## add Ancestry 
+spe$Ancestry <- "EUA"
 
 ## Drop images we don't really use in the app
 imgData(spe) <- imgData(spe)[
@@ -128,13 +138,13 @@ spe$centroid_within <- nuc_count[spe$key2, "centroid_within"]
 
 spe
 
-saveRDS(spe, here("code", "05_spatialLIBD_app", "spe_ASD_postQC_app_final.rds"))
+saveRDS(spe, here("processed-data", "05_spatialLIBD_app", "spe_ASD_postQC_app_final.rds"))
 lobstr::obj_size(spe) #7.54 GB
 
 spe_shiny <- spe
 assays(spe_shiny) <- assays(spe_shiny)["logcounts"]
 lobstr::obj_size(spe_shiny) #3.84GB
-saveRDS(spe_shiny, here("code", "05_spatialLIBD_app","spe_shiny.rds"))
+saveRDS(spe_shiny, here("processed-data", "05_spatialLIBD_app","spe_shiny.rds"))
 
 #### Extract sig genes #####
 ## use the below code for k=16 also
