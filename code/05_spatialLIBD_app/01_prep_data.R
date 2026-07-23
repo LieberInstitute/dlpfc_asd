@@ -79,11 +79,11 @@ levels(spe$SpD)
 domain_levels <- c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM","DWM")
 
 ## add domain colors colum for the spatialLIBD app
-BayesSpace_colors <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
-names(BayesSpace_colors) <- domain_levels
+SpD_colors <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
+names(SpD_colors) <- domain_levels
 
-spe$BayesSpace_colors <- BayesSpace_colors[as.character(spe$SpD)]
-table(spe$SpD, spe$BayesSpace_colors)
+spe$SpD_colors <- SpD_colors[as.character(spe$SpD)]
+table(spe$SpD, spe$SpD_colors)
 
 # ## also, add laye_SpD annotation
 # domain_labels <- c(
@@ -133,7 +133,7 @@ table(spe$key2 %in% rownames(nuc_count))
 
 spe$num_nuclei_within <- nuc_count[spe$key2, "num_nuclei_within"]
 spe$num_nuclei_intersect <- nuc_count[spe$key2, "num_nuclei_intersect"]
-spe$centroid_within <- nuc_count[spe$key2, "centroid_within"]
+spe$num_nuclei_centroid_within <- nuc_count[spe$key2, "num_nuclei_centroid_within"]
 
 
 spe
@@ -183,27 +183,8 @@ spe_pb_k11 <- readRDS(
 )
 
 #spe_pb_k11$BayesSpace_color <- BayesSpace_colors[as.character(spe_pb_k11$SpD)]
-table(spe_pb_k11$SpD, spe_pb_k11$BayesSpace_colors)
-
-# #### Re-create the model and block correlation (like registration_wrapper())
-# message("Add Anova results to modeling_results")
-# registration_mod <- registration_model(spe_pb_k12, covars = c("age", "diagnosis"))
-# block_cor <- registration_block_cor(spe_pb_k12, registration_model = registration_mod)
-#
-# # Compute ANOVA results
-# results_anova <- registration_stats_anova(
-#     spe_pb_k12,
-#     block_cor = block_cor,
-#     covars = c("age", "diagnosis"),
-#     gene_ensembl = "gene_id",
-#     gene_name = "gene_name",
-#     suffix = "k12" # optional but useful if saving more than 1 results
-# )
-# # Add or overwrite the anova component
-# modeling_results_k12$anova <- results_anova
-#
-# # save fixed modeling_results
-# saveRDS(modeling_results_k12, file = here("processed-data", "04_spe_correct_cluster", "test_probeset", "07_model_pseudobulk", "BayesSpace_PCA_Harmony", "modeling_results_with_anova_k12.rds"))
+table(spe_pb_k11$SpD, spe_pb_k11$SpD_colors)
+names(spe_pb_k11$SpD_colors) <- spe_pb_k11$SpD
 
 ##define cluster col - needs better documentation in spatialLIBD::sig_genes_extract_all
 spe_pb_k11$spatialLIBD <- spe_pb_k11$SpD
