@@ -27,7 +27,7 @@ imgData(spe_original) <- NULL
 
 #make a cope of original spe.
 spe <- spe_original
-spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
+#spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
 ncol(spe_original)
 ncol(spe)
  dim(spe) # 18019 65631
@@ -49,13 +49,14 @@ domain_to_layer <- c(
   "Sp11D06" = "L5b",
   "Sp11D10" = "L6",
   "Sp11D05" = "SWM",
-  "Sp11D03" = "DWM"
+  "Sp11D03" = "DWM",
+  "Sp11D01" = "N/A" 
 )
 
 spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k11)]
 
 spe$layer <- factor(spe$layer,
-levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM", "N/A"))
 levels(spe$layer)
 
 nuc_count_fn <- list.files(here("processed-data","08_nuclear_counts"), pattern = ".csv.gz", full.names = TRUE)
@@ -78,7 +79,11 @@ table(spe$key2 %in% rownames(nuc_count))
 
 spe$num_nuclei_within <- nuc_count[spe$key2, "num_nuclei_within"]
 spe$num_nuclei_intersect <- nuc_count[spe$key2, "num_nuclei_intersect"]
-
+spe$num_nuclei_centroid_within <- nuc_count[spe$key2, "num_nuclei_centroid_within"]
+# spe$num_nuclei_within[which(spe$BayesSpace_PCA_Harmony_k11 == "Sp11D01")] <- "NA"
+# spe$num_nuclei_intersect[spe$BayesSpace_PCA_Harmony_k11 == "Sp11D01"] <-  "NA"
+# spe$num_nuclei_centroid_within[spe$BayesSpace_PCA_Harmony_k11 == "Sp11D01"] <-  "NA"
+is.numeric(spe$num_nuclei_within)
 
 spot_table <- data.frame(
     key = colData(spe)$key,
@@ -86,8 +91,13 @@ spot_table <- data.frame(
     spot_barcode = colnames(spe),
     slide = colData(spe)$slide,
     capture_area_id = colData(spe)$spaceranger_id,
-    layer = colData(spe)$layer,
-    num_nuclei_within = colData(spe)$num_nuclei_within
+    SpD = colData(spe)$layer,
+    sum_umi = colData(spe)$sum_umi,
+    num_genes_detected = colData(spe)$sum_gene,
+    MitoRatio = colData(spe)$expr_chrM_ratio,
+    num_nuclei_within = colData(spe)$num_nuclei_within,
+    num_nuclei_intersect = colData(spe)$num_nuclei_intersect,
+    num_nuclei_centroid_within = colData(spe)$num_nuclei_centroid_within
 )
 
 data_dir <- here("processed-data", "10_neuropil_analysis", "08_nuclei_counts")
@@ -97,3 +107,8 @@ library(writexl)
 file_path <- file.path(here(data_dir, "nuclei_counts.xlsx"))
 write_xlsx(spot_table, path = file_path)
 
+# table(
+#     spe$BayesSpace_PCA_Harmony_k11 == "Sp11D01",
+#     is.na(spe$num_nuclei_within)
+# )
+# sum(spe$BayesSpace_PCA_Harmony_k11 == "Sp11D01")
