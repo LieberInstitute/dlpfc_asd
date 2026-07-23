@@ -18,14 +18,15 @@ options(repos = BiocManager::repositories())
 ## main spe object
 spe <- readRDS("spe_shiny.rds")
 message("Finished loading spe data")
-# assays(spe) <- assays(spe)["logcounts"]
-## k11 pseudobulk +modeling data
-spe_pb_k11 <- readRDS("spe_pseudobulk-BayesSpace_PCA_Harmony_k11.rds")
-## define spatialLIBD column
-spe_pb_k11$spatialLIBD <- spe_pb_k11$BayesSpace_PCA_Harmony_k11
 
-modeling_results_k11 <- readRDS("modeling_results-BayesSpace_PCA_Harmony_k11.rds")
-sig_genes_k11 <- readRDS("sig_genes_k11.rds")
+## k11 pseudobulk +modeling data
+spe_pb_k11 <- readRDS("spe_pseudobulk-SpD.rds")
+
+## define spatialLIBD column
+spe_pb_k11$spatialLIBD <- spe_pb_k11$SpD
+
+modeling_results_k11 <- readRDS("modeling_results-SpD.rds")
+sig_genes_k11 <- readRDS("sig_genes_SpD.rds")
 
 ## Quickly explore the data
 vars <- colnames(colData(spe))
@@ -34,20 +35,30 @@ colnames(colData(spe)) <- vars <- gsub("X10x", "10x", vars)
 #colnames(colData(spe))
 #getwd()
 
+# spe$SpD_colors <- spe$BayesSpace_colors
+# spe_pb_k11$SpD_colors <- spe_pb_k11$BayesSpace_colors
+names(spe_pb_k11$SpD_colors) <- spe_pb_k11$SpD
+
+# model_colors <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
+# names(model_colors) <- levels(spe$SpD)
 spe_discrete_vars = c(
     "ManualAnnotation",
     "in_tissue",
     vars[grep("^10x_", vars)],
     vars[grep("^scran_", vars)],
-    #"edge_spots",
     "scran_low_lib_size_edge",
     "scran_qc_anno",
     "ss_qc_anno", #vars[grep("^ss_", vars)],
     "qc_anno_all",#vars[grep("^qc_", vars)],
     "local_outliers",
     "sample_processing",
-    sprintf("BayesSpace_PCA_Harmony_k%02d", 2:28) #,
-    #sprintf("BayesSpace_Markers_k%02d", c(2,11))
+    "SpD",
+    sprintf("BayesSpace_PCA_Harmony_k%02d", 2:28),
+    #"SpD_colors",
+    "num_nuclei_within",
+    "num_nuclei_intersect",
+    "num_nuclei_centroid_within"
+
 )
 
 spatialLIBD::run_app(
@@ -56,6 +67,8 @@ spatialLIBD::run_app(
     modeling_results = modeling_results_k11,
     sig_genes = sig_genes_k11,
     spe_discrete_vars = spe_discrete_vars,
+    title = "DLPFC ASD, Visium CytAssist, Sp11",
+    #model_colors = model_colors,
     spe_continuous_vars = c(
         "sum_umi",
         "sum_gene",
@@ -63,7 +76,7 @@ spatialLIBD::run_app(
         "expr_chrM_ratio",
         "edge_distance"
     ),
-    default_cluster = "BayesSpace_PCA_Harmony_k11",
+    default_cluster = "SpD",
     docs_path = "www"
 )
 
