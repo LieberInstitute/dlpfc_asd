@@ -366,47 +366,83 @@ dev.off()
 # set ontology names and output file names
 ont_list <- c("BP", "CC", "MF")
 file_suffix <- c("BP", "CC", "MF")
-
+# > colnames(go_result[["BP"]]@compareClusterResult)
+#  [1] "Cluster"          "DE_class_cluster" "ID"               "Description"     
+#  [5] "GeneRatio"        "BgRatio"          "RichFactor"       "FoldEnrichment"  
+#  [9] "zScore"           "pvalue"           "p.adjust"         "qvalue"          
+# [13] "geneID"           "Count"    
 # ---------------------------------------
 # extract DEG list per GO term
 # ---------------------------------------
-extract_go_genes <- function(res) {
+# extract_go_genes <- function(res) {
+#     res |>
+#         filter(p.adjust < 0.05) |>      # only significant GO terms
+#         separate_rows(geneID, sep = "/") |>   # split semicolon-slash separated gene IDs
+#         group_by(ID, Description) |>
+#         summarise(
+#             genes = list(unique(geneID)),
+#             clusters = list(unique(DE_class_cluster)),
+#             n_genes = length(unique(geneID)),
+#             .groups = "drop"
+#         ) |>
+#         mutate(
+#             genes = sapply(genes, paste, collapse = ","),
+#             clusters = sapply(clusters, paste, collapse = ",")
+#         )
+# }
+extract_go_genes <- function(res, ontology) {
+
     res |>
-        filter(p.adjust < 0.05) |>      # only significant GO terms
-        separate_rows(geneID, sep = "/") |>   # split semicolon-slash separated gene IDs
+        filter(p.adjust < 0.05) |>
+        separate_rows(geneID, sep = "/") |>
         group_by(ID, Description) |>
         summarise(
-            genes = list(unique(geneID)),
-            clusters = list(unique(DE_class_cluster)),
-            n_genes = length(unique(geneID)),
+            Ontology = ontology,
+            clusters = paste(unique(DE_class_cluster), collapse = ","),
+            pvalue = min(pvalue),
+            p.adjust = min(p.adjust),
+            qvalue = min(qvalue),
+            Count = max(Count),
+            #n_genes = n_distinct(geneID),
+            genes = paste(unique(geneID), collapse = ","),
+            GeneRatio = paste(unique(GeneRatio), collapse = ";"),
+            BgRatio = paste(unique(BgRatio), collapse = ";"),
+            RichFactor = paste(unique(RichFactor), collapse = ";"),
+            FoldEnrichment = paste(unique(FoldEnrichment), collapse = ";"),
+            zScore = paste(unique(zScore), collapse = ";"),
             .groups = "drop"
-        ) |>
-        mutate(
-            genes = sapply(genes, paste, collapse = ","),
-            clusters = sapply(clusters, paste, collapse = ",")
         )
 }
-
 # ---------------------------------------
 # loop for BP / CC / MF
 # ---------------------------------------
-walk2(ont_list, file_suffix, function(ont, suffix) {
+# walk2(ont_list, file_suffix, function(ont, suffix) {
+# 
+#     message("Processing ontology: ", ont)
+# 
+#     # extract the compareCluster result table
+#     res <- go_result[[ont]]@compareClusterResult
+# 
+#     # extract genes
+#     go_genes <- extract_go_genes(res)
+# 
+#     # save CSV
+#     out_file <- here(data_dir, paste0("GO_sig_terms_genes_", suffix, ".csv"))
+#     write_csv(go_genes, out_file)
+# 
+#     message("Saved: ", out_file)
+# })
+all_go <- map_dfr(ont_list, function(ont) {
 
-    message("Processing ontology: ", ont)
-
-    # extract the compareCluster result table
     res <- go_result[[ont]]@compareClusterResult
 
-    # extract genes
-    go_genes <- extract_go_genes(res)
-
-    # save CSV
-    out_file <- here(data_dir, paste0("GO_sig_terms_genes_", suffix, ".csv"))
-    write_csv(go_genes, out_file)
-
-    message("Saved: ", out_file)
+    extract_go_genes(res, ontology = ont)
 })
 
+write_csv(
+    all_go,
+    here(data_dir, "GO_sig_terms_genes_ALL_LSIM.csv")
+)
 
 #### Reproducibility information ####
 print("Reproducibility information:")
