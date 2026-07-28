@@ -30,7 +30,7 @@ spe <- spe_original
 #spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
 ncol(spe_original)
 ncol(spe)
- dim(spe) # 18019 65631
+dim(spe) # 18019 65631
 
 ## add RIN information
 asd_demo_info <- read_xlsx(here("raw-data", "sample_info", "ASD_demos.xlsx"))
@@ -50,13 +50,13 @@ domain_to_layer <- c(
   "Sp11D10" = "L6",
   "Sp11D05" = "SWM",
   "Sp11D03" = "DWM",
-  "Sp11D01" = "N/A" 
+  "Sp11D01" = "Dropped" 
 )
 
 spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k11)]
 
 spe$layer <- factor(spe$layer,
-levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM", "N/A"))
+levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM", "Dropped"))
 levels(spe$layer)
 
 nuc_count_fn <- list.files(here("processed-data","08_nuclear_counts"), pattern = ".csv.gz", full.names = TRUE)
@@ -112,3 +112,77 @@ write_xlsx(spot_table, path = file_path)
 #     is.na(spe$num_nuclei_within)
 # )
 # sum(spe$BayesSpace_PCA_Harmony_k11 == "Sp11D01")
+head(rownames(spe))
+
+
+## check with raw meta data
+data_dir <- here("processed-data", "02_build_spe", "04_QC_spe", "final_dataset")
+raw_spe <- readRDS(here(data_dir, "QC_final_spe_raw_app.rds"))
+colnames(colData(raw_spe))
+colnames(colData(spe))
+dim(spe)
+dim(raw_spe)
+
+# Columns  to add from post-QC spe
+cols_to_add <- c(
+    "layer",
+    "key2",
+    "num_nuclei_within",
+    "num_nuclei_intersect",
+    "num_nuclei_centroid_within"
+)
+
+# Match raw_spe keys to post-QC spe keys
+idx <- match(raw_spe$key, spe$key)
+
+# Add columns
+for (col in cols_to_add) {
+    # Convert to character so "Not_Applicable" can be added
+    values <- as.character(spe[[col]][idx])
+    
+    # Assign Not_Applicable to raw_spe spots not present in spe
+    values[is.na(idx)] <- "Not_Applicable"
+    
+    # Add to raw_spe
+    raw_spe[[col]] <- values
+}
+
+spot_table <- data.frame(
+    key = colData(raw_spe)$key,
+    sample_id = colData(raw_spe)$sample_id,
+    spot_barcode = colnames(raw_spe),
+    slide = colData(raw_spe)$slide,
+    capture_area_id = colData(raw_spe)$spaceranger_id,
+    SpD = colData(raw_spe)$layer,
+    sum_umi = colData(raw_spe)$sum_umi,
+    num_genes_detected = colData(raw_spe)$sum_gene,
+    MitoRatio = colData(raw_spe)$expr_chrM_ratio,
+    num_nuclei_within = colData(raw_spe)$num_nuclei_within,
+    num_nuclei_intersect = colData(raw_spe)$num_nuclei_intersect,
+    num_nuclei_centroid_within = colData(raw_spe)$num_nuclei_centroid_within,
+    scran_high_lib_size_edge = colData(raw_spe)$scran_high_lib_size_edge,
+    local_outliers = colData(raw_spe)$local_outliers,
+    ManualAnnotation = colData(raw_spe)$ManualAnnotation
+)
+# Replace NA values with "Not_Applicable"
+spot_table$scran_high_lib_size_edge <- as.character(
+    spot_table$scran_high_lib_size_edge
+)
+spot_table$scran_high_lib_size_edge[
+    is.na(spot_table$scran_high_lib_size_edge)
+] <- "NA"
+
+spot_table$local_outliers[
+    is.na(spot_table$local_outliers)
+] <- "NA"
+
+spot_table$ManualAnnotation[
+    is.na(spot_table$ManualAnnotation)
+] <- "NA"
+
+data_dir <- here("processed-data", "10_neuropil_analysis", "08_nuclei_counts")
+if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
+
+library(writexl)
+file_path <- file.path(here(data_dir, "meta_data_nuclei_counts.xlsx"))
+write_xlsx(spot_table, path = file_path)
