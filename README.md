@@ -8,25 +8,55 @@ Welcome to the `DLPFC_ASD` project! 🧠
 
 <img src="img/DLPFC_ASD_GA.png" width="1000px" align="left"/>
 
-
 ## Interactive Websites
 
 We provide the following interactive websites to explore the DLPFC ASD data:
 
--   DLPFC_ASD_Post_QC spatialLIBD app
+-   🔭 [DLPFC_ASD](https://interactive.libd.org/DLPFC_ASD_postQC/): Visium v2 data for 16 samples post-QC w/ clustering and modeling results.
 
--   DLPFC_ASD iSEE app
+-   🔭 [DLPFC_ASD_Pre_QC](https://libd.shinyapps.io/DLPFC_ASD_raw_final/): Visium v2 data for 16 samples pre-QC drops (including out-tissue spots).
+
+-   👀 [DLPFC_ASD_pseudobulk](https://interactive.libd.org/DLPFC_ASD_pesudobulk/): Visium v2 pseudobulked data used for differential expression(DE) analysis.
 
 All of these interactive websites are powered by open source software, namely:
 
 -   🔭 [`spatialLIBD`](https://doi.org/10.1186/s12864-022-08601-w) See [spatialLIBD website](https://research.libd.org/spatialLIBD/) for more information
 -   👀 [`iSEE`](https://doi.org/10.12688%2Ff1000research.14966.1)
 
-## Data & Code avalibility
+## Citing our work
+
+Please cite our pre-print [10.15154/we0x-qc56](https://dx.doi.org/10.15154/we0x-qc56) if you use data from this project. Below is the citation in Bibtex format.
+
+## Data & Code availibility
 
 Data and code for this project are available on [Github](https://github.com/LieberInstitute/dlpfc_asd).
 
 Organization of code, data, and plots follows our team's [project template](https://github.com/LieberInstitute/template_project).
+
+Processed data are available through Gene Expression Omnibus (GEO) under accession X, and raw data are available through the National Institute for Mental Health Data Archive (NDA) under study ID [3347](https://dx.doi.org/10.15154/we0x-qc56).
+
+Processed data files (R objects) used to make the interactive apps (logcounts only) 
+
+R objects with both the counts and logcounts can be 
+downloaded through the [fetch_data()](https://research.libd.org/spatialLIBD/reference/fetch_data.html) 
+function from [spatialLIBD website](https://research.libd.org/spatialLIBD/) v1.23.1 or newer. 
+
+**Access data with spatialLIBD**
+```
+##spatialLIBD::fetch() 
+```
+
+### Installation and Requirements
+
+All software versions are listed in log files. The R session information was automatically generated with `sessioninfo::session_info()`.
+
+The code repo can be downloaded via `git clone` to a normal desktop, this may take up to an hour given it's size.
+
+NOTE this code is specialized for this project's data, and will need to be adapted to run on other datasets.
+
+## Funding
+
+This project was supported by R01MH126393 (KM) and the [Lieber Institute for Brain Development](https://www.libd.org/).
 
 ## Main Data
 
