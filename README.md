@@ -6,19 +6,15 @@
 
 Welcome to the `DLPFC_ASD` project! 🧠
 
-In this work, we investigated spatially resolved molecular alterations in the dorsolateral prefrontal cortex (dLPFC) of individuals with autism spectrum disorder (ASD) compared with neurotypical controls (NTC) using 10x Genomics Visium CytAssist. We identified spatial domains (SpDs) to generate a layer-resolved molecular map of the dLPFC. We then performed pseudobulk differential expression analyses at both the cortex-wide and SpD laminar-specific levels. This framework enabled the characterization of baseline ASD-associated transcriptional differences together with mitochondrial-associated (MitoRatio) transcriptional responses within individual SpDs.
+In this work, we investigated spatially resolved molecular alterations in the dorsolateral prefrontal cortex (dLPFC) of individuals with autism spectrum disorder (ASD) compared with neurotypical controls (NTC) using 10x Genomics Visium CytAssist. We identified spatial domains (SpDs) to generate a layer-resolved molecular map of the dLPFC. We then performed pseudobulk differential expression analyses at both the cortex-wide and SpD laminar-specific levels. This framework enabled the characterization of baseline ASD-NTC differences across the cortex together with SpD-specific alterations in gene expression associated with mitochondrial ratio (MitoRatio) in ASD.
 
-This work is being was performed by members of [Leonardo
-Collado-Torres](http://lcolladotor.github.io/), [Kristen R.
-Maynard](https://www.libd.org/team/kristen-maynard-phd/), [Stephanie C. Page](https://www.libd.org/team/stephanie-cerceo-page-phd/) and [Keri
-Martinowich](https://www.libd.org/team/keri-martinowich-phd/), teams at the
-[Lieber Institute for Brain Development](libd.org). 
+This work is being was performed by members of [Leonardo Collado-Torres](http://lcolladotor.github.io/), [Kristen R. Maynard](https://www.libd.org/team/kristen-maynard-phd/), [Stephanie C. Page](https://www.libd.org/team/stephanie-cerceo-page-phd/) and [Keri Martinowich](https://www.libd.org/team/keri-martinowich-phd/), teams at the [Lieber Institute for Brain Development](libd.org). 
 
 Thank you for your interest in our work!
 
 ## Study Design
 
-<img src="https://research.libd.org/dlpfc_asd/img/DLPFC_ASD_GA.png" width="1000px" align="left"/>
+<img src="img/DLPFC_ASD_GA.png" width="1000px" align="left"/>
 
 **Overview of spatial transcriptomic study design and differential expression (DE) workflow.**
 **(A)** Study design showing human dorsolateral prefrontal cortex (dLPFC) tissue sampling from 8 neurotypical control (NTC) and 8 autism spectrum disorder (ASD) donors, hematoxylin and eosin (H&E) staining, and spatial transcriptomic profiling using 10x Genomics Visium CytAssist (scale bar = 2 mm).
@@ -34,7 +30,7 @@ We provide the following interactive websites to explore the DLPFC ASD data:
 
 -   🔭 [DLPFC_ASD](https://interactive.libd.org/DLPFC_ASD/): Visium v2 data for 16 samples post-QC w/ clustering and modeling results.
 
--   🔭 [DLPFC_ASD_Pre_QC](https://libd.shinyapps.io/DLPFC_ASD_preQC/): Visium v2 data for 16 samples pre-QC drops (including out-tissue spots).
+-   🔭 [DLPFC_ASD_PreQC](https://interactive.libd.org/DLPFC_ASD_preQC/): Visium v2 data for 16 samples pre-QC drops (including out-tissue spots).
 
 -   👀 [DLPFC_ASD_pseudobulk](https://interactive.libd.org/DLPFC_ASD_pesudobulk/): Visium v2 pseudobulked data used for differential expression(DE) analysis.
 
@@ -46,12 +42,8 @@ All of these interactive websites are powered by open source software, namely:
 ### Local `spatialLIBD` apps
 
 If you are interested in running the
-[`spatialLIBD`](https://doi.org/10.1186/s12864-022-08601-w) applications
-locally, you can do so thanks to the
-[`spatialLIBD::run_app()`](http://research.libd.org/spatialLIBD/reference/run_app.html),
-which you can also use with your own data as shown in our [vignette for
-publicly available datasets provided by 10x
-Genomics](http://bioconductor.org/packages/release/data/experiment/vignettes/spatialLIBD/inst/doc/TenX_data_download.html).
+[`spatialLIBD`](https://doi.org/10.1186/s12864-022-08601-w) applications locally, you can do so thanks to the
+[`spatialLIBD::run_app()`](http://research.libd.org/spatialLIBD/reference/run_app.html), which you can also use with your own data as shown in our [vignette for publicly available datasets provided by 10x Genomics](http://bioconductor.org/packages/release/data/experiment/vignettes/spatialLIBD/inst/doc/TenX_data_download.html).
 
 ``` 
 ## Run this web application locally with:
@@ -151,4 +143,3 @@ sce <- HDF5Array::loadHDF5SummarizedExperiment(here::here("processed-data", "04_
 ## Internal
 
 -   JHPCE location: `/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd`.
-
