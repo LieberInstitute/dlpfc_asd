@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>DLPFC ASD</title>
+
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+
+<script src="README_files/header-attrs-2.29/header-attrs.js"></script>
+<script src="README_files/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="README_files/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="README_files/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="README_files/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="README_files/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="README_files/navigation-1.1/tabsets.js"></script>
+<link href="README_files/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="README_files/highlightjs-9.12.0/highlight.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div id="header">
+
+
+
+
+</div>
+
+
+<div id="dlpfc-asd" class="section level1">
+<h1>DLPFC ASD</h1>
+<p><a
+href="https://dx.doi.org/10.15154/we0x-qc56">DOI_zenedo_badge</a></p>
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>Welcome to the <code>DLPFC_ASD</code> project! 🧠</p>
+<p>In this work, we investigated spatially resolved molecular
+alterations in the dorsolateral prefrontal cortex (dLPFC) of individuals
+with autism spectrum disorder (ASD) compared with neurotypical controls
+(NTC) using 10x Genomics Visium CytAssist. We identified spatial domains
+(SpDs) to generate a layer-resolved molecular map of the dLPFC. We then
+performed pseudobulk differential expression analyses at both the
+cortex-wide and SpD laminar-specific levels. This framework enabled the
+characterization of baseline ASD-NTC differences across the cortex
+together with SpD-specific alterations in gene expression associated
+with mitochondrial ratio (MitoRatio) in ASD.</p>
+<p>This work is being was performed by members of <a
+href="http://lcolladotor.github.io/">Leonardo Collado-Torres</a>, <a
+href="https://www.libd.org/team/kristen-maynard-phd/">Kristen R.
+Maynard</a>, <a
+href="https://www.libd.org/team/stephanie-cerceo-page-phd/">Stephanie C.
+Page</a> and <a
+href="https://www.libd.org/team/keri-martinowich-phd/">Keri
+Martinowich</a>, teams at the <a href="libd.org">Lieber Institute for
+Brain Development</a>.</p>
+<p>Thank you for your interest in our work!</p>
+</div>
+<div id="study-design" class="section level2">
+<h2>Study Design</h2>
+<p><img src="img/DLPFC_ASD_GA.png" width="1000px" align="left"/></p>
+<p><strong>Overview of spatial transcriptomic study design and
+differential expression (DE) workflow.</strong> <strong>(A)</strong>
+Study design showing human dorsolateral prefrontal cortex (dLPFC) tissue
+sampling from 8 neurotypical control (NTC) and 8 autism spectrum
+disorder (ASD) donors, hematoxylin and eosin (H&amp;E) staining, and
+spatial transcriptomic profiling using 10x Genomics Visium CytAssist
+(scale bar = 2 mm). <strong>(B)</strong> Representative granular cortex
+region showing annotated laminar spatial domains (SpDs).
+<strong>(C)</strong> Spatial registration of the study dataset to a
+manually annotated dLPFC spatial transcriptomic reference dataset from
+<a
+href="https://doi.org/10.1038/s41593-020-00787-0">Maynard.<em>et</em>.
+<em>al</em></a>, visualized as a registration heatmap.
+<strong>(D)</strong> Mean mitochondrial ratio (MitoRatio) across SpDs,
+stratified by diagnosis. Points represent the mean MitoRatio across
+donors within each diagnosis group, and shaded ribbons indicate standard
+error of the mean (SEM). <strong>(E)</strong> Schematic of the
+pseudobulk DE framework, where spatial transcriptomic counts were
+aggregated by donor within each SpD. The layer adjusted model (LAM) was
+used to identify baseline ASD–NTC differences across the cortex.
+<strong>(F)</strong> Schematic of the layer specific interaction model
+(LSIM) pseudobulk DE framework used to test whether the relationship
+between gene expression and increasing MitoRatio differed between ASD
+and NTC samples. Representative regression plots display
+covariate-adjusted gene expression values against MitoRatio with
+separate fitted regression lines for ASD and NTC samples.</p>
+</div>
+<div id="interactive-websites" class="section level2">
+<h2>Interactive Websites</h2>
+<p>We provide the following interactive websites to explore the DLPFC
+ASD data:</p>
+<ul>
+<li><p>🔭 <a
+href="https://interactive.libd.org/DLPFC_ASD/">DLPFC_ASD</a>: Visium v2
+data for 16 samples post-QC w/ clustering and modeling results.</p></li>
+<li><p>🔭 <a
+href="https://interactive.libd.org/DLPFC_ASD_preQC/">DLPFC_ASD_PreQC</a>:
+Visium v2 data for 16 samples pre-QC drops (including out-tissue
+spots).</p></li>
+<li><p>👀 <a
+href="https://interactive.libd.org/DLPFC_ASD_pesudobulk/">DLPFC_ASD_pseudobulk</a>:
+Visium v2 pseudobulked data used for differential expression(DE)
+analysis.</p></li>
+</ul>
+<p>All of these interactive websites are powered by open source
+software, namely:</p>
+<ul>
+<li>🔭 <a
+href="https://doi.org/10.1186/s12864-022-08601-w"><code>spatialLIBD</code></a>
+See <a href="https://research.libd.org/spatialLIBD/">spatialLIBD
+website</a> for more information</li>
+<li>👀 <a
+href="https://doi.org/10.12688%2Ff1000research.14966.1"><code>iSEE</code></a></li>
+</ul>
+<div id="local-spatiallibd-apps" class="section level3">
+<h3>Local <code>spatialLIBD</code> apps</h3>
+<p>If you are interested in running the <a
+href="https://doi.org/10.1186/s12864-022-08601-w"><code>spatialLIBD</code></a>
+applications locally, you can do so thanks to the <a
+href="http://research.libd.org/spatialLIBD/reference/run_app.html"><code>spatialLIBD::run_app()</code></a>,
+which you can also use with your own data as shown in our <a
+href="http://bioconductor.org/packages/release/data/experiment/vignettes/spatialLIBD/inst/doc/TenX_data_download.html">vignette
+for publicly available datasets provided by 10x Genomics</a>.</p>
+<pre><code>## Run this web application locally with:
+spatialLIBD::run_app()
+## You could also use spatialLIBD::run_app() to visualize your
+## own data given some requirements described
+## in detail in the package vignette documentation
+## at http://research.libd.org/spatialLIBD/.</code></pre>
+</div>
+</div>
+<div id="contact" class="section level2">
+<h2>Contact</h2>
+<p>We value public questions, as they allow other users to learn from
+the answers. If you have any questions, please ask them at <a
+href="https://github.com/LieberInstitute/dlpfc_asd/issues">LieberInstitute/dlpfc_asd/issues</a>.
+Thank you again for your interest in our work!</p>
+</div>
+<div id="citing-our-work" class="section level2">
+<h2>Citing our work</h2>
+<p>Please cite our pre-print <a
+href="https://dx.doi.org/10.15154/we0x-qc56">10.15154/we0x-qc56</a> if
+you use data from this project. Below is the citation in Bibtex
+format.</p>
+</div>
+<div id="data-code-availibility" class="section level2">
+<h2>Data &amp; Code availibility</h2>
+<p>Data and code for this project are available on <a
+href="https://github.com/LieberInstitute/dlpfc_asd">Github</a>.</p>
+<p>Organization of code, data, and plots follows our team’s <a
+href="https://github.com/LieberInstitute/template_project">project
+template</a>.</p>
+<p>Processed data are available through Gene Expression Omnibus (GEO)
+under accession X, and raw data are available through the National
+Institute for Mental Health Data Archive (NDA) under study ID <a
+href="https://dx.doi.org/10.15154/we0x-qc56">3347</a>.</p>
+<p>Processed data files (R objects) used to make the interactive apps
+(logcounts only)</p>
+<p>R objects with both the counts and logcounts can be downloaded
+through the <a
+href="https://research.libd.org/spatialLIBD/reference/fetch_data.html">fetch_data()</a>
+function from <a
+href="https://research.libd.org/spatialLIBD/">spatialLIBD website</a>
+v1.23.1 or newer.</p>
+<p><strong>Access data with spatialLIBD</strong></p>
+<pre><code>##spatialLIBD::fetch() </code></pre>
+<div id="installation-and-requirements" class="section level3">
+<h3>Installation and Requirements</h3>
+<p>All software versions are listed in log files. The R session
+information was automatically generated with
+<code>sessioninfo::session_info()</code>.</p>
+<p>The code repo can be downloaded via <code>git clone</code> to a
+normal desktop, this may take up to an hour given it’s size.</p>
+<p>NOTE this code is specialized for this project’s data, and will need
+to be adapted to run on other datasets.</p>
+</div>
+</div>
+<div id="funding" class="section level2">
+<h2>Funding</h2>
+<p>This project was supported by R01MH126393 (KM) and the <a
+href="https://www.libd.org/">Lieber Institute for Brain
+Development</a>.</p>
+</div>
+<div id="main-data" class="section level2">
+<h2>Main Data</h2>
+<div id="visium-cytassist" class="section level3">
+<h3>Visium CytAssist</h3>
+<p><strong>SpatialExperiment</strong></p>
+<ul>
+<li><p>Raw version:
+<code>processed-data/02_build_spe/04_QC_spe/final_dataset/QC_final_spe_raw_app.rds</code></p></li>
+<li><p>Post-QC version:
+<code>processed-data/04_spe_correct_cluster/final_dataset/sce_ASD</code></p></li>
+</ul>
+<pre><code>## Load HD5F sce
+sce &lt;- HDF5Array::loadHDF5SummarizedExperiment(here::here(&quot;processed-data&quot;, &quot;04_spe_correct_cluster&quot;, &quot;final_dataset&quot;, &quot;sce_ASD&quot;))
+# class: SpatialExperiment 
+# dim: </code></pre>
+<p><strong>Input files</strong></p>
+<ul>
+<li><p><code>raw-data/sample_info</code>: metadata about
+samples.</p></li>
+<li><p><code>raw-data/images</code>: <code>tif</code> images used for
+running <code>SpaceRanger</code>.</p></li>
+<li><p><code>raw-data/FASTQ</code>: FASTQ files</p></li>
+</ul>
+<p><strong>SpaceRanger files</strong></p>
+<ul>
+<li><p><code>processed-data/images</code>: <code>json</code> images used
+for running <code>SpaceRanger</code>.</p></li>
+<li><p><code>processed-data/01c_spaceranger</code>:
+<code>SpaceRanger</code> output files for final set of 16
+samples.</p></li>
+</ul>
+<p><strong>Modeling Pseudobulk data</strong></p>
+<ul>
+<li><p>modeling_results:
+<code>processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/</code></p></li>
+<li><p>pseudobulk_data:
+<code>processed-data/06_differential_expression/01_pseudobulk_data/final_dataset/QC_final_dataset_summed_k11.rds</code></p></li>
+</ul>
+<p><strong>DE analysis data</strong></p>
+<ul>
+<li><p>LAM:
+<code>processed-data/06_differential_expression/03i_layer_adjusted_vmf_covars/post_drop/tt_diagnosis_only.rds</code></p></li>
+<li><p>LSIM:
+<code>processed-data/06_differential_expression/03d_voomLmFit/post_drop</code></p></li>
+</ul>
+</div>
+</div>
+<div id="internal" class="section level2">
+<h2>Internal</h2>
+<ul>
+<li>JHPCE location:
+<code>/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd</code>.</li>
+</ul>
+</div>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
