@@ -4,7 +4,7 @@
 
 Welcome to the `DLPFC_ASD` project! 🧠
 
-In this work, we investigated spatially resolved molecular alterations in the dorsolateral prefrontal cortex (dLPFC) of individuals with autism spectrum disorder (ASD) compared with neurotypical controls (NTC) using 10x Genomics Visium CytAssist. We identified spatial domains (SpDs) to generate a layer-resolved molecular map of the dLPFC. We then performed pseudobulk differential expression analyses at both the cortex-wide and SpD laminar-specific levels. This framework enabled the characterization of baseline ASD-associated transcriptional differences together with mitochondrial-associated (MitoRatio) transcriptional responses within individual SpDs.
+In this work, we investigated spatially resolved molecular alterations in the dorsolateral prefrontal cortex (dLPFC) of individuals with autism spectrum disorder (ASD) compared with neurotypical controls (NTC) using 10x Genomics Visium CytAssist. We identified spatial domains (SpDs) to generate a layer-resolved molecular map of the dLPFC. We then performed pseudobulk differential expression analyses at both the cortex-wide and SpD laminar-specific levels. This framework enabled the characterization of baseline ASD-NTC differences across the cortex together with SpD-specific alterations in gene expression associated with mitochondrial ratio (MitoRatio) in ASD.
 
 This work is being was performed by members of [Leonardo Collado-Torres](http://lcolladotor.github.io/), [Kristen R. Maynard](https://www.libd.org/team/kristen-maynard-phd/), [Stephanie C. Page](https://www.libd.org/team/stephanie-cerceo-page-phd/) and [Keri Martinowich](https://www.libd.org/team/keri-martinowich-phd/), teams at the [Lieber Institute for Brain Development](libd.org). 
 
@@ -28,7 +28,7 @@ We provide the following interactive websites to explore the DLPFC ASD data:
 
 -   🔭 [DLPFC_ASD](https://interactive.libd.org/DLPFC_ASD/): Visium v2 data for 16 samples post-QC w/ clustering and modeling results.
 
--   🔭 [DLPFC_ASD_PreQC](https://libd.shinyapps.io/DLPFC_ASD_preQC/): Visium v2 data for 16 samples pre-QC drops (including out-tissue spots).
+-   🔭 [DLPFC_ASD_PreQC](https://interactive.libd.org/DLPFC_ASD_preQC/): Visium v2 data for 16 samples pre-QC drops (including out-tissue spots).
 
 -   👀 [DLPFC_ASD_pseudobulk](https://interactive.libd.org/DLPFC_ASD_pesudobulk/): Visium v2 pseudobulked data used for differential expression(DE) analysis.
 
