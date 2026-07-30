@@ -1,12 +1,26 @@
 # DLPFC ASD
 
+[DOI_zenedo_badge](https://dx.doi.org/10.15154/we0x-qc56)
+
 ## Overview
 
 Welcome to the `DLPFC_ASD` project! 🧠
 
+In this work, we investigated spatially resolved molecular alterations in the dorsolateral prefrontal cortex (dLPFC) of individuals with autism spectrum disorder (ASD) compared with neurotypical controls (NTC) using 10x Genomics Visium CytAssist. We identified spatial domains (SpDs) to generate a layer-resolved molecular map of the dLPFC. We then performed pseudobulk differential expression analyses at both the cortex-wide and SpD laminar-specific levels. This framework enabled the characterization of baseline ASD-associated transcriptional differences together with mitochondrial-associated (MitoRatio) transcriptional responses within individual SpDs.
+
+This work is being was performed by members of [Leonardo
+Collado-Torres](http://lcolladotor.github.io/), [Kristen R.
+Maynard](https://www.libd.org/team/kristen-maynard-phd/), [Stephanie C. Page](https://www.libd.org/team/stephanie-cerceo-page-phd/) and [Keri
+Martinowich](https://www.libd.org/team/keri-martinowich-phd/), teams at the
+[Lieber Institute for Brain Development](libd.org). 
+
+Thank you for your interest in our work!
+
 ## Study Design
 
 <img src="img/DLPFC_ASD_GA.png" width="1000px" align="left"/>
+
+Overview of the study design and spatial transcriptomic analysis workflow. Human dLPFC tissue from 8 ASD and 8 NTC donors was profiled using Visium v2 technology. The schematic summarizes tissue processing, SpD annotation, pseudobulk aggregation, and the two differential expression frameworks used for downstream analyses.
 
 ## Interactive Websites
 
@@ -22,6 +36,33 @@ All of these interactive websites are powered by open source software, namely:
 
 -   🔭 [`spatialLIBD`](https://doi.org/10.1186/s12864-022-08601-w) See [spatialLIBD website](https://research.libd.org/spatialLIBD/) for more information
 -   👀 [`iSEE`](https://doi.org/10.12688%2Ff1000research.14966.1)
+
+### Local `spatialLIBD` apps
+
+If you are interested in running the
+[`spatialLIBD`](https://doi.org/10.1186/s12864-022-08601-w) applications
+locally, you can do so thanks to the
+[`spatialLIBD::run_app()`](http://research.libd.org/spatialLIBD/reference/run_app.html),
+which you can also use with your own data as shown in our [vignette for
+publicly available datasets provided by 10x
+Genomics](http://bioconductor.org/packages/release/data/experiment/vignettes/spatialLIBD/inst/doc/TenX_data_download.html).
+
+``` 
+## Run this web application locally with:
+spatialLIBD::run_app()
+## You could also use spatialLIBD::run_app() to visualize your
+## own data given some requirements described
+## in detail in the package vignette documentation
+## at http://research.libd.org/spatialLIBD/.
+```
+
+## Contact
+
+We value public questions, as they allow other users to learn from the
+answers. If you have any questions, please ask them at
+[LieberInstitute/dlpfc_asd/issues](https://github.com/LieberInstitute/dlpfc_asd/issues). 
+Thank you again for your interest in our work!
+
 
 ## Citing our work
 
@@ -89,7 +130,7 @@ sce <- HDF5Array::loadHDF5SummarizedExperiment(here::here("processed-data", "04_
 
 -   `processed-data/01c_spaceranger`: `SpaceRanger` output files for final set of 16 samples.
 
-**Modelling Pseudobulk data**
+**Modeling Pseudobulk data**
 
 -   modeling_results: `processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/`
 
