@@ -18,7 +18,7 @@ Thank you for your interest in our work!
 **(A)** Study design showing human dorsolateral prefrontal cortex (dLPFC) tissue sampling from 8 neurotypical control (NTC) and 8 autism spectrum disorder (ASD) donors, hematoxylin and eosin (H&E) staining, and spatial transcriptomic profiling using 10x Genomics Visium CytAssist (scale bar = 2 mm).
 **(B)** Representative granular cortex region showing annotated laminar spatial domains (SpDs).
 **(C)** Spatial registration of the study dataset to a manually annotated dLPFC spatial transcriptomic reference dataset from [Maynard.*et*. *al*](https://doi.org/10.1038/s41593-020-00787-0), visualized as a registration heatmap.
-**(D)** Mean mitochondrial ratio (MitoRatio) across SpDs, stratified by diagnosis. Points represent the mean MitoRatio across donors within each diagnosis group, and shaded ribbons indicate standard error of the mean (SEM)..
+**(D)** Mean mitochondrial ratio (MitoRatio) across SpDs, stratified by diagnosis. Points represent the mean MitoRatio across donors within each diagnosis group, and shaded ribbons indicate standard error of the mean (SEM).
 **(E)** Schematic of the pseudobulk DE framework, where spatial transcriptomic counts were aggregated by donor within each SpD. The layer adjusted model (LAM) was used to identify baseline ASD–NTC differences across the cortex.
 **(F)** Schematic of the layer specific interaction model (LSIM) pseudobulk DE framework used to test whether the relationship between gene expression and increasing MitoRatio differed between ASD and NTC samples. Representative regression plots display covariate-adjusted gene expression values against MitoRatio with separate fitted regression lines for ASD and NTC samples.
 
@@ -28,7 +28,7 @@ We provide the following interactive websites to explore the DLPFC ASD data:
 
 -   🔭 [DLPFC_ASD](https://interactive.libd.org/DLPFC_ASD/): Visium v2 data for 16 samples post-QC w/ clustering and modeling results.
 
--   🔭 [DLPFC_ASD_Pre_QC](https://libd.shinyapps.io/DLPFC_ASD_preQC/): Visium v2 data for 16 samples pre-QC drops (including out-tissue spots).
+-   🔭 [DLPFC_ASD_PreQC](https://libd.shinyapps.io/DLPFC_ASD_preQC/): Visium v2 data for 16 samples pre-QC drops (including out-tissue spots).
 
 -   👀 [DLPFC_ASD_pseudobulk](https://interactive.libd.org/DLPFC_ASD_pesudobulk/): Visium v2 pseudobulked data used for differential expression(DE) analysis.
 
