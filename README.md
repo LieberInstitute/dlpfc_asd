@@ -1,5 +1,7 @@
 # DLPFC ASD
 
+[DOI_zenedo_badge](https://dx.doi.org/10.15154/we0x-qc56)
+
 ## Overview
 
 Welcome to the `DLPFC_ASD` project! 🧠
