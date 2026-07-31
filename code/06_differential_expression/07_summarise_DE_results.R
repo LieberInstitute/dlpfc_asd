@@ -9,16 +9,16 @@ library("EnhancedVolcano")
 library("here")
 library("sessioninfo")
 
-input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","test_probeset", "redefine_models")
-data_dir <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
+input_dir <- here("processed-data", "06_differential_expression", "03_pseudoBulkDGE","final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "07_summarise_DE_results","final_dataset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
-plot_dir <- here("plots", "06_differential_expression", "07_summarise_DE_results","test_probeset","redefine_models")
+plot_dir <- here("plots", "06_differential_expression", "07_summarise_DE_results","final_dataset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Define values for k, FDR thresholds, and models
-k_values <- c(7, 9, 12, 16, 28)
+k_values <- c(9, 16)
 fdr_thresholds <- c(0.05, 0.1, 0.2)
-models <- 1:9 #7
+models <- 1:7 #7
 
 # Store DE gene counts
 de_gene_counts <- list()
@@ -60,7 +60,8 @@ for (k in k_values) {
 
 ## step2: visualize results
 # Define a consistent color palette for models
-model_colors <- c("1" = "#B79F00", "2" = "#00BA38", "3" = "#C77CFF", "4" = "#FF7F00", "5" = "#619CFF", "6" = "#FF0033", "7" = "#3300CC", "8"= "#00EEEE", "9"= "#EE1289")
+model_colors <- c("1" = "#B79F00", "2" = "#00BA38", "3" = "#C77CFF",  "4" = "#FF7F00",  "5" = "#619CFF", "6" = "#FF0033", "7" = "#3300CC")
+# model_colors <- c("1" = "#B79F00", "2" = "#00BA38", "3" = "#C77CFF", "4" = "#FF7F00", "5" = "#619CFF", "6" = "#FF0033", "7" = "#3300CC", "8"= "#00EEEE", "9"= "#EE1289")
 # Create plots for each k value
 for (k in k_values) {
     k_nice <- sprintf("%02d", k)
