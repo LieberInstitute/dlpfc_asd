@@ -32,7 +32,7 @@ sce_pseudo$sample_id <- as.factor(sce_pseudo$sample_id)
 names(sce_pseudo$SpD_colors) <- sce_pseudo$SpD
 iSEE(
     sce_pseudo,
-    appTitle = "DLPFC_ASD, Visium-CytAssist, Sp11, pseudo-bulked",
+    appTitle = "DLPFC_ASD, Visium-CytAssist, Sp11, pseudobulked",
     initial = initial,
     colormap = ExperimentColorMap(colData = list(
         SpD = function(n) {

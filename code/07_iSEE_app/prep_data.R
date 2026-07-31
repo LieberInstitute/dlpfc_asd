@@ -29,6 +29,13 @@ reducedDims(spe_pseudo) <- list(PCA = pca_pseudo)
 spe_pseudo$MitoRatio <- spe_pseudo$expr_chrM_ratio
 levels(spe_pseudo$diagnosis) <- c("NTC", "ASD")
 spe_pseudo$SpD <- spe_pseudo$layer
+spe_pseudo$SpD <- factor(spe_pseudo$SpD,
+    levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+
+#add domain colors
+SpD_colors <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
+names(SpD_colors) <- levels(spe_pseudo$SpD)
+spe_pseudo$SpD_colors <- SpD_colors[as.character(spe_pseudo$SpD)]
 
 keep_cols <- c(
     "sample_id",
@@ -45,7 +52,8 @@ keep_cols <- c(
     "SpD",
     "RIN",
     "nspots",
-    "MitoRatio"
+    "MitoRatio",
+    "SpD_colors"
 )
 
 setdiff(keep_cols, colnames(colData(spe_pseudo)))
@@ -55,6 +63,5 @@ colData(spe_pseudo) <- colData(spe_pseudo)[, keep_cols]
 
 data_dir <- here("processed-data", "07_iSEE_app")
 saveRDS(spe_pseudo, file = here(data_dir, "spe_pseudobulk_iSEE.rds"))
-
 
 
