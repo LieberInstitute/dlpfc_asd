@@ -21,7 +21,7 @@ Before the documentation, this tab displays the [SpatialExperiment](https://bioc
   - from your own manual annotation of the spots under `ManualAnnotation`.
   - [`BayesSpace`](https://bioconductor.org/packages/BayesSpace) results from k = 2 to 28. These are `BayesSpace_PCA_Harmony_k02` up to `BayesSpace_PCA_Harmony_k28`.
   - `SpD`: layer spatial domains - k-means clustering results using k = 11 clusters.
-  - [Spotsweeper](https://bioconductor.org/packages/release/bioc/html/SpotSweeper.html) outliers under `local_outliers`.
+  - [`Spotsweeper`](https://bioconductor.org/packages/release/bioc/html/SpotSweeper.html) outliers under `local_outliers`.
   - Number of segmented nuclei under `num_nuclei_within` (the count of nuclei totally within each spot boundary), `num_nuclei_intersect` (the count of nuclei where at least one pixel is within the spot boundary), `num_nuclei_centroid_within` (the count of nuclei whose centroid is within the spot boundary). 
   
 * `Reduced dimensions`: which reduced dimension to visualize on the `clusters (interactive)` tab. Only the first two dimensions will be shown.
