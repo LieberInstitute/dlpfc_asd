@@ -8,7 +8,7 @@ Welcome to the `DLPFC_ASD` project! 🧠
 
 In this work, we investigated spatially resolved molecular alterations in the dorsolateral prefrontal cortex (dLPFC) of individuals with autism spectrum disorder (ASD) compared with neurotypical controls (NTC) using 10x Genomics Visium CytAssist. We identified spatial domains (SpDs) to generate a layer-resolved molecular map of the dLPFC. We then performed pseudobulk differential expression analyses at both the cortex-wide and SpD laminar-specific levels. This framework enabled the characterization of baseline ASD-NTC differences across the cortex together with SpD-specific alterations in gene expression associated with mitochondrial ratio (MitoRatio) in ASD.
 
-This work is being was performed by members of [Stephanie C. Page](https://www.libd.org/team/stephanie-cerceo-page-phd/), [Leonardo Collado-Torres](http://lcolladotor.github.io/), [Kristen R. Maynard](https://www.libd.org/team/kristen-maynard-phd/), [Stephanie C. Page](https://www.libd.org/team/stephanie-cerceo-page-phd/) and [Keri Martinowich](https://www.libd.org/team/keri-martinowich-phd/), teams at the [Lieber Institute for Brain Development](libd.org).
+This work is being was performed by members of [Stephanie C. Page](https://www.libd.org/team/stephanie-cerceo-page-phd/), [Leonardo Collado-Torres](http://lcolladotor.github.io/), [Kristen R. Maynard](https://www.libd.org/team/kristen-maynard-phd/) and [Keri Martinowich](https://www.libd.org/team/keri-martinowich-phd/), teams at the [Lieber Institute for Brain Development](libd.org).
 
 This project involves the GitHub repository [LieberInstitute/dlpfc_asd](https://github.com/LieberInstitute/dlpfc_asd).
 
@@ -120,9 +120,7 @@ We highly value open data sharing and believe that doing so accelerates science,
 you to access the data from this project as ready to use R objects. That
 is, a:
 
--   [`SpatialExperiment`](https://doi.org/10.1093/bioinformatics/btac299) object for the Visium samples (n = 30)
--   [`SpatialExperiment`](https://doi.org/10.1093/bioinformatics/btac299) object for the Visium SPG samples (n = 4)
--   [`SingleCellExperiment`](https://www.nature.com/articles/s41592-019-0654-x) object for the snRNA-seq samples (n = 19)
+-   [`SpatialExperiment`] object for the Visium v2 samples (n = 16).
 
 You can use the [`zellkonverter`](https://bioconductor.org/packages/zellkonverter/) Bioconductor package to convert any of them into Python [`AnnData`](https://anndata.readthedocs.io/en/latest/) objects. If you browse our code, you can find examples of such conversions.
 
@@ -223,9 +221,9 @@ It aims to follow the [LieberInstitute/template_project](https://github.com/Lieb
 
 **DE analysis data**
 
--   LAM: `processed-data/06_differential_expression/03i_layer_adjusted_vmf_covars/post_drop/tt_diagnosis_only.rds`
+-   LAM: `processed-data/06_differential_expression/03i_layer_adjusted_vmf_covars/post_drop/tt_diagnosis_only.rds`. Related to supplemental table S2.
 
--   LSIM: `processed-data/06_differential_expression/03d_voomLmFit/post_drop`
+-   LSIM: `processed-data/06_differential_expression/03d_voomLmFit/post_drop`. Related to supplemental table S3.
 
 ### Other related files
 
