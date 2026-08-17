@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH -p shared
+#SBATCH -p katun
 #SBATCH --mem=25G
 #SBATCH --job-name=04_QC_spe
 #SBATCH -c 1
