@@ -20,12 +20,13 @@ if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 plot_dir <- here("plots", "06_differential_expression", "09_GO_plots","offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-global_DE <- read.csv(here(input_dir, "Dx_only_FDR0.05.csv"))
+global_DE <- read.csv(here(input_dir, "Dx_only_FDR0.2.csv")) ## only for GO
 DE_data <- global_DE |>
     mutate(gene_id = as.character(gene_id),
         Regulation = as.character(Regulation))
 
-DE_data |> filter(adj.P.Val < 0.05) |> count(Regulation)
+##use DEGs with FDR=20% for GO
+DE_data |> filter(adj.P.Val < 0.2) |> count(Regulation)
 entrez_search <- bitr(
     DE_data$gene_id,
     fromType = "ENSEMBL",
@@ -44,8 +45,8 @@ DE_entrez <- DE_data |>
     filter(!is.na(ENTREZID)) |>
     mutate(
         DE_class = case_when(
-            adj.P.Val < 0.05 & logFC > 0 ~ "up",
-            adj.P.Val < 0.05 & logFC < 0 ~ "down",
+            adj.P.Val < 0.2 & logFC > 0 ~ "up",
+            adj.P.Val < 0.2 & logFC < 0 ~ "down",
             TRUE ~ "None"
         )
     )
@@ -112,7 +113,7 @@ saveRDS(go_result, file = here(data_dir, "GO_result_LAM_full.rds"))
 
 # go_result is a list of compareClusterResult objects
 go_result_filtered <- map(go_result, function(x) {
-  df <- as.data.frame(x) |> filter(p.adjust < 0.2)
+  df <- as.data.frame(x) |> filter(p.adjust < 0.05)
 
   # Recreate compareClusterResult with filtered df
   # dotplot() works only on compareClusterResult
@@ -122,10 +123,11 @@ go_result_filtered <- map(go_result, function(x) {
 })
 
 
-saveRDS(go_result, file = here(data_dir, "GO_result_LAM.rds"))
+saveRDS(go_result, file = here(data_dir, "GO_result_LAM_05.rds"))
 
 #### dot plots ####
-pdf(file = here(plot_dir,"LAM_GO_dotplot_filtered.pdf"), width = 10, height = 10)
+## dotplots with p.adjust = 0.05
+pdf(file = here(plot_dir,"LAM_GO_dotplot_filtered_05.pdf"), width = 10, height = 10)
 
 walk2(go_result_filtered, names(go_result_filtered), function(x, ont) {
   if(nrow(x@compareClusterResult) > 0) {
@@ -145,33 +147,44 @@ dev.off()
 #### Treemaps ###########
 library("rrvgo")  # for treemap plotting
 # PDF to save all treemaps
-pdf(file = here(plot_dir, "LAM_GO_treemap_filtered.pdf"), width = 12, height = 10)
+pdf(file = here(plot_dir, "LAM_GO_treemap_filtered_05.pdf"), width = 12, height = 10)
 # names(go_result_filtered)
 # [1] "CC" "BP" "MF"
-for(ont in names(go_result_filtered)) {
+for (ont in names(go_result_filtered)) {
     go_subset <- go_result_filtered[[ont]]@compareClusterResult
-    if (nrow(go_subset) > 0) {
-        simMatrix <- calculateSimMatrix(go_subset$ID,
-            orgdb = "org.Hs.eg.db",
-            ont = ont,
-            method = "Rel")
-
-        scores <- -log10(go_subset$qvalue)
-        names(scores) <- go_subset$ID
-
-        reducedTerms <- reduceSimMatrix(
-            simMatrix,
-            scores = scores,
-            threshold = 0.7,
-            orgdb = "org.Hs.eg.db"
-        )
-
-        # Only attempt plot if reducedTerms has content
-        if (!is.null(reducedTerms) && nrow(reducedTerms) > 0) {
-            treemapPlot(reducedTerms, title=paste("Ontology:", ont))
-        } else {
-            message(paste("No terms to plot for ontology:", ont))
-        }
+    
+    # Number of unique GO terms
+    go_ids <- unique(go_subset$ID)
+    
+    # Need at least 2 terms for reduceSimMatrix()
+    if (length(go_ids) < 2) {
+        message("Skipping ",
+            ont,
+            ": only ",
+            length(go_ids),
+            " unique GO term(s)")
+        next
+    }
+    
+    simMatrix <- calculateSimMatrix(go_ids,
+        orgdb = "org.Hs.eg.db",
+        ont = ont,
+        method = "Rel")
+    
+    scores <- -log10(go_subset$qvalue)
+    names(scores) <- go_subset$ID
+    
+    reducedTerms <- reduceSimMatrix(
+        simMatrix,
+        scores = scores,
+        threshold = 0.7,
+        orgdb = "org.Hs.eg.db"
+    )
+    
+    if (!is.null(reducedTerms) && nrow(reducedTerms) > 0) {
+        treemapPlot(reducedTerms, title = paste("Ontology:", ont))
+    } else {
+        message("No terms to plot for ontology: ", ont)
     }
 }
 
@@ -183,16 +196,16 @@ file_suffix <- c("BP", "CC", "MF")
 extract_go_genes <- function(res, ontology) {
 
     res |>
-        filter(p.adjust < 0.2) |>
+        filter(p.adjust < 0.05) |>
         separate_rows(geneID, sep = "/") |>
         group_by(ID, Description) |>
         summarise(
             ONTOLOGY = ontology,
             Cluster = paste(unique(DE_class), collapse = ","),
-            pvalue = pvalue,
-            p.adjust = p.adjust,
-            qvalue = qvalue,
-            Count = Count,
+            pvalue = first(pvalue),
+            p.adjust = first(p.adjust),
+            qvalue = first(qvalue),
+            Count = first(Count),
             #n_genes = n_distinct(geneID),
             genes = paste(unique(geneID), collapse = ","),
             GeneRatio = paste(unique(GeneRatio), collapse = ";"),
@@ -212,11 +225,11 @@ all_go <- map_dfr(ont_list, function(ont) {
 })
 
 
-write_csv(all_go, here(data_dir, "GO_sig_terms_genes_LAM.csv"))
+write_csv(all_go, here(data_dir, "GO_sig_terms_genes_LAM_05.csv"))
 
 
 old_go <- read_csv(here("processed-data", "06_differential_expression", "09_GO", "post_drop","filtered_LA_covar_Dx_only_GO_padjust_0.2.csv"))
-new_go <- read_csv(here(data_dir, "GO_sig_terms_genes_LAM.csv"))
+new_go <- read_csv(here(data_dir, "GO_sig_terms_genes_LAM_05.csv"))
 
 old_terms <- old_go |>
     distinct(Cluster, ONTOLOGY, ID)
