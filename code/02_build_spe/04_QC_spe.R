@@ -18,7 +18,7 @@ data_dir <- here("processed-data", "02_build_spe", "04_QC_spe", "final_dataset")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 ## load spe
-spe <- readRDS(here("processed-data", "02_build_spe","final_dataset", "02_final_spe_raw_qc.rds"))
+spe <- readRDS(here("processed-data", "02_build_spe", "02_scran_exploratory_QC", "final_dataset", "02_final_spe_raw_qc.rds"))
 colnames(colData(spe))
 dim(spe)
 
@@ -176,8 +176,8 @@ manual_annotations <- list.files(
     select(sample_id, spot_name, ManualAnnotation) |>
     as.data.frame()
 
-manual_annotations <- manual_annotations |>
-    filter(sample_id != "Br5558")         ## no ManualAnnotation in the final dataset
+# manual_annotations <- manual_annotations |>
+#     filter(sample_id != "Br5558")         ## no ManualAnnotation in the final dataset
 
 manual_annotations |> count(sample_id, ManualAnnotation)
 #   sample_id ManualAnnotation   n
@@ -188,10 +188,11 @@ manual_annotations |> count(sample_id, ManualAnnotation)
 # 5    Br8580   Manual Discard 278
 
 manual_annotations$key <- paste(manual_annotations$spot_name, manual_annotations$sample_id, sep = "_")
+## since the last round of manual annotation included duplicate spots that were also low lib size edge (bad domain)
+manual_annotations <- manual_annotations |> distinct(sample_id, key, .keep_all = TRUE)
 
 # Merge manual annotations into pd
-pd <- pd |>
-  left_join(manual_annotations)
+pd <- pd |> left_join(manual_annotations)
 
 
 pd |> count(ManualAnnotation)
@@ -200,14 +201,14 @@ pd |> count(ManualAnnotation)
 # 2             <NA> 76603
 
 # Update qc_anno_all to include manual annotations
-pd <- pd %>%
+pd <- pd |>
   mutate(qc_anno_all = case_when(
     !is.na(ManualAnnotation) & ManualAnnotation == "Manual Discard" ~ "manual-discard",  # Prioritize manual discard
     #is.na(ManualAnnotation) & in_tissue ~ "None",  # Handle NA values for ManualAnnotation, set to "None" if in_tissue is TRUE
     as.logical(local_outliers) ~ "ss-outliers",
     as.logical(scran_high_lib_size_edge) ~ "scran-edge-high",
-    as.logical(scran_low_lib_size_edge) ~ "scran-edge-low",
-    as.logical(scran_discard) ~ "scran-discard",
+    #as.logical(scran_low_lib_size_edge) ~ "scran-edge-low",
+    #as.logical(scran_discard) ~ "scran-discard",
     #as.logical(scran_low_lib_size) ~ "scran-low-lib-size",
     #as.logical(scran_low_n_features) ~ "scran-low-n-features",
     #as.logical(scran_high_subsets_Mito_percent) ~ "scran-high-mito",
@@ -266,10 +267,10 @@ pd |> count(in_tissue, ManualAnnotation, scran_qc_anno, ss_qc_anno, drop)
 
 pd <- pd |>
   mutate(qc_anno_drop = case_when(
-    !is.na(ManualAnnotation) & ManualAnnotation == "Manual Discard" ~ "manual-discard",  # Prioritize manual discard
     #is.na(ManualAnnotation) & in_tissue ~ "None",  # Handle NA values for ManualAnnotation, set to "None" if in_tissue is TRUE
     as.logical(local_outliers) ~ "ss-outliers",
     as.logical(scran_high_lib_size_edge) ~ "scran-edge-high",
+    !is.na(ManualAnnotation) & ManualAnnotation == "Manual Discard" ~ "manual-discard",  # Prioritize manual discard
     !in_tissue ~ NA,
     TRUE ~ "None"  # Label spots with no annotations as "none"
   ))
@@ -381,11 +382,8 @@ p_list2 <- Map(
     names(p_list)
 )
 p_grid <- wrap_plots(p_list2) +
-    plot_layout(guides = "collect") &
-    theme(
-        legend.position = "right",
-        legend.text = element_text(size = 30
-    ))
+    plot_layout(guides = "collect") +
+    theme(legend.position = "right", legend.text = element_text(size = 30))
 ggsave(
     here(plot_dir, "QC_spotplot_all1.pdf"),
     p_grid,
@@ -413,7 +411,7 @@ median_qc_metrics_boxplot <- median_qc_metrics |>
 
 ggsave(median_qc_metrics_boxplot, filename = here(plot_dir, "median_qc_metrics_boxplot.png"), height = 5)
 
-pd_qc <- pd %>%
+pd_qc <- pd |>
     filter(in_tissue,
         is.na(ManualAnnotation) |
             ManualAnnotation != "Manual Discard" & !drop & !is.na(!drop))
