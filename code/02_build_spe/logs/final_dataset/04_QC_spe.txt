@@ -1,17 +1,13 @@
 **** Job starts ****
-Mon Sep 29 09:57:26 AM EDT 2025
+Tue Aug 11 03:40:44 PM EDT 2026
 **** JHPCE info ****
 User: mbarse
-Job id: 22882205
+Job id: 34821883
 Job name: 04_QC_spe
-Node name: compute-168
+Node name: compute-177
 Task id: 
-Unloading conda_R/4.4.x
+Unloading conda_R/4.5
 Loading conda_R/4.5
-
-The following have been reloaded with a version change:
-  1) conda_R/4.4.x => conda_R/4.5
-
 
 Currently Loaded Modules:
   1) JHPCE_ROCKY9_DEFAULT_ENV   4) git-lfs/3.4.0   7) conda/3-24.3.0
@@ -110,7 +106,7 @@ The following objects are masked from ‘package:matrixStats’:
 ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
 ✔ dplyr     1.1.4     ✔ readr     2.1.5
 ✔ forcats   1.0.0     ✔ stringr   1.5.1
-✔ ggplot2   3.5.2     ✔ tibble    3.2.1
+✔ ggplot2   4.0.3     ✔ tibble    3.2.1
 ✔ lubridate 1.9.4     ✔ tidyr     1.3.1
 ✔ purrr     1.0.4     
 ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
@@ -173,7 +169,7 @@ Picking joint bandwidth of 0.0045
 Picking joint bandwidth of 1420
 Picking joint bandwidth of 319
 Picking joint bandwidth of 0.0045
-2025-09-29 09:59:45.388787- Add Spot Sweeper Data
+2026-08-11 15:43:06.593202- Add Spot Sweeper Data
                    sample_id                       key array_row array_col
 AACACGTGCATCGCAC-1    Br1204 AACACGTGCATCGCAC-1_Br1204        76        22
 AACACTTGGCAAGGAA-1    Br1204 AACACTTGGCAAGGAA-1_Br1204        47        71
@@ -231,48 +227,58 @@ dimensions of pd after adding SpotSweeper data
 [47] "ss_qc_anno"                      "drop"                           
   ManualAnnotation     n
 1               NA 79871
-2025-09-29 09:59:45.778871- Add Manual Discard Annotation
-  sample_id ManualAnnotation   n
-1    Br2708   Manual Discard 901
-2    Br8007   Manual Discard 741
-3    Br8218   Manual Discard 864
-4    Br8469   Manual Discard 484
-5    Br8580   Manual Discard 278
+2026-08-11 15:43:06.927574- Add Manual Discard Annotation
+   sample_id ManualAnnotation    n
+1     Br1204   Manual Discard   15
+2     Br2239   Manual Discard   91
+3     Br2371   Manual Discard  274
+4     Br2701   Manual Discard   30
+5     Br2708   Manual Discard 1393
+6     Br5311   Manual Discard  226
+7     Br5558   Manual Discard  180
+8     Br5572   Manual Discard  273
+9     Br5586   Manual Discard  398
+10    Br6197   Manual Discard  887
+11    Br6279   Manual Discard  122
+12    Br8007   Manual Discard  757
+13    Br8218   Manual Discard  877
+14    Br8469   Manual Discard  612
+15    Br8545   Manual Discard  393
+16    Br8580   Manual Discard  912
 Joining with `by = join_by(sample_id, key)`
   ManualAnnotation     n
-1   Manual Discard  3268
-2             <NA> 76603
+1   Manual Discard  6367
+2             <NA> 73504
 [1] NA                "None"            "scran-edge-high" "ss-outliers"    
-[5] "scran-discard"   "scran-edge-low"  "manual-discard" 
+[5] "manual-discard" 
       qc_anno_all in_tissue     n
-1            None      TRUE 64972
-2  manual-discard      TRUE  3268
-3   scran-discard      TRUE  3255
-4 scran-edge-high      TRUE  1638
-5  scran-edge-low      TRUE   445
-6     ss-outliers      TRUE   235
-7            <NA>     FALSE  6058
+1            None      TRUE 66097
+2  manual-discard     FALSE    39
+3  manual-discard      TRUE  6328
+4 scran-edge-high      TRUE  1172
+5     ss-outliers      TRUE   216
+6            <NA>     FALSE  6019
    drop     n    percent
 1 FALSE 73544 99.6355656
 2  TRUE   269  0.3644344
   in_tissue     qc_anno_all     n
-1     FALSE            <NA>  6058
-2      TRUE            None 64972
-3      TRUE  manual-discard  3268
-4      TRUE   scran-discard  3255
-5      TRUE scran-edge-high  1638
-6      TRUE  scran-edge-low   445
-7      TRUE     ss-outliers   235
-  in_tissue ManualAnnotation scran_qc_anno  ss_qc_anno  drop     n
-1     FALSE             <NA>          <NA>        <NA>    NA  6058
-2      TRUE   Manual Discard scran-discard     ss-None FALSE  2611
-3      TRUE   Manual Discard scran-discard ss-outliers  TRUE    32
-4      TRUE   Manual Discard    scran-None     ss-None FALSE   623
-5      TRUE   Manual Discard    scran-None ss-outliers  TRUE     2
-6      TRUE             <NA> scran-discard     ss-None FALSE  3716
-7      TRUE             <NA> scran-discard ss-outliers  TRUE    87
-8      TRUE             <NA>    scran-None     ss-None FALSE 66594
-9      TRUE             <NA>    scran-None ss-outliers  TRUE   148
+1     FALSE  manual-discard    39
+2     FALSE            <NA>  6019
+3      TRUE            None 66097
+4      TRUE  manual-discard  6328
+5      TRUE scran-edge-high  1172
+6      TRUE     ss-outliers   216
+   in_tissue ManualAnnotation scran_qc_anno  ss_qc_anno  drop     n
+1      FALSE   Manual Discard          <NA>        <NA>    NA    39
+2      FALSE             <NA>          <NA>        <NA>    NA  6019
+3       TRUE   Manual Discard scran-discard     ss-None FALSE  3668
+4       TRUE   Manual Discard scran-discard ss-outliers  TRUE    47
+5       TRUE   Manual Discard    scran-None     ss-None FALSE  2607
+6       TRUE   Manual Discard    scran-None ss-outliers  TRUE     6
+7       TRUE             <NA> scran-discard     ss-None FALSE  2659
+8       TRUE             <NA> scran-discard ss-outliers  TRUE    72
+9       TRUE             <NA>    scran-None     ss-None FALSE 64610
+10      TRUE             <NA>    scran-None ss-outliers  TRUE   144
 [[1]]
 
 [[2]]
@@ -307,21 +313,25 @@ Joining with `by = join_by(sample_id, key)`
 
 null device 
           1 
+
+  local_outliers ManualAnnotation  scran_edge_high   spots retained 
+             269             5809             1638            66097 
+[1] "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/plots/02_build_spe/04_QC_spe/final_dataset/QC_spotplot_all.pdf"
 Saving 7 x 5 in image
 
 Br1204 Br2239 Br2371 Br2701 Br2708 Br5311 Br5558 Br5572 Br5586 Br6197 Br6279 
-  4276   4049   4884   3949   3875   4292   4509   4817   4870   4640   4785 
+  4261   3958   4620   3919   3765   4070   4329   4546   4520   4154   4663 
 Br8007 Br8218 Br8469 Br8545 Br8580 
-  4009   3587   4457   4906   4640 
+  3998   3583   4334   4513   4252 
 `summarise()` has grouped output by 'sample_id'. You can override using the
 `.groups` argument.
 Joining with `by = join_by(sample_id, metric)`
 # A tibble: 3 × 2
   metric          `mean(diff)`
   <chr>                  <dbl>
-1 expr_chrM_ratio    -0.000533
-2 sum_gene          125.      
-3 sum_umi           456.      
+1 expr_chrM_ratio    -0.000888
+2 sum_gene          170.      
+3 sum_umi           673.      
 QCed total spots: 79871
 QCed spot summary: 
 
@@ -353,16 +363,16 @@ Br5586 Br2371 Br8545 Br8580 Br8469
 [39] "scran_low_lib_size_edge"         "scran_high_lib_size_edge"       
 [41] "local_outliers"                  "scran_qc_anno"                  
 [43] "ss_qc_anno"                      "qc_anno_all"                    
-[45] "drop"                           
-[1] 18019 68672
+[45] "drop"                            "qc_anno_drop"                   
+[1] 18019 66097
 QCed total spots: 79871
-2025-09-29 10:00:07.994168- Save QCed SPE
-2025-09-29 10:05:26.923075- Save Raw SPE with QC for spatialLIBD app:
+2026-08-11 15:44:09.896247- Save QCed SPE
+2026-08-11 15:49:59.592965- Save Raw SPE with QC for spatialLIBD app:
 [1] NA               "Manual Discard"
 [1] "Reproducibility information:"
-[1] "2025-09-29 10:08:55 EDT"
+[1] "2026-08-11 15:53:51 EDT"
    user  system elapsed 
-677.300   6.882 687.927 
+773.214   7.968 786.374 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -373,7 +383,7 @@ QCed total spots: 79871
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-09-29
+ date     2026-08-11
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -415,7 +425,7 @@ QCed total spots: 79871
  config                 0.3.2     2023-08-30 [2] CRAN (R 4.5.0)
  cowplot                1.1.3     2024-01-22 [2] CRAN (R 4.5.0)
  crayon                 1.5.3     2024-06-20 [2] CRAN (R 4.5.0)
- curl                   6.2.2     2025-03-24 [2] CRAN (R 4.5.0)
+ curl                   7.1.0     2026-04-22 [1] CRAN (R 4.5.0)
  data.table             1.17.2    2025-05-12 [2] CRAN (R 4.5.0)
  DBI                    1.2.3     2024-06-02 [2] CRAN (R 4.5.0)
  dbplyr                 2.5.0     2024-03-19 [2] CRAN (R 4.5.0)
@@ -440,7 +450,7 @@ QCed total spots: 79871
  GenomicRanges        * 1.60.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  GetoptLong             1.0.5     2020-12-15 [2] CRAN (R 4.5.0)
  ggbeeswarm             0.7.2     2023-04-29 [2] CRAN (R 4.5.0)
- ggplot2              * 3.5.2     2025-04-09 [2] CRAN (R 4.5.0)
+ ggplot2              * 4.0.3     2026-04-22 [1] CRAN (R 4.5.0)
  ggrepel                0.9.6     2024-09-07 [2] CRAN (R 4.5.0)
  ggridges             * 0.5.6     2024-01-23 [2] CRAN (R 4.5.0)
  GlobalOptions          0.1.2     2020-06-10 [2] CRAN (R 4.5.0)
@@ -503,6 +513,7 @@ QCed total spots: 79871
  rtracklayer            1.68.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  S4Arrays               1.8.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  S4Vectors            * 0.46.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ S7                     0.2.1     2025-11-14 [1] CRAN (R 4.5.0)
  sass                   0.4.10    2025-04-11 [2] CRAN (R 4.5.0)
  ScaledMatrix           1.16.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  scales                 1.4.0     2025-04-24 [2] CRAN (R 4.5.0)
@@ -516,7 +527,7 @@ QCed total spots: 79871
  SingleCellExperiment * 1.30.1    2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
  SparseArray            1.8.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  SpatialExperiment    * 1.18.1    2025-05-11 [2] Bioconductor 3.21 (R 4.5.0)
- spatialLIBD          * 1.20.1    2025-05-01 [2] Bioconductor 3.21 (R 4.5.0)
+ spatialLIBD          * 1.25.2    2026-07-29 [1] Github (LieberInstitute/spatialLIBD@94b68c6)
  statmod                1.5.0     2023-01-06 [2] CRAN (R 4.5.0)
  stringi                1.8.7     2025-03-27 [2] CRAN (R 4.5.0)
  stringr              * 1.5.1     2023-11-14 [2] CRAN (R 4.5.0)
@@ -548,4 +559,4 @@ QCed total spots: 79871
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Mon Sep 29 10:08:55 AM EDT 2025
+Tue Aug 11 03:53:52 PM EDT 2026
