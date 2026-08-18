@@ -8,25 +8,21 @@ library("readxl")
 library("here")
 library("sessioninfo")
 
-spe_original <- HDF5Array::loadHDF5SummarizedExperiment(here(
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
     "final_dataset",
-    "spe_ASD"
+    "spe_ASD_offset"
 ))
 message("Column names in spe:")
-colnames(colData(spe_original))
+colnames(colData(spe))
 
 ## drop image data for pseudobulked objects
-spatialCoords(spe_original) <- NULL
-imgData(spe_original) <- NULL
+spatialCoords(spe) <- NULL
+imgData(spe) <- NULL
 
-#make a cope of original spe.
-spe <- spe_original
-spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
-ncol(spe_original)
 ncol(spe)
- dim(spe) # 18019 65631
+ dim(spe) # 18019 66097
 
 ## add RIN information
 asd_demo_info <- read_xlsx(here("raw-data", "sample_info", "ASD_demos.xlsx"))
@@ -41,36 +37,36 @@ bayes_layers_final_dataset <-
             "processed-data",
             "04_spe_correct_cluster",
             "final_dataset",
-            "08_spatial_registration_DLPFC",
+            "08_spatial_registration_offset",
             "spatial_registration_asd_v_DLPFC_cor_anno.Rdata"
         )
     ))
 library("tidyverse")
-hp_k11 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k11$layer_anno_1$HumanPilot
-hp_k11 <- hp_k11 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
-lookup <- hp_k11 |>
+hp_k09 <- bayes_layers_final_dataset$BayesSpace_PCA_Harmony_k09$layer_anno_1$HumanPilot
+hp_k09 <- hp_k09 |> mutate(layer_combo = paste(layer_label_simple, cluster, sep = "~"))
+lookup <- hp_k09 |>
     select(cluster, layer_combo)
 
 #add HP annotation to colData()
-colData(spe)$SpD_11 <- factor(lookup$layer_combo[
-    match(colData(spe)$BayesSpace_PCA_Harmony_k11, lookup$cluster)
+colData(spe)$SpD_09 <- factor(lookup$layer_combo[
+    match(colData(spe)$BayesSpace_PCA_Harmony_k09, lookup$cluster)
     ])
 
-problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
+problematic_samples <- c("Br2371", "Br5309", "Br6197", "Br5586", "Br5558", "Br8545")
 message("------------------------------------------------------------")
 library(SummarizedExperiment)
 library(edgeR)
 library(limma)
 library(dplyr)
 
-k_nice ="11"
+k_nice ="09"
 # Subset only WM1 and WM2 spots
-wm_spe <- spe[, spe[[paste0("SpD_", k_nice)]] %in% c("WM~Sp11D03", "WM~Sp11D05")]
+wm_spe <- spe[, spe[[paste0("SpD_", k_nice)]] %in% c("WM~Sp09D01", "WM~Sp09D06")]
 table(wm_spe[[paste0("SpD_", k_nice)]])
-  # L1~Sp11D04   L1~Sp11D08   L2~Sp11D09   L3~Sp11D11   L4~Sp11D02 L5/4~Sp11D07
-  #          0            0            0            0            0            0
-  # L5~Sp11D06   L6~Sp11D10   WM~Sp11D03   WM~Sp11D05
-  #          0            0         5921         5677
+# L1~Sp09D04 L1~Sp09D09 L2~Sp09D03 L3~Sp09D08 L4~Sp09D07 L5~Sp09D05 L6~Sp09D02 
+#          0          0          0          0          0          0          0 
+# WM~Sp09D01 WM~Sp09D06 
+#       5649       5674 
 
 #  Pseudobulk aggregation per donor × domain
 wm_pb <- aggregateAcrossCells(
@@ -169,7 +165,7 @@ fit <- eBayes(fit)
 # ------------------------------------------------
 # extract DE results for WM~Sp11D03 vs WM~Sp11D05
 # ------------------------------------------------
-coef_name <- "domainWM~Sp11D05"
+coef_name <- "domainWM~Sp09D06"
 top_de <- topTable(fit, coef = coef_name, n = Inf, sort.by = "P")
 levels(domain)
 # [1] "WM~Sp11D03" "WM~Sp11D05" => "WM~Sp11D03" is the reference
@@ -212,8 +208,8 @@ summary_table <- top_de |>
   filter(celltype %in% c("SWM", "DWM")) |>   # focus only on the markers
   group_by(celltype) |>
   summarize(
-    n_up_in_WM_Sp11D05 = sum(logFC > 0 & adj.P.Val < 0.05),  # higher in WM_Sp11D05
-    n_up_in_WM_Sp11D03 = sum(logFC < 0 & adj.P.Val < 0.05)   # higher in WM_Sp11D03
+    n_up_in_WM_Sp11D06 = sum(logFC > 0 & adj.P.Val < 0.05),  # higher in WM_Sp11D05
+    n_up_in_WM_Sp11D01 = sum(logFC < 0 & adj.P.Val < 0.05)   # higher in WM_Sp11D03
   )
 
 print(summary_table)
@@ -226,7 +222,7 @@ top_de |>
 
 
 ##volcano plot
-plot_dir <- here("plots", "06_differential_expression", "01_pseudobulk_data", "post_drop")
+plot_dir <- here("plots", "06_differential_expression", "01_pseudobulk_data", "offset")
 volcano_df <- top_de |>
   mutate(
     neg_log10_p = -log10(adj.P.Val),
@@ -266,7 +262,7 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
     show.legend = FALSE
   ) +
 
-  scale_color_manual(values = c("SWM" = "red", "DWM" = "green"), guide = "none") +
+  scale_color_manual(values = c("SWM" = "#F6222E", "DWM" = "#1CFFCE"), guide = "none") +
 
   theme_bw() +
   geom_vline(xintercept = 0, linetype = "dashed") +
