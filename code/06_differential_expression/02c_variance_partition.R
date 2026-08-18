@@ -13,11 +13,11 @@ library("variancePartition")
 #library("lme4")
 library("getopt")
 
-input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir <- here("processed-data", "06_differential_expression", "02_covariate_analysis", "post_drop")
+input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "offset")
+data_dir <- here("processed-data", "06_differential_expression", "02_covariate_analysis", "offset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "post_drop")
+plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # Import command-line parameters
@@ -29,7 +29,7 @@ opt <- getopt(scec)
 print(opt)
 
 #### Load the data ####
-spe_pb <- readRDS(here(input_dir,"postdrop_dataset_summed_k11.rds"))
+spe_pb <- readRDS(here(input_dir,"offset_summed_k09.rds"))
 stopifnot(opt$spd %in% levels(spe_pb$layer_anno))
 #opt <- list(spd = "Sp12D08")
 
@@ -109,7 +109,7 @@ colnames(spe_pb) <- rownames(pd)
 # pd$diagnosis <- factor(pd$diagnosis)
 
 my_forms <- list(
-    covars = ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | sample_processing)  + nspots +sum_umi,
+    covars = ~ (1 | diagnosis) + (1 | sample_processing) + expr_chrM_ratio + nspots + age + RIN +sum_umi,
     covars_i = ~ expr_chrM_ratio + (expr_chrM_ratio | diagnosis) + (1 | sample_processing) + nspots + age + RIN + sum_umi
 )
 
@@ -128,34 +128,34 @@ if (!dir.exists(outlier_dir)) dir.create(outlier_dir, recursive = TRUE)
 options(warnPartialMatchArgs = FALSE)
 options(warn = 0)  # Show warnings normally, don't treat them as errors
 
-target_covar <- "sample_processing" # for outlier genes
+# target_covar <- "sample_processing" # for outlier genes
 varPart_summary <- map2_dfr(my_forms, names(my_forms), function(formula, form_name){
 
     message(Sys.time(), " - VarPart: ", form_name)
     formula <- as.formula(formula)
     varPart <- fitExtractVarPartModel(logcounts(spe_pb), formula, pd)
 
-    message("Extract outlier genes for target covariate")
-    if (target_covar %in% colnames(varPart)) {
-        x <- varPart[[target_covar]]
-        stats <- boxplot.stats(x)
-        outliers <- stats$out
-        outlier_genes <- rownames(varPart)[x %in% outliers]
-
-        outlier_df <- tibble(
-            form = form_name,
-            layer_anno = opt$spd,
-            covariate = target_covar,
-            gene = outlier_genes,
-            var_fraction = x[x %in% outliers]
-        )
-
-        outlier_file <- here(outlier_dir, sprintf("%s_%s_%s.csv",
-                                               target_covar, form_name, opt$spd))
-        write_csv(outlier_df, outlier_file)
-    } else {
-        message("Covariate ", target_covar, " not found in this model")
-    }
+    # message("Extract outlier genes for target covariate")
+    # if (target_covar %in% colnames(varPart)) {
+    #     x <- varPart[[target_covar]]
+    #     stats <- boxplot.stats(x)
+    #     outliers <- stats$out
+    #     outlier_genes <- rownames(varPart)[x %in% outliers]
+    # 
+    #     outlier_df <- tibble(
+    #         form = form_name,
+    #         layer_anno = opt$spd,
+    #         covariate = target_covar,
+    #         gene = outlier_genes,
+    #         var_fraction = x[x %in% outliers]
+    #     )
+    # 
+    #     outlier_file <- here(outlier_dir, sprintf("%s_%s_%s.csv",
+    #                                            target_covar, form_name, opt$spd))
+    #     write_csv(outlier_df, outlier_file)
+    # } else {
+    #     message("Covariate ", target_covar, " not found in this model")
+    # }
 
     varPart_summary <- as.data.frame(apply(varPart, 2, summary)) |>
         rownames_to_column("metric") |>
@@ -207,7 +207,7 @@ vars <- getVarianceExplained(spe_pb,
 )
 
 ## Now visualize the percent of variance explained across all genes
-plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "post_drop", "spe_pseudo_gene_explanatory_vars")
+plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "offset", "spe_pseudo_gene_explanatory_vars")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 pdf(file = file.path(plot_dir, paste0(opt$spd,".pdf")))
 plotExplanatoryVariables(vars)

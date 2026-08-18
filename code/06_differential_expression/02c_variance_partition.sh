@@ -7,15 +7,15 @@
 #SBATCH -o /dev/null
 #SBATCH -e /dev/null
 #SBATCH --mail-type=ALL
-#SBATCH --array=1-10
+#SBATCH --array=1-9
 
 ## Define loops and appropriately subset each variable for the array task ID
 #all_spd=(Sp11D01 Sp11D02 Sp11D03 Sp11D04 Sp11D05 Sp11D06 Sp11D07 Sp11D08 Sp11D09 Sp11D10 Sp11D11)
-all_spd=(Vasc L1 L2 L3 L4 L5a L5b L6 SWM DWM)
-spd=${all_spd[$(( $SLURM_ARRAY_TASK_ID / 1 % 10 ))]} #12 16
+all_spd=(Vasc L1 L2 L3 L4 L5 L6 SWM DWM)
+spd=${all_spd[$(( $SLURM_ARRAY_TASK_ID / 1 % 9 ))]} #12 16
 
 ## Explicitly pipe script output to a log
-log_path=logs/post_drop/02c_variance_partition_${spd}_${SLURM_ARRAY_TASK_ID}.txt
+log_path=logs/offset/02c_variance_partition_${spd}_${SLURM_ARRAY_TASK_ID}.txt
 
 {
 set -e
