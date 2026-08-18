@@ -11,10 +11,10 @@ library("purrr")
 library("sessioninfo")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "offset")
 #if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "post_drop")
+plot_dir <- here("plots", "06_differential_expression", "04_explore_expr_variability", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # ## Choose k
@@ -23,18 +23,13 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 #     #   defined one (handle SGE or SLURM)
 #     paste0(Sys.getenv("SLURM_ARRAY_TASK_ID"), Sys.getenv("SGE_TASK_ID"))
 # )
-k=11
+k=9
 k_nice <- sprintf("%02d", k)
 message("k:", k_nice)
 
 ## load spe data
 spe_pseudo <-
-    readRDS(
-        file.path(
-            data_dir,
-            paste0("postdrop_dataset_summed_k", k_nice, ".rds")
-        )
-    )
+    readRDS(file.path(data_dir, paste0("offset_summed_k", k_nice, ".rds")))
 
 #spe_pseudo <- logNormCounts(spe_pseudo, size.factors = NULL)
 assays(spe_pseudo)
@@ -179,7 +174,6 @@ covars <- c(
     "RIN",
     "round",
     "nspots",
-    #"diag_expr_interact",
     "expr_chrM_ratio",
     "age",
     "sum_umi"
@@ -188,21 +182,20 @@ covars <- c(
 library("Polychrome")
 ## add layer names
 domain_to_layer <- c(
-  "Sp11D04" = "Vasc",
-  "Sp11D08" = "L1",
-  "Sp11D09" = "L2",
-  "Sp11D11" = "L3",
-  "Sp11D02" = "L4",
-  "Sp11D07" = "L5a",
-  "Sp11D06" = "L5b",
-  "Sp11D10" = "L6",
-  "Sp11D05" = "SWM",
-  "Sp11D03" = "DWM"
+  "Sp09D09" = "Vasc",
+  "Sp09D04" = "L1",
+  "Sp09D03" = "L2",
+  "Sp09D08" = "L3",
+  "Sp09D07" = "L4",
+  "Sp09D05" = "L5",
+  "Sp09D02" = "L6",
+  "Sp09D01" = "SWM",
+  "Sp09D06" = "DWM"
 )
 ## define color palette
-all_domains <- paste0("Sp11D", sprintf("%02d", 1:11))
+all_domains <- paste0("Sp09D", sprintf("%02d", 1:11))
 
-levels_var <- levels(spe_pseudo$BayesSpace_PCA_Harmony_k11)
+levels_var <- levels(spe_pseudo$BayesSpace_PCA_Harmony_k09)
 spd_cols_full <- Polychrome::palette36.colors(length(levels_var))
 names(spd_cols_full) <- levels_var
 

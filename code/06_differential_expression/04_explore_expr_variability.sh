@@ -1,12 +1,11 @@
 #!/bin/bash
 #SBATCH -p shared
-#SBATCH --mem=25G
+#SBATCH --mem=20G
 #SBATCH --job-name=04_explore_expr_variability
 #SBATCH -c 1
-#SBATCH -o logs/04_explore_expr_variability_round.txt
-#SBATCH -e logs/04_explore_expr_variability_round.txt
+#SBATCH -o logs/offset/04_explore_expr_variability.txt
+#SBATCH -e logs/offset/04_explore_expr_variability.txt
 #SBATCH --mail-type=ALL
-#SBATCH --array=7,12,28
 
 set -e
 
@@ -21,7 +20,7 @@ echo "Node name: ${SLURMD_NODENAME}"
 echo "Task id: ${SLURM_ARRAY_TASK_ID}"
 
 ## Load the R module
-module load conda_R/4.4.x
+module load conda_R/4.5
 
 ## List current modules for reproducibility
 module list
