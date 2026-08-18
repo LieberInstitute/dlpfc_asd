@@ -14,8 +14,8 @@ library("sessioninfo")
 
 #### Variance Partition data ####
 
-# List and filter Sp12 files
-sp12_files <- list.files(here("processed-data", "06_differential_expression", "02_covariate_analysis", "post_drop"), pattern = "varPartition_summary", full.names = TRUE)
+# List and filter Sp09 files
+sp09_files <- list.files(here("processed-data", "06_differential_expression", "02_covariate_analysis", "offset"), pattern = "varPartition_summary", full.names = TRUE)
 
 # Define a helper to read and label each file
 read_and_label <- function(file) {
@@ -23,14 +23,14 @@ read_and_label <- function(file) {
   df$SpD <- gsub(".csv", "", gsub("varPartition_summary_", "", basename(file)))
   return(df)
 }
-sp12_files
+sp09_files
 # Read and combine with labeling
-varPart_sp12 <- map_dfr(sp12_files, read_and_label)
+varPart_sp09 <- map_dfr(sp09_files, read_and_label)
 
 
-varPart_summary <- varPart_sp12 |> filter(metric == "Mean", name != "Residuals")
+varPart_summary <- varPart_sp09 |> filter(metric == "Mean", name != "Residuals")
 
-plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "post_drop")
+plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "offset")
 
 varPart_heatmap <- function(my_form = "global", my_metric = "Mean"){
 
@@ -48,7 +48,7 @@ varPart_heatmap <- function(my_form = "global", my_metric = "Mean"){
     col_fun = colorRamp2(c(0, max(varPart_summary_matrix)), c("white", "red"))
 
     pdf(here(plot_dir,
-        sprintf("rowSums_varPart_summary-%s-%s-Sp11.pdf", my_form, my_metric)
+        sprintf("rowSums_varPart_summary-%s-%s-Sp09.pdf", my_form, my_metric)
     ), height = 5, width = 10)
     print(
         Heatmap(
@@ -81,8 +81,8 @@ varPart_heatmap <- function(my_form = "global", my_metric = "Mean"){
 }
 
 ## plot heatmaps
-form_list_12 <- unique(varPart_summary$form)
-walk(form_list_12, ~varPart_heatmap(my_form = .x, my_metric = "Mean"))
+form_list_09 <- unique(varPart_summary$form)
+walk(form_list_09, ~varPart_heatmap(my_form = .x, my_metric = "Mean"))
 
 # form_list_16 <- unique(varPart_summary$form)
 # walk(form_list_16, ~varPart_heatmap(my_form = .x, my_metric = "Mean"))

@@ -1,4 +1,5 @@
-##QC mito ratio plots
+##Manisha Barse March 2026
+# QC mito ratio plots
 
 
 library("spatialLIBD")
@@ -13,18 +14,18 @@ library("here")
 library("sessioninfo")
 
 #### Set up dirs ####
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "offset")
 #if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 #### Set up dirs ####
-plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "post_drop")
+plot_dir <- here("plots", "06_differential_expression", "02_covariate_analysis", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-k=11
+k=9
 k_nice <- sprintf("%02d", k)  # Formatting k as two digits
 
 # Load the data from the .rds file for current value of k
-data_file <- file.path(data_dir, paste0("postdrop_dataset_summed_k", k_nice, ".rds"))
+data_file <- file.path(data_dir, paste0("offset_summed_k", k_nice, ".rds"))
 
 # Load the RDS file and extract relevant data
 data <- readRDS(data_file)
@@ -99,25 +100,37 @@ p_values_mito <- compare_means(
 
 library(lme4)
 library(lmerTest)
-#Is there a global shift in mitochondrial ratio between NTC and ASD after accounting for differences among layers?
+message("Is there a global shift in mitochondrial ratio between NTC and ASD after accounting for differences among layers?")
 fit <- lmer(
     expr_chrM_ratio ~ diagnosis + layer_anno + (1 | sample_id),
     data = plot_data
 )
-summary(fit) # diagnosisAutism  0.1608   
+summary(fit) # diagnosisAutism  0.1608
 anova(fit)
 # Type III Analysis of Variance Table with Satterthwaite's method
-#               Sum Sq    Mean Sq NumDF DenDF F value    Pr(>F)    
-# diagnosis  0.0005195 0.00051948     1    14  2.1933    0.1608    
+#               Sum Sq    Mean Sq NumDF DenDF F value    Pr(>F)
+# diagnosis  0.0005195 0.00051948     1    14  2.1933    0.1608
 # layer_anno 0.0244400 0.00271555     9   135 11.4650 3.164e-13 ***
 
-#whether the lines behave differently across layers
+message("whether the lines behave differently across layers")
 fit <- lmer(
-    expr_chrM_ratio ~ diagnosis * layer_anno + (1 | donor_id),
+    expr_chrM_ratio ~ diagnosis * layer_anno + (1 | sample_id),
     data = plot_data
 )
 
 anova(fit)
+
+
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
+
+
+
+
 # ####
 # ## make it smooth()
 # plot_line <- ggplot(plot_summary,
