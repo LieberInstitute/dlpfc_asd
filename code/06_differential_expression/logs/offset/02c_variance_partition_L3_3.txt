@@ -1,0 +1,556 @@
+**** Job starts ****
+Thu Aug 13 01:44:32 PM EDT 2026
+**** JHPCE info ****
+User: mbarse
+Job id: 34849656
+Job name: 02_VariancePartition
+Node name: compute-110
+Task id: 3
+Unloading conda_R/4.5
+Loading conda_R/4.5
+
+Currently Loaded Modules:
+  1) JHPCE_ROCKY9_DEFAULT_ENV   4) git-lfs/3.4.0   7) conda/3-24.3.0
+  2) JHPCE_tools/3.0            5) ruby/3.2.2      8) conda_R/4.5
+  3) git-status-size/github     6) rmate/1.5.10
+
+ 
+
+Loading required package: colorout
+Loading required package: SpatialExperiment
+Loading required package: SingleCellExperiment
+Loading required package: SummarizedExperiment
+Loading required package: MatrixGenerics
+Loading required package: matrixStats
+
+Attaching package: ‘MatrixGenerics’
+
+The following objects are masked from ‘package:matrixStats’:
+
+    colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,
+    colCounts, colCummaxs, colCummins, colCumprods, colCumsums,
+    colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,
+    colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,
+    colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,
+    colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,
+    colWeightedMeans, colWeightedMedians, colWeightedSds,
+    colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,
+    rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,
+    rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,
+    rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,
+    rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,
+    rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,
+    rowWeightedMads, rowWeightedMeans, rowWeightedMedians,
+    rowWeightedSds, rowWeightedVars
+
+Loading required package: GenomicRanges
+Loading required package: stats4
+Loading required package: BiocGenerics
+Loading required package: generics
+
+Attaching package: ‘generics’
+
+The following objects are masked from ‘package:base’:
+
+    as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,
+    setequal, union
+
+
+Attaching package: ‘BiocGenerics’
+
+The following objects are masked from ‘package:stats’:
+
+    IQR, mad, sd, var, xtabs
+
+The following objects are masked from ‘package:base’:
+
+    anyDuplicated, aperm, append, as.data.frame, basename, cbind,
+    colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
+    get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,
+    order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
+    rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,
+    unsplit, which.max, which.min
+
+Loading required package: S4Vectors
+
+Attaching package: ‘S4Vectors’
+
+The following object is masked from ‘package:utils’:
+
+    findMatches
+
+The following objects are masked from ‘package:base’:
+
+    expand.grid, I, unname
+
+Loading required package: IRanges
+Loading required package: GenomeInfoDb
+Loading required package: Biobase
+Welcome to Bioconductor
+
+    Vignettes contain introductory material; view with
+    'browseVignettes()'. To cite Bioconductor, see
+    'citation("Biobase")', and for packages 'citation("pkgname")'.
+
+
+Attaching package: ‘Biobase’
+
+The following object is masked from ‘package:MatrixGenerics’:
+
+    rowMedians
+
+The following objects are masked from ‘package:matrixStats’:
+
+    anyMissing, rowMedians
+
+Loading required package: scuttle
+Loading required package: ggplot2
+Loading required package: limma
+
+Attaching package: ‘limma’
+
+The following object is masked from ‘package:scater’:
+
+    plotMDS
+
+The following object is masked from ‘package:BiocGenerics’:
+
+    plotMA
+
+
+Attaching package: ‘edgeR’
+
+The following object is masked from ‘package:SingleCellExperiment’:
+
+    cpm
+
+── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.4     ✔ readr     2.1.5
+✔ forcats   1.0.0     ✔ stringr   1.5.1
+✔ lubridate 1.9.4     ✔ tibble    3.2.1
+✔ purrr     1.0.4     ✔ tidyr     1.3.1
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ lubridate::%within%() masks IRanges::%within%()
+✖ dplyr::collapse()     masks IRanges::collapse()
+✖ dplyr::combine()      masks Biobase::combine(), BiocGenerics::combine()
+✖ dplyr::count()        masks matrixStats::count()
+✖ dplyr::desc()         masks IRanges::desc()
+✖ tidyr::expand()       masks S4Vectors::expand()
+✖ dplyr::filter()       masks stats::filter()
+✖ dplyr::first()        masks S4Vectors::first()
+✖ dplyr::lag()          masks stats::lag()
+✖ ggplot2::Position()   masks BiocGenerics::Position(), base::Position()
+✖ purrr::reduce()       masks GenomicRanges::reduce(), IRanges::reduce()
+✖ dplyr::rename()       masks S4Vectors::rename()
+✖ lubridate::second()   masks S4Vectors::second()
+✖ lubridate::second<-() masks S4Vectors::second<-()
+✖ dplyr::slice()        masks IRanges::slice()
+ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
+Loading required package: BiocParallel
+
+Attaching package: ‘variancePartition’
+
+The following objects are masked from ‘package:limma’:
+
+    eBayes, topTable
+
+$ARGS
+character(0)
+
+$spd
+[1] "L3"
+
+Subset to L3 - 18019 spots
+[1] 18019    16
+[1] 16 83
+Canonical Correlation domain-wise
+Warning message:
+In canCorPairs(form, pd) : Regression model may be problematic.
+High colinearity between variables:
+  sample_processing and slide
+  sample_processing and round
+                             diagnosis expr_chrM_ratio sample_processing
+diagnosis                 1.000000e+00      0.35388511        0.00000000
+expr_chrM_ratio           3.538851e-01      1.00000000        0.68184877
+sample_processing         0.000000e+00      0.68184877        1.00000000
+nspots                    3.238659e-02      0.01951778        0.24338348
+age                       2.940297e-01      0.22922661        0.03354343
+RIN                       1.369247e-01      0.42280415        0.42982789
+sum_umi                   4.404328e-01      0.30230661        0.05585127
+slide                     2.855170e-16      0.75314261        1.00000000
+round                     1.581139e-01      0.71788617        1.00000000
+diagnosis:expr_chrM_ratio 3.071272e-01      0.63046526        0.55122010
+                               nspots         age        RIN    sum_umi
+diagnosis                 0.032386588 0.294029747 0.13692471 0.44043283
+expr_chrM_ratio           0.019517782 0.229226610 0.42280415 0.30230661
+sample_processing         0.243383484 0.033543429 0.42982789 0.05585127
+nspots                    1.000000000 0.008348914 0.20328793 0.43679532
+age                       0.008348914 1.000000000 0.16025488 0.06826736
+RIN                       0.203287931 0.160254881 1.00000000 0.16537672
+sum_umi                   0.436795322 0.068267360 0.16537672 1.00000000
+slide                     0.826980860 0.597379874 0.90007069 0.76840384
+round                     0.505424230 0.451163476 0.44235624 0.15889487
+diagnosis:expr_chrM_ratio 0.066216254 0.313755595 0.06059999 0.36796099
+                                 slide     round diagnosis:expr_chrM_ratio
+diagnosis                 2.855170e-16 0.1581139                0.30712721
+expr_chrM_ratio           7.531426e-01 0.7178862                0.63046526
+sample_processing         1.000000e+00 1.0000000                0.55122010
+nspots                    8.269809e-01 0.5054242                0.06621625
+age                       5.973799e-01 0.4511635                0.31375559
+RIN                       9.000707e-01 0.4423562                0.06059999
+sum_umi                   7.684038e-01 0.1588949                0.36796099
+slide                     1.000000e+00 0.9660918                0.67293123
+round                     9.660918e-01 1.0000000                0.63263086
+diagnosis:expr_chrM_ratio 6.729312e-01 0.6326309                1.00000000
+null device 
+          1 
+Variance Partiton domain-wise
+List of length 1
+names(1): counts
+add logcounts to prepare data for variance partition
+[1] TRUE
+function (exprObj, formula, data, REML = FALSE, useWeights = TRUE, 
+    control = vpcontrol, hideErrorsInBackend = FALSE, showWarnings = TRUE, 
+    BPPARAM = SerialParam(), ...) 
+NULL
+2026-08-13 13:44:56.243451 - VarPart: covars
+Saving 7 x 7 in image
+2026-08-13 13:55:57.709759 - VarPart: covars_i
+Saving 7 x 7 in image
+Warning messages:
+1: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
+  Model failed for 805 responses.
+  See errors with attr(., 'errors')
+2: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
+  Model failed for 805 responses.
+  See errors with attr(., 'errors')
+[1] 0
+NULL
+plot explanatory variables domain-wise
+   sample_id in_tissue array_row array_col X10x_graphclust X10x_kmeans_10_clusters X10x_kmeans_2_clusters X10x_kmeans_3_clusters X10x_kmeans_4_clusters X10x_kmeans_5_clusters X10x_kmeans_6_clusters X10x_kmeans_7_clusters X10x_kmeans_8_clusters X10x_kmeans_9_clusters  key      sum_umi sum_gene expr_chrM expr_chrM_ratio ManualAnnotation      slide array brain_id diagnosis race sex   age  pmi
+1     Br1204      TRUE        NA        NA              NA                      NA                      1                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.361008827       NA    713475       0.8024752             <NA> V43T01-079    D1   Br1204   Control CAUC   M 27.48 19.5
+2     Br2239      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.952104419       NA    993540      -0.4503523             <NA> V43T01-088    D1   Br2239    Autism CAUC   M 26.65 19.0
+3     Br2371      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.084494790       NA    716140      -0.2219360             <NA> V45F10-390    A1   Br2371   Control CAUC   M 23.22 18.5
+4     Br2701      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.796833488       NA    485678       0.9268635             <NA> V43T01-088    A1   Br2701   Control CAUC   M 30.64 32.5
+5     Br2708      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.017427971       NA    774210       0.2235456             <NA> V43T01-079    A1   Br2708    Autism CAUC   M 25.20 28.0
+6     Br5311      TRUE        NA        NA              NA                      NA                      1                      1                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.052974633       NA    597665      -0.6707079             <NA> V45F10-390    D1   Br5311    Autism CAUC   M 21.69 15.5
+7     Br5558      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -1.345019952       NA     95502      -0.9067902             <NA> V45J22-297    A1   Br5558   Control CAUC   M 24.21 24.0
+8     Br5572      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.349019064       NA    442890      -0.7442735             <NA> V43T01-059    D1   Br5572   Control CAUC   M 24.68 19.5
+9     Br5586      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  2.462503793       NA   1072578      -1.3282215             <NA> V45A02-309    A1   Br5586    Autism CAUC   M 29.21 34.5
+10    Br6197      TRUE        NA        NA              NA                      NA                      1                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.106115728       NA    639465      -0.5754236             <NA> V45A02-309    D1   Br6197   Control CAUC   M 28.56 42.0
+11    Br6279      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA>  0.172536014       NA   1145222       1.3394371             <NA> V43T07-379    D1   Br6279   Control CAUC   M 37.15 45.0
+12    Br8007      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.797520389       NA    492672       0.9899195             <NA> V43T01-059    A1   Br8007    Autism CAUC   M 23.91 26.5
+13    Br8218      TRUE        NA        NA              NA                      NA                      1                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.922843244       NA    532604       2.1208297             <NA> V43T01-063    D1   Br8218   Control CAUC   M 29.21 34.5
+14    Br8469      TRUE        NA        NA              NA                      NA                      1                     NA                     NA                     NA                      1                     NA                     NA                     NA <NA>  1.704912122       NA   1495582       0.0111244             <NA> V43T07-379    A1   Br8469    Autism CAUC   M 23.11 35.5
+15    Br8545      TRUE        NA        NA              NA                      NA                      1                      1                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.942184461       NA    175265      -1.4107867             <NA> V45J22-297    D1   Br8545    Autism CAUC   M 33.54 38.0
+16    Br8580      TRUE        NA        NA              NA                      NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA                     NA <NA> -0.003784104       NA    705952      -0.1057035             <NA> V43T01-063    A1   Br8580    Autism CAUC   M 22.24 27.0
+       spaceranger_id overlaps_tissue scran_low_lib_size_low_mito scran_discard scran_low_lib_size scran_low_n_features scran_high_subsets_Mito_percent scran_high_lib_size edge_spots edge_distance scran_low_lib_size_edge scran_high_lib_size_edge local_outliers scran_qc_anno ss_qc_anno qc_anno_all  drop qc_anno_drop  round scran_quick_cluster sizeFactor BayesSpace_PCA_Harmony_k02
+1  V43T01-079_D1_1204              in                       FALSE         FALSE              FALSE                FALSE                           FALSE                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE    scran-None    ss-None        None FALSE         None round2                <NA>         NA                    Sp02D02
+2  V43T01-088_D1_2239              in                       FALSE          <NA>               <NA>                 <NA>                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        None FALSE         None round1                <NA>         NA                    Sp02D02
+3  V45F10-390_A1_2371              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>      FALSE            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        None FALSE         None round3                <NA>         NA                    Sp02D02
+4  V43T01-088_A1_2701              in                       FALSE         FALSE              FALSE                FALSE                           FALSE                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE    scran-None    ss-None        None FALSE         None round1                <NA>         NA                    Sp02D02
+5  V43T01-079_A1_2708              in                       FALSE          <NA>              FALSE                 <NA>                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        None FALSE         None round2                <NA>         NA                    Sp02D02
+6  V45F10-390_D1_5311              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>      FALSE            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        None FALSE         None round3                <NA>         NA                    Sp02D02
+7  V45J22-297_A1_5558              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        None FALSE         None round4                <NA>         NA                    Sp02D02
+8  V43T01-059_D1_5572              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        None FALSE         None round1                <NA>         NA                    Sp02D02
+9  V45A02-309_A1_5586              in                       FALSE         FALSE              FALSE                FALSE                           FALSE                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE    scran-None    ss-None        None FALSE         None round4                <NA>         NA                    Sp02D02
+10 V45A02-309_D1_6197              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        None FALSE         None round4                <NA>         NA                    Sp02D02
+11 V43T07-379_D1_6279              in                       FALSE         FALSE              FALSE                FALSE                           FALSE                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE    scran-None    ss-None        None FALSE         None round2                <NA>         NA                    Sp02D02
+12 V43T01-059_A1_8007              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        None FALSE         None round2                <NA>         NA                    Sp02D02
+13 V43T01-063_D1_8218              in                       FALSE         FALSE              FALSE                FALSE                           FALSE                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE    scran-None    ss-None        None FALSE         None round1                <NA>         NA                    Sp02D02
+14 V43T07-379_A1_8469              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        None FALSE         None round2                <NA>         NA                    Sp02D02
+15 V45J22-297_D1_8545              in                       FALSE         FALSE              FALSE                FALSE                           FALSE                <NA>      FALSE            NA                   FALSE                    FALSE          FALSE    scran-None    ss-None        None FALSE         None round4                <NA>         NA                       <NA>
+16 V43T01-063_A1_8580              in                       FALSE          <NA>              FALSE                FALSE                            <NA>                <NA>       <NA>            NA                   FALSE                    FALSE          FALSE          <NA>    ss-None        None FALSE         None round1                <NA>         NA                    Sp02D02
+   BayesSpace_PCA_Harmony_k03 BayesSpace_PCA_Harmony_k04 BayesSpace_PCA_Harmony_k05 BayesSpace_PCA_Harmony_k06 BayesSpace_PCA_Harmony_k07 BayesSpace_PCA_Harmony_k08 BayesSpace_PCA_Harmony_k09 BayesSpace_PCA_Harmony_k10 BayesSpace_PCA_Harmony_k11 BayesSpace_PCA_Harmony_k12 BayesSpace_PCA_Harmony_k13 BayesSpace_PCA_Harmony_k14 BayesSpace_PCA_Harmony_k15 BayesSpace_PCA_Harmony_k16
+1                     Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+2                     Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+3                     Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+4                     Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+5                     Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+6                     Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+7                     Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+8                     Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+9                     Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+10                    Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+11                    Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+12                    Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+13                    Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+14                    Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+15                    Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+16                    Sp03D02                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                    Sp09D08                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>
+   BayesSpace_PCA_Harmony_k17 BayesSpace_PCA_Harmony_k18 BayesSpace_PCA_Harmony_k19 BayesSpace_PCA_Harmony_k20 BayesSpace_PCA_Harmony_k21 BayesSpace_PCA_Harmony_k22 BayesSpace_PCA_Harmony_k23 BayesSpace_PCA_Harmony_k24 BayesSpace_PCA_Harmony_k25 BayesSpace_PCA_Harmony_k26 BayesSpace_PCA_Harmony_k27 BayesSpace_PCA_Harmony_k28 RIN layer layer_anno reg_sample_id nspots sample_processing
+1                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.6    L3         L3        Br1204    410           batch_1
+2                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 9.0    L3         L3        Br2239    772           batch_1
+3                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.6    L3         L3        Br2371    546           batch_2
+4                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 7.9    L3         L3        Br2701    885           batch_1
+5                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.2    L3         L3        Br2708    596           batch_1
+6                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.8    L3         L3        Br5311    634           batch_2
+7                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.7    L3         L3        Br5558    481           batch_2
+8                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.5    L3         L3        Br5572    649           batch_1
+9                        <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 9.0    L3         L3        Br5586    690           batch_2
+10                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 9.1    L3         L3        Br6197    502           batch_2
+11                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 7.5    L3         L3        Br6279    624           batch_1
+12                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 8.2    L3         L3        Br8007    362           batch_1
+13                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 6.6    L3         L3        Br8218    487           batch_1
+14                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 6.8    L3         L3        Br8469    621           batch_1
+15                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 7.1    L3         L3        Br8545    280           batch_2
+16                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA>                       <NA> 6.5    L3         L3        Br8580    553           batch_1
+   diagnosis_exprChrM_ratio
+1                -0.9081907
+2                 0.8400838
+3                -0.9081907
+4                -0.9081907
+5                 1.2662225
+6                 0.7007422
+7                -0.9081907
+8                -0.9081907
+9                 0.2849642
+10               -0.9081907
+11               -0.9081907
+12                1.7508382
+13               -0.9081907
+14                1.1318981
+15                0.2327542
+16                1.0580221
+2026-08-13 14:07:33.151987 % of variance explained for the top 20 PCs:
+list()
+$PCA_var_explained
+ [1] 2.21e+01 1.67e+01 8.46e+00 7.67e+00 6.47e+00 5.61e+00 4.84e+00 4.61e+00 4.22e+00 3.85e+00 3.55e+00 3.33e+00 3.20e+00 2.88e+00 2.53e+00 1.15e-28
+
+Warning message:
+In .check_reddim_names(x, value[[v]], withDimnames = TRUE, vname = sprintf("value[[%s]]",  :
+  non-NULL 'rownames(value[[1]])' should be the same as 'colnames(x)' for 'reducedDims<-'. This will be an error in the next release of Bioconductor.
+Warning messages:
+1: In transformation$transform(x) : NaNs produced
+2: In scale_x_log10(breaks = 10^(-3:2), labels = c(0.001, 0.01, 0.1,  :
+  log-10 transformation introduced infinite values.
+3: Removed 7245 rows containing non-finite outside the scale range (`stat_density()`). 
+null device 
+          1 
+[1] "Reproducibility information:"
+[1] "2026-08-13 14:07:34 EDT"
+    user   system  elapsed 
+1363.414    6.973 1380.915 
+─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.5.0 Patched (2025-05-21 r88220)
+ os       Rocky Linux 9.4 (Blue Onyx)
+ system   x86_64, linux-gnu
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       US/Eastern
+ date     2026-08-13
+ pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
+ quarto   NA
+
+─ Packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+ package              * version    date (UTC) lib source
+ abind                  1.4-8      2024-09-12 [2] CRAN (R 4.5.0)
+ AnnotationDbi          1.70.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ AnnotationHub          3.16.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ aod                    1.3.3      2023-12-13 [1] CRAN (R 4.5.0)
+ attempt                0.3.1      2020-05-03 [2] CRAN (R 4.5.0)
+ backports              1.5.0      2024-05-23 [2] CRAN (R 4.5.0)
+ beachmat               2.24.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ beeswarm               0.4.0      2021-06-01 [2] CRAN (R 4.5.0)
+ benchmarkme            1.0.8      2022-06-12 [2] CRAN (R 4.5.0)
+ benchmarkmeData        1.0.4      2020-04-23 [2] CRAN (R 4.5.0)
+ Biobase              * 2.68.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocFileCache          2.16.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocGenerics         * 0.54.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocIO                 1.18.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocManager            1.30.26    2025-06-05 [1] CRAN (R 4.5.0)
+ BiocNeighbors          2.2.0      2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocParallel         * 1.42.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocSingular           1.24.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ BiocVersion            3.21.1     2024-10-29 [2] Bioconductor 3.21 (R 4.5.0)
+ Biostrings             2.76.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ bit                    4.6.0      2025-03-06 [2] CRAN (R 4.5.0)
+ bit64                  4.6.0-1    2025-01-16 [2] CRAN (R 4.5.0)
+ bitops                 1.0-9      2024-10-03 [2] CRAN (R 4.5.0)
+ blob                   1.2.4      2023-03-17 [2] CRAN (R 4.5.0)
+ boot                   1.3-31     2024-08-28 [3] CRAN (R 4.5.0)
+ broom                  1.0.8      2025-03-28 [2] CRAN (R 4.5.0)
+ bslib                  0.9.0      2025-01-30 [2] CRAN (R 4.5.0)
+ cachem                 1.1.0      2024-05-16 [2] CRAN (R 4.5.0)
+ car                    3.1-3      2024-09-27 [2] CRAN (R 4.5.0)
+ carData                3.0-5      2022-01-06 [2] CRAN (R 4.5.0)
+ caTools                1.18.3     2024-09-04 [2] CRAN (R 4.5.0)
+ circlize               0.4.16     2024-02-20 [2] CRAN (R 4.5.0)
+ cli                    3.6.5      2025-04-23 [2] CRAN (R 4.5.0)
+ clue                   0.3-66     2024-11-13 [2] CRAN (R 4.5.0)
+ cluster                2.1.8.1    2025-03-12 [3] CRAN (R 4.5.0)
+ codetools              0.2-20     2024-03-31 [3] CRAN (R 4.5.0)
+ colorout             * 1.3-3      2025-07-31 [1] Github (jalvesaq/colorout@64863bb)
+ colorspace             2.1-1      2024-07-26 [2] CRAN (R 4.5.0)
+ ComplexHeatmap         2.24.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ config                 0.3.2      2023-08-30 [2] CRAN (R 4.5.0)
+ corpcor                1.6.10     2021-09-16 [2] CRAN (R 4.5.0)
+ cowplot                1.1.3      2024-01-22 [2] CRAN (R 4.5.0)
+ crayon                 1.5.3      2024-06-20 [2] CRAN (R 4.5.0)
+ curl                   7.1.0      2026-04-22 [1] CRAN (R 4.5.0)
+ data.table             1.17.2     2025-05-12 [2] CRAN (R 4.5.0)
+ DBI                    1.2.3      2024-06-02 [2] CRAN (R 4.5.0)
+ dbplyr                 2.5.0      2024-03-19 [2] CRAN (R 4.5.0)
+ DelayedArray           0.34.1     2025-04-17 [2] Bioconductor 3.21 (R 4.5.0)
+ dichromat              2.0-0.1    2022-05-02 [2] CRAN (R 4.5.0)
+ digest                 0.6.37     2024-08-19 [2] CRAN (R 4.5.0)
+ doParallel             1.0.17     2022-02-07 [2] CRAN (R 4.5.0)
+ dplyr                * 1.1.4      2023-11-17 [2] CRAN (R 4.5.0)
+ DT                     0.33       2024-04-04 [2] CRAN (R 4.5.0)
+ edgeR                * 4.6.2      2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
+ EnvStats               3.1.0      2025-04-24 [1] CRAN (R 4.5.0)
+ ExperimentHub          2.16.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ fANCOVA                0.6-1      2020-11-13 [1] CRAN (R 4.5.0)
+ farver                 2.1.2      2024-05-13 [2] CRAN (R 4.5.0)
+ fastmap                1.2.0      2024-05-15 [2] CRAN (R 4.5.0)
+ filelock               1.0.3      2023-12-11 [2] CRAN (R 4.5.0)
+ forcats              * 1.0.0      2023-01-29 [2] CRAN (R 4.5.0)
+ foreach                1.5.2      2022-02-02 [2] CRAN (R 4.5.0)
+ Formula                1.2-5      2023-02-24 [2] CRAN (R 4.5.0)
+ fs                     1.6.6      2025-04-12 [2] CRAN (R 4.5.0)
+ gargle                 1.5.2      2023-07-20 [2] CRAN (R 4.5.0)
+ generics             * 0.1.4      2025-05-09 [2] CRAN (R 4.5.0)
+ GenomeInfoDb         * 1.44.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ GenomeInfoDbData       1.2.14     2025-05-21 [2] Bioconductor
+ GenomicAlignments      1.44.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ GenomicRanges        * 1.60.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ getopt               * 1.20.4     2023-10-01 [1] CRAN (R 4.5.0)
+ GetoptLong             1.0.5      2020-12-15 [2] CRAN (R 4.5.0)
+ ggbeeswarm             0.7.2      2023-04-29 [2] CRAN (R 4.5.0)
+ ggplot2              * 4.0.3      2026-04-22 [1] CRAN (R 4.5.0)
+ ggpubr               * 0.6.0      2023-02-10 [2] CRAN (R 4.5.0)
+ ggrepel              * 0.9.6      2024-09-07 [2] CRAN (R 4.5.0)
+ ggsignif               0.6.4      2022-10-13 [2] CRAN (R 4.5.0)
+ GlobalOptions          0.1.2      2020-06-10 [2] CRAN (R 4.5.0)
+ glue                   1.8.0      2024-09-30 [2] CRAN (R 4.5.0)
+ golem                  0.5.1      2024-08-27 [2] CRAN (R 4.5.0)
+ googledrive            2.1.1      2023-06-11 [2] CRAN (R 4.5.0)
+ gplots                 3.2.0      2024-10-05 [2] CRAN (R 4.5.0)
+ gridExtra              2.3        2017-09-09 [2] CRAN (R 4.5.0)
+ gtable                 0.3.6      2024-10-25 [2] CRAN (R 4.5.0)
+ gtools                 3.9.5      2023-11-20 [2] CRAN (R 4.5.0)
+ here                 * 1.0.1      2020-12-13 [2] CRAN (R 4.5.0)
+ hms                    1.1.3      2023-03-21 [2] CRAN (R 4.5.0)
+ htmltools              0.5.8.1    2024-04-04 [2] CRAN (R 4.5.0)
+ htmlwidgets            1.6.4      2023-12-06 [2] CRAN (R 4.5.0)
+ httpuv                 1.6.16     2025-04-16 [2] CRAN (R 4.5.0)
+ httr                   1.4.7      2023-08-15 [2] CRAN (R 4.5.0)
+ IRanges              * 2.42.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ irlba                  2.3.5.1    2022-10-03 [2] CRAN (R 4.5.0)
+ iterators              1.0.14     2022-02-05 [2] CRAN (R 4.5.0)
+ jaffelab               0.99.34    2025-07-31 [1] Github (LieberInstitute/jaffelab@e7a26ca)
+ jquerylib              0.1.4      2021-04-26 [2] CRAN (R 4.5.0)
+ jsonlite               2.0.0      2025-03-27 [2] CRAN (R 4.5.0)
+ KEGGREST               1.48.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ KernSmooth             2.23-26    2025-01-01 [3] CRAN (R 4.5.0)
+ labeling               0.4.3      2023-08-29 [2] CRAN (R 4.5.0)
+ later                  1.4.2      2025-04-08 [2] CRAN (R 4.5.0)
+ lattice                0.22-7     2025-04-02 [3] CRAN (R 4.5.0)
+ lazyeval               0.2.2      2019-03-15 [2] CRAN (R 4.5.0)
+ lifecycle              1.0.4      2023-11-07 [2] CRAN (R 4.5.0)
+ limma                * 3.64.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ lme4                   1.1-37     2025-03-26 [2] CRAN (R 4.5.0)
+ lmerTest               3.1-3      2020-10-23 [1] CRAN (R 4.5.0)
+ locfit                 1.5-9.12   2025-03-05 [2] CRAN (R 4.5.0)
+ lubridate            * 1.9.4      2024-12-08 [2] CRAN (R 4.5.0)
+ magick                 2.8.6      2025-03-23 [2] CRAN (R 4.5.0)
+ magrittr               2.0.3      2022-03-30 [2] CRAN (R 4.5.0)
+ MASS                   7.3-65     2025-02-28 [3] CRAN (R 4.5.0)
+ Matrix                 1.7-3      2025-03-11 [3] CRAN (R 4.5.0)
+ MatrixGenerics       * 1.20.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ matrixStats          * 1.5.0      2025-01-07 [2] CRAN (R 4.5.0)
+ memoise                2.0.1      2021-11-26 [2] CRAN (R 4.5.0)
+ mime                   0.13       2025-03-17 [2] CRAN (R 4.5.0)
+ minqa                  1.2.8      2024-08-17 [2] CRAN (R 4.5.0)
+ mvtnorm                1.3-3      2025-01-10 [2] CRAN (R 4.5.0)
+ nlme                   3.1-168    2025-03-31 [3] CRAN (R 4.5.0)
+ nloptr                 2.2.1      2025-03-17 [2] CRAN (R 4.5.0)
+ numDeriv               2016.8-1.1 2019-06-06 [2] CRAN (R 4.5.0)
+ paletteer              1.6.0      2024-01-21 [2] CRAN (R 4.5.0)
+ pbkrtest               0.5.4      2025-04-28 [2] CRAN (R 4.5.0)
+ pheatmap             * 1.0.12     2019-01-04 [2] CRAN (R 4.5.0)
+ pillar                 1.10.2     2025-04-05 [2] CRAN (R 4.5.0)
+ pkgconfig              2.0.3      2019-09-22 [2] CRAN (R 4.5.0)
+ plotly                 4.10.4     2024-01-13 [2] CRAN (R 4.5.0)
+ plyr                   1.8.9      2023-10-02 [2] CRAN (R 4.5.0)
+ png                    0.1-8      2022-11-29 [2] CRAN (R 4.5.0)
+ promises               1.3.2      2024-11-28 [2] CRAN (R 4.5.0)
+ purrr                * 1.0.4      2025-02-05 [2] CRAN (R 4.5.0)
+ R6                     2.6.1      2025-02-15 [2] CRAN (R 4.5.0)
+ rafalib                1.0.4      2025-04-08 [1] CRAN (R 4.5.0)
+ ragg                   1.4.0      2025-04-10 [2] CRAN (R 4.5.0)
+ rappdirs               0.3.3      2021-01-31 [2] CRAN (R 4.5.0)
+ rbibutils              2.3        2024-10-04 [2] CRAN (R 4.5.0)
+ RColorBrewer           1.1-3      2022-04-03 [2] CRAN (R 4.5.0)
+ Rcpp                   1.0.14     2025-01-12 [2] CRAN (R 4.5.0)
+ RCurl                  1.98-1.17  2025-03-22 [2] CRAN (R 4.5.0)
+ Rdpack                 2.6.4      2025-04-09 [2] CRAN (R 4.5.0)
+ readr                * 2.1.5      2024-01-10 [2] CRAN (R 4.5.0)
+ reformulas             0.4.1      2025-04-30 [2] CRAN (R 4.5.0)
+ remaCor                0.0.20     2025-08-20 [1] CRAN (R 4.5.0)
+ rematch2               2.1.2      2020-05-01 [2] CRAN (R 4.5.0)
+ reshape2               1.4.4      2020-04-09 [2] CRAN (R 4.5.0)
+ restfulr               0.0.15     2022-06-16 [2] CRAN (R 4.5.0)
+ RhpcBLASctl            0.23-42    2023-02-11 [2] CRAN (R 4.5.0)
+ rjson                  0.2.23     2024-09-16 [2] CRAN (R 4.5.0)
+ rlang                  1.1.6      2025-04-11 [2] CRAN (R 4.5.0)
+ rprojroot              2.0.4      2023-11-05 [2] CRAN (R 4.5.0)
+ Rsamtools              2.24.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ RSQLite                2.3.11     2025-05-04 [2] CRAN (R 4.5.0)
+ rstatix                0.7.2      2023-02-01 [2] CRAN (R 4.5.0)
+ rsvd                   1.0.5      2021-04-16 [2] CRAN (R 4.5.0)
+ rtracklayer            1.68.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ S4Arrays               1.8.0      2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ S4Vectors            * 0.46.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ S7                     0.2.1      2025-11-14 [1] CRAN (R 4.5.0)
+ sass                   0.4.10     2025-04-11 [2] CRAN (R 4.5.0)
+ ScaledMatrix           1.16.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ scales                 1.4.0      2025-04-24 [2] CRAN (R 4.5.0)
+ scater               * 1.36.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ scuttle              * 1.18.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ segmented              2.1-4      2025-02-28 [1] CRAN (R 4.5.0)
+ sessioninfo          * 1.2.3      2025-02-05 [2] CRAN (R 4.5.0)
+ shape                  1.4.6.1    2024-02-23 [2] CRAN (R 4.5.0)
+ shiny                  1.10.0     2024-12-14 [2] CRAN (R 4.5.0)
+ shinyWidgets           0.9.0      2025-02-21 [2] CRAN (R 4.5.0)
+ SingleCellExperiment * 1.30.1     2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
+ SparseArray            1.8.0      2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ SpatialExperiment    * 1.18.1     2025-05-11 [2] Bioconductor 3.21 (R 4.5.0)
+ spatialLIBD          * 1.25.2     2026-07-29 [1] Github (LieberInstitute/spatialLIBD@94b68c6)
+ statmod                1.5.0      2023-01-06 [2] CRAN (R 4.5.0)
+ stringi                1.8.7      2025-03-27 [2] CRAN (R 4.5.0)
+ stringr              * 1.5.1      2023-11-14 [2] CRAN (R 4.5.0)
+ SummarizedExperiment * 1.38.1     2025-04-30 [2] Bioconductor 3.21 (R 4.5.0)
+ systemfonts            1.2.3      2025-04-30 [2] CRAN (R 4.5.0)
+ textshaping            1.0.1      2025-05-01 [2] CRAN (R 4.5.0)
+ tibble               * 3.2.1      2023-03-20 [2] CRAN (R 4.5.0)
+ tidyr                * 1.3.1      2024-01-24 [2] CRAN (R 4.5.0)
+ tidyselect             1.2.1      2024-03-11 [2] CRAN (R 4.5.0)
+ tidyverse            * 2.0.0      2023-02-22 [2] CRAN (R 4.5.0)
+ timechange             0.3.0      2024-01-18 [2] CRAN (R 4.5.0)
+ tzdb                   0.5.0      2025-03-15 [2] CRAN (R 4.5.0)
+ UCSC.utils             1.4.0      2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ variancePartition    * 1.38.1     2025-08-17 [1] Bioconductor 3.21 (R 4.5.0)
+ vctrs                  0.6.5      2023-12-01 [2] CRAN (R 4.5.0)
+ vipor                  0.4.7      2023-12-18 [2] CRAN (R 4.5.0)
+ viridis                0.6.5      2024-01-29 [2] CRAN (R 4.5.0)
+ viridisLite            0.4.2      2023-05-02 [2] CRAN (R 4.5.0)
+ vroom                  1.6.5      2023-12-05 [2] CRAN (R 4.5.0)
+ withr                  3.0.2      2024-10-28 [2] CRAN (R 4.5.0)
+ XML                    3.99-0.18  2025-01-01 [2] CRAN (R 4.5.0)
+ xtable                 1.8-4      2019-04-21 [2] CRAN (R 4.5.0)
+ XVector                0.48.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ yaml                   2.3.10     2024-07-26 [2] CRAN (R 4.5.0)
+
+ [1] /users/mbarse/R/4.5
+ [2] /jhpce/shared/community/core/conda_R/4.5/R/lib64/R/site-library
+ [3] /jhpce/shared/community/core/conda_R/4.5/R/lib64/R/library
+ * ── Packages attached to the search path.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+**** Job ends ****
+Thu Aug 13 02:07:34 PM EDT 2026
