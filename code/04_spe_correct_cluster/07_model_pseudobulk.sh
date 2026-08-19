@@ -9,7 +9,7 @@
 #SBATCH --array=2-28%10
 
 ## Explicitly pipe script output to a log
-log_path=logs/final_dataset/07_model_pseudobulk_k${SLURM_ARRAY_TASK_ID}.txt
+log_path=logs/offset/07_model_pseudobulk_k${SLURM_ARRAY_TASK_ID}.txt
 
 {
 set -e

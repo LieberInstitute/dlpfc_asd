@@ -3,8 +3,8 @@
 #SBATCH --mem=20G
 #SBATCH --job-name=06_add_cluster_data
 #SBATCH -c 1
-#SBATCH -o logs/final_dataset/06_add_cluster_data.txt
-#SBATCH -e logs/final_dataset/06_add_cluster_data.txt
+#SBATCH -o logs/offset/06_add_cluster_data.txt
+#SBATCH -e logs/offset/06_add_cluster_data.txt
 #SBATCH --mail-type=ALL
 
 set -e

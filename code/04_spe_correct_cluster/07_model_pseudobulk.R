@@ -24,8 +24,7 @@ cluster_type <- opt$cluster
 
 data_dir <- here("processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "07_model_pseudobulk",
+    "07_model_pseudobulk_offset",
     cluster_type)
 if (!dir.exists(data_dir))
     dir.create(data_dir, showWarnings = FALSE, recursive = TRUE)
@@ -43,7 +42,7 @@ message("k:", k_nice)
 
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "final_dataset", "spe_ASD"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD_offset"))
 
 cluster_var <- sprintf("%s_k%02d", cluster_type, k)
 
