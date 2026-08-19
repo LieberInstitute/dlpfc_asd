@@ -14,13 +14,13 @@ library("purrr")
 library("scry")
 library("HDF5Array")
 
-plot_dir <- here("plots", "04_spe_correct_cluster", "01_preprocess_spe", "final_dataset")
+plot_dir <- here("plots", "04_spe_correct_cluster", "01_preprocess_spe")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 data_dir <- here("processed-data", "02_build_spe")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-spe <- readRDS(here("processed-data", "02_build_spe", "04_QC_spe", "final_dataset", "04_QC_final_spe.rds"))
+spe <- readRDS(here(data_dir, "04_QC_spe", "final_dataset", "04_QC_final_spe.rds"))
 message("Dimension of QC'd final dataset spe object is : ")
 dim(spe)
 #[1] 18514 47637
@@ -140,7 +140,6 @@ save(
     file = here(
         "processed-data",
         "04_spe_correct_cluster",
-        "final_dataset",
         "top_hvgs_final_dataset.Rdata"
     )
 )
@@ -232,7 +231,7 @@ reducedDim(spe, "PCA") <- NULL
 message(Sys.time(), " - Saving HDF5 SPE")
 saveHDF5SummarizedExperiment(
     spe,
-    dir = here("processed-data", "04_spe_correct_cluster", "final_dataset", "spe_postQC"),
+    dir = here("processed-data", "04_spe_correct_cluster", "spe_postQC"),
     replace = TRUE
 )
 
