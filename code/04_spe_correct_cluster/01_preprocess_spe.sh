@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH -p shared
-#SBATCH --mem=25G
+#SBATCH --mem=50G
 #SBATCH --job-name=01_preprocess_spe
-#SBATCH -c 1
+#SBATCH -c 4
 #SBATCH -o logs/final_dataset/01_preprocess_spe.txt
 #SBATCH -e logs/final_dataset/01_preprocess_spe.txt
 #SBATCH --mail-type=ALL
