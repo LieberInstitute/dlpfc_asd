@@ -1,17 +1,13 @@
 **** Job starts ****
-Wed Oct  1 11:54:20 AM EDT 2025
+Wed Aug 12 07:20:18 AM EDT 2026
 **** JHPCE info ****
 User: mbarse
-Job id: 23004700
+Job id: 34831661
 Job name: 07_model_pseudobulk
-Node name: compute-168
+Node name: compute-100
 Task id: 20
-Unloading conda_R/4.4.x
+Unloading conda_R/4.5
 Loading conda_R/4.5
-
-The following have been reloaded with a version change:
-  1) conda_R/4.4.x => conda_R/4.5
-
 
 Currently Loaded Modules:
   1) JHPCE_ROCKY9_DEFAULT_ENV   4) git-lfs/3.4.0   7) conda/3-24.3.0
@@ -147,26 +143,26 @@ The following object is masked from ‘package:rhdf5’:
     h5ls
 
 k:20
-2025-10-01 11:54:31.824467 - Load HDF5 SPE
-2025-10-01 11:55:34.225478 - Running Spatial Registration on: BayesSpace_PCA_Harmony_k20
-2025-10-01 11:55:34.245483 make pseudobulk object
-2025-10-01 11:58:50.396584 dropping 2 pseudo-bulked samples that are below 'min_ncells'.
-2025-10-01 11:58:50.460917 drop lowly expressed genes
-2025-10-01 11:58:50.717567 normalize expression
-2025-10-01 11:58:53.688663 saving sce_pseudo to /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/spe_pseudobulk-BayesSpace_PCA_Harmony_k20.rds
-2025-10-01 11:58:56.421708 create model matrix
-2025-10-01 11:58:56.495305 run duplicateCorrelation()
-2025-10-01 11:59:26.815042 The estimated correlation is: 0.164990127337873
-2025-10-01 11:59:26.817538 computing enrichment statistics
-2025-10-01 11:59:37.255048 extract and reformat enrichment results
-2025-10-01 11:59:37.312373 running the baseline pairwise model
-2025-10-01 11:59:37.964445 computing pairwise statistics
-2025-10-01 11:59:39.628239 computing F-statistics
-2025-10-01 11:59:40.260896 - Saving Data
+2026-08-12 07:20:48.443134 - Load HDF5 SPE
+2026-08-12 07:28:11.006656 - Running Spatial Registration on: BayesSpace_PCA_Harmony_k20
+2026-08-12 07:28:11.40819 make pseudobulk object
+2026-08-12 07:42:13.085294 dropping 10 pseudo-bulked samples that are below 'min_ncells'.
+2026-08-12 07:42:13.352281 drop lowly expressed genes
+2026-08-12 07:42:14.332208 normalize expression
+2026-08-12 07:42:25.117894 saving sce_pseudo to /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/spe_pseudobulk-BayesSpace_PCA_Harmony_k20.rds
+2026-08-12 07:42:35.061934 create model matrix
+2026-08-12 07:42:35.514865 run duplicateCorrelation()
+2026-08-12 07:45:07.948202 The estimated correlation is: 0.129740858384289
+2026-08-12 07:45:07.960723 computing enrichment statistics
+2026-08-12 07:45:59.153369 extract and reformat enrichment results
+2026-08-12 07:45:59.491129 running the baseline pairwise model
+2026-08-12 07:46:02.545702 computing pairwise statistics
+2026-08-12 07:46:13.325226 computing F-statistics
+2026-08-12 07:46:16.538908 - Saving Data
 [1] "Reproducibility information:"
-[1] "2025-10-01 11:59:43 EDT"
-   user  system elapsed 
-316.070   3.998 321.855 
+[1] "2026-08-12 07:46:29 EDT"
+    user   system  elapsed 
+1512.374   24.240 1568.740 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -177,7 +173,7 @@ k:20
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-10-01
+ date     2026-08-12
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -218,7 +214,7 @@ k:20
  config                 0.3.2     2023-08-30 [2] CRAN (R 4.5.0)
  cowplot                1.1.3     2024-01-22 [2] CRAN (R 4.5.0)
  crayon                 1.5.3     2024-06-20 [2] CRAN (R 4.5.0)
- curl                   6.2.2     2025-03-24 [2] CRAN (R 4.5.0)
+ curl                   7.1.0     2026-04-22 [1] CRAN (R 4.5.0)
  data.table             1.17.2    2025-05-12 [2] CRAN (R 4.5.0)
  DBI                    1.2.3     2024-06-02 [2] CRAN (R 4.5.0)
  dbplyr                 2.5.0     2024-03-19 [2] CRAN (R 4.5.0)
@@ -242,7 +238,7 @@ k:20
  getopt               * 1.20.4    2023-10-01 [1] CRAN (R 4.5.0)
  GetoptLong             1.0.5     2020-12-15 [2] CRAN (R 4.5.0)
  ggbeeswarm             0.7.2     2023-04-29 [2] CRAN (R 4.5.0)
- ggplot2                3.5.2     2025-04-09 [2] CRAN (R 4.5.0)
+ ggplot2                4.0.3     2026-04-22 [1] CRAN (R 4.5.0)
  ggrepel                0.9.6     2024-09-07 [2] CRAN (R 4.5.0)
  GlobalOptions          0.1.2     2020-06-10 [2] CRAN (R 4.5.0)
  glue                   1.8.0     2024-09-30 [2] CRAN (R 4.5.0)
@@ -301,6 +297,7 @@ k:20
  rtracklayer            1.68.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  S4Arrays             * 1.8.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  S4Vectors            * 0.46.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ S7                     0.2.1     2025-11-14 [1] CRAN (R 4.5.0)
  sass                   0.4.10    2025-04-11 [2] CRAN (R 4.5.0)
  ScaledMatrix           1.16.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  scales                 1.4.0     2025-04-24 [2] CRAN (R 4.5.0)
@@ -313,7 +310,7 @@ k:20
  SingleCellExperiment * 1.30.1    2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
  SparseArray          * 1.8.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  SpatialExperiment    * 1.18.1    2025-05-11 [2] Bioconductor 3.21 (R 4.5.0)
- spatialLIBD          * 1.20.1    2025-05-01 [2] Bioconductor 3.21 (R 4.5.0)
+ spatialLIBD          * 1.25.2    2026-07-29 [1] Github (LieberInstitute/spatialLIBD@94b68c6)
  statmod                1.5.0     2023-01-06 [2] CRAN (R 4.5.0)
  SummarizedExperiment * 1.38.1    2025-04-30 [2] Bioconductor 3.21 (R 4.5.0)
  tibble                 3.2.1     2023-03-20 [2] CRAN (R 4.5.0)
@@ -336,4 +333,4 @@ k:20
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Wed Oct  1 11:59:43 AM EDT 2025
+Wed Aug 12 07:46:30 AM EDT 2026
