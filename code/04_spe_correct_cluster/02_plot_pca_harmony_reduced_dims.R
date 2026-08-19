@@ -17,7 +17,7 @@ library("Polychrome")
 
 
 #### prep dirs ####
-plot_dir <- here("plots", "04_spe_correct_cluster", "final_dataset", "02_plot_uncorrected_reduced_dims")
+plot_dir <- here("plots", "04_spe_correct_cluster", "02_plot_uncorrected_reduced_dims")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 # data_dir <- here("processed-data", "02_build_spe", "01_preprocess_Harmony")
@@ -29,7 +29,6 @@ message(Sys.time(), " - Load HDF5 SPE")
 spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
     "spe_postQC"#"spe_ASD"
 ))
 message("Column names in spe:")
