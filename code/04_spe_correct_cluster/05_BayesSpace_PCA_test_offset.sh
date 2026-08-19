@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH -p katun
 #SBATCH --mem=25G
-#SBATCH --job-name=05_BayesSpace_test_offset
+#SBATCH --job-name=05_BayesSpace_offset
 #SBATCH -c 1
 #SBATCH -o /dev/null
 #SBATCH -e /dev/null
@@ -9,7 +9,7 @@
 #SBATCH --array=2-28
 
 ## Explicitly pipe script output to a log
-log_path=logs/final_dataset/05_BayesSpace_test_offset_k${SLURM_ARRAY_TASK_ID}_pca.txt
+log_path=logs/offset/05_BayesSpace_offset_k${SLURM_ARRAY_TASK_ID}_pca.txt
 
 {
 set -e
@@ -32,7 +32,7 @@ module load conda_R/4.5
 module list
 
 ## Edit with your job command
-Rscript 05_BayesSpace_test_offset.R --spe spe_postQC --dimred HARMONY --name PCA_Harmony
+Rscript 05_BayesSpace_offset.R --spe spe_postQC --dimred HARMONY --name PCA_Harmony
 
 echo "**** Job ends ****"
 date

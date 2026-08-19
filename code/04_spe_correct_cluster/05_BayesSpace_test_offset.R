@@ -1,3 +1,4 @@
+## Manisha Barse, August 2026, script edited to include BayesSpace offset
 ## Adapted from Louise Huuki-Myers, Nov 2024
 ## Run BayesSpace w/ spatialDLPFC marker genes - run clustering
 ## Adapted from https://github.com/LieberInstitute/spatial_NAc/blob/f3538df2e932f537f8670bf708f2ff9434ef5d91/code/05_harmony_BayesSpace/05-BayesSpace_k_search.R
@@ -40,7 +41,7 @@ message("Load spe from:", opt$spe)
 message("Dimension Reduction:", dimred)
 message("Output name:", name)
 
-spe_hdf5_path <- here("processed-data", "04_spe_correct_cluster", "final_dataset", opt$spe)
+spe_hdf5_path <- here("processed-data", "04_spe_correct_cluster", opt$spe)
 stopifnot(file.exists(spe_hdf5_path))
 
 ## Choose k
@@ -56,17 +57,19 @@ message("k:", k_nice)
 
 ## Load the data
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here(spe_hdf5_path))
-stopifnot(dimred %in% reducedDimNames(spe))
+spe_original <- HDF5Array::loadHDF5SummarizedExperiment(here(spe_hdf5_path))
+stopifnot(dimred %in% reducedDimNames(spe_original))
+## we want to preserve the positional coordinates of spe for making plots as BayesSpace offset uses array_row for offset
+spe <- spe_original 
 
 ## Set Seed
 set.seed(20241120)
 
 ## Create output directories
-dir_plots <- here("plots", "04_spe_correct_cluster", "final_dataset", "05_BayesSpace_test_offset", paste0("offset_clusters_BayesSpace-", name), paste0(name, "_k", k_nice))
+dir_plots <- here("plots", "04_spe_correct_cluster", "05_BayesSpace_offset", paste0("offset_clusters_BayesSpace-", name), paste0(name, "_k", k_nice))
 if(!dir.exists(dir_plots)) dir.create(dir_plots, showWarnings = FALSE, recursive = TRUE)
 
-dir_rdata <- here("processed-data", "04_spe_correct_cluster", "final_dataset", "05_BayesSpace_test_offset", paste0("offset_clusters_BayesSpace-", name))
+dir_rdata <- here("processed-data", "04_spe_correct_cluster", "05_BayesSpace_offset", paste0("offset_clusters_BayesSpace-", name))
 if(!dir.exists(dir_rdata)) dir.create(dir_rdata, showWarnings = FALSE, recursive = TRUE)
 
 ## Set the BayesSpace metadata using code from
@@ -148,24 +151,28 @@ cluster_export(
 # we need to load spe again to make the plots as we are adding offset to the array_row.
 message(Sys.time(), " - Visualize clusters")
 sample_ids <- unique(spe$sample_id)
-
+# k=12
+# k_nice <- sprintf("%02d", k)
+# dir_plots <- here("plots", "04_spe_correct_cluster", "final_dataset", "05_BayesSpace_test_offset", paste0("offset_clusters_BayesSpace-", name), paste0(name, "_k", k_nice))
+if(!dir.exists(dir_plots)) dir.create(dir_plots, showWarnings = FALSE, recursive = TRUE)
 ## create color pallet
 cols <- Polychrome::palette36.colors(k)
 if(k ==2) cols <- cols[seq(2)] ## fix return 3 colors bug
+bayesSpace_name <- paste0("BayesSpace_",name,"_k", k_nice)
 
-names(cols) <- sort(unique(spe[[bayesSpace_name]]))
-
-cluster_df <- read.csv(here(dir_rdata,"offset_clusters_BayesSpace","BayesSpace_PCA_Harmony_k11", "clusters.csv"))
-spe$key2 <- paste0(colnames(spe), "_", spe$sample_id)
-all(cluster_df$key == spe$key2)
-idx <- match(spe$key2, cluster_df$key)
+cluster_df <- read.csv(here(dir_rdata,"offset_clusters_BayesSpace", bayesSpace_name, "clusters.csv"))
+## Create key for matching
+spe_original$key2 <- paste0(colnames(spe_original), "_", spe_original$sample_id)
+all(cluster_df$key == spe_original$key2)
+idx <- match(spe_original$key2, cluster_df$key)
 stopifnot(!anyNA(idx))
 
-## add cluster labels back to spe
-spe[[bayesSpace_name]] <- factor(cluster_df$cluster[idx])
+## add cluster labels back to spe_original
+spe_original[[bayesSpace_name]] <- factor(cluster_df$cluster[idx])
+names(cols) <- sort(unique(spe_original[[bayesSpace_name]]))
 #   Use 'vis_grid_clus' to preserve all spots (including overlaps)
 p_list = vis_grid_clus(
-    spe = spe,
+    spe = spe_original,
     clustervar = bayesSpace_name,
     pdf_file = here(dir_plots, paste0(bayesSpace_name, "-ALL.pdf")),
     sort_clust = FALSE,
@@ -177,7 +184,7 @@ p_list = vis_grid_clus(
 #  Vis_clus for each sample
 walk(sample_ids, function(samp){
     spot_plot <- vis_clus(
-        spe = spe,
+        spe = spe_original,
         sampleid = samp,
         clustervar = bayesSpace_name,
         # sort_clust = FALSE,
@@ -187,85 +194,85 @@ walk(sample_ids, function(samp){
     ggsave(spot_plot, filename = here(dir_plots, paste0(bayesSpace_name, "-", samp, ".pdf")))
 })
 
-##BayesSpace::spatialPlot
-p_offset <- spatialPlot(
-    spe,
-    "sample_id",
-    color = NA
-) +
-    labs(
-        fill = "Sample",
-        title = "Offset check"
-    )
+# ##BayesSpace::spatialPlot
+# p_offset <- spatialPlot(
+#     spe,
+#     "sample_id",
+#     color = NA
+# ) +
+#     labs(
+#         fill = "Sample",
+#         title = "Offset check"
+#     )
+#
+#
+# ggsave(
+#     filename = file.path(dir_plots, "BayesSpace_spatial_offset_check.pdf"),
+#     plot = p_offset#,
+#     #width = 8,
+#     #height = 24
+# )
 
-
-ggsave(
-    filename = file.path(dir_plots, "BayesSpace_spatial_offset_check.pdf"),
-    plot = p_offset#,
-    #width = 8,
-    #height = 24
-)
-
-##check mappings of clusters with and without offset
-without_offset_cluster_df <- read.csv(here("processed-data", "04_spe_correct_cluster", "final_dataset", "05_BayesSpace", "clusters_BayesSpace-PCA_Harmony", "clusters_BayesSpace", "BayesSpace_PCA_Harmony_k11", "clusters.csv"))
-
-comparison <- merge(
-    without_offset_cluster_df,
-    cluster_df,
-    by = "key",
-    suffixes = c("_old", "_new")
-)
-table(comparison$cluster_old == comparison$cluster_new)
-
-mean(comparison$cluster_old == comparison$cluster_new)
-table(
-    old = comparison$cluster_old,
-    new = comparison$cluster_new
-)
-library(mclust)
-adjustedRandIndex(
-    comparison$cluster_old,
-    comparison$cluster_new
-)
- library(dplyr)
-
-comparison |>
-    group_by(sample_id = sub(".*_", "", key)) |>
-    summarise(
-        agreement = mean(cluster_old == cluster_new)
-    )
-comparison |>
-    mutate(sample_id = sub(".*_", "", key)) |>
-    group_by(sample_id) |>
-    summarise(
-        n_spots = n(),
-        agreement = mean(cluster_old == cluster_new),
-        changed = sum(cluster_old != cluster_new)
-    )
-comparison |>
-    mutate(sample_id = sub(".*_", "", key)) |>
-    filter(cluster_old != cluster_new) |>
-    count(sample_id, cluster_old, cluster_new) |>
-    arrange(sample_id, desc(n))
-
-spe$old_cluster <- comparison$cluster_old[
-    match(spe$key2, comparison$key)
-]
-
-spe$new_cluster <- comparison$cluster_new[
-    match(spe$key2, comparison$key)
-]
-
-spe$changed <- spe$old_cluster != spe$new_cluster
-p_list = vis_grid_clus(
-    spe = spe,
-    clustervar = "changed",
-    pdf_file = here(dir_plots, paste0("changed", bayesSpace_name, "-ALL.pdf")),
-    sort_clust = FALSE,
-    colors = c("FALSE"="grey40", "TRUE"="blue"),
-    #spatial = FALSE,
-    point_size = 2
-)
+# ##check mappings of clusters with and without offset
+# without_offset_cluster_df <- read.csv(here("processed-data", "04_spe_correct_cluster", "final_dataset", "05_BayesSpace", "clusters_BayesSpace-PCA_Harmony", "clusters_BayesSpace", "BayesSpace_PCA_Harmony_k11", "clusters.csv"))
+#
+# comparison <- merge(
+#     without_offset_cluster_df,
+#     cluster_df,
+#     by = "key",
+#     suffixes = c("_old", "_new")
+# )
+# table(comparison$cluster_old == comparison$cluster_new)
+#
+# mean(comparison$cluster_old == comparison$cluster_new)
+# table(
+#     old = comparison$cluster_old,
+#     new = comparison$cluster_new
+# )
+# library(mclust)
+# adjustedRandIndex(
+#     comparison$cluster_old,
+#     comparison$cluster_new
+# )
+#  library(dplyr)
+#
+# comparison |>
+#     group_by(sample_id = sub(".*_", "", key)) |>
+#     summarise(
+#         agreement = mean(cluster_old == cluster_new)
+#     )
+# comparison |>
+#     mutate(sample_id = sub(".*_", "", key)) |>
+#     group_by(sample_id) |>
+#     summarise(
+#         n_spots = n(),
+#         agreement = mean(cluster_old == cluster_new),
+#         changed = sum(cluster_old != cluster_new)
+#     )
+# comparison |>
+#     mutate(sample_id = sub(".*_", "", key)) |>
+#     filter(cluster_old != cluster_new) |>
+#     count(sample_id, cluster_old, cluster_new) |>
+#     arrange(sample_id, desc(n))
+#
+# spe$old_cluster <- comparison$cluster_old[
+#     match(spe$key2, comparison$key)
+# ]
+#
+# spe$new_cluster <- comparison$cluster_new[
+#     match(spe$key2, comparison$key)
+# ]
+#
+# spe$changed <- spe$old_cluster != spe$new_cluster
+# p_list = vis_grid_clus(
+#     spe = spe,
+#     clustervar = "changed",
+#     pdf_file = here(dir_plots, paste0("changed", bayesSpace_name, "-ALL.pdf")),
+#     sort_clust = FALSE,
+#     colors = c("FALSE"="grey40", "TRUE"="blue"),
+#     #spatial = FALSE,
+#     point_size = 2
+# )
 ##BayesSpace::spatialPlot
 ## in the future, also plot reduced dims by cluster
 
