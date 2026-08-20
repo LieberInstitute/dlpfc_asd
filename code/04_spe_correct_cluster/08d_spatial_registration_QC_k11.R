@@ -15,21 +15,19 @@ dir_input <- file.path(
 
 data_dir <- here("processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "08_spatial_registration_DLPFC")
+    "08_spatial_registration_offset")
 # if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 plot_dir <- here("plots",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "08_spatial_registration_DLPFC")
+    "08_spatial_registration_offset")
 # if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### get reference layer enrichment statistics ####
 layer_modeling_results <- map(c(HumanPilot = "modeling_results", spatialDLPFC = "spatial_DLPFC"), function(type) {
     if (type == "spatial_DLPFC") {
         # Define the path to the k11 modeling results file
-        file_path <- file.path(dir_input, "07_layer_differential_expression", "modeling_results_BayesSpace_k11.Rdata")
+        file_path <- file.path(dir_input, "07_layer_differential_expression", "modeling_results_BayesSpace_k09.Rdata")
         # Check if the file exists
         if (file.exists(file_path)) {
             # Load local .Rdata file for k=11, return the data after loading
@@ -53,9 +51,12 @@ layer_modeling_results
 # "/dcs04/lieber/lcolladotor/spatialDLPFC_LIBD4035/spatialDLPFC/processed-data/rdata/spe/08_spatial_registration/bayesSpace_layer_annotations.csv" (2,7,9,16,28)
 
 ## Add spatialDLPFC spatial domain annotations to modeling; use this if k not in c(9,16,28)
-dlpfc_anno <- read.csv(here(data_dir, "k_10_11_12_bayesSpace_layer_annotations.csv")) |>
-    dplyr::filter(bayesSpace == "k11") |>
+dlpfc_anno <- read.csv("/dcs04/lieber/lcolladotor/spatialDLPFC_LIBD4035/spatialDLPFC/processed-data/rdata/spe/08_spatial_registration/bayesSpace_layer_annotations.csv") |>
+    dplyr::filter(bayesSpace == "k09") |>
     mutate(layer_combo2 = gsub(" ", "~", layer_combo2))
+# dlpfc_anno <- read.csv(here(data_dir, "k_10_11_12_bayesSpace_layer_annotations.csv")) |>
+#     dplyr::filter(bayesSpace == "k11") |>
+#     mutate(layer_combo2 = gsub(" ", "~", layer_combo2))
 
 # dlpfc_anno <- read.csv(here(dir_input, "08_spatial_registration", "bayesSpace_layer_annotations.csv")) |>
 #     dplyr::filter(bayesSpace == "k16") |>
@@ -73,42 +74,29 @@ head(layer_modeling_results$spatialDLPFC$enrichment)
 spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "spe_ASD"
+    "spe_ASD_offset"
 ))
 
-cluster_var <- "BayesSpace_PCA_Harmony_k11"
+cluster_var <- "BayesSpace_PCA_Harmony_k09"
 
 levels_var <- levels(colData(spe)[[cluster_var]])
 
-# sort numerically
-levels_var_sorted <- levels_var[order(as.numeric(gsub("\\D", "", levels_var)))]
-
-library("Polychrome") ## keep colors consistent
-spd_cols_full <- Polychrome::palette36.colors(length(levels_var_sorted))
-names(spd_cols_full) <- levels_var_sorted
-
-drop_domain <- "Sp11D01"
-
-spe_filtered <- spe[, spe[[cluster_var]] != drop_domain]
-
 domain_to_layer <- c(
-  "Sp11D04" = "Vasc",
-  "Sp11D08" = "L1",
-  "Sp11D09" = "L2",
-  "Sp11D11" = "L3",
-  "Sp11D02" = "L4",
-  "Sp11D07" = "L5a",
-  "Sp11D06" = "L5b",
-  "Sp11D10" = "L6",
-  "Sp11D05" = "SWM",
-  "Sp11D03" = "DWM"
+  "Sp09D09" = "Vasc",
+  "Sp09D04" = "L1",
+  "Sp09D03" = "L2",
+  "Sp09D08" = "L3",
+  "Sp09D07" = "L4",
+  "Sp09D05" = "L5",
+  "Sp09D02" = "L6",
+  "Sp09D01" = "SWM",
+  "Sp09D06" = "DWM"
 )
 
-spe_filtered$layer <- domain_to_layer[as.character(spe_filtered$BayesSpace_PCA_Harmony_k11)]
+spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k09)]
 cluster_var_new <- "layer"
 modeling_results_asd <- registration_wrapper(
-    sce = spe_filtered,
+    sce = spe,
     var_registration = cluster_var_new,
     var_sample_id = "sample_id",
     covars = c("age", "diagnosis"),
@@ -122,18 +110,11 @@ modeling_results_asd <- registration_wrapper(
 saveRDS( modeling_results_asd, file = here(
         "processed-data",
         "04_spe_correct_cluster",
-        "final_dataset",
-        "07_model_pseudobulk",
+        "07_model_pseudobulk_offset",
         "BayesSpace_PCA_Harmony",
-        "modeling_results_postdrop.rds")
+        "modeling_results_layer_k09.rds")
 )
-# modeling_results_asd<- readRDS(file = here(
-#         "processed-data",
-#         "04_spe_correct_cluster",
-#         "final_dataset",
-#         "07_model_pseudobulk",
-#         "BayesSpace_PCA_Harmony",
-#         "modeling_results_postdrop.rds"))
+
 t_stat_asd <- modeling_results_asd$enrichment[, grep("^t_stat_", colnames(modeling_results_asd$enrichment))]
 colnames(t_stat_asd) <- gsub("^t_stat_", "", colnames(t_stat_asd))
 
@@ -187,8 +168,7 @@ desired_order <- c(
   "L2",
   "L3",
   "L4",
-  "L5a",
-  "L5b",
+  "L5",
   "L6",
   "SWM",
   "DWM"
@@ -236,7 +216,7 @@ cor_anno <- list(
 save(cor_anno,
     file = here(
         data_dir,
-        "QC_k11_spatial_registration_asd_v_HP_DLPFC_cor_anno.Rdata"
+        "k09_spatial_registration_asd_v_HP_DLPFC_cor_anno.Rdata"
     ))
 
 # $layer_anno_1
@@ -304,27 +284,28 @@ anno_summary
 ca <- cor_anno       # get correlation + annotation
 name <- names(cor_anno)  # for messages
 
-k <- 11
-knice <- "k11"
-message(Sys.time(), " - ", knice)
+k <- 9
+k_nice <- sprintf("%02d", k)
+message(Sys.time(), " - ", k_nice)
 
 # Create color palette
-#asd_colors <- spd_cols_full[desired_order]
-asd_colors <- spd_cols_full[names(domain_to_layer)]
-names(asd_colors) <- domain_to_layer
-tmp <- asd_colors
-
-asd_colors["L1"] <- tmp["L2"]
-asd_colors["L2"] <- tmp["L1"]
-
-asd_colors["SWM"] <- tmp["DWM"]
-asd_colors["DWM"]  <- tmp["SWM"]
-# asd_colors <- spd_cols_full[names(domain_to_layer)]
-# names(asd_colors) <- domain_to_layer
+asd_colors <- c(
+    Sp09D01 = "#F6222E",  # red
+    Sp09D02 = "#E4E1E3",  # white
+    Sp09D03 = "#5A5156",  # grey
+    Sp09D04 = "#3283FE",  # blue
+    Sp09D05 = "#FEAF16",  # orange
+    Sp09D06 = "#1CFFCE",  # cyan/teal
+    Sp09D07 = "#FE00FA",  # pick
+    Sp09D08 = "#16FF32",  # green
+    Sp09D09 = "#B00068"   # maroon
+)
+asd_colors <- asd_colors[names(domain_to_layer)]
+names(asd_colors) <- unname(domain_to_layer)
 
 dataset_labels <- c(
     "HumanPilot" = "Maynard, Collado-Torres (2021)",
-    "spatialDLPFC"  = "Maynard, Collado-Torres (2024)"
+    "spatialDLPFC"  = "Huuki-Myers (2024)"
 )
 
 pwalk(
@@ -345,8 +326,8 @@ pwalk(
 
         pdf(
             here(plot_dir,
-                 sprintf("postdrop_11_spatial_registration_heatmap_asd_%s_v_%s.pdf",
-                         knice, dataset)),
+                 sprintf("k09_spatial_registration_heatmap_asd_%s_v_%s.pdf",
+                         k_nice, dataset)),
             height = 6, width = 6
         )
 
@@ -383,7 +364,7 @@ pwalk(
     }
 )
 
-print("Done plotting k=11 spatial registration")
+print("Done plotting k=09 spatial registration")
 
 ## Reproducibility information
 print("Reproducibility information:")
