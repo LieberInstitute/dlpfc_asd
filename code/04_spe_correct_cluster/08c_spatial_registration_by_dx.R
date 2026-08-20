@@ -9,17 +9,16 @@ library("sessioninfo")
 ## Set up directories
 data_dir <- here("processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "07_model_pseudobulk",
+    "07_model_pseudobulk_offset",
     "BayesSpace_PCA_Harmony")
+
 plot_dir <- here(
     "plots",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "08_spatial_registration_DLPFC"
+    "08_spatial_registration_offset"
 )
 
-k=11
+k=9
 k_nice <- sprintf("%02d", k)
 message("k:", k_nice)
 
@@ -28,42 +27,32 @@ message(Sys.time(), " - Load HDF5 SPE")
 spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "spe_ASD"
+    "spe_ASD_offset"
 ))
 
-cluster_var <- "BayesSpace_PCA_Harmony_k11"
+cluster_var <- "BayesSpace_PCA_Harmony_k09"
 
 levels_var <- levels(colData(spe)[[cluster_var]])
 
-# sort numerically
-levels_var_sorted <- levels_var[order(as.numeric(gsub("\\D", "", levels_var)))]
-
 library(Polychrome)
-spd_cols_full <- Polychrome::palette36.colors(length(levels_var_sorted))
-names(spd_cols_full) <- levels_var_sorted
 
-drop_domain <- "Sp11D01"
-
-spe_filtered <- spe[, spe[[cluster_var]] != drop_domain]
 domain_to_layer <- c(
-  "Sp11D04" = "Vasc",
-  "Sp11D08" = "L1",
-  "Sp11D09" = "L2",
-  "Sp11D11" = "L3",
-  "Sp11D02" = "L4",
-  "Sp11D07" = "L5a",
-  "Sp11D06" = "L5b",
-  "Sp11D10" = "L6",
-  "Sp11D05" = "SWM",
-  "Sp11D03" = "DWM"
+  "Sp09D09" = "Vasc",
+  "Sp09D04" = "L1",
+  "Sp09D03" = "L2",
+  "Sp09D08" = "L3",
+  "Sp09D07" = "L4",
+  "Sp09D05" = "L5",
+  "Sp09D02" = "L6",
+  "Sp09D01" = "SWM",
+  "Sp09D06" = "DWM"
 )
 
-spe_filtered$layer <- domain_to_layer[as.character(spe_filtered$BayesSpace_PCA_Harmony_k11)]
+spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k09)]
 cluster_var_new <- "layer"
 
-spe_asd <- spe_filtered[, spe_filtered$diagnosis == "Autism"]
-spe_ctrl <- spe_filtered[, spe_filtered$diagnosis == "Control"]
+spe_asd <- spe[, spe$diagnosis == "Autism"]
+spe_ctrl <- spe[, spe$diagnosis == "Control"]
 
 asd_modeling_results <- registration_wrapper(
     sce = spe_asd,
@@ -108,8 +97,7 @@ desired_order <- c(
   "L2",
   "L3",
   "L4",
-  "L5a",
-  "L5b",
+  "L5",
   "L6",
   "SWM",
   "DWM"
@@ -117,17 +105,32 @@ desired_order <- c(
 
 asd_vs_ctrl_cor <- asd_vs_ctrl_cor[desired_order, desired_order]
 
-spd_cols <- spd_cols_full[names(domain_to_layer)]
-names(spd_cols) <- domain_to_layer
-tmp <- spd_cols
-
-spd_cols["L1"] <- tmp["L2"]
-spd_cols["L2"] <- tmp["L1"]
-
-spd_cols["SWM"] <- tmp["DWM"]
-spd_cols["DWM"]  <- tmp["SWM"]
 # spd_cols <- spd_cols_full[names(domain_to_layer)]
 # names(spd_cols) <- domain_to_layer
+# tmp <- spd_cols
+# 
+# spd_cols["L1"] <- tmp["L2"]
+# spd_cols["L2"] <- tmp["L1"]
+# 
+# spd_cols["SWM"] <- tmp["DWM"]
+# spd_cols["DWM"]  <- tmp["SWM"]
+# # spd_cols <- spd_cols_full[names(domain_to_layer)]
+# # names(spd_cols) <- domain_to_layer
+
+## https://github.com/LieberInstitute/dlpfc_asd/blob/3d681371ed3bd4b876b98c2085a6ec665e55718f/code/04_spe_correct_cluster/05b_BayesSpace_filtered_domains.R#L58-L68
+spd_cols <- c(
+    Sp09D01 = "#F6222E",  # red
+    Sp09D02 = "#E4E1E3",  # white
+    Sp09D03 = "#5A5156",  # grey
+    Sp09D04 = "#3283FE",  # blue
+    Sp09D05 = "#FEAF16",  # orange
+    Sp09D06 = "#1CFFCE",  # cyan/teal
+    Sp09D07 = "#FE00FA",  # pick
+    Sp09D08 = "#16FF32",  # green
+    Sp09D09 = "#B00068"   # maroon
+)
+spd_cols <- spd_cols[names(domain_to_layer)]
+names(spd_cols) <- unname(domain_to_layer)
 
 anno <- annotate_registered_clusters(
   cor_stats_layer = asd_vs_ctrl_cor,
@@ -136,7 +139,7 @@ anno <- annotate_registered_clusters(
 )
 # Precompute annotation matrix
 anno_matrix <- spatialLIBD:::create_annotation_matrix(anno, asd_vs_ctrl_cor)
-pdf(here(plot_dir, "postdrop_spatial_registration_ASD_vs_NTC_k11.pdf"),
+pdf(here(plot_dir, "spatial_registration_ASD_vs_NTC_k09.pdf"),
     height = 6, width = 6)
 
 print(
@@ -170,4 +173,9 @@ dev.off()
 
 
 
-
+## Reproducibility information
+print("Reproducibility information:")
+Sys.time()
+proc.time()
+options(width = 120)
+session_info()
