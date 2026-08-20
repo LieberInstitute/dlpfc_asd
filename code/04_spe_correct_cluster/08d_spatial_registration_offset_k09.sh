@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH -p shared
 #SBATCH --mem=20G
-#SBATCH --job-name=08d_spatial_registration_QC_k11
+#SBATCH --job-name=08d_spatial_registration_offset_k09
 #SBATCH -c 1
 #SBATCH -o logs/offset/08d_spatial_registration_offset_k09.txt
 #SBATCH -e logs/offset/08d_spatial_registration_offset_k09.txt
@@ -26,7 +26,7 @@ module load conda_R/4.5
 module list
 
 ## Edit with your job command
-Rscript 08d_spatial_registration_QC_k11.R
+Rscript 08d_spatial_registration_offset_k09.R
 
 echo "**** Job ends ****"
 date
