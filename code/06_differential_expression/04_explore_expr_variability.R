@@ -193,15 +193,20 @@ domain_to_layer <- c(
   "Sp09D06" = "DWM"
 )
 ## define color palette
-all_domains <- paste0("Sp09D", sprintf("%02d", 1:11))
-
-levels_var <- levels(spe_pseudo$BayesSpace_PCA_Harmony_k09)
-spd_cols_full <- Polychrome::palette36.colors(length(levels_var))
-names(spd_cols_full) <- levels_var
-
-# Fixed palette
-col_spd <- spd_cols_full[names(domain_to_layer)]
-names(col_spd) <- domain_to_layer
+# Create color palette
+col_spd <- c(
+    Sp09D01 = "#F6222E",  # red
+    Sp09D02 = "#E4E1E3",  # white
+    Sp09D03 = "#5A5156",  # grey
+    Sp09D04 = "#3283FE",  # blue
+    Sp09D05 = "#FEAF16",  # orange
+    Sp09D06 = "#1CFFCE",  # cyan/teal
+    Sp09D07 = "#FE00FA",  # pick
+    Sp09D08 = "#16FF32",  # green
+    Sp09D09 = "#B00068"   # maroon
+)
+col_spd <- col_spd[names(domain_to_layer)]
+names(col_spd) <- unname(domain_to_layer)
 
 col_spd
 
