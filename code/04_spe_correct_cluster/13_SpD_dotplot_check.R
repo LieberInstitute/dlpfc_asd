@@ -7,28 +7,23 @@ library("HDF5Array")
 library("scDotPlot")
 library("tidyverse")
 
-plot_dir <- here("plots", "04_spe_correct_cluster", "13_SpD_dotplot")
+plot_dir <- here("plots", "04_spe_correct_cluster", "13_SpD_dotplot_offset")
 if(!dir.exists(plot_dir)) dir.create(plot_dir, showWarnings = FALSE, recursive = TRUE)
 
 #### Load data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe_original <- HDF5Array::loadHDF5SummarizedExperiment(here(
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "spe_ASD"
+    "spe_ASD_offset"
 ))
 message("Column names in spe:")
-colnames(colData(spe_original))
+colnames(colData(spe))
 
 ## drop image data for pseudobulked objects
-spatialCoords(spe_original) <- NULL
-imgData(spe_original) <- NULL
+spatialCoords(spe) <- NULL
+imgData(spe) <- NULL
 
-#make a cope of original spe.
-spe <- spe_original
-spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
-ncol(spe_original)
 ncol(spe)
 dim(spe)
 spe
@@ -38,22 +33,20 @@ rownames(spe) <- rowData(spe)$gene_name
 
 ## add layer names
 domain_to_layer <- c(
-  "Sp11D04" = "Vasc",
-  "Sp11D08" = "L1",
-  "Sp11D09" = "L2",
-  "Sp11D11" = "L3",
-  "Sp11D02" = "L4",
-  "Sp11D07" = "L5a",
-  "Sp11D06" = "L5b",
-  "Sp11D10" = "L6",
-  "Sp11D05" = "SWM",
-  "Sp11D03" = "DWM"
+  "Sp09D09" = "Vasc",
+  "Sp09D04" = "L1",
+  "Sp09D03" = "L2",
+  "Sp09D08" = "L3",
+  "Sp09D07" = "L4",
+  "Sp09D05" = "L5",
+  "Sp09D02" = "L6",
+  "Sp09D01" = "SWM",
+  "Sp09D06" = "DWM"
 )
-
-spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k11)]
+spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k09)]
 
 spe$layer <- factor(spe$layer,
-levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+levels = c("Vasc", "L1", "L2", "L3", "L4", "L5", "L6", "SWM", "DWM"))
 levels(spe$layer)
 
 ### domain check dotplot
@@ -94,23 +87,24 @@ rowData(spe)$domain_check <- factor(rowData(spe)$domain_check,
 table(rowData(spe)$domain_check)
 # Vasc   L1   L2   L3   L4  L5a  L5b  L6  SWM  DWM
 #    2    2    2    2    2    3    2    2   2    2
-cluster_var <- "BayesSpace_PCA_Harmony_k11"
+# cluster_var <- "BayesSpace_PCA_Harmony_k09"
 library("Polychrome")
-# Full set of domains (including the dropped one)
-## define color palette
-levels_var <- levels(colData(spe_original)[[cluster_var]])
-spd_cols_full <- Polychrome::palette36.colors(length(levels_var))
-names(spd_cols_full) <- levels_var
-colors_spd <- spd_cols_full[names(domain_to_layer)]
-names(colors_spd) <- domain_to_layer
-tmp <- colors_spd
-
-colors_spd["L1"] <- tmp["L2"]
-colors_spd["L2"] <- tmp["L1"]
-
-colors_spd["SWM"] <- tmp["DWM"]
-colors_spd["DWM"]  <- tmp["SWM"]
-# colors_spd <- spd_cols_full[names(domain_to_layer)]
+# # Full set of domains (including the dropped one)
+# ## define color palette
+# levels_var <- levels(colData(spe)[[cluster_var]])
+colors_spd <- c(
+    Sp09D01 = "#F6222E",  # red
+    Sp09D02 = "#E4E1E3",  # white
+    Sp09D03 = "#5A5156",  # grey
+    Sp09D04 = "#3283FE",  # blue
+    Sp09D05 = "#FEAF16",  # orange
+    Sp09D06 = "#1CFFCE",  # cyan/teal
+    Sp09D07 = "#FE00FA",  # pick
+    Sp09D08 = "#16FF32",  # green
+    Sp09D09 = "#B00068"   # maroon
+)
+colors_spd <- colors_spd[names(domain_to_layer)]
+names(colors_spd) <- unname(domain_to_layer)
 # names(colors_spd) <- domain_to_layer
 
 
@@ -155,60 +149,60 @@ print(p)
 dev.off()
 
 #################################
-domain_check <- list(
-    L4   = c("RORB", "TRABD2A", "FREM3"),
-    L5a  = c("RELN", "CDH9", "ITM2C", "TAGLN3", "SATB2", "BCL11B"),
-    L5b  = c("NEFL", "PCP4", "BAALC", "ESRRG", "PREX2", "ETV1")
-)
-# Keep only genes present in spe
-domain_check <- map(domain_check, ~ .x[.x %in% rownames(spe)])
-
-# Create rowData mapping for feature annotations
-domain_check_tb <- tibble(gene = unlist(domain_check),
-    domain_check = unlist(map2(
-        names(domain_check), domain_check, ~ rep(.x, length(.y))
-    )))
-rowData(spe)$domain_check <- domain_check_tb$domain_check[match(rownames(spe), domain_check_tb$gene)]
-
-#  Filter SCE to domains of interest
-domains_of_interest <- c("L4~SpD02", "L5_4~SpD07", "L5~SpD06")
-spe_dom <- spe[, colData(spe)$SpD_11 %in% domains_of_interest]
-
-# Make domain_plot a factor to control x-axis order
-colData(spe_dom)$domain_plot <- factor(colData(spe_dom)$SpD_11, levels = domains_of_interest)
-
-library("Polychrome")
-
-# Define domain colors
-domain_colors <- c(
-    "L4~SpD02"   = "lightgrey",
-    "L5_4~SpD07" = "darkgoldenrod2",
-    "L5~SpD06"   = "blue"
-)
-
-# Keep only genes that exist in spe_dom
-plot_genes <- unlist(domain_check)
-plot_genes <- plot_genes[plot_genes %in% rownames(spe_dom)]
-if (length(plot_genes) == 0)
-    stop("No domain_check genes found in spe_dom!")
-
-#  Generate the dotplot
-pdf(here(plot_dir, "postdrop_dotplot_domain_genes.pdf"))
-
-scDotPlot(
-    spe_dom,
-    features = plot_genes,
-    group = "domain_plot",# x-axis grouping
-    featureAnno = "domain_check",# row annotation for genes
-    groupAnno = "domain_plot", # top color bar
-    annoColors = list(domain_plot = domain_colors),
-    scale = TRUE, # centers and scales logcounts- relative gene expr across SpDs
-    clusterRows = TRUE,
-    groupLegends = FALSE
-)
-
-dev.off()
-
+# domain_check <- list(
+#     L4   = c("RORB", "TRABD2A", "FREM3"),
+#     L5a  = c("RELN", "CDH9", "ITM2C", "TAGLN3", "SATB2", "BCL11B"),
+#     L5b  = c("NEFL", "PCP4", "BAALC", "ESRRG", "PREX2", "ETV1")
+# )
+# # Keep only genes present in spe
+# domain_check <- map(domain_check, ~ .x[.x %in% rownames(spe)])
+# 
+# # Create rowData mapping for feature annotations
+# domain_check_tb <- tibble(gene = unlist(domain_check),
+#     domain_check = unlist(map2(
+#         names(domain_check), domain_check, ~ rep(.x, length(.y))
+#     )))
+# rowData(spe)$domain_check <- domain_check_tb$domain_check[match(rownames(spe), domain_check_tb$gene)]
+# 
+# #  Filter SCE to domains of interest
+# domains_of_interest <- c("L4~SpD02", "L5_4~SpD07", "L5~SpD06")
+# spe_dom <- spe[, colData(spe)$SpD_11 %in% domains_of_interest]
+# 
+# # Make domain_plot a factor to control x-axis order
+# colData(spe_dom)$domain_plot <- factor(colData(spe_dom)$SpD_11, levels = domains_of_interest)
+# 
+# library("Polychrome")
+# 
+# # Define domain colors
+# domain_colors <- c(
+#     "L4~SpD02"   = "lightgrey",
+#     "L5_4~SpD07" = "darkgoldenrod2",
+#     "L5~SpD06"   = "blue"
+# )
+# 
+# # Keep only genes that exist in spe_dom
+# plot_genes <- unlist(domain_check)
+# plot_genes <- plot_genes[plot_genes %in% rownames(spe_dom)]
+# if (length(plot_genes) == 0)
+#     stop("No domain_check genes found in spe_dom!")
+# 
+# #  Generate the dotplot
+# pdf(here(plot_dir, "postdrop_dotplot_domain_genes.pdf"))
+# 
+# scDotPlot(
+#     spe_dom,
+#     features = plot_genes,
+#     group = "domain_plot",# x-axis grouping
+#     featureAnno = "domain_check",# row annotation for genes
+#     groupAnno = "domain_plot", # top color bar
+#     annoColors = list(domain_plot = domain_colors),
+#     scale = TRUE, # centers and scales logcounts- relative gene expr across SpDs
+#     clusterRows = TRUE,
+#     groupLegends = FALSE
+# )
+# 
+# dev.off()
+# 
 
 # #### Sex gene dot plot ####
 # sex_check <- list(male = c("SRY", "RPS4Y1", "RPS4Y2", "DDX3Y", "KDM5D", "UTY", "ZFY", "EIF1AY", "USP9Y", "TSPY1"),
