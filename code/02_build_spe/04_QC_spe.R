@@ -140,10 +140,10 @@ pd |>
     count(scran_discard, local_outliers) |>
     mutate(percent = 100*n/sum(n))
 #   scran_discard local_outliers     n    percent
-# 1          TRUE          FALSE  5932  8.1101404
-# 2          TRUE           TRUE   114  0.1558591
-# 3         FALSE          FALSE 66943 91.5234541
-# 4         FALSE           TRUE   154  0.2105465
+# 1          TRUE          FALSE  6327  8.5716608
+# 2          TRUE           TRUE   119  0.1612182
+# 3         FALSE          FALSE 67217 91.0639047
+# 4         FALSE           TRUE   150  0.2032162
 
 pd <- pd |>
     mutate(scran_qc_anno = factor(ifelse(as.logical(pd$scran_discard), "scran-discard", "scran-None")),
@@ -180,12 +180,23 @@ manual_annotations <- list.files(
 #     filter(sample_id != "Br5558")         ## no ManualAnnotation in the final dataset
 
 manual_annotations |> count(sample_id, ManualAnnotation)
-#   sample_id ManualAnnotation   n
-# 1    Br2708   Manual Discard 901
-# 2    Br8007   Manual Discard 741
-# 3    Br8218   Manual Discard 864
-# 4    Br8469   Manual Discard 484
-# 5    Br8580   Manual Discard 278
+#    sample_id ManualAnnotation    n
+# 1     Br1204   Manual Discard   15
+# 2     Br2239   Manual Discard   91
+# 3     Br2371   Manual Discard  274
+# 4     Br2701   Manual Discard   30
+# 5     Br2708   Manual Discard 1393
+# 6     Br5311   Manual Discard  226
+# 7     Br5558   Manual Discard  180
+# 8     Br5572   Manual Discard  273
+# 9     Br5586   Manual Discard  398
+# 10    Br6197   Manual Discard  887
+# 11    Br6279   Manual Discard  122
+# 12    Br8007   Manual Discard  757
+# 13    Br8218   Manual Discard  877
+# 14    Br8469   Manual Discard  612
+# 15    Br8545   Manual Discard  393
+# 16    Br8580   Manual Discard  912
 
 manual_annotations$key <- paste(manual_annotations$spot_name, manual_annotations$sample_id, sep = "_")
 ## since the last round of manual annotation included duplicate spots that were also low lib size edge (bad domain)
@@ -197,8 +208,8 @@ pd <- pd |> left_join(manual_annotations)
 
 pd |> count(ManualAnnotation)
 #   ManualAnnotation     n
-# 1   Manual Discard  3268
-# 2             <NA> 76603
+# 1   Manual Discard  6367
+# 2             <NA> 73504
 
 # Update qc_anno_all to include manual annotations
 pd <- pd |>
@@ -222,14 +233,13 @@ unique(pd$qc_anno_all)
 # [5] "scran-discard"   "scran-edge-low"  "manual-discard"
 
 pd |> count(qc_anno_all, in_tissue)
-#       qc_anno_all in_tissue     n
-# 1            None      TRUE 64972
-# 2  manual-discard      TRUE  3268
-# 3   scran-discard      TRUE  3255
-# 4 scran-edge-high      TRUE  1638
-# 5  scran-edge-low      TRUE   445
-# 6     ss-outliers      TRUE   235
-# 7            <NA>     FALSE  6058
+      qc_anno_all in_tissue     n
+# 1            None      TRUE 66097
+# 2  manual-discard     FALSE    39
+# 3  manual-discard      TRUE  6328
+# 4 scran-edge-high      TRUE  1172
+# 5     ss-outliers      TRUE   216
+# 6            <NA>     FALSE  6019
 
 pd |>
     filter(in_tissue) |>
@@ -244,13 +254,12 @@ pd |>
 pd|> count(in_tissue, qc_anno_all)
 ###after adding manual annotations####
 #   in_tissue     qc_anno_all     n
-# 1     FALSE            <NA>  6058
-# 2      TRUE            None 64972
-# 3      TRUE  manual-discard  3268
-# 4      TRUE   scran-discard  3255
-# 5      TRUE scran-edge-high  1638
-# 6      TRUE  scran-edge-low   445
-# 7      TRUE     ss-outliers   235
+# 1     FALSE  manual-discard    39
+# 2     FALSE            <NA>  6019
+# 3      TRUE            None 66097
+# 4      TRUE  manual-discard  6328
+# 5      TRUE scran-edge-high  1172
+# 6      TRUE     ss-outliers   216
 
 
 pd |> count(in_tissue, ManualAnnotation, scran_qc_anno, ss_qc_anno, drop)
@@ -315,8 +324,45 @@ spe_filtered$qc_anno_drop <- recode(
     "scran-edge-high" = "scran_edge_high"
 )
 table(spe_filtered$qc_anno_drop)
-  # local_outliers ManualAnnotation  scran_edge_high   spots retained
-  #            235             3268             1638            68672
+  # local_outliers ManualAnnotation  scran_edge_high   spots retained 
+  #            269             5809             1638            66097 
+
+# Compute counts/percent filtered for key QC flags
+prop.table(table(spe_filtered$qc_anno_drop)) * 100
+  # local_outliers ManualAnnotation  scran_edge_high   spots retained 
+  #      0.3644344        7.8698874        2.2191213       89.5465568 
+## another method
+# cat_qc_vars <- c("drop", "ManualAnnotation", "scran_high_lib_size_edge")
+# for (var in cat_qc_vars) {
+#     column_data <- colData(spe_filtered)[, var]
+# 
+#     counts <- table(column_data, useNA = "ifany")
+#     print(counts)
+# 
+#     total <- sum(counts)
+#     cat(paste0("Total: ", total, "\n"))
+# 
+#     # Compute filtered count
+#     if (is.logical(column_data)) {
+#         n_filtered <- sum(column_data, na.rm = TRUE)
+#     } else if (is.factor(column_data)) {
+#         # If factor has TRUE/FALSE as levels
+#         if (all(c("TRUE", "FALSE") %in% levels(column_data))) {
+#             n_filtered <- sum(as.character(column_data) == "TRUE", na.rm = TRUE)
+#         } else {
+#             n_filtered <- NA  # handle differently if needed
+#         }
+#     } else if (is.character(column_data)) {
+#         # Example: ManualAnnotation
+#         n_filtered <- sum(column_data == "Manual Discard", na.rm = TRUE)
+#     } else {
+#         n_filtered <- NA
+#     }
+# 
+#     percent_filtered <- round(100 * n_filtered / length(column_data), 2)
+#     cat(paste0("Percent of total spots: ", percent_filtered, "%\n"))
+# } ## with the overlapping spots are not taken care of.
+
 colData(spe_filtered)$qc_anno_drop <- factor(
     colData(spe_filtered)$qc_anno_drop,
     levels = c(
@@ -391,6 +437,80 @@ ggsave(
     height = 16
 )
 
+##############
+## simplified violin plot
+################
+#create 4 levels
+colData(spe_filtered)$QC_status <- case_when(
+  colData(spe_filtered)$ManualAnnotation == "Manual Discard" ~ "ManualAnnotation",
+  as.character(colData(spe_filtered)$drop) == "TRUE" ~ "local_outliers",
+  as.character(colData(spe_filtered)$scran_high_lib_size_edge) == "TRUE" ~ "scran_high_lib_size_edge",
+  TRUE ~ "spots retained"
+)
+colData(spe_filtered)$QC_status <- factor(
+  colData(spe_filtered)$QC_status,
+  levels = c( "spots retained", "ManualAnnotation", "scran_high_lib_size_edge","local_outliers")
+)
+
+# Order samples:
+spe_filtered$diagnosis <- factor(spe_filtered$diagnosis, levels = c("Control", "Autism"))
+sample_order <- colData(spe_filtered) |>
+  as.data.frame() |>
+  distinct(sample_id, diagnosis) |>
+  arrange(diagnosis) |>
+  pull(sample_id)
+
+spe_filtered$sample_id <- factor(spe_filtered$sample_id, levels = sample_order)
+sample_colors <- colData(spe_filtered) |>
+  as.data.frame() |>
+  distinct(sample_id, diagnosis) |>
+  mutate(diagnosis = as.character(diagnosis),
+      label_color = ifelse(diagnosis == "Control", "#4F6980", "#B66353"))
+
+label_map <- setNames(
+  paste0("<span style='color:", sample_colors$label_color, "'>",
+         sample_colors$sample_id, "</span>"),
+  sample_colors$sample_id
+)
+spe_filtered <- spe_filtered[, order(colData(spe_filtered)$QC_status)] ## adress how the points are plotted
+
+library(ggtext)
+p <- plotColData(spe_filtered, x = "sample_id", y = "sum_umi", colour_by = "qc_anno_drop",
+   # jitter_type = TRUE,          # overlay points
+    point_size = 0.2             # smaller points
+    )
+
+p<- p+
+    scale_y_log10() +
+    scale_colour_manual(values = paper_qc_colors)+
+    #geom_point(size = 0.3, alpha = 0.5) +
+    scale_x_discrete(labels = label_map) +  # colored sample IDs
+    theme_bw() +
+  theme(
+    axis.title = element_text(size = 18),           # axis titles
+    axis.text = element_text(size = 14, colour = "black"),        # axis tick labels
+    axis.text.x = element_markdown(angle = 45, hjust = 1, size = 14),  # angled x-axis labels
+    legend.title = element_text(size = 16),        # legend title
+    legend.text = element_text(size = 14),          # legend labels
+    panel.grid = element_blank()
+  ) +
+  labs(
+    y = "Sum UMI",
+    x = "Sample ID",
+    colour = "QC Category"
+  )+ guides(
+    colour = guide_legend(
+        override.aes = list(size = 3, alpha = 1)   # bigger points in legend
+    ))
+
+# Save
+ggsave(here(plot_dir, "violin_QC_overlay.pdf"), p, width = 10, height = 5)
+
+
+table(spe_filtered$diagnosis[spe_filtered$qc_anno_drop == "spots retained"])
+# Control  Autism 
+#   33326   32771 
+#################################################
 
 median_qc_metrics <- pd |>
     filter(in_tissue) |>
