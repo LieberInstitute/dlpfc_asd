@@ -8,26 +8,22 @@ library("readxl")
 library("here")
 library("sessioninfo")
 
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "offset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-spe_original <- HDF5Array::loadHDF5SummarizedExperiment(here(
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "spe_ASD"
+    "spe_ASD_offset"
 ))
 message("Column names in spe:")
 colnames(colData(spe_original))
 
 ## drop image data for pseudobulked objects
-spatialCoords(spe_original) <- NULL
-imgData(spe_original) <- NULL
+spatialCoords(spe) <- NULL
+imgData(spe) <- NULL
 
-#make a cope of original spe.
-spe <- spe_original
-spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
-ncol(spe_original)
+
 ncol(spe)
  dim(spe) # 18019 65631
 
@@ -39,28 +35,27 @@ colData(spe)$RIN <- asd_demo_info$RIN[match(spe$sample_id, asd_demo_info$sample_
 
 ## add layer names
 domain_to_layer <- c(
-  "Sp11D04" = "Vasc",
-  "Sp11D08" = "L1",
-  "Sp11D09" = "L2",
-  "Sp11D11" = "L3",
-  "Sp11D02" = "L4",
-  "Sp11D07" = "L5a",
-  "Sp11D06" = "L5b",
-  "Sp11D10" = "L6",
-  "Sp11D05" = "SWM",
-  "Sp11D03" = "DWM"
+  "Sp09D09" = "Vasc",
+  "Sp09D04" = "L1",
+  "Sp09D03" = "L2",
+  "Sp09D08" = "L3",
+  "Sp09D07" = "L4",
+  "Sp09D05" = "L5",
+  "Sp09D02" = "L6",
+  "Sp09D01" = "SWM",
+  "Sp09D06" = "DWM"
 )
 
-spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k11)]
+spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k09)]
 
 spe$layer <- factor(spe$layer,
-levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+levels = c("Vasc", "L1", "L2", "L3", "L4", "L5", "L6", "SWM", "DWM"))
 levels(spe$layer)
 
 message("------------------------------------------------------------")
 
 # Define the k values to process
-k_values <- c(11)
+k_values <- c(9)#11)
 problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
 
 # Iterate over each k value and save the pseudobulk results
@@ -73,7 +68,7 @@ for (k in k_values) {
     summed_k <- aggregateAcrossCells(
         spe,
         DataFrame(
-            layer_anno = spe$layer,#BayesSpace_PCA_Harmony_k
+            layer_anno = spe$layer,#BayesSpace_PCA_Harmony_k09,#layer,#BayesSpace_PCA_Harmony_k
             reg_sample_id = spe$sample_id
         )
     )
@@ -139,7 +134,7 @@ for (k in k_values) {
     #     match(colData(summed_k)[[paste0("SpD_", k_nice)]], lookup$cluster)
     # ])
     # Save the object
-    saveRDS(summed_k, file = here(data_dir, paste0("postdrop_dataset_summed_k", k_nice, ".rds")))
+    saveRDS(summed_k, file = here(data_dir, paste0("offset_summed_k", k_nice, ".rds")))
 
     message("Saved pseudobulk data for k=", k_nice)
     message("------------------------------------------------------------")
@@ -156,17 +151,17 @@ library("limma")
 library("SingleCellExperiment")
 library("tidyverse")
 
-input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "post_drop")
+input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "offset")
+data_dir <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "offset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 # plot_dir <- here("plots", "06_differential_expression", "03d_voomLmFit", "final_dataset")
 # if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 
 #### Load the data ####
-sce_pb <- readRDS(here(file.path(input_dir, "postdrop_dataset_summed_k11.rds"))) #already dropped spatial coords and images
+sce_pb <- readRDS(here(file.path(input_dir, "offset_summed_k09.rds"))) #already dropped spatial coords and images
 dim(sce_pb)
-
+sce_pb <- summed_k
 table(sce_pb$layer_anno)
 clusters <- levels(sce_pb$layer_anno)
 names(clusters) <- clusters
@@ -314,7 +309,7 @@ saveRDS(spe_pseudo_ctrl,
 ################################################
 ######### proportion plot   ###############
 ################################################
-plot_dir <- here("plots", "06_differential_expression", "01_pseudobulk_data", "post_drop")
+plot_dir <- here("plots", "06_differential_expression", "01_pseudobulk_data", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 summed_DE <- aggregateAcrossCells(
@@ -335,10 +330,10 @@ summed_DE$diagnosis <- factor(summed_DE$diagnosis, levels = c("Control", "Autism
 colData(summed_DE)$sample_processing <- ifelse(colData(summed_DE)$sample_id %in% problematic_samples, "batch_2", "batch_1")
 colData(summed_DE)$sample_processing <- as.factor(summed_DE$sample_processing)
 
-saveRDS(summed_DE, file = here(data_dir, paste0("postdrop_donor_summed_DE_k", k_nice, ".rds")))
-summed_DE<- readRDS(file.path(here(data_dir, "postdrop_donor_summed_DE_k11.rds")))
-# Define the k values to process
-k_values <- c(11)
+saveRDS(summed_DE, file = here(data_dir, paste0("offset_summed_DE_k", k_nice, ".rds")))
+# summed_DE<- readRDS(file.path(here(data_dir, "offset_summed_DE_k11.rds")))
+# # Define the k values to process
+# k_values <- c(11)
 
 # Loop over each k value and calculate the number of cells per (sample_id + BayesSpace cluster)
 for (k in k_values) {
@@ -379,21 +374,18 @@ for (k in k_values) {
 
 library(Polychrome)
 
-# Full set of domains (including the dropped one)
-levels_var <- levels(spe$BayesSpace_PCA_Harmony_k11)
-spd_cols_full <- Polychrome::palette36.colors(length(levels_var))
-names(spd_cols_full) <- levels_var
+pal_all <- c(
+    "#B00068",
+    "#3283FE",
+    "#5A5156",
+    "#16FF32",
+    "#FE00FA",
+    "#FEAF16",
+    "#E4E1E3",
+    "#F6222E",
+    "#1CFFCE"
+)
 
-# Fixed palette
-pal_all <- spd_cols_full[names(domain_to_layer)]
-names(pal_all) <- domain_to_layer
-tmp <- pal_all
-
-pal_all["L1"] <- tmp["L2"]
-pal_all["L2"] <- tmp["L1"]
-
-pal_all["SWM"] <- tmp["DWM"]
-pal_all["DWM"]  <- tmp["SWM"]
 # laminar order
 domain_order <- c(
   "Vasc",
@@ -401,13 +393,12 @@ domain_order <- c(
   "L2",
   "L3",
   "L4",
-  "L5a",
-  "L5b",
+  "L5",
   "L6",
   "SWM",
   "DWM"
 )
-
+names(pal_all) <- domain_order
 library(dplyr)
 library(tidyr)
 
