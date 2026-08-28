@@ -60,8 +60,7 @@ domain_check <- list(
     L2   = c("HPCAL1", "CDH9"),
     L3   = c("ADCYAP1", "FREM3"),
     L4   = c("GPX3", "COL5A2"),
-    L5a  = c("ETV1", "VAT1L", "TSHZ2"),
-    L5b  = c("PCP4", "TRABD2A"),
+    L5  = c("PCP4", "TRABD2A", "ETV1", "VAT1L", "TSHZ2"),
     L6   = c("SMIM32", "PTPRU"),
     SWM   = c("FOXO6", "NXPH3"),
     DWM   = c("MOBP", "MBP")
@@ -77,8 +76,8 @@ domain_check_tb <- tibble(gene = unlist(domain_check),
     )))
 rowData(spe)$domain_check <- domain_check_tb$domain_check[match(rownames(spe), domain_check_tb$gene)]
 
-domain_levels <- c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM","DWM")
-col_domain <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
+domain_levels <- c("Vasc", "L1", "L2", "L3", "L4", "L5", "L6", "SWM","DWM")
+col_domain <- c("#B00068", "#3283FE", "#5A5156", "#16FF32", "#FE00FA", "#FEAF16", "#E4E1E3", "#F6222E", "#1CFFCE")
 names(col_domain) <- domain_levels
 
 # Reassign domain_check as factor with these levels but reverse it for plotting
