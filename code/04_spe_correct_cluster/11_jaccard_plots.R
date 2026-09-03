@@ -147,6 +147,147 @@ for (k in k_values) {
 
 dev.off()
 
+######
+#jaccard new k9 vs old k11 with SpD -layer names
+##########
+old_cluster_col <- "BayesSpace_PCA_Harmony_k11"
+new_cluster_col <- "BayesSpace_PCA_Harmony_k09"
+
+## Match spots present in both SPEs
+common_spots <- intersect(
+    colnames(old_spe),
+    colnames(new_spe)
+)
+
+message("Old spots: ", ncol(old_spe))
+message("New spots: ", ncol(new_spe))
+message("Common spots: ", length(common_spots))
+
+old_tmp <- old_spe[, common_spots]
+new_tmp <- new_spe[, common_spots]
+
+## Extract clusters
+old_cluster <- as.character(
+    colData(old_tmp)[[old_cluster_col]]
+)
+
+new_cluster <- as.character(
+    colData(new_tmp)[[new_cluster_col]]
+)
+## Give manual names
+old_map <- c(
+    "Sp11D01" = "drop L1",
+    "Sp11D02" = "L4",
+    "Sp11D03" = "DWM",
+    "Sp11D04" = "Vasc",
+    "Sp11D05" = "SWM",
+    "Sp11D06" = "L5b",
+    "Sp11D07" = "L5a",
+    "Sp11D08" = "L1",
+    "Sp11D09" = "L2",
+    "Sp11D10" = "L6",
+    "Sp11D11" = "L3"
+)
+
+new_map <- c(
+    "Sp09D01" = "SWM",
+    "Sp09D02" = "L6",
+    "Sp09D03" = "L2",
+    "Sp09D04" = "L1",
+    "Sp09D05" = "L5",
+    "Sp09D06" = "DWM",
+    "Sp09D07" = "L4",
+    "Sp09D08" = "L3",
+    "Sp09D09" = "Vasc"
+)
+
+## Convert cluster numbers to SpD names
+old_cluster <- unname(old_map[old_cluster])
+new_cluster <- unname(new_map[new_cluster])
+
+## Create comparison table
+comparison <- data.frame(
+    cluster_old = old_cluster,
+    cluster_new = new_cluster
+)
+
+## Define desired SpD order
+old_clusters <- c(
+    "Vasc", "drop L1", "L1", "L2", "L3", "L4",
+    "L5a", "L5b", "L6", "SWM", "DWM"
+)
+
+new_clusters <- c(
+    "Vasc", "L1", "L2", "L3", "L4",
+    "L5", "L6", "SWM", "DWM"
+)
+
+##Jaccard
+jaccard <- matrix(
+    0,
+    nrow = length(old_clusters),
+    ncol = length(new_clusters),
+    dimnames = list(
+        old_clusters,
+        new_clusters
+    )
+)
+
+for (i in seq_along(old_clusters)) {
+
+    old <- comparison$cluster_old == old_clusters[i]
+
+    for (j in seq_along(new_clusters)) {
+
+        new <- comparison$cluster_new == new_clusters[j]
+
+        intersection <- sum(old & new)
+        union <- sum(old | new)
+
+        jaccard[i, j] <- intersection / union
+    }
+}
+col_fun <- circlize::colorRamp2(
+    c(0, 0.5, 1),
+    viridisLite::plasma(3)
+)
+
+pdf(
+    file.path(
+        dir_plots,
+        "jaccard_BayesSpace_old_k11_vs_new_k09.pdf"
+    ),
+    width = 9,
+    height = 8
+)
+
+draw(
+    Heatmap(
+        jaccard,
+        name = "Jaccard",
+        col = col_fun,
+        cluster_rows = FALSE,
+        cluster_columns = FALSE,
+        rect_gp = gpar(col = "white"),
+        row_names_gp = gpar(fontsize = 12),
+        column_names_gp = gpar(fontsize = 12),
+        row_names_side = "left",
+        column_title = "Old k11 vs New k09",
+        column_title_gp = gpar(fontsize = 14),
+        cell_fun = function(j, i, x, y, width, height, fill) {
+            grid.text(
+                sprintf("%.3f", jaccard[i, j]),
+                x,
+                y,
+                gp = gpar(fontsize = 10)
+            )
+        }
+    )
+)
+
+dev.off()
+
+
 ### code to check how many spots are in agreement 
  library(dplyr)
 comparison <- data.frame(
