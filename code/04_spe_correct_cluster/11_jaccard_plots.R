@@ -147,6 +147,59 @@ for (k in k_values) {
 
 dev.off()
 
+### code to check how many spots are in agreement 
+ library(dplyr)
+comparison <- data.frame(
+    key = common_keys,
+    cluster_old = old_cluster,
+    cluster_new = new_cluster
+)
+comparison$cluster_old <- factor(
+    comparison$cluster_old,
+    levels = old_clusters
+)
+
+comparison$cluster_new <- factor(
+    comparison$cluster_new,
+    levels = new_clusters
+)
+table(
+    old = comparison$cluster_old,
+    new = comparison$cluster_new
+)
+#          new
+# old       Vasc   L1   L2   L3   L4   L5   L6  SWM  DWM
+#   Vasc    1181  116   70   39   31   20   29   24   13
+#   drop L1   63 1249  289  154  125  118  162  188  146
+#   L1         8 4526  126   58   71   38   46   28   60
+#   L2         8  190 7462  350   90   39   36   31   71
+#   L3        10   93  676 7366  401   68   59   23   46
+#   L4         1   26   22  880 7291  112   47   16   44
+#   L5a        0   21   26   48  994 3463  321   16   46
+#   L5b        1   33   21   29   41 6388  336   14   41
+#   L6         3   39   70   54   30  413 7676  285   68
+#   SWM        8   54   73   47   38   70  314 4555  392
+#   DWM       26   99  106   67   52   47   20  469 4747
+adjustedRandIndex(
+    comparison$cluster_old,
+    comparison$cluster_new
+)#0.6427591
+
+mean(comparison$cluster_old == comparison$cluster_new) #[1] 0.6778522
+
+comparison |>
+    mutate(
+        sample_id = sub(".*_", "", key),
+        agreement = cluster_old == cluster_new
+    ) |>
+    count(sample_id, agreement) |>
+    tidyr::pivot_wider(
+        names_from = agreement,
+        values_from = n,
+        names_prefix = "agreement_",
+        values_fill = 0
+    )
+
 # # this code looks at the old vs new same k values eg: old k7 vs new k7
 # pdf(
 #     file.path(dir_plots, "jaccard_BayesSpace_old_vs_new_k07_k12.pdf"),
