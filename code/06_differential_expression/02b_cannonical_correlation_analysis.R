@@ -3,9 +3,12 @@ library("scater")
 library("edgeR")
 library("pheatmap")
 library("dplyr")
+library("tidyverse")
 library("ggplot2")
 library("ggpubr")
 library("ggrepel")
+library("variancePartition")
+library("lme4")
 library("here")
 library("sessioninfo")
 
@@ -23,54 +26,25 @@ pb_data$nspots <- scale(pb_data$nspots)
 pb_data$sum_umi <- scale(pb_data$sum_umi)
 pb_data$age <- scale(pb_data$age)
 pb_data$RIN <- scale(pb_data$RIN)
+
+# Extract phenotype data
+pd <- as.data.frame(colData(pb_data))
+
 ## Plot heatmap of correlations
 ## Define all variables to examine; remove those with single values
-formula <- ~ diagnosis + sample_processing + round + slide + nspots + expr_chrM_ratio + age + RIN + sum_umi + diagnosis * expr_chrM_ratio
+formula <- ~ diagnosis + sample_processing + round + slide + nspots + age + RIN + sum_umi + layer+ sample_id
 
 ## Measure correlations
 CCA <- canCorPairs(formula, colData(pb_data))
 
 CCA
-#                              diagnosis Visium_Reagent      round        slide
-# diagnosis                 1.000000e+00    0.000000000 0.13944334 2.828602e-16
-# Visium_Reagent            0.000000e+00    1.000000000 0.63828474 1.000000e+00
-# round                     1.394433e-01    0.638284739 1.00000000 9.603240e-01
-# slide                     2.828602e-16    1.000000000 0.96032402 1.000000e+00
-# nspots                    5.561154e-04    0.058700299 0.03958108 9.669110e-02
-# expr_chrM_ratio           2.925688e-01    0.426829605 0.33516822 5.616501e-01
-# age                       2.940297e-01    0.033543429 0.40615434 5.973799e-01
-# pmi                       8.200960e-02    0.002761929 0.50698899 8.429917e-01
-# sum_umi                   7.264130e-02    0.243615891 0.27534772 3.528204e-01
-# diagnosis:expr_chrM_ratio 2.350258e-01    0.334707172 0.31234701 4.352217e-01
-#                                 nspots expr_chrM_ratio        age         pmi
-# diagnosis                 0.0005561154       0.2925688 0.29402975 0.082009595
-# Visium_Reagent            0.0587002989       0.4268296 0.03354343 0.002761929
-# round                     0.0395810760       0.3351682 0.40615434 0.506988992
-# slide                     0.0966911005       0.5616501 0.59737987 0.842991727
-# nspots                    1.0000000000       0.3870501 0.00932224 0.013138252
-# expr_chrM_ratio           0.3870500859       1.0000000 0.26550982 0.340095886
-# age                       0.0093222400       0.2655098 1.00000000 0.715976623
-# pmi                       0.0131382522       0.3400959 0.71597662 1.000000000
-# sum_umi                   0.6651582599       0.2404449 0.08972380 0.003959146
-# diagnosis:expr_chrM_ratio 0.3180810165       0.6567990 0.13792014 0.028210622
-#                               sum_umi diagnosis:expr_chrM_ratio
-# diagnosis                 0.072641300                0.23502583
-# Visium_Reagent            0.243615891                0.33470717
-# round                     0.275347721                0.31234701
-# slide                     0.352820448                0.43522173
-# nspots                    0.665158260                0.31808102
-# expr_chrM_ratio           0.240444856                0.65679901
-# age                       0.089723795                0.13792014
-# pmi                       0.003959146                0.02821062
-# sum_umi                   1.000000000                0.14476737
-# diagnosis:expr_chrM_ratio 0.144767367                1.00000000
 
 ## Heatmap
-png(filename = here(plot_dir, "CCA_k09.png"), width = 12, height = 8, units = "in", res = 300)
+png(filename = here(plot_dir, "CCA_k09_LAM.png"), width = 7, height = 7, units = "in", res = 300)
 pheatmap(
     CCA,
     color = hcl.colors(50, "YlOrRd", rev = TRUE),
-    fontsize = 8,
+    fontsize = 10,
     border_color = "black",
     cellwidth = 15,  # use numbers not unit()
     cellheight = 15 , # same
@@ -78,7 +52,68 @@ pheatmap(
 )
 dev.off()
 
+message("Variance Partiton LAM")
+assays(pb_data)
+message("add logcounts to prepare data for variance partition")
+logcounts_pseudobulk <- cpm(calcNormFactors(pb_data), log = TRUE, prior.count = 1)
+rownames(logcounts_pseudobulk) <- rownames(assays(pb_data)$counts)
+colnames(logcounts_pseudobulk) <- colnames(assays(pb_data)$counts)
+assays(pb_data)$logcounts <- logcounts_pseudobulk
 
+ncol(pb_data) == nrow(pd) #[1] TRUE
+colnames(pb_data) <- rownames(pd)
+
+#### Variance Partition ####
+# adapted from https://github.com/LieberInstitute/LFF_spatial_ERC/blob/f0e09193752848f869fb138cd7faf0d8ef2cd02e/code/09_pseudoBulkDGE_Visium/02_VariancePartition_Visium.R#L55-L82
+# pd$diagnosis <- factor(pd$diagnosis)
+
+my_forms <- list(
+    covars = ~ (1 | diagnosis) + (1 | sample_processing) + nspots + age + RIN +sum_umi + (1|layer)+ (1 | sample_id),
+    covars_noSID = ~ (1 | diagnosis) + (1 | sample_processing) + nspots + age + RIN +sum_umi + (1|layer)+ (1 | sample_id),
+    covars_mito = ~ (1 | diagnosis) + (1 | sample_processing) + expr_chrM_ratio + nspots + age + RIN +sum_umi+ (1|layer)+ (1 | sample_id)
+)
+
+args(variancePartition::fitExtractVarPartModel)
+# lmer_model <- lmer((1|diagnosis) ~  expr_chrM_ratio + nspots + sum_umi + (1 | Visium_Reagent) + age + pmi, data = pd)
+# summary(lmer_model)
+# required_vars <- c("diagnosis", "expr_chrM_ratio", "Visium_Reagent", "slide", "round", "nspots", "age", "pmi", "sum_umi")
+#
+
+options(warnPartialMatchArgs = FALSE)
+options(warn = 0)  # Show warnings normally, don't treat them as errors
+
+# target_covar <- "sample_processing" # for outlier genes
+varPart_summary <- map2_dfr(my_forms, names(my_forms), function(formula, form_name){
+
+    message(Sys.time(), " - VarPart: ", form_name)
+    formula <- as.formula(formula)
+    varPart <- fitExtractVarPartModel(logcounts(pb_data), formula, pd)
+
+    varPart_summary <- as.data.frame(apply(varPart, 2, summary)) |>
+        rownames_to_column("metric") |>
+        pivot_longer(!metric) |>
+        mutate(form = form_name)
+
+    vp <- sortCols(varPart)
+
+    # violin plot
+    vp_violin <- plotVarPart(vp, ) + labs(title = "LAM")+#, subtitle = form_name)+
+  theme(
+      plot.title = element_text(size = 22, hjust = 0.5, face = "bold"),
+      axis.title.y = element_text(size = 22),  # y-axis title font size
+      axis.text.x = element_text(vjust = 0.5, hjust = 1,
+          angle = 90, size = 18),  # rotate x-axis labels
+      axis.text.y = element_text(size = 18)   # increase y-axis tick labels
+  )
+    ggsave(vp_violin, filename = here(plot_dir, sprintf("violin_LAM_%s.pdf", form_name)))
+
+    return(varPart_summary)
+})
+
+write_csv(varPart_summary, file = here(data_dir, "LAM_varPartition_summary.csv"))
+errors <- attr(varPart_summary, "errors")
+length(errors)
+head(errors, 10)
 
 
 ## Reproducibility information
