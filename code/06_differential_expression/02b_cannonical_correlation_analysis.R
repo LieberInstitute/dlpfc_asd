@@ -40,7 +40,7 @@ CCA <- canCorPairs(formula, colData(pb_data))
 CCA
 
 ## Heatmap
-png(filename = here(plot_dir, "CCA_k09_LAM.png"), width = 7, height = 7, units = "in", res = 300)
+png(filename = here(plot_dir, "CCA_k09_LAM_layer.png"), width = 7, height = 7, units = "in", res = 300)
 pheatmap(
     CCA,
     color = hcl.colors(50, "YlOrRd", rev = TRUE),
@@ -69,7 +69,7 @@ colnames(pb_data) <- rownames(pd)
 
 my_forms <- list(
     covars = ~ (1 | diagnosis) + (1 | sample_processing) + nspots + age + RIN +sum_umi + (1|layer)+ (1 | sample_id),
-    covars_noSID = ~ (1 | diagnosis) + (1 | sample_processing) + nspots + age + RIN +sum_umi + (1|layer)+ (1 | sample_id),
+    covars_noSID = ~ (1 | diagnosis) + (1 | sample_processing) + nspots + age + RIN +sum_umi + (1|layer),
     covars_mito = ~ (1 | diagnosis) + (1 | sample_processing) + expr_chrM_ratio + nspots + age + RIN +sum_umi+ (1|layer)+ (1 | sample_id)
 )
 
@@ -105,7 +105,7 @@ varPart_summary <- map2_dfr(my_forms, names(my_forms), function(formula, form_na
           angle = 90, size = 18),  # rotate x-axis labels
       axis.text.y = element_text(size = 18)   # increase y-axis tick labels
   )
-    ggsave(vp_violin, filename = here(plot_dir, sprintf("violin_LAM_%s.pdf", form_name)))
+    ggsave(vp_violin, filename = here(plot_dir, sprintf("violin_LAM_%s_layer.pdf", form_name)))
 
     return(varPart_summary)
 })
