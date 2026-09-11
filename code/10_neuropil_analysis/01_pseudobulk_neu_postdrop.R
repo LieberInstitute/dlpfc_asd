@@ -9,32 +9,28 @@ library("sessioninfo")
 
 #### Set up dirs ####
 # cell_type_col <- "cellType_broad_hc"
-data_dir <- here("processed-data", "10_neuropil_analysis", "01_pseudobulk_neu_postdrop")
+data_dir <- here("processed-data", "10_neuropil_analysis", "01_pseudobulk")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "10_neuropil_analysis", "01_pseudobulk_neu_postdrop")
+plot_dir <- here("plots", "10_neuropil_analysis", "01_pseudobulk")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 #### Load the data ####
 ## message(Sys.time(), " - Load HDF5 SPE")
 # spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "spe_ASD"))
 
-spe_original <- HDF5Array::loadHDF5SummarizedExperiment(here(
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "spe_ASD"
+    "spe_ASD_offset"
 ))
 message("Column names in spe:")
 colnames(colData(spe_original))
 
 ## drop image data for pseudobulked objects
-spatialCoords(spe_original) <- NULL
-imgData(spe_original) <- NULL
+spatialCoords(spe) <- NULL
+imgData(spe) <- NULL
 
-#make a cope of original spe.
-spe <- spe_original
-spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
 ncol(spe_original)
 ncol(spe)
  dim(spe) # 18019 65631
@@ -47,22 +43,21 @@ colData(spe)$RIN <- asd_demo_info$RIN[match(spe$sample_id, asd_demo_info$sample_
 
 ## add layer names
 domain_to_layer <- c(
-  "Sp11D04" = "Vasc",
-  "Sp11D08" = "L1",
-  "Sp11D09" = "L2",
-  "Sp11D11" = "L3",
-  "Sp11D02" = "L4",
-  "Sp11D07" = "L5a",
-  "Sp11D06" = "L5b",
-  "Sp11D10" = "L6",
-  "Sp11D05" = "SWM",
-  "Sp11D03" = "DWM"
+  "Sp09D09" = "Vasc",
+  "Sp09D04" = "L1",
+  "Sp09D03" = "L2",
+  "Sp09D08" = "L3",
+  "Sp09D07" = "L4",
+  "Sp09D05" = "L5",
+  "Sp09D02" = "L6",
+  "Sp09D01" = "SWM",
+  "Sp09D06" = "DWM"
 )
 
-spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k11)]
+spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k09)]
 
 spe$layer <- factor(spe$layer,
-levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+levels = c("Vasc", "L1", "L2", "L3", "L4", "L5", "L6", "SWM", "DWM"))
 levels(spe$layer)
 
 message("------------------------------------------------------------")
@@ -110,6 +105,19 @@ pd |>
     ) |>
     rename(SpD = layer)
 
+# # A tibble: 9 × 8
+#   SpD   median_nuc n_0_nuc p_0_nuc   q95 n_30_nuc p_30_nuc   max
+#   <fct>      <dbl>   <int>   <dbl> <dbl>    <int>    <dbl> <int>
+# 1 Vasc           7     141  0.108   27.6       43 0.0328      51
+# 2 L1             2    1203  0.187    7          5 0.000776    58
+# 3 L2             3     695  0.0777   9          0 0           28
+# 4 L3             3     694  0.0763  11         19 0.00209     47
+# 5 L4             4     518  0.0565  12         42 0.00458     87
+# 6 L5             4     550  0.0510  12         31 0.00288     55
+# 7 L6             4     615  0.0680  11         17 0.00188     72
+# 8 SWM            4     235  0.0416  11         28 0.00496     90
+# 9 DWM            5     109  0.0192  11          9 0.00159    113
+
 message("summary across all SpDs by sample id")
 pd |>
     group_by(sample_id) |>
@@ -122,6 +130,25 @@ pd |>
         p_30_nuc = n_30_nuc / n(),
         max = max(num_nuclei_within)
     )
+# # A tibble: 16 × 8
+#    sample_id median_nuc n_0_nuc p_0_nuc   q95 n_30_nuc p_30_nuc   max
+#    <chr>          <dbl>   <int>   <dbl> <dbl>    <int>    <dbl> <int>
+#  1 Br1204             5     206  0.0496    14       11 0.00265     44
+#  2 Br2239             3     426  0.110      9        0 0           26
+#  3 Br2371             4     367  0.0810    11        7 0.00154     46
+#  4 Br2701             3     410  0.108      8        2 0.000525    34
+#  5 Br2708             5     239  0.0636    18       42 0.0112      87
+#  6 Br5311             4     240  0.0594    11        0 0           27
+#  7 Br5558             3     401  0.0945     9        1 0.000236    35
+#  8 Br5572             5     185  0.0415    13        1 0.000224    37
+#  9 Br5586             3     339  0.0769     8        3 0.000681    32
+# 10 Br6197             4     189  0.0463    11       55 0.0135      57
+# 11 Br6279             3     490  0.108     14       40 0.00878    113
+# 12 Br8007             4     204  0.0532    13        7 0.00183     44
+# 13 Br8218             4     253  0.0725    11        3 0.000859    50
+# 14 Br8469             3     286  0.0666    10       18 0.00419     58
+# 15 Br8545             4     239  0.0548     9        0 0           29
+# 16 Br8580             4     286  0.0679    10        4 0.000949    47
 
 message("Percent neuropil spots by diagnosis within each SpD")
 pd |>
@@ -140,6 +167,27 @@ pd |>
         `Neuropil layer spots` = n_neuropil,
         `Prop Neuropil` = prop_neuropil
     )
+# # A tibble: 18 × 5
+#    SpD   Diagnosis `Total layer spots` `Neuropil layer spots` `Prop Neuropil`
+#    <fct> <chr>                   <int>                  <int>           <dbl>
+#  1 Vasc  Autism                    469                     49          0.104 
+#  2 Vasc  Control                   840                     92          0.110 
+#  3 L1    Autism                   2251                    435          0.193 
+#  4 L1    Control                  4195                    768          0.183 
+#  5 L2    Autism                   4056                    307          0.0757
+#  6 L2    Control                  4885                    388          0.0794
+#  7 L3    Autism                   4508                    344          0.0763
+#  8 L3    Control                  4584                    350          0.0764
+#  9 L4    Autism                   4521                    257          0.0568
+# 10 L4    Control                  4643                    261          0.0562
+# 11 L5    Autism                   5711                    319          0.0559
+# 12 L5    Control                  5065                    231          0.0456
+# 13 L6    Autism                   5144                    353          0.0686
+# 14 L6    Control                  3902                    262          0.0671
+# 15 SWM   Autism                   3041                    123          0.0404
+# 16 SWM   Control                  2608                    112          0.0429
+# 17 DWM   Autism                   3070                     72          0.0235
+# 18 DWM   Control                  2604                     37          0.0142
 
 ##########neuropil stacked barplot#######
 plot_df <- pd |>
@@ -194,7 +242,7 @@ p<-ggplot(plot_df,
     ) +
     theme_bw(base_size = 14)
 
-plot_file <- file.path(plot_dir, "neuropil_prop.pdf")
+plot_file <- file.path(plot_dir, "offset_neuropil_prop.pdf")
 ggsave(filename = plot_file, plot = p, width = 10, height = 5, dpi = 300)
 
 df_wide <- plot_df |>
@@ -203,23 +251,28 @@ df_wide <- plot_df |>
         values_from = prop,
         names_glue = "{spot_type}_prop")
 
-# # A tibble: 14 × 4
+# # A tibble: 18 × 4
 #    layer diagnosis Neuropil_prop `Non-neuropil_prop`
 #    <fct> <chr>             <dbl>               <dbl>
-#  1 L1    ASD              0.180                0.820
-#  2 L1    NTC              0.155                0.845
-#  3 L2    ASD              0.0723               0.928
-#  4 L2    NTC              0.0726               0.927
-#  5 L3    ASD              0.0797               0.920
-#  6 L3    NTC              0.0762               0.924
-#  7 L4    ASD              0.0579               0.942
-#  8 L4    NTC              0.0586               0.941
-#  9 L5a   ASD              0.0571               0.943
-# 10 L5a   NTC              0.0512               0.949
-# 11 L5b   ASD              0.0562               0.944
-# 12 L5b   NTC              0.0418               0.958
+#  1 Vasc  ASD              0.104                0.896
+#  2 Vasc  NTC              0.110                0.890
+#  3 L1    ASD              0.193                0.807
+#  4 L1    NTC              0.183                0.817
+#  5 L2    ASD              0.0757               0.924
+#  6 L2    NTC              0.0794               0.921
+#  7 L3    ASD              0.0763               0.924
+#  8 L3    NTC              0.0764               0.924
+#  9 L4    ASD              0.0568               0.943
+# 10 L4    NTC              0.0562               0.944
+# 11 L5    ASD              0.0559               0.944
+# 12 L5    NTC              0.0456               0.954
 # 13 L6    ASD              0.0686               0.931
-# 14 L6    NTC              0.0611               0.939
+# 14 L6    NTC              0.0671               0.933
+# 15 SWM   ASD              0.0404               0.960
+# 16 SWM   NTC              0.0429               0.957
+# 17 DWM   ASD              0.0235               0.977
+# 18 DWM   NTC              0.0142               0.986
+
 
 plot_df |>
     filter(spot_type == "Neuropil") |>
@@ -227,7 +280,7 @@ plot_df |>
 # A tibble: 1 × 1
 #   total_neuropil
 #            <int>
-# 1           3884
+# 1          4760
 
 ##############################################
 ### check nuclei_intersect
@@ -302,6 +355,11 @@ pb_qc |> count(layer, diagnosis)
 pb_keep <- pb_qc |> filter(n_spots >= 10)
 pb_keep |> count(layer, diagnosis)
 table(pb_keep$diagnosis, pb_keep$layer)
+  #         Vasc L1 L2 L3 L4 L5 L6 SWM DWM
+  # Autism     2  8  8  8  8  8  8   7   2
+  # Control    3  8  8  8  8  8  7   5   1
+
+library(scran)
 summed_k <- aggregateAcrossCells(
     spe_neuropil,
     ids = DataFrame(
@@ -309,7 +367,7 @@ summed_k <- aggregateAcrossCells(
         sample_id = spe_neuropil$sample_id
     )
 )
-#dim: 18019 128 
+#dim: 18019 142 
 # Rename ncells to nspots
 colData(summed_k)$nspots <- colData(summed_k)$ncells
 colData(summed_k)$ncells <- NULL 
