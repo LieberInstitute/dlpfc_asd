@@ -13,10 +13,10 @@ library("here")
 library("sessioninfo")
 
 # set up directories
-input_dir <- here("processed-data", "06_differential_expression", "03d_voomLmFit","post_drop")
-data_dir <- here("processed-data", "06_differential_expression", "09_GO","post_drop")
+input_dir <- here("processed-data", "06_differential_expression", "03d_voomLmFit","offset")
+data_dir <- here("processed-data", "06_differential_expression", "09_GO","offset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
-plot_dir <- here("plots", "06_differential_expression", "09_GO_plots","post_drop")
+plot_dir <- here("plots", "06_differential_expression", "09_GO_plots","offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 ##compile rds files##
@@ -94,9 +94,13 @@ entrez_search <- bitr(DE_data$gene_id,
                       OrgDb = "org.Hs.eg.db")
 
 entrez_search |> count(ENSEMBL) |> count(n)
-
+#   n    nn
+# 1 1 14787
+# 2 2    99
+# 3 3     7
+entrez_search_one <- entrez_search |> distinct(ENSEMBL, .keep_all = TRUE)
 DE_entrez <- DE_data |>
-    left_join(entrez_search, by = c("gene_id" = "ENSEMBL"), relationship = "many-to-many") |>
+    left_join(entrez_search_one, by = c("gene_id" = "ENSEMBL")) |>
     filter(!is.na(ENTREZID)) |>
     mutate(
         DE_class = case_when(
@@ -105,39 +109,58 @@ DE_entrez <- DE_data |>
             TRUE ~ "None"
         ),
         DE_class_cluster = paste0(gsub("\\.", "-", cluster), "_", DE_class)
-  )
+    )
 DE_entrez |> count(cluster)
-# # A tibble: 10 × 2
-#    cluster     n
-#    <fct>   <int>
-#  1 DWM     12745
-#  2 L1      12392
-#  3 L2      14366
-#  4 L3      14612
-#  5 L4      14520
-#  6 L5a     14004
-#  7 L5b     14444
-#  8 L6      14482
-#  9 SWM     13407
-# 10 Vasc    10320
+# # A tibble: 9 × 2
+#   cluster     n
+#   <fct>   <int>
+# 1 DWM     12548
+# 2 L1      12428
+# 3 L2      14259
+# 4 L3      14490
+# 5 L4      14446
+# 6 L5      14637
+# 7 L6      14394
+# 8 SWM     13164
+# 9 Vasc     8577
+DE_data |> filter(vlmf_adj.P.Val < 0.05) |> count(cluster)
+# # A tibble: 3 × 2
+#   cluster     n
+#   <fct>   <int>
+# 1 L3       1311
+# 2 L4        981
+# 3 L5          3
 DE_entrez |> filter(DE_class != "None") |> count(DE_class_cluster)
 # # A tibble: 6 × 2
 #   DE_class_cluster     n
-#   <chr>            <int>
-# 1 L3_down            621
-# 2 L3_up              668
-# 3 L4_down            728
-# 4 L4_up              635
-# 5 L5a_down           356
-# 6 L5a_up             214
+# #   <chr>            <int>
+# 1 L3_down            625
+# 2 L3_up              685
+# 3 L4_down            501
+# 4 L4_up              480
+# 5 L5_down              3
 
+##check the missing gene
+# DE_data |>
+#     filter(cluster == "L3",
+#            vlmf_adj.P.Val < 0.05) |>
+#     anti_join(
+#         DE_entrez |>
+#             filter(cluster == "L3",
+#                    DE_class != "None") |>
+#             distinct(gene_id),
+#         by = "gene_id"
+#     ) |>
+#     dplyr::select(gene_id, vlmf_logFC, vlmf_adj.P.Val)
+# # A tibble: 1 × 3
+#   gene_id         vlmf_logFC vlmf_adj.P.Val
+#   <chr>                <dbl>          <dbl>
+# 1 ENSG00000290688       58.7         0.0389 ##no gene name
 ## check
 universe <- unique(DE_entrez$ENTREZID)
-length(universe) #14941
-head(universe) #[1] "2752"  "361"   "5662"  "815"   "11076" "6507"
-DE_entrez |>
-    filter(DE_class != "None") |>
-    count(DE_class_cluster)
+length(universe) #14887
+head(universe) #[1] "2729"  "6303"  "5924"  "51435" "10766" "1843" 
+
 
 ont_list <- c("CC","BP","MF")
 names(ont_list) <- ont_list
@@ -169,7 +192,7 @@ go_result_filtered <- map(go_result, function(x) {
 })
 
 
-saveRDS(go_result, file = here(data_dir, "GO_result_voomLMFit.rds"))
+saveRDS(go_result_filtered, file = here(data_dir, "GO_result_voomLMFit.rds"))
 
 #### dot plots ####
 pdf(file = here(plot_dir,"i_vlmf_GO_dotplot_filtered.pdf"), width = 8, height = 10)
@@ -432,6 +455,8 @@ extract_go_genes <- function(res, ontology) {
 # 
 #     message("Saved: ", out_file)
 # })
+library('tidyr')
+library("readr")
 all_go <- map_dfr(ont_list, function(ont) {
 
     res <- go_result[[ont]]@compareClusterResult
@@ -439,10 +464,40 @@ all_go <- map_dfr(ont_list, function(ont) {
     extract_go_genes(res, ontology = ont)
 })
 
+
 write_csv(
     all_go,
     here(data_dir, "GO_sig_terms_genes_ALL_LSIM.csv")
 )
+
+
+##check overlap with old
+old_go <- read_csv(here("processed-data", "06_differential_expression", "09_GO", "post_drop","GO_sig_terms_genes_ALL_LSIM.csv"))
+new_go <- read_csv(here(data_dir, "GO_sig_terms_genes_ALL_LSIM.csv"))
+
+old_terms <- old_go |>
+    distinct(Ontology, ID)
+
+new_terms <- new_go |>
+    distinct(Ontology, ID)
+
+comparison <- full_join(
+    old_terms |> mutate(old = TRUE),
+    new_terms |> mutate(new = TRUE),
+    by = c("Ontology", "ID")
+) |>
+    mutate(
+        old = replace_na(old, FALSE),
+        new = replace_na(new, FALSE),
+        status = case_when(
+            old & new ~ "Shared",
+            old & !new ~ "Only old",
+            !old & new ~ "Only new"
+        )
+    )
+
+comparison |> count(Ontology, status)
+
 
 #### Reproducibility information ####
 print("Reproducibility information:")
@@ -451,3 +506,85 @@ proc.time()
 options(width = 120)
 session_info()
 
+
+
+data_dir <- here("processed-data", "06_differential_expression", "09_GO","offset")
+new_go <- read_csv(here(data_dir, "GO_sig_terms_genes_ALL_LSIM.csv"))
+old_go <- read_csv(here("processed-data", "06_differential_expression", "09_GO", "post_drop","GO_sig_terms_genes_ALL_LSIM.csv"))
+
+selected_GO1 <- c(
+    "GO:0016591",
+    "GO:0005669",
+    "GO:0016251",
+    "GO:0140223",
+    "GO:1902554"
+)
+selected_GO1[selected_GO1 %in% new_go$ID]      # present
+selected_GO1[!selected_GO1 %in% new_go$ID]     # missing [1] "GO:1902554"
+data.frame(
+  GO_ID = selected_GO1,
+  present = selected_GO1 %in% new_go$ID
+)
+#        GO_ID present
+# 1 GO:0016591    TRUE
+# 2 GO:0005669    TRUE
+# 3 GO:0016251    TRUE
+# 4 GO:0140223    TRUE
+# 5 GO:1902554   FALSE
+old_go |>
+  dplyr::filter(ID %in% selected_GO1, !ID %in% new_go$ID) |>
+  dplyr::select(ID, Description)
+selected_GO2 <- c(
+    "GO:0003954",
+    "GO:0098803",
+    "GO:0005743",
+    "GO:0033108",
+    "GO:0005744",
+    "GO:0045259",
+    "GO:0140662",
+    "GO:0051082",
+    "GO:0004601",
+    "GO:0016209",
+    "GO:0051409",
+    "GO:0006631",
+    "GO:0047617"
+)
+data.frame(
+  GO_ID = selected_GO2,
+  present = selected_GO2 %in% new_go$ID
+)
+mito_terms <- new_go |>
+  dplyr::filter(
+    stringr::str_detect(
+      Description,
+      stringr::regex(
+        "mitochond|respirat|antioxid|ATP|NADH|oxidative|electron transport|redox",
+        ignore_case = TRUE
+      )
+    )
+  ) |>
+  dplyr::select(ID, Description, Ontology, clusters, p.adjust, Count)
+
+mito_terms
+
+selected_GO3 <- c(
+    "GO:0014069",
+    "GO:0032279",
+    "GO:0099560",
+    "GO:0099175",
+    "GO:0008021",
+    "GO:0048786",
+    "GO:0005267",
+    "GO:0034702",
+    "GO:0043197",
+    "GO:0002274",
+    "GO:0006909",
+    "GO:0050321",
+    "GO:0048156",
+    "GO:0030426",
+    "GO:0150034"
+)
+data.frame(
+  GO_ID = selected_GO3,
+  present = selected_GO3 %in% new_go$ID
+)
