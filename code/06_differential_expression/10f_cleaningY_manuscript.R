@@ -9,23 +9,18 @@ library("ggpubr")
 library("here")
 library("sessioninfo")
 
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit","final_dataset")
-plot_dir <- here("plots", "06_differential_expression", "10_boxplots_cleaningY", "final_dataset")
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "offset")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit","offset")
+plot_dir <- here("plots", "06_differential_expression", "10_boxplots_cleaningY", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-#load data
-dom <-"L5_4~Sp11D07"
+
 
 #load data
-pb_data <- readRDS(here(data_dir,"QC_final_dataset_summed_k11.rds"))
-dim(pb_data) ##[1] 18019   160
+pb_data <- readRDS(here(data_dir,"offset_summed_k09.rds"))
+dim(pb_data) ##[1] 18019   144
 
-if (dom=="L5_4~Sp11D07") {
-    colData(pb_data)$BayesSpace <- factor(gsub(
-        "L5/4~Sp11D07", "L5_4~Sp11D07", colData(pb_data)$BayesSpace
-    ))
-}
+
 counts <- assays(pb_data)$counts
 # Calculate CPM and apply log2 transformation with pseudocount
 # find("cpm")
@@ -34,9 +29,9 @@ log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)
 
 # Store log2 CPM in the assays list
 assays(pb_data)$log2_cpm <- log2_cpm
-
+dom = "L3"
 domain_of_interest <- dom #all DEGs from the domain
-keep <- colData(pb_data)$BayesSpace == domain_of_interest
+keep <- colData(pb_data)$layer == domain_of_interest
 pb_domain <- pb_data[, keep]
 
 ## residualize expression
@@ -66,7 +61,7 @@ mod <- mod[, desired_order]
 n_terms_protect = 4 #preserve the first 4 columns, cleanout the sample_procesing, age, nspots and RIN
 
 # read the DEGs csv 10% FDR
-deg_model <- read.csv(file = here(data_dir_DEGs, paste0("i_DEG_",dom,"_FDR0.05.csv")), stringsAsFactors = FALSE)
+deg_model <- read.csv(file = here(data_dir_DEGs, paste0("DEG_",dom,"_FDR0.05.csv")), stringsAsFactors = FALSE)
 deg_model$Regulation <- ifelse(deg_model$logFC < 0, "Negative", "Positive")
 
 plot_path <- file.path(plot_dir, paste0("iDEG_SHANK3_",dom,"_FDR0.05.pdf"))
@@ -133,7 +128,7 @@ p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
         )+
  # coord_cartesian(clip = "off") +
     labs(
-        title = paste("L5a iDEG:", gene_name, "(", regulation, "Slope Difference)"),
+        title = paste("L3 iDEG:", gene_name, "(", regulation, "Slope Difference)"),
         y = "Gene Expression (log2 CPM) \n - Covariates",
         x = "MitoRatio"
     )+
@@ -149,16 +144,16 @@ dev.off()
 
 ######## LAM ##############
 ##**check postdrop pseudobulk
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
-plot_dir <- here("plots", "06_differential_expression", "10c_cleaningY_LA", "post_drop", "blockby-sample_id_other_covars")
-
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","offset")
+plot_no_inter <- here("plots", "06_differential_expression", "10c_cleaningY_LA", "offset", "blockby-sample_id_other_covars")
+if (!dir.exists(plot_no_inter)) dir.create(plot_dir, recursive = TRUE)
 #load data
-pb_data <- readRDS(here(data_dir,"QC_final_dataset_summed_k11.rds"))
+pb_data <- readRDS(here(data_dir,"offset_summed_k09.rds"))
 dim(pb_data) ##[1] 18019   160
 
 # to match the LR and LA models: revised genes, recalculated on filtered samples
 rowData(pb_data)$high_expr_group_sample_id <- filterByExpr(pb_data, group = pb_data$sample_id)
-rowData(pb_data)$high_expr_group_cluster <- filterByExpr(pb_data, group = pb_data$SpD_11)
+rowData(pb_data)$high_expr_group_cluster <- filterByExpr(pb_data, group = pb_data$layer)
 pb_data <- pb_data[rowData(pb_data)$high_expr_group_sample_id==T & rowData(pb_data)$high_expr_group_cluster==T,]
 dim(pb_data) ##14220   160
 
@@ -173,24 +168,24 @@ log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)
 assays(pb_data)$log2_cpm <- log2_cpm
 gexprs <- assays(pb_data)$log2_cpm # gexprs: full log2 CPM
 
-## add layer names
-domain_to_layer <- c(
-  "L1~Sp11D04" = "Vasc",
-  "L1~Sp11D08" = "L1",
-  "L2~Sp11D09" = "L2",
-  "L3~Sp11D11" = "L3",
-  "L4~Sp11D02" = "L4",
-  "L5/4~Sp11D07" = "L5a",
-  "L5~Sp11D06" = "L5b",
-  "L6~Sp11D10" = "L6",
-  "WM~Sp11D05" = "SWM",
-  "WM~Sp11D03" = "DWM"
-)
-
-pb_data$layer <- domain_to_layer[as.character(pb_data$SpD_11)]
-
-pb_data$layer <- factor(pb_data$layer,
-levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+# ## add layer names
+# domain_to_layer <- c(
+#   "L1~Sp11D04" = "Vasc",
+#   "L1~Sp11D08" = "L1",
+#   "L2~Sp11D09" = "L2",
+#   "L3~Sp11D11" = "L3",
+#   "L4~Sp11D02" = "L4",
+#   "L5/4~Sp11D07" = "L5a",
+#   "L5~Sp11D06" = "L5b",
+#   "L6~Sp11D10" = "L6",
+#   "WM~Sp11D05" = "SWM",
+#   "WM~Sp11D03" = "DWM"
+# )
+# 
+# pb_data$layer <- domain_to_layer[as.character(pb_data$layer)]
+# 
+# pb_data$layer <- factor(pb_data$layer,
+# levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
 levels(pb_data$layer)
 
 # colData
@@ -236,8 +231,18 @@ pd$diagnosis <- factor(
     labels = c("NTC", "ASD")
 )
 
-domain_levels <- c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM","DWM")
-spd_cols <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
+domain_levels <- c("Vasc", "L1", "L2", "L3", "L4", "L5", "L6", "SWM","DWM")
+spd_cols <- c(
+    "#B00068",
+    "#3283FE",
+    "#5A5156",
+    "#16FF32",
+    "#FE00FA",
+    "#FEAF16",
+    "#E4E1E3",
+    "#F6222E",
+    "#1CFFCE"
+)
 names(spd_cols) <- domain_levels
 
 plot_path_no_inter <- file.path(plot_no_inter, "PRODH_FDR0.05.pdf")
@@ -312,21 +317,19 @@ dev.off()
 
 #######spot level SHANK3 regression plot #####
 
-spe_original <- HDF5Array::loadHDF5SummarizedExperiment(here(
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "spe_ASD"
+    "spe_ASD_offset"
 ))
 message("Column names in spe:")
-colnames(colData(spe_original))
+colnames(colData(spe))
 
 ## drop image data for pseudobulked objects
-spatialCoords(spe_original) <- NULL
-imgData(spe_original) <- NULL
+spatialCoords(spe) <- NULL
+imgData(spe) <- NULL
 
-#make a cope of original spe.
-spe <- spe_original
+
 problematic_samples <- c("Br2371", "Br5311", "Br6197", "Br5586", "Br5558", "Br8545")
 spe$sample_processing <- ifelse(spe$sample_id %in% problematic_samples, "batch_2", "batch_1")
 
@@ -336,8 +339,6 @@ asd_demo_info <- read_xlsx(here("raw-data", "sample_info", "ASD_demos.xlsx"))
 # match and add the RIN column to colData(spe)
 colData(spe)$RIN <- asd_demo_info$RIN[match(spe$sample_id, asd_demo_info$sample_id)]
 
-spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
-ncol(spe_original)
 ncol(spe)
  dim(spe) # 18019 65631
 
@@ -351,14 +352,12 @@ log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)
 # Store log2 CPM in the assays list
 assays(pb_data)$log2_cpm <- log2_cpm
 
-table(colData(pb_data)$BayesSpace_PCA_Harmony_k11)
-# Sp11D01 Sp11D02 Sp11D03 Sp11D04 Sp11D05 Sp11D06 Sp11D07 Sp11D08 Sp11D09 Sp11D10 
-#       0    8779    5921    1594    5677    7026    5079    5146    8570    8768 
-# Sp11D11 
-#    9071 
+table(colData(pb_data)$BayesSpace_PCA_Harmony_k09)
+# Sp09D01 Sp09D02 Sp09D03 Sp09D04 Sp09D05 Sp09D06 Sp09D07 Sp09D08 Sp09D09 
+#    5649    9046    8941    6446   10776    5674    9164    9092    1309 
 
-domain_of_interest <- "Sp11D07" # L5a iDEGs
-keep <- colData(pb_data)$BayesSpace_PCA_Harmony_k11 == domain_of_interest #BayesSpace
+domain_of_interest <- "Sp09D07" # L5a iDEGs
+keep <- colData(pb_data)$BayesSpace_PCA_Harmony_k09 == domain_of_interest #BayesSpace
 pb_domain <- pb_data[, keep]
 
 ## residualize expression
@@ -425,8 +424,8 @@ label_text <- paste0(
 )
 
 max_x <- max(pd$expr_chrM_ratio, na.rm = TRUE)
-plot_dir <- here("plots", "06_differential_expression", "10_boxplots_cleaningY", "final_dataset")
-plot_path <- file.path(plot_dir, paste0("spot_level_L5a_iDEG_SHANK3_FDR0.05.pdf"))
+plot_dir <- here("plots", "06_differential_expression", "10_boxplots_cleaningY", "offset")
+plot_path <- file.path(plot_dir, paste0("spot_level_L4_iDEG_SHANK3_FDR0.05.pdf"))
 pdf(plot_path, width = 6, height = 4)
   # Create plot
 p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
@@ -447,7 +446,7 @@ p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
         )+
  # coord_cartesian(clip = "off") +
     labs(
-        title = paste("Spot-level L5a iDEG:", gene_name, "(", regulation, "Slope Difference)"),
+        title = paste("Spot-level L4 iDEG:", gene_name, "(", regulation, "Slope Difference)"),
         y = "Gene Expression (log2 CPM) \n - Covariates",
         x = "MitoRatio"
     )+
