@@ -17,12 +17,12 @@ library("sessioninfo")
 
 dir_pilot <- "/dcs04/lieber/lcolladotor/with10x_LIBD001/HumanPilot/Analysis/Layer_Guesses/"
 #if (!dir.exists(input_dir)) dir.create(input_dir, recursive = TRUE)
-data_dir_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "post_drop")
+data_dir_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "offset")
 dir_lit <- here("processed-data","06_differential_expression", "literature_files")
 # data_dir <- here("processed-data", "06_differential_expression", "13_lit_ASD_genes", "final_dataset")
 # if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
-plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes", "post_drop")
+plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 ## DLPFC ASD ##
@@ -61,52 +61,52 @@ if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 vmf_layer3 <- read.csv(file = here(data_dir_DEGs, "DEG_L3_FDR0.05.csv"), stringsAsFactors = FALSE)
 vmf_layer4 <- read.csv(file = here(data_dir_DEGs, "DEG_L4_FDR0.05.csv"), stringsAsFactors = FALSE)
-vmf_layer5a <- read.csv(file = here(data_dir_DEGs, "DEG_L5a_FDR0.05.csv"), stringsAsFactors = FALSE)
+vmf_layer5 <- read.csv(file = here(data_dir_DEGs, "DEG_L5_FDR0.05.csv"), stringsAsFactors = FALSE)
 vmf_layer3$Regulation <- ifelse(vmf_layer3$logFC < 0, "Negative", "Positive")
 vmf_layer4$Regulation <- ifelse(vmf_layer4$logFC < 0, "Negative", "Positive")
-vmf_layer5a$Regulation <- ifelse(vmf_layer5a$logFC < 0, "Negative", "Positive")
+vmf_layer5$Regulation <- ifelse(vmf_layer5$logFC < 0, "Negative", "Positive")
 ## combine for supplemental table
-combined_vmf <- rbind(vmf_layer3, vmf_layer4, vmf_layer5a)
+combined_vmf <- rbind(vmf_layer3, vmf_layer4, vmf_layer5)
 
 asd_deg_List_alt_reg <- list(
     L3_Up = vmf_layer3 |> filter(Regulation == "Upregulated")|> pull(gene_id),
     L3_Down = vmf_layer3 |> filter(Regulation == "Downregulated")|> pull(gene_id),
     L4_Up = vmf_layer4 |> filter(Regulation == "Upregulated")|> pull(gene_id),
     L4_Down = vmf_layer4 |> filter(Regulation == "Downregulated")|> pull(gene_id),
-    L5a_Up = vmf_layer5a |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L5a_Down = vmf_layer5a |> filter(Regulation == "Downregulated")|> pull(gene_id)
+    L5_Up = vmf_layer5 |> filter(Regulation == "Upregulated")|> pull(gene_id),
+    L5_Down = vmf_layer5 |> filter(Regulation == "Downregulated")|> pull(gene_id)
 )
 
 asd_deg_List_same_reg <- list(
     L3_Up = vmf_layer3 |> filter(Regulation == "Upregulated")|> pull(gene_id),
     L4_Up = vmf_layer4 |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L5a_Up = vmf_layer5a |> filter(Regulation == "Upregulated")|> pull(gene_id),
+    L5_Up = vmf_layer5 |> filter(Regulation == "Upregulated")|> pull(gene_id),
     L3_Down = vmf_layer3 |> filter(Regulation == "Downregulated")|> pull(gene_id),
     L4_Down = vmf_layer4 |> filter(Regulation == "Downregulated")|> pull(gene_id),
-    L5a_Down = vmf_layer5a |> filter(Regulation == "Downregulated")|> pull(gene_id)
+    L5_Down = vmf_layer5 |> filter(Regulation == "Downregulated")|> pull(gene_id)
 )
 
 asd_deg_List_upreg <- list(
     L3_Up = vmf_layer3 |> filter(Regulation == "Upregulated")|> pull(gene_id),
     L4_Up = vmf_layer4 |> filter(Regulation == "Upregulated")|> pull(gene_id),
-    L5a_Up = vmf_layer5a |> filter(Regulation == "Upregulated")|> pull(gene_id)
+    L5_Up = vmf_layer5 |> filter(Regulation == "Upregulated")|> pull(gene_id)
 )
 asd_deg_List_down_reg <- list(
     L3_Down = vmf_layer3 |> filter(Regulation == "Downregulated")|> pull(gene_id),
     L4_Down = vmf_layer4 |> filter(Regulation == "Downregulated")|> pull(gene_id),
-    L5a_Down = vmf_layer5a |> filter(Regulation == "Downregulated")|> pull(gene_id)
+    L5_Down = vmf_layer5 |> filter(Regulation == "Downregulated")|> pull(gene_id)
 )
 #not separated by reg
 asd_deg_List_all <- list(
     L3_all = vmf_layer3 |> pull(gene_id),
     L4_all = vmf_layer4 |> pull(gene_id),
-    L5a_all = vmf_layer5a |> pull(gene_id)
+    L5_all = vmf_layer5 |> pull(gene_id)
 )
 
 ###############
 ## LA DEGs ##
 ##############
-data_dir_LA <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
+data_dir_LA <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","offset")
 
 ## LA DEGs has gene names
 deg_model_LA <- read.csv(file = here(data_dir_LA,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
@@ -201,7 +201,7 @@ combined_vmf <- combined_vmf |>
         )
     )
 library(writexl)
-file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "post_drop", "LSIM_iDEGs_lit_genes.xlsx"))
+file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "offset", "LSIM_iDEGs_lit_genes.xlsx"))
 write_xlsx(combined_vmf, path = file_path)
 ####################
 ### TWAS ASD set ###
@@ -280,7 +280,7 @@ deg_sets_clean <- lapply(deg_sets, function(x) {
 #check if any NA still exists
 any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
 
-names(deg_sets_clean) <- c("LSIM L3", "LSIM L4","LSIM L5a","LAM", "SFARI", "DE_PE")
+names(deg_sets_clean) <- c("LSIM L3", "LSIM L4","LSIM L5","LAM", "SFARI", "DE_PE")
 #### UpSet plot ####
 
 set_colors <- c(
@@ -291,11 +291,11 @@ set_colors <- c(
 names(set_colors) <- names(deg_sets_clean)
 
 highlight_sets <- list(
-  "LSIM L3", "LSIM L4","LSIM L5a",
+  "LSIM L3", "LSIM L4","LSIM L5",
   c("LSIM L3", "LSIM L4"),
-  c("LSIM L4","LSIM L5a"),
-  c("LSIM L3", "LSIM L5a"),
-  c("LSIM L3", "LSIM L4","LSIM L5a")
+  c("LSIM L4","LSIM L5")#,
+  #c("LSIM L3", "LSIM L5"),
+  #c("LSIM L3", "LSIM L4","LSIM L5")
 )
 queries_list <- lapply(highlight_sets, function(x) {
   list(
@@ -313,7 +313,7 @@ plot <- UpSetR::upset(
     sets = rev(names(deg_sets_clean)), #reverse to get desired order #names(deg_sets)
     keep.order = T,
     order.by = "freq",
-    nintersects = 20,
+    nintersects = 25,
     sets.bar.color = rev(set_colors), # also reverse the colors
     text.scale = 5,
     #number.angles = 20,
@@ -321,17 +321,18 @@ plot <- UpSetR::upset(
     point.size = 7.5,
     line.size = 2.5,
     queries = queries_list,
-    mainbar.y.label = "Intersection Size\n(Top 20)"
+    mainbar.y.label = "Intersection Size\n(Top 25)"
 )
 print(plot, newpage = FALSE)
 dev.off()
 
-
+upset_data <- fromList(deg_sets_clean)
+table(upset_data[, c("LSIM L3", "LSIM L4", "LSIM L5")])
 
 ######################################################
 ### combined DEG and Literature genes table #########
 ######################################################
-combined_vmf_df <- rbind(vmf_layer3, vmf_layer4, vmf_layer5a)
+combined_vmf_df <- rbind(vmf_layer3, vmf_layer4, vmf_layer5)
 combined_vmf_df <- combined_vmf_df |> select(cluster, gene_id, gene_name,logFC,
     AveExpr, t,	P.Value, adj.P.Val,	B, Regulation)
 # length(unique(combined_vmf_df$gene_id)) ##2155
@@ -341,16 +342,16 @@ combined_vmf_df <- combined_vmf_df |> select(cluster, gene_id, gene_name,logFC,
 combined_vmf_df$SFARI_high <- combined_vmf_df$gene_id %in% asd_sfari_geneList$Gene_SFARI_high
 combined_vmf_df$SFARI_syndromic <- combined_vmf_df$gene_id %in% asd_sfari_geneList$Gene_SFARI_syndromic
 
-combined_vmf_df$Satterstrom_ASD53 <- combined_vmf_df$gene_id %in% asd_exome_geneList$Gene_Satterstrom_ASD53
-combined_vmf_df$Satterstrom_DDID49 <- combined_vmf_df$gene_id %in% asd_exome_geneList$Gene_Satterstrom_DDID49
+# combined_vmf_df$Satterstrom_ASD53 <- combined_vmf_df$gene_id %in% asd_exome_geneList$Gene_Satterstrom_ASD53
+# combined_vmf_df$Satterstrom_DDID49 <- combined_vmf_df$gene_id %in% asd_exome_geneList$Gene_Satterstrom_DDID49
 
 combined_vmf_df$DE_psychENCODE_Up <- combined_vmf_df$gene_id %in% pe_geneList$DE_PE_ASD.Up
 combined_vmf_df$DE_psychENCODE_Down <- combined_vmf_df$gene_id %in% pe_geneList$DE_PE_ASD.Down
+# 
+# combined_vmf_df$TWAS_PE_ASD_Up <- combined_vmf_df$gene_id %in% twas_asd_geneList$TWAS_PE_ASD.Up
+# combined_vmf_df$TWAS_PE_ASD_Down <- combined_vmf_df$gene_id %in% twas_asd_geneList$TWAS_PE_ASD.Down
 
-combined_vmf_df$TWAS_PE_ASD_Up <- combined_vmf_df$gene_id %in% twas_asd_geneList$TWAS_PE_ASD.Up
-combined_vmf_df$TWAS_PE_ASD_Down <- combined_vmf_df$gene_id %in% twas_asd_geneList$TWAS_PE_ASD.Down
-
-file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "post_drop", "ASD_vmf_DEGs_lit_genes.csv"))
+file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "offset", "ASD_vmf_DEGs_lit_genes.csv"))
 write.csv(combined_vmf_df, file=file_path, row.names = FALSE)
 
 # ##################### venn diagram ################
@@ -359,23 +360,23 @@ library("ggvenn")
 ## 4 way venn diagrams
 DEG_SFARI_vmf_sets <- list(
     SFARI_high_syndromic = data.frame(SFARI_all_genes) |> pull(SFARI_high_syndromic_genes)|>na.omit(),
-    L3_Sp11D11 = vmf_layer3 |> pull(gene_id),
-    L4_Sp11D02 = vmf_layer4 |> pull(gene_id),
-    L54_Sp11D07 = vmf_layer54 |> pull(gene_id)
+    L3 = vmf_layer3 |> pull(gene_id),
+    L4= vmf_layer4 |> pull(gene_id),
+    L5 = vmf_layer5 |> pull(gene_id)
 )
 
 p <- ggvenn(
     DEG_SFARI_vmf_sets,
     fill_alpha = 0.3, # default is 0.5
-    text_size = 4,
+    text_size = 5,
     stroke_size = 0.5,
-    set_name_size = 4,
+    set_name_size = 5,
     show_percentage = FALSE
 )+
     coord_cartesian(clip = 'off') +
     theme_void() +
     theme(
-        plot.margin = margin(100, 100, 100, 100),
+        plot.margin = margin(100, 50, 100, 100),
         legend.position = "none",
         panel.background = element_rect(fill = "white", color = NA),
         plot.background = element_rect(fill = "white", color = NA)
@@ -384,8 +385,8 @@ plot_file <- file.path(plot_dir, "venn_SFARI_vmf_fdr0.05.png")
 ggsave(filename = plot_file, plot = p, width = 8, height = 8, dpi = 300)
 
 #deg_sets_clean_5 <- deg_sets_clean[!names(deg_sets_clean) %in% c("TWAS_PE_ASD_all_genes", "Satterstrom_all_genes")]
-deg_sets_clean_5 <- c(deg_sets_clean[!names(deg_sets_clean) %in% c("L3_Sp11D11_all","L4_Sp11D02_all","L54_Sp11D07_all")],
-                    combined_ASD_DEGS = list(unique(unlist(deg_sets_clean[c("L3_Sp11D11_all","L4_Sp11D02_all","L54_Sp11D07_all")]))))
+deg_sets_clean_5 <- c(deg_sets_clean[!names(deg_sets_clean) %in% c("LSIM L3","LSIM L4","LSIM L4")],
+                    combined_ASD_DEGS = list(unique(unlist(deg_sets_clean[c("LSIM L3","LSIM L4","LSIM L5")]))))
 
 library("venn")
 plot_file <- file.path(plot_dir, "venn_combined_DEGs_vmf_fdr0.05.pdf")
@@ -457,20 +458,46 @@ library("ggVennDiagram")
 #         intersect(DEG_LA_vmf_sets$LA_no_interaction, x)
 # )
 #
+#######################
+#### venn diagrams ###
+#######################
+DEG_LSIM_sets <- list(
+    LSIM = combined_vmf |> pull(gene_id)|> unique(),
+    SFARI = data.frame(SFARI_all_genes) |> pull(SFARI_high_syndromic_genes)|>na.omit(),
+    DE_PE = data.frame(DE_psychENCODE_all_genes) |> pull(DE_psychENCODE_all_genes)|>na.omit()
+)
 
-LA_data_dir_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
+p <- ggvenn(
+    DEG_LSIM_sets,
+    fill_alpha = 0.3, # default is 0.5
+    text_size = 5,
+    stroke_size = 0.5,
+    set_name_size = 5,
+    show_percentage = FALSE
+)+
+    coord_cartesian(clip = 'off') +
+    theme_void() +
+    theme(
+        plot.margin = margin(50, 50, 50, 50),
+        legend.position = "none",
+        panel.background = element_rect(fill = "white", color = NA),
+        plot.background = element_rect(fill = "white", color = NA)
+    )
+plot_file <- file.path(plot_dir, "LSIM_Lit.pdf")
+ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
+
+
+
+LA_data_dir_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","offset")
 LA_dx_only_degs <- read.csv(file = here(LA_data_dir_DEGs,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
 
-#####################################################
-## combined LSIM iDEGs with lit genes for supp table
-####################################################
 LA_dx_only_degs$SFARI <- LA_dx_only_degs$gene_id %in% SFARI_all_genes$SFARI_high_syndromic_genes
 LA_dx_only_degs$DE_PE <- LA_dx_only_degs$gene_id %in% DE_psychENCODE_all_genes$DE_psychENCODE_all_genes
 
 #LA_dx_only_degs$LSIM_unique <- !LA_dx_only_degs$SFARI & !LA_dx_only_degs$DE_PE
 
 head(LA_dx_only_degs)
-file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "post_drop", "LAM_DEGs_lit_genes.xlsx"))
+file_path <- file.path(here("processed-data","06_differential_expression", "13_degs_literature_ASD_genes", "offset", "LAM_DEGs_lit_genes.xlsx"))
 write_xlsx(LA_dx_only_degs, path = file_path)
 
 #######################
@@ -480,7 +507,7 @@ DEG_LA_vmf_sets <- list(
     LAM = LA_dx_only_degs |> pull(gene_name),
     LSIM_L3 = vmf_layer3 |> pull(gene_name),
     LSIM_L4 = vmf_layer4 |> pull(gene_name),
-    LSIM_L5a = vmf_layer5a |> pull(gene_name)
+    LSIM_L5 = vmf_layer5 |> pull(gene_name)
 )
 
 p <- ggvenn(
@@ -508,13 +535,12 @@ LA_dx_only <- lapply(
 
 # > LA_dx_only
 # $LSIM_L3
-# [1] "HNRNPK"  "C3orf18" "TMEM220"
+# [1] "HNRNPK"
 # 
 # $LSIM_L4
-#  [1] "GPAM"    "MERTK"   "HNRNPK"  "C3orf18" "RNF43"   "ZNF727"  "PER3"   
-#  [8] "RLBP1"   "NQO1"    "EYA2"    "GOLIM4"  "GJB6"    "TNFSF13"
+# [1] "ZNF727" "HNRNPK"
 # 
-# $LSIM_L5a
+# $LSIM_L5
 # character(0)
 
 DEG_LA_sets <- list(
@@ -546,15 +572,30 @@ plot_file <- file.path(plot_dir, "deg_dx_only_LA_Lit.pdf")
 ggsave(filename = plot_file, plot = p, width = 6, height = 6, dpi = 300)
 
 LA_dx_only <- lapply(
-    DEG_LA_sets[names(DEG_LA_sets) != "LA_dx_only"], function(x)
-        intersect(DEG_LA_sets$LA_dx_only, x)
+    DEG_LA_sets[names(DEG_LA_sets) != "LAM"], function(x)
+        intersect(DEG_LA_sets$LAM, x)
 )
 
 id_to_name <- setNames(LA_dx_only_degs$gene_name, LA_dx_only_degs$gene_id)
 
 LA_dx_only_names <- lapply(LA_dx_only, function(x) id_to_name[x])
+# > LA_dx_only_names
+# $SFARI
+# ENSG00000157423 ENSG00000134184 ENSG00000100033 ENSG00000183098 ENSG00000188321 
+#         "HYDIN"         "GSTM1"         "PRODH"          "GPC6"        "ZNF559" 
+# ENSG00000169439 ENSG00000197977 ENSG00000165119 
+#          "SDC2"        "ELOVL2"        "HNRNPK" 
+# 
+# $DE_PE
+# ENSG00000135299 ENSG00000153446 ENSG00000181085 ENSG00000169439 ENSG00000114790 
+#        "ANKRD6"      "C16orf89"        "MAPK15"          "SDC2"      "ARHGEF26" 
+# ENSG00000131941 ENSG00000064655 
+#         "RHPN2"          "EYA2" 
 
-LSIM_unique_DEGs = read.csv(here("processed-data", "06_differential_expression","09_GO", "post_drop", "unique_dataset_DEGs_by_cluster.csv"))
+# vmf_unique <- combined_vmf |> dplyr::filter(SFARI == FALSE, DE_PE == FALSE)
+# write.csv(vmf_unique, here("processed-data", "06_differential_expression","09_GO", "offset", "unique_dataset_DEGs_by_cluster.csv"))
+
+LSIM_unique_DEGs = read.csv(here("processed-data", "06_differential_expression","09_GO", "offset", "unique_dataset_DEGs_by_cluster.csv"))
 LSIM_unique_all <- unique(LSIM_unique_DEGs$gene_id)
 DEG_LA_unique <- list(
     LAM = LA_dx_only_degs |> pull(gene_id),
@@ -579,8 +620,8 @@ p <- ggvenn(
     )
 plot_file <- file.path(plot_dir, "LAM_LSIM_unique.pdf")
 ggsave(filename = plot_file, plot = p, width = 8, height = 6, dpi = 300)
-#
-#
+# only 1 gene "ZNF727"
+
 # DEG_LA_sets <- list(
 #     LA_interaction = LA_interaction_degs |> pull(gene_name),
 #     LA_no_interaction = LA_no_inter_degs |> pull(gene_name),
