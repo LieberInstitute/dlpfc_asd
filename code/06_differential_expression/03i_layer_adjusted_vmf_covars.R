@@ -16,18 +16,18 @@ library("sessioninfo")
 
 
 #### Set up directories ####
-input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-data_dir <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars", "post_drop")
+input_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "offset")
+data_dir <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars", "offset")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 
 #### Load the data ####
-spe_pseudo <- readRDS(here(file.path(input_dir, "QC_final_dataset_summed_k11.rds"))) #already dropped spatial coords and images
+spe_pseudo <- readRDS(here(file.path(input_dir, "offset_summed_k09.rds"))) #already dropped spatial coords and images
 dim(spe_pseudo)##18019   176
 
-colData(spe_pseudo)$BayesSpace <- as.character(colData(spe_pseudo)$BayesSpace)
-colData(spe_pseudo)$BayesSpace <- factor(gsub("L5/4~Sp11D07", "L5_4~Sp11D07", colData(spe_pseudo)$BayesSpace))
-spe_pseudo$BayesSpace <- gsub("~", "_", spe_pseudo$BayesSpace) #syntactically valid names
+colData(spe_pseudo)$BayesSpace <- as.character(colData(spe_pseudo)$layer_anno)
+# colData(spe_pseudo)$BayesSpace <- factor(gsub("L5/4~Sp11D07", "L5_4~Sp11D07", colData(spe_pseudo)$BayesSpace))
+# spe_pseudo$BayesSpace <- gsub("~", "_", spe_pseudo$BayesSpace) #syntactically valid names
 table(spe_pseudo$BayesSpace)
 # clusters <- levels(spe_pseudo$BayesSpace)
 # names(clusters) <- clusters
