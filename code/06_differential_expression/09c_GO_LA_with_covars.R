@@ -177,7 +177,7 @@ for (ont in names(go_result_filtered)) {
     reducedTerms <- reduceSimMatrix(
         simMatrix,
         scores = scores,
-        threshold = 0.7,
+        threshold = 0.7, ## default: medium similarity
         orgdb = "org.Hs.eg.db"
     )
     
