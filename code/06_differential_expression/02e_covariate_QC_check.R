@@ -37,58 +37,112 @@ plot_data <- as.data.frame(colData(data)) |>
 ##Mean std error
 
 plot_summary <- plot_data |>
-  group_by(layer_anno, diagnosis) |>
-  summarise(
-    mean_val = mean(expr_chrM_ratio),
-    sd_val = sd(expr_chrM_ratio),
-    n = n(),
-    se_val = sd_val / sqrt(n),
-    .groups = "drop"
-  ) |>
-  mutate(x = as.numeric(factor(layer_anno)))
+    group_by(layer_anno, diagnosis) |>
+    summarise(
+        mean_val = mean(expr_chrM_ratio),
+        sd_val = sd(expr_chrM_ratio),
+        n = n(),
+        se_val = sd_val / sqrt(n),
+        .groups = "drop"
+    ) |>
+    mutate(x = as.numeric(factor(layer_anno)))
 #colorspace
 # c("#7F4A4A", "#6B7C8B") ##Burgundy-brown vs Blue-grey
 # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
-plot_line <- ggplot(plot_summary,
-  aes(x = x, y = mean_val, color = diagnosis, fill = diagnosis, group = diagnosis)
+
+###############################################
+## For LSIM figure 3, we want to flip the axes
+###############################################
+layer_order <- c("Vasc", "L1", "L2", "L3", "L4", "L5", "L6", "SWM", "DWM")
+
+plot_summary$layer_anno <- factor(plot_summary$layer_anno, levels = layer_order)
+
+plot_line <- ggplot(
+    plot_summary,
+    aes(
+        x = layer_anno,
+        y = mean_val,
+        color = diagnosis,
+        fill = diagnosis,
+        group = diagnosis
+    )
 ) +
+    
+    geom_ribbon(
+        aes(ymin = mean_val - se_val, ymax = mean_val + se_val),
+        alpha = 0.25,
+        color = NA
+    ) +
+    
+    geom_line(linewidth = 1.2) +
+    geom_point(size = 3) +
+    
+    coord_flip() +
+    
+    scale_x_discrete(limits = rev(layer_order)) +
+    
+    scale_color_manual(values = c("#4F6980", "#B66353"),
+        labels = c("NTC", "ASD")) +
+    
+    scale_fill_manual(values = c("#4F6980", "#B66353"),
+        labels = c("NTC", "ASD")) +
+    
+    theme_bw() +
+    
+    xlab("Layer Label") +
+    ylab("Mean MitoRatio") +
+    
+    theme(
+        axis.text.x = element_text(size = 28, color = "black"),
+        axis.text.y = element_text(size = 28, color = "black"),
+        axis.title.x = element_text(size = 30, margin = margin(t = 10)),
+        axis.title.y = element_text(size = 30, margin = margin(r = 10)),
+        plot.title = element_text(size = 18),
+        legend.title = element_blank(),
+        legend.text = element_text(size = 28),
+        legend.position = c(0.85, 0.1)
+    )
 
-  geom_ribbon(
-    aes(ymin = mean_val - se_val,
-        ymax = mean_val + se_val),
-    alpha = 0.25,
-    color = NA
-  ) +
-
-  geom_line(linewidth = 1.2) +
-  geom_point(size = 3) +
-
-  scale_x_continuous(
-    breaks = unique(plot_summary$x),
-    labels = unique(plot_summary$layer_anno)
-  ) +
-
-  scale_color_manual(values = c("#4F6980", "#B66353"), labels = c("NTC", "ASD")) +
-  scale_fill_manual(values = c("#4F6980", "#B66353"), labels = c("NTC", "ASD")) +
-
-  theme_bw() +
-  xlab("Layer Label") +
-  ylab("Mean MitoRatio") +
-
-  theme(
-    axis.text.x = element_text(size = 28, vjust = 0.5, hjust = 0.5, color = "black"),
-    axis.text.y = element_text(size = 28, color = "black"),
-    axis.title.x = element_text(size = 30, margin = margin(t = 10)),
-    axis.title.y = element_text(size = 30, margin = margin(r = 10)),
-    plot.title  = element_text(size = 18),
-    legend.title = element_blank(),
-    legend.text  = element_text(size = 28),
-    legend.position = c(0.9, 0.9) ## legend position inside the box
-  )
+# plot_line <- ggplot(plot_summary,
+#   aes(x = x, y = mean_val, color = diagnosis, fill = diagnosis, group = diagnosis)
+# ) +
+# 
+#   geom_ribbon(
+#     aes(ymin = mean_val - se_val,
+#         ymax = mean_val + se_val),
+#     alpha = 0.25,
+#     color = NA
+#   ) +
+# 
+#   geom_line(linewidth = 1.2) +
+#   geom_point(size = 3) +
+# 
+#   scale_x_continuous(
+#     breaks = unique(plot_summary$x),
+#     labels = unique(plot_summary$layer_anno)
+#   ) +
+# 
+#   scale_color_manual(values = c("#4F6980", "#B66353"), labels = c("NTC", "ASD")) +
+#   scale_fill_manual(values = c("#4F6980", "#B66353"), labels = c("NTC", "ASD")) +
+# 
+#   theme_bw() +
+#   xlab("Layer Label") +
+#   ylab("Mean MitoRatio") +
+# 
+#   theme(
+#     axis.text.x = element_text(size = 28, vjust = 0.5, hjust = 0.5, color = "black"),
+#     axis.text.y = element_text(size = 28, color = "black"),
+#     axis.title.x = element_text(size = 30, margin = margin(t = 10)),
+#     axis.title.y = element_text(size = 30, margin = margin(r = 10)),
+#     plot.title  = element_text(size = 18),
+#     legend.title = element_blank(),
+#     legend.text  = element_text(size = 28),
+#     legend.position = c(0.9, 0.9) ## legend position inside the box
+#   )
 
 ggsave(
-  filename = here(plot_dir, paste0("expr_chrM_ratio_mean_SE_k", k_nice, ".pdf")),
-  plot = plot_line, width = 12, height = 8)
+    filename = here(plot_dir, paste0("expr_chrM_ratio_mean_SE_k", k_nice, ".pdf")),
+    plot = plot_line, width = 7, height = 8)
 
 
 p_values_mito <- compare_means(
