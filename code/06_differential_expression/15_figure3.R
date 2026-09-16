@@ -12,31 +12,31 @@ set.seed(123)
 
 ### #TODO: separate LSIM categories into unique and full-- the DEGs have same statistics from Full- so okay
 
-data_dir_LA_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","post_drop")
-data_dir_LSIM_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "post_drop")
+#data_dir_LA_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","offset")
+data_dir_LSIM_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "offset")
 
-plot_dir <- here("plots", "06_differential_expression", "15_figure3")
+plot_dir <- here("plots", "06_differential_expression", "15_figure3", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-LA_DEGs = read.csv(here(data_dir_LA_DEGs, "Dx_only_FDR0.05.csv"))
+#LA_DEGs = read.csv(here(data_dir_LA_DEGs, "Dx_only_FDR0.05.csv"))
 LSIM_layer3 <- readRDS(here(data_dir_LSIM_DEGs, "i_voomLmFit_L3.rds"))
 LSIM_layer4 <- readRDS(here(data_dir_LSIM_DEGs, "i_voomLmFit_L4.rds"))
-LSIM_layer5a <- readRDS(here(data_dir_LSIM_DEGs, "i_voomLmFit_L5a.rds"))
+# LSIM_layer5 <- readRDS(here(data_dir_LSIM_DEGs, "i_voomLmFit_L5.rds"))
 LSIM_layer3$Regulation <- ifelse(LSIM_layer3$logFC < 0, "Downregulated", "Upregulated")
 LSIM_layer4$Regulation <- ifelse(LSIM_layer4$logFC < 0, "Downregulated", "Upregulated")
-LSIM_layer5a$Regulation <- ifelse(LSIM_layer5a$logFC < 0, "Downregulated", "Upregulated")
+# LSIM_layer5$Regulation <- ifelse(LSIM_layer5$logFC < 0, "Downregulated", "Upregulated")
 LSIM_all_layers <- dplyr::bind_rows(
   LSIM_layer3,
-  LSIM_layer4,
-  LSIM_layer5a
+  LSIM_layer4#,
+  #LSIM_layer5
 ) #3200
 
-LSIM_unique_DEGs = read.csv(here("processed-data", "06_differential_expression","09_GO", "post_drop", "unique_dataset_DEGs_by_cluster.csv")) #1800
+LSIM_unique_DEGs = read.csv(here("processed-data", "06_differential_expression","09_GO", "offset", "unique_dataset_DEGs_by_cluster.csv")) #1800
 
 cluster_map <- c(
   "L3"   = "L3",
-  "L4"   = "L4",
-  "L5_4" = "L5a"   # fixed
+  "L4"   = "L4"#,
+ # "L5" = "L5"   # fixed
 )
 # LSIM_unique_DEGs <- LSIM_unique_DEGs |>
 #     mutate(cluster_short = sub("~.*", "", cluster))
@@ -45,25 +45,44 @@ LSIM_unique_DEGs <- LSIM_unique_DEGs |>
     cluster_raw = sub("~.*", "", cluster),
     cluster_short = recode(cluster_raw, !!!cluster_map)
   )
-LA_DEGs_std <- LA_DEGs |>
-    mutate(Dataset = "LA") |>
-    select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
+# LA_DEGs_std <- LA_DEGs |>
+#     mutate(Dataset = "LA") |>
+#     select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
 LSIM_unique_DEGs_std <- LSIM_unique_DEGs |>
     mutate(Dataset = cluster_short) |>
     select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
 LSIM_full_DEGs_std <- LSIM_all_layers |>
     mutate(Dataset = cluster) |>
     select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
-DEG_all <- bind_rows(LA_DEGs_std, LSIM_full_DEGs_std, LSIM_unique_DEGs_std)
+#DEG_all <- bind_rows(LA_DEGs_std, LSIM_full_DEGs_std, LSIM_unique_DEGs_std)
+DEG_all <- bind_rows(LSIM_full_DEGs_std, LSIM_unique_DEGs_std)
 
-data_dir_GO <- here("processed-data", "06_differential_expression", "09_GO", "post_drop")
+data_dir_GO <- here("processed-data", "06_differential_expression", "09_GO", "offset")
 
 # plot main figure modules 2.3 | Transcriptional Regulation and DNA Repair
-GO_LA <- read.csv(here(data_dir_GO, "filtered_LA_covar_Dx_only_GO_padjust_0.2.csv"))
-GO_unique_LSIM <- read.csv(here(data_dir_GO, "unique_DEGs_GO_results_by_clusters.csv"))
+#GO_LA <- read.csv(here(data_dir_GO, "filtered_LA_covar_Dx_only_GO_padjust_0.2.csv"))
+######################################################################
+#GO_unique_LSIM <- read.csv(here(data_dir_GO, "unique_DEGs_GO_results_by_clusters.csv"))
+unique_genes <- unique(LSIM_unique_DEGs_std$gene_name)
+
+GO_unique_LSIM <- GO_all_LSIM_filt |>
+    rowwise() |>
+    mutate(
+        geneID = paste(
+            intersect(
+                strsplit(geneID, "/")[[1]],
+                unique_genes
+            ),
+            collapse = "/"
+        )
+    ) |>
+    ungroup() |>
+    filter(geneID != "")
+
 GO_unique_LSIM <- GO_unique_LSIM |>
     mutate(Cluster_short = paste0(sub("~.*", "", Cluster),
         "_", sub(".*_", "", Cluster)))
+######################################################################
 
 GO_full_LSIM <- readRDS(here(data_dir_GO,"GO_result_voomLMFit_full.rds"))
 GO_all_LSIM_filtered <- map(GO_full_LSIM, function(x) {
@@ -77,14 +96,14 @@ GO_all_LSIM_filtered_df <- imap_dfr(GO_all_LSIM_filtered,
     ~ .x@compareClusterResult |>
         mutate(Ontology = .y))
 
-GO_LA_filt <- GO_LA |>
-    filter(Cluster %in% c("up", "down")) |>
-    mutate(Dataset = "LA", Regulation = Cluster)
+# GO_LA_filt <- GO_LA |>
+#     filter(Cluster %in% c("up", "down")) |>
+#     mutate(Dataset = "LA", Regulation = Cluster)
 
 GO_all_LSIM_filt <- GO_all_LSIM_filtered_df |>
     mutate(
         Dataset = case_when(
-            Cluster %in% c("L3_up", "L4_up", "L5a_up") ~ paste0(gsub("_up|_down", "", Cluster), ""),
+            Cluster %in% c("L3_up", "L4_up", "L5_up") ~ paste0(gsub("_up|_down", "", Cluster), ""),
             TRUE ~ gsub("_up|_down", "", Cluster)
         ),
         Regulation = ifelse(grepl("_up", Cluster), "up", "down")
@@ -95,107 +114,59 @@ GO_unique_LSIM_filt <- GO_unique_LSIM |>
         Dataset = case_when(
             grepl("L3", Cluster_short) ~ "L3_unique",
             grepl("L4", Cluster_short) ~ "L4_unique",
-            grepl("L5_4", Cluster_short) ~ "L5a_unique"
+            grepl("L5", Cluster_short) ~ "L5_unique"
         ),
         Regulation = ifelse(grepl("_up", Cluster_short), "up", "down")
     )
 
-GO_all <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
-
-##########################################
-## story 1: Transcription Factor
-#########################################
-
-GO_plot <- bind_rows(GO_LA_filt, GO_all_LSIM_filt)
-selected_GO <- c(
-    "GO:0016591",
-    "GO:0005669",
-    "GO:0016251",
-    "GO:0140223",
-    "GO:1902554"
-)
 # Prepare plotting dataframe
-GO_plot <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
+#GO_all <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
+GO_all <- bind_rows(GO_all_LSIM_filt, GO_unique_LSIM_filt)
 
-GO_plot <- GO_plot |> filter(ID %in% selected_GO)
+###########################################################
+# 1. Transcription & Translation Subset (L3_down, L4_down)
+##########################################################
+
+tx_tl_terms <- GO_all |>
+    filter(str_detect(
+        Description, 
+        regex("transcript|translat|polymerase|TFIID|ribonucleoprotein|ribosome|tRNA|rRNA|initiation factor", ignore_case = TRUE)))
+selected_GO <- tx_tl_terms$ID
+
+GO_plot <- GO_all |> filter(ID %in% selected_GO)
 
 table(GO_plot$Dataset, GO_plot$ID)
 
-##########################################################################
-## story 2: Cellular Metabolic Deficiencies and Mitochondrial Dysfunction
-##########################################################################
-selected_GO2 <- c(
-    "GO:0003954",
-    "GO:0098803",
-    "GO:0005743",
-    "GO:0033108",
-    "GO:0005744",
-    "GO:0045259",
-    "GO:0140662",
-    "GO:0051082",
-    "GO:0004601",
-    "GO:0016209",
-    "GO:0051409",
-    "GO:0006631",
-    "GO:0047617"
-)
-
-GO_plot2 <- bind_rows(
-    GO_LA_filt,
-    GO_all_LSIM_filt,
-    GO_unique_LSIM_filt
-)
-
-GO_plot2 <- GO_plot2 |>
-    filter(ID %in% selected_GO2)
-
-table(GO_plot2$Dataset, GO_plot2$ID)
-
+library(writexl)
+write_xlsx(tx_tl_terms, "Layer_Transcription_Translation_Terms.xlsx")
 
 ################################################################################
 #story3: Synaptic Dysfunction, Membrane Excitability, and Homeostatic Dysregulation
 ################################################################################
-selected_GO3 <- c(
-    "GO:0014069",
-    "GO:0032279",
-    "GO:0099560",
-    "GO:0099175",
-    "GO:0008021",
-    "GO:0048786",
-    "GO:0005267",
-    "GO:0034702",
-    "GO:0043197",
-    "GO:0002274",
-    "GO:0006909",
-    "GO:0050321",
-    "GO:0048156",
-    "GO:0030426",
-    "GO:0150034"
-)
 
-# Prepare plotting dataframe
-GO_plot3 <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
+synaptic_terms <- GO_all |>
+  filter(str_detect(Description, regex("synap|postsynap|presynap|spine|dendrit|vesicle|calyx of Held|trans-synaptic|plasticity|axon", ignore_case = TRUE)))
+selected_GO3 <- synaptic_terms$ID
+GO_plot <- GO_all |> filter(ID %in% selected_GO3)
 
-GO_plot3 <- GO_plot3 |> filter(ID %in% selected_GO3)
+table(GO_plot$Dataset, GO_plot$ID)
 
-table(GO_plot3$Dataset, GO_plot3$ID)
-
+write_xlsx(synaptic_terms, "Layer_Synaptic_Plasticity_Terms.xlsx")
 
 ####################################
 ## start prepping data for heatmap
 ###################################
 ### #TODO: make it a function; currently usung the code interactively
 ## Define plotting layers
-GO_plot3 <- GO_plot3 |>
+GO_plot3 <- GO_plot |>
     mutate(
         Layer = case_when(
             Dataset == "L3" ~ "L3",
             Dataset == "L4" ~ "L4",
-            Dataset == "L5a" ~ "L5a",
-
+           # Dataset == "L5" ~ "L5",
             Dataset == "L3_unique" ~ "L3_unique",
             Dataset == "L4_unique" ~ "L4_unique",
-            Dataset == "L5a_unique" ~ "L5a_unique",
+            #Dataset == "L5_unique" ~ "L5_unique",
 
             TRUE ~ NA_character_
         )
@@ -203,7 +174,7 @@ GO_plot3 <- GO_plot3 |>
     filter(!is.na(Layer))
 
 ## Ordered layers
-layers <- c("L3", "L3_unique", "L4", "L4_unique", "L5a", "L5a_unique")
+layers <- c("L3", "L3_unique", "L4", "L4_unique")
 
 ####################################
 ## extract GO -> gene relationships
@@ -225,15 +196,15 @@ GO_genes2 <- GO_genes |>
     mutate(
         DEG_layer = case_when(
             Layer %in% c("L3", "L3_unique") ~ "L3",
-            Layer %in% c("L4", "L4_unique") ~ "L4",
-            Layer %in% c("L5a", "L5a_unique") ~ "L5a"
+            Layer %in% c("L4", "L4_unique") ~ "L4"#,
+            #Layer %in% c("L5", "L5_unique") ~ "L5"
         )
     ) |>
 
     ## join DEG values
     left_join(
         DEG_all |>
-            filter(Dataset %in% c("L3", "L4", "L5a")) |>
+            filter(Dataset %in% c("L3", "L4")) |>
             select(
                 gene_name,
                 Dataset,
@@ -266,7 +237,7 @@ top_genes <- GO_genes2 |>
     group_by(ID) |>
     slice_max(
         max_abs_logFC,
-        n = 5,
+        n = 3,
         with_ties = FALSE
     )
 
@@ -318,7 +289,7 @@ gene_order <- heatmap_df |> distinct(gene) |> pull(gene)
 # gene_order <- setdiff(gene_order, c("PRKX"))
 
 ##story 3 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
-gene_order <- setdiff(gene_order, c("TLR2", "FCGR1BP", "KCNK15"))
+# gene_order <- setdiff(gene_order, c("TLR2", "FCGR1BP", "KCNK15"))
 
 library(stringr)
 
@@ -326,7 +297,7 @@ go_labels <- GO_plot3 |>
     filter(ID %in% unique(GO_genes_plot$ID)) |>
     distinct(ID, Description) |>
     mutate(
-        Description_wrapped = str_wrap(Description, width = 25)
+        Description_wrapped = str_wrap(Description, width = 30)
     )
 heatmap_df <- heatmap_df |>
     select(-Description) |>
@@ -372,7 +343,7 @@ logfc_df <- expand_grid(gene_name = genes_used, Dataset = layers) |>
 ## OUTER BOX SIZE
 ## width : height = 1 : 2
 cell_width  <- 1.0
-cell_height <- 2.0
+cell_height <- 1.8
 
 ## INNER TILE SIZE
 tile_width  <- 0.90
@@ -380,7 +351,7 @@ tile_height <- 0.22
 
 ## spacing between GO rows
 ## must be >= cell_height to avoid overlap
-row_spacing <- 2#2.3
+row_spacing <- 1.8#2.3
 
 ## BORDER THICKNESS
 outer_border_lwd <- 0.2
@@ -396,10 +367,7 @@ layer_offsets <- c(
     L3_unique   =  0.45,
     
     L4          =  0.15,
-    L4_unique   = -0.15,
-    
-    L5a         = -0.45,
-    L5a_unique  = -0.75
+    L4_unique   = -0.15
 )
 
 #############################
@@ -427,8 +395,7 @@ heatmap_df <- heatmap_df |>
         
         base_layer = case_when(
             str_detect(Layer, "^L3")  ~ "L3",
-            str_detect(Layer, "^L4")  ~ "L4",
-            str_detect(Layer, "^L5a") ~ "L5a"
+            str_detect(Layer, "^L4")  ~ "L4"
         ),
         
         ###################
@@ -473,19 +440,15 @@ stripe_df <- heatmap_df |>
         
         x1 = x - 0.38,
         x2 = x - 0.08,
-        x3 = x + 0.22,
         
-        x1end = x - 0.18,
-        x2end = x + 0.12,
-        x3end = x + 0.42,
+        x1end = x - 0.16,
+        x2end = x + 0.14,
         
         y1 = y - 0.12,
         y2 = y - 0.12,
-        y3 = y - 0.12,
         
         y1end = y + 0.12,
-        y2end = y + 0.12,
-        y3end = y + 0.12
+        y2end = y + 0.12
     )
 
 #################################
@@ -497,9 +460,8 @@ n_go <- length(go_order)
 top_y <- max(cell_df$y_cell)
 
 annotation_y <- c(
-    L3          = top_y + annotation_gap + 2.4,
-    L4          = top_y + annotation_gap + 1.6,
-    L5a         = top_y + annotation_gap + 0.8
+    L3          = top_y + annotation_gap + 2,
+    L4          = top_y + annotation_gap + 1.2
 )
 
 ################################
@@ -527,18 +489,20 @@ max_fc <- max(logfc_df$logFC, na.rm = TRUE)
 # bold_genes <- c("GTF2H5", "GTF2B","GTF2A2", "GTF2H4", "POLR2J3", "SNAPC1")
 
 # #story2
-# bold_genes <- c("ATG5","DNAJA1", "GCLC", "MT-ND3", "HSPD1", "NDUFA5", "UQCRFS1", "CYCS", "COX20", "COX7B", "PRDX1", "PRDX3", "ALOX5AP", "S100A9", "ATP5MK", "ATP5F1C", "IL1B", "ABCD3")
+# bold_genes <- c("ATG5","DNAJA1", "GCLC", "MT-ND3", "HSPD1", "NDUFA5", "UQCRFS1", "CYCS", "COX20", "COX7B", "PRDX1", "PRDX3", "ALOX5P", "S100A9", "ATP5MK", "ATP5F1C", "IL1B", "ABCD3")
    
 #story3
-bold_genes <- c("TTBK1", "BRSK1", "CPLX2", "SLC17A7", "SHANK3", "ARC", "ELFN2", "PTPRS", "CD93", "SLC11A1", "ADORA1", "DVL1")
+# bold_genes <- c("TTBK1", "BRSK1", "CPLX2", "SLC17A7", "SHANK3", "ARC", "ELFN2", "PTPRS", "CD93", "SLC11A1", "ADORA1", "DVL1")
+#
 
-gene_labels <- lapply(gene_order, function(g) {
-    if (g %in% bold_genes) {
-        bquote(bold(.(g)))
-    } else {
-        g
-    }
-})
+######### bold genes ###############
+# gene_labels <- lapply(gene_order, function(g) {
+#     if (g %in% bold_genes) {
+#         bquote(bold(.(g)))
+#     } else {
+#         g
+#     }
+# })
 ##########################################
              ## PLOT
 ##########################################
@@ -587,7 +551,7 @@ p <- ggplot() +
     scale_fill_gradient2(
         low = "#7B3294",#"#7D6AAA",#"#2166AC",
         mid = "white",
-        high = "#005A24",#"#008837",#"#AD6B2D",#"#B2182B",
+        high = "#005a24",#"#008837",#"#AD6B2D",#"#B2182B",
         midpoint = 0,
         na.value = "grey20",
         name = "logFC"
@@ -660,19 +624,6 @@ geom_segment(
     color = "black"
 ) +
 
-geom_segment(
-    data = stripe_df,
-    aes(
-        x = x3,
-        xend = x3end,
-        y = y3,
-        yend = y3end,
-        linetype = "Unique"
-    ),
-    inherit.aes = FALSE,
-    linewidth = 0.4,
-    color = "black"
-) +
     
     ###################
     ## layer colors
@@ -680,9 +631,9 @@ geom_segment(
 
     scale_fill_manual(
         values = c(
-            L3 = "#2ED9FF",
-            L4 = "#E4E1E3",
-            L5a = "#FEAF16",
+            L3 = "#16FF32",
+            L4 = "#FE00FA",
+            #L5 = "#FEAF16",
             Absent = "grey50"
         ),
 
@@ -701,7 +652,7 @@ scale_linetype_manual(
 
     scale_x_continuous(
         breaks = seq_along(gene_order),
-        labels = gene_labels,#gene_order,
+        labels = gene_order,#gene_labels,#
         expand = c(0, 0)
     ) +
 
@@ -733,9 +684,9 @@ scale_linetype_manual(
             angle = 90,
             hjust = 1,
             vjust = 0.5,
-            size = 14
+            size = 14, color = "black"
         ), 
-        axis.text.y = element_text(size = 14),
+        axis.text.y = element_text(size = 14, colour = "black"),
         axis.title.x = element_text(size = 18, face = "bold"),
         axis.title.y = element_text(size = 18, face = "bold"),
         legend.title = element_text(face = "bold")
@@ -746,12 +697,9 @@ scale_linetype_manual(
 
 ############
 ## Save
-##########
-plot_file <- file.path(plot_dir, "vmf_story1.pdf")
-ggsave(filename = plot_file, plot = p, width = 12, height = 6, dpi = 300)
+###########
+plot_file <- file.path(plot_dir, "lsim_tx_tl.pdf")
+ggsave(filename = plot_file, plot = p, width = 8, height = 8, dpi = 300)
 
-plot_file <- file.path(plot_dir, "vmf_story2.pdf")
-ggsave(plot_file, p, width = 24, height = 10, dpi = 300)
-
-plot_file <- file.path(plot_dir, "vmf_story3.pdf")
-ggsave(filename = plot_file, plot = p, width = 36, height = 10, dpi = 300)
+plot_file <- file.path(plot_dir, "lsim_synaptic.pdf")
+ggsave(filename = plot_file, plot = p, width = 12, height = 20, dpi = 300)
