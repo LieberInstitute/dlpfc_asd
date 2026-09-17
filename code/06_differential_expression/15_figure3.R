@@ -150,9 +150,81 @@ write_xlsx(tx_tl_terms, "Layer_Transcription_Translation_Terms.xlsx")
 #story3: Synaptic Dysfunction, Membrane Excitability, and Homeostatic Dysregulation
 ################################################################################
 
+library(rrvgo)
+library(org.Hs.eg.db)
+library(dplyr)
+library(tibble)
+
+# Get synaptic GO terms
 synaptic_terms <- GO_all |>
-  filter(str_detect(Description, regex("synap|postsynap|presynap|spine|dendrit|vesicle|calyx of Held|trans-synaptic|plasticity|axon", ignore_case = TRUE)))
-selected_GO3 <- synaptic_terms$ID
+    filter(str_detect(
+        Description,
+        regex(
+            "synap|postsynap|presynap|spine|dendrit|vesicle|calyx of Held|trans-synaptic|plasticity|axon",
+            ignore_case = TRUE
+        )
+    )) |>
+    # Explicitly remove calyx of Held
+    filter(!str_detect(Description, regex("calyx of Held", ignore_case = TRUE)))
+
+
+# Function to reduce redundancy within each ontology
+get_rrvgo_representatives <- function(go_data, ontology, threshold = 0.1) {
+    go_terms <- go_data |>
+        filter(Ontology == ontology) |>
+        distinct(ID) |>
+        pull(ID)
+    
+    if (length(go_terms) < 2) {
+        return(tibble(
+            go = go_terms,
+            cluster = 1,
+            term = NA_character_
+        ))
+    }
+    
+    # Semantic similarity
+    sim_matrix <- calculateSimMatrix(go_terms,
+        orgdb = "org.Hs.eg.db",
+        ont = ontology,
+        method = "Rel")
+    
+    # Score used by rrvgo to choose representative
+    scores <- go_data |>
+        filter(Ontology == ontology) |>
+        group_by(ID) |>
+        summarise(score = max(-log10(p.adjust), na.rm = TRUE),
+            .groups = "drop") |>
+        tibble::deframe()
+    
+    # Reduce redundant terms
+    reduced_terms <- reduceSimMatrix(
+        sim_matrix,
+        scores = scores,
+        threshold = threshold,
+        orgdb = "org.Hs.eg.db"
+    )
+    
+    reduced_terms
+}
+
+# Run separately for BP, MF and CC
+rrvgo_BP <- get_rrvgo_representatives(synaptic_terms, "BP", threshold = 0.1)
+rrvgo_MF <- get_rrvgo_representatives(synaptic_terms, "MF", threshold = 0.1)
+rrvgo_CC <- get_rrvgo_representatives(synaptic_terms, "CC", threshold = 0.1)
+
+
+# combine the three ontologies
+rrvgo_synaptic <- bind_rows(
+    rrvgo_BP,
+    rrvgo_MF,
+    rrvgo_CC
+)
+representative_terms <- rrvgo_synaptic |> filter(termDispensability == 0)
+drop_GO <- c("regulation of postsynaptic density organization", "dendritic spine morphogenesis", "dendrite membrane")
+
+selected_GO3 <- representative_terms |> filter(!term %in% drop_GO) |> pull(go)
+
 GO_plot <- GO_all |> filter(ID %in% selected_GO3)
 
 table(GO_plot$Dataset, GO_plot$ID)
@@ -707,5 +779,5 @@ scale_linetype_manual(
 plot_file <- file.path(plot_dir, "lsim_tx_tl2.pdf")
 ggsave(filename = plot_file, plot = p, width = 8, height = 6, dpi = 300)
 
-plot_file <- file.path(plot_dir, "lsim_synaptic.pdf")
-ggsave(filename = plot_file, plot = p, width = 12, height = 20, dpi = 300)
+plot_file <- file.path(plot_dir, "lsim_synaptic2.pdf")
+ggsave(filename = plot_file, plot = p, width = 10, height = 10, dpi = 300)
