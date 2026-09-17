@@ -121,16 +121,55 @@ metabolic_mito_gene_subset <- focused_mito_df |>
     filter(any(unlist(str_split(genes, ",")) %in% gene_query)) |>
     ungroup()
 
+###filter LAM terms 
+library(rrvgo)
+library(GOSemSim)
+library(org.Hs.eg.db)
+
+# Unique GO terms
+go_terms <- unique(metabolic_mito_gene_subset$ID)
+
+# Calculate semantic similarity
+sim_matrix <- calculateSimMatrix(
+    go_terms,
+    orgdb = "org.Hs.eg.db",
+    ont = "BP",
+    method = "Rel"
+)
+
+# Use a score for selecting representative terms
+scores <- setNames(
+    metabolic_mito_gene_subset$Count,
+    metabolic_mito_gene_subset$ID
+)
+
+# Keep one score per GO ID
+scores <- scores[!duplicated(names(scores))]
+
+reduced_terms <- reduceSimMatrix(
+    sim_matrix,
+    scores = scores,
+    threshold = 0.1,
+    orgdb = "org.Hs.eg.db"
+)
+representative_terms <- reduced_terms |> filter(termDispensability == 0)
+
 
 ####################################
 ## extract GO -> gene relationships
 ###################################
-
+# Filter original GO data to representative terms
 GO_genes <- metabolic_mito_gene_subset |>
-    select(ID, Description, genes) |>
+    filter(ID %in% representative_terms$go) |>
+    dplyr::select(ID, Description, genes) |>
     distinct() |>
     separate_rows(genes, sep = ",") |>
     rename(gene = genes)
+# GO_genes <- metabolic_mito_gene_subset |>
+#     select(ID, Description, genes) |>
+#     distinct() |>
+#     separate_rows(genes, sep = ",") |>
+#     rename(gene = genes)
 
 #############################
 ## add DEG logFC information
@@ -138,7 +177,7 @@ GO_genes <- metabolic_mito_gene_subset |>
 GO_genes2 <- GO_genes |>
     left_join(
         LAM_DEGs |>
-            select(gene_name, logFC) |>
+            dplyr::select(gene_name, logFC) |>
             distinct(),
         by = c("gene" = "gene_name")
     ) |>
@@ -163,7 +202,7 @@ top_genes <- GO_genes2 |>
     group_by(ID) |>
     slice_max(
         max_abs_logFC,
-        n = 3,
+        n = 5,
         with_ties = FALSE
     )
 
@@ -190,7 +229,7 @@ heatmap_df <- expand_grid(
     left_join(
         GO_genes_plot |>
             mutate(present = TRUE) |>
-            select(
+            dplyr::select(
                 ID,
                 Description,
                 gene,
@@ -216,7 +255,7 @@ go_labels <- metabolic_mito_gene_subset |>
         Description_wrapped = str_wrap(Description, width = 25)
     )
 heatmap_df <- heatmap_df |>
-    select(-Description) |>
+    dplyr::select(-Description) |>
     left_join(
         go_labels,
         by = "ID"
@@ -224,7 +263,7 @@ heatmap_df <- heatmap_df |>
     mutate(
         Description = Description_wrapped
     ) |>
-    select(-Description_wrapped)
+    dplyr::select(-Description_wrapped)
 go_order <- go_labels$Description_wrapped
 
 heatmap_df <- heatmap_df |>
@@ -241,7 +280,7 @@ genes_used <- gene_order
 logfc_df <- LAM_DEGs |>
     filter(gene_name %in% genes_used) |>
     mutate(logFC = logFC) |>
-    select(gene_name, logFC, adj.P.Val ) |>
+    dplyr::select(gene_name, logFC, adj.P.Val ) |>
     distinct()
 
 #########################################
@@ -604,7 +643,7 @@ p <- ggplot() +
     ## theme
     #################
 
-    theme_minimal(base_size = 14) +
+    theme_minimal(base_size = 16) +
 
     theme(
         panel.grid = element_blank(),
@@ -612,9 +651,10 @@ p <- ggplot() +
             angle = 90,
             hjust = 1,
             vjust = 0.5,
-            size = 14
+            size = 16,
+            colour = "black"
         ), 
-        axis.text.y = element_text(size = 14),
+        axis.text.y = element_text(size = 16, colour = "black"),
         axis.title.x = element_text(size = 18, face = "bold"),
         axis.title.y = element_text(size = 18, face = "bold"),
         legend.title = element_text(face = "bold")
@@ -626,5 +666,5 @@ p <- ggplot() +
 ############
 ## Save
 ##########
-plot_file <- file.path(plot_dir, "metabolic_story.pdf")
-ggsave(filename = plot_file, plot = p, width = 12, height = 15, dpi = 300)
+plot_file <- file.path(plot_dir, "metabolic_story_short.pdf")
+ggsave(filename = plot_file, plot = p, width = 10, height = 8, dpi = 300)
