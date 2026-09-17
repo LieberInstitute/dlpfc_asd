@@ -50,10 +50,10 @@ LSIM_unique_DEGs <- LSIM_unique_DEGs |>
 #     select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
 LSIM_unique_DEGs_std <- LSIM_unique_DEGs |>
     mutate(Dataset = cluster_short) |>
-    select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
+    dplyr::select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
 LSIM_full_DEGs_std <- LSIM_all_layers |>
     mutate(Dataset = cluster) |>
-    select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
+    dplyr::select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
 #DEG_all <- bind_rows(LA_DEGs_std, LSIM_full_DEGs_std, LSIM_unique_DEGs_std)
 DEG_all <- bind_rows(LSIM_full_DEGs_std, LSIM_unique_DEGs_std)
 
@@ -65,23 +65,7 @@ data_dir_GO <- here("processed-data", "06_differential_expression", "09_GO", "of
 #GO_unique_LSIM <- read.csv(here(data_dir_GO, "unique_DEGs_GO_results_by_clusters.csv"))
 unique_genes <- unique(LSIM_unique_DEGs_std$gene_name)
 
-GO_unique_LSIM <- GO_all_LSIM_filt |>
-    rowwise() |>
-    mutate(
-        geneID = paste(
-            intersect(
-                strsplit(geneID, "/")[[1]],
-                unique_genes
-            ),
-            collapse = "/"
-        )
-    ) |>
-    ungroup() |>
-    filter(geneID != "")
 
-GO_unique_LSIM <- GO_unique_LSIM |>
-    mutate(Cluster_short = paste0(sub("~.*", "", Cluster),
-        "_", sub(".*_", "", Cluster)))
 ######################################################################
 
 GO_full_LSIM <- readRDS(here(data_dir_GO,"GO_result_voomLMFit_full.rds"))
@@ -119,6 +103,23 @@ GO_unique_LSIM_filt <- GO_unique_LSIM |>
         Regulation = ifelse(grepl("_up", Cluster_short), "up", "down")
     )
 
+GO_unique_LSIM <- GO_all_LSIM_filt |>
+    rowwise() |>
+    mutate(
+        geneID = paste(
+            intersect(
+                strsplit(geneID, "/")[[1]],
+                unique_genes
+            ),
+            collapse = "/"
+        )
+    ) |>
+    ungroup() |>
+    filter(geneID != "")
+
+GO_unique_LSIM <- GO_unique_LSIM |>
+    mutate(Cluster_short = paste0(sub("~.*", "", Cluster),
+        "_", sub(".*_", "", Cluster)))
 # Prepare plotting dataframe
 #GO_all <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
 GO_all <- bind_rows(GO_all_LSIM_filt, GO_unique_LSIM_filt)
@@ -130,10 +131,15 @@ GO_all <- bind_rows(GO_all_LSIM_filt, GO_unique_LSIM_filt)
 tx_tl_terms <- GO_all |>
     filter(str_detect(
         Description, 
-        regex("transcript|translat|polymerase|TFIID|ribonucleoprotein|ribosome|tRNA|rRNA|initiation factor", ignore_case = TRUE)))
-selected_GO <- tx_tl_terms$ID
+        regex("transcript|translat|polymerase|TFIID|ribonucleoprotein|ribosome|tRNA|rRNA|initiation factor", ignore_case = TRUE)))#
 
-GO_plot <- GO_all |> filter(ID %in% selected_GO)
+drop_terms <- c("DNA-directed RNA polymerase complex", "translation factor activity","translation initiation factor activity", "RNA polymerase II general transcription initiation factor activity")
+
+tx_tl_terms_filtered <- tx_tl_terms |> filter(!Description %in% drop_terms)
+
+selected_GO <-  tx_tl_terms_filtered$ID
+
+GO_plot <- GO_all |> filter(ID %in% selected_GO) 
 
 table(GO_plot$Dataset, GO_plot$ID)
 
@@ -181,7 +187,7 @@ layers <- c("L3", "L3_unique", "L4", "L4_unique")
 ###################################
 
 GO_genes <- GO_plot3 |>
-    select(ID, Description, Layer, geneID) |>
+    dplyr::select(ID, Description, Layer, geneID) |>
     distinct() |>
     separate_rows(geneID, sep = "/") |>
     rename(gene = geneID)
@@ -205,7 +211,7 @@ GO_genes2 <- GO_genes |>
     left_join(
         DEG_all |>
             filter(Dataset %in% c("L3", "L4")) |>
-            select(
+            dplyr::select(
                 gene_name,
                 Dataset,
                 logFC
@@ -265,7 +271,7 @@ heatmap_df <- expand_grid(
     left_join(
         GO_genes_plot |>
             mutate(present = TRUE) |>
-            select(
+            dplyr::select(
                 ID,
                 Description,
                 gene,
@@ -300,7 +306,7 @@ go_labels <- GO_plot3 |>
         Description_wrapped = str_wrap(Description, width = 30)
     )
 heatmap_df <- heatmap_df |>
-    select(-Description) |>
+    dplyr::select(-Description) |>
     left_join(
         go_labels,
         by = "ID"
@@ -308,7 +314,7 @@ heatmap_df <- heatmap_df |>
     mutate(
         Description = Description_wrapped
     ) |>
-    select(-Description_wrapped)
+    dplyr::select(-Description_wrapped)
 go_order <- go_labels$Description_wrapped
 
 heatmap_df <- heatmap_df |>
@@ -325,7 +331,7 @@ genes_used <- gene_order
 logfc_df <- DEG_all |>
     filter(Dataset %in% layers, gene_name %in% genes_used) |>
     mutate(logFC = logFC / 100) |>
-    select(gene_name, Dataset, logFC, adj.P.Val ) |>
+    dplyr::select(gene_name, Dataset, logFC, adj.P.Val ) |>
     distinct()
 
 
@@ -698,8 +704,8 @@ scale_linetype_manual(
 ############
 ## Save
 ###########
-plot_file <- file.path(plot_dir, "lsim_tx_tl.pdf")
-ggsave(filename = plot_file, plot = p, width = 8, height = 8, dpi = 300)
+plot_file <- file.path(plot_dir, "lsim_tx_tl2.pdf")
+ggsave(filename = plot_file, plot = p, width = 8, height = 6, dpi = 300)
 
 plot_file <- file.path(plot_dir, "lsim_synaptic.pdf")
 ggsave(filename = plot_file, plot = p, width = 12, height = 20, dpi = 300)
