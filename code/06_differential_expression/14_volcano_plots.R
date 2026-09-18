@@ -10,7 +10,9 @@ library("dplyr")
 library("scuttle")
 library("edgeR")
 library("readxl")
+library("ggplot2")
 library("ggrepel")
+library("grid")
 library("here")
 library("sessioninfo")
 
@@ -153,259 +155,419 @@ plot_file <- file.path(plot_dir, "LA_volcano_GO_heatmap.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
 
 
+########################
+# LSIM volcano plots
+########################
+# ------------------------
+# Common settings
+# ------------------------
+
+x_limits <- c(-2.3, 2.3)
+x_breaks <- -2:2
+
+common_theme <- theme_bw() +
+    theme(
+        axis.text.x = element_text(
+            size = 25,
+            color = "black"
+        ),
+        axis.text.y = element_text(
+            size = 25,
+            color = "black"
+        ),
+        axis.title.x = element_text(
+            size = 25
+        ),
+        axis.title.y = element_text(
+            size = 25
+        ),
+        panel.border = element_rect(
+            color = "black",
+            fill = NA,
+            linewidth = 1.3
+        ),
+        plot.margin = margin(
+            t = 20,
+            r = 20,
+            b = 20,
+            l = 20
+        )
+    )
+
+x_label <- expression(
+    Delta ~ log[2] * FC ~
+    "per 1% increase in Mito Ratio"
+)
+
+y_label <- expression(
+    -log[10](FDR)
+)
+
+
+# ---------------------------------------
+#  Function to generate volcano plot
+# ---------------------------------------
+
+make_volcano <- function(
+    data,
+    deg_genes,
+    sfari_genes,
+    point_color,
+    label_only_deg = TRUE
+) {
+
+    volcano_df <- data |>
+        mutate(
+            neg_log10_p = -log10(adj.P.Val),
+
+            marker_type = case_when(
+                gene_name %in% deg_genes ~ "DEGs",
+                TRUE ~ "Other"
+            ),
+
+            logFC_plot = logFC * 0.01
+        )
+
+
+    # Select genes to label
+    if (label_only_deg) {
+
+        label_df <- volcano_df |>
+            filter(
+                gene_name %in% sfari_genes,
+                gene_name %in% deg_genes
+            )
+
+    } else {
+
+        label_df <- volcano_df |>
+            filter(
+                gene_name %in% sfari_genes
+            )
+
+    }
+
+
+    # -----------------------------------------------------
+    # Plot
+    # -----------------------------------------------------
+
+    p <- ggplot(
+        volcano_df,
+        aes(
+            x = logFC_plot,
+            y = neg_log10_p
+        )
+    ) +
+
+        # Background genes
+        geom_point(
+            data = subset(
+                volcano_df,
+                marker_type == "Other"
+            ),
+            color = "grey60",
+            alpha = 0.5
+        ) +
+
+        # DEGs
+        geom_point(
+            data = subset(
+                volcano_df,
+                marker_type != "Other"
+            ),
+            color = point_color,
+            size = 1
+        ) +
+
+        # Gene labels
+        geom_text_repel(
+            data = label_df,
+            aes(x = logFC_plot, y = neg_log10_p, label = gene_name),
+            color = "black",
+            size = 7,
+            
+            max.overlaps = Inf,
+            
+            box.padding = 0.4,
+            point.padding = 0.15,
+            
+            force = 1.5,
+            force_pull = 1,
+            
+            min.segment.length = 0,
+            
+            segment.color = "grey30",
+            segment.size = 0.35,
+            
+            direction = "both",
+            
+            seed = 123
+        ) +
+
+        # Zero line
+        geom_vline(
+            xintercept = 0,
+            linetype = "dashed"
+        ) +
+
+        # Consistent x-axis
+        scale_x_continuous(
+            breaks = x_breaks,
+            limits = x_limits,
+            expand = c(0, 0)
+        ) +
+
+        # Y-axis with additional top breathing room
+        scale_y_continuous(
+            expand = expansion(
+                mult = c(0.03, 0.15)
+            )
+        ) +
+
+        xlab(x_label) +
+        ylab(y_label) +
+
+        common_theme
+
+    return(p)
+}
+
 #############
-# layer 5
+##layer 5
 #############
 deg_model_vmf_5 <- readRDS(file = here(data_dir_vmf,"i_voomLmFit_L5.rds"))
 DEGs_vmf_5 <- read.csv(file = here(data_dir_vmf,"DEG_L5_FDR0.05.csv"), stringsAsFactors = FALSE)
 
-#SFARI_gene <- c("SHANK1", "SHANK3", "CNOT3", "PTEN", "FOXG1")
-SFARI_gene <- c("CASP1", "CHPT1", "SBDS") # derived from CUX1
-volcano_df <- deg_model_vmf_5 |>
-    mutate(
-        neg_log10_p = -log10(adj.P.Val),
-        marker_type = case_when(gene_name %in% DEGs_vmf_5$gene_name ~ "L5 DEGs",
-            TRUE ~ "Other"),
-        logFC_plot = logFC * 0.01
-    )
-
-label_df <- volcano_df |> filter(gene_name %in% SFARI_gene)
-
-p <- ggplot(volcano_df, aes(x = logFC_plot, y = neg_log10_p)) +
-
-    # Plot background genes first
-    geom_point(
-        data = subset(volcano_df, marker_type == "Other"),
-        color = "grey60",
-        alpha = 0.5
-    )+
-
-    # Plot marker genes on top
-    geom_point(
-        data = subset(volcano_df, marker_type != "Other"),
-        color = "#FEAF16",
-        size = 1
-    ) +
-
-    geom_text_repel(data = label_df, #subset(volcano_df, marker_type != "Other"),
-        aes(x = logFC_plot, # x coordinate of the point
-            y = neg_log10_p, # y coordinate of the point
-            label = gene_name),
-        color = "black",
-        #family= "sans", #fontface="bold",
-        size = 8, max.overlaps = Inf, # allow all labels
-        box.padding = 1.2,
-        force = 6,
-        force_pull = 0.1,
-        nudge_y = 0.2,
-        nudge_x = 0.2,
-        point.padding = 0.3,
-        direction = "both"
-  ) +
-    geom_vline(xintercept = 0, linetype = "dashed") +
-    theme_bw()+
-    xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in Mito Ratio")) +
-    ylab(expression(-log[10](FDR)))
-
-p <-p+ coord_cartesian(
-    xlim = c(min(volcano_df$logFC_plot), max(volcano_df$logFC_plot) + 0.5)
-) + theme(
-    axis.text.x = element_text(size = 25, color = "black"),     # tick labels
-    axis.text.y = element_text(size = 25, color = "black"),
-    axis.title.x = element_text(size = 25),
-    axis.title.y = element_text(size = 25),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3)
+SFARI_gene_L5 <- c(
+    "CASP1",
+    "CHPT1",
+    "SBDS"
 )
 
-p <- p +
-    annotate("segment",
-           x = -1.8, xend = -1.8, y = 0.25, yend = 0.1,
-           color = "#B66353", linewidth = 1.1,
-           arrow = arrow(length = unit(0.3, "cm"), type = "closed")) +
-    annotate("segment",
-           x = 0.55, xend = 0.55, y = 0.1, yend = 0.25,
-           color = "#B66353", linewidth = 1.1,
-           arrow = arrow(length = unit(0.3, "cm"), type = "closed"))+
+p5 <- make_volcano(
+    data = deg_model_vmf_5,
+    deg_genes = DEGs_vmf_5$gene_name,
+    sfari_genes = SFARI_gene_L5,
+    point_color = "#FEAF16",
+    label_only_deg = FALSE
+)
 
-    annotate("text", x = -1.24, y = 0.1, label = "ASD", vjust = 0,
-        color="#B66353", size=12) +
+p5 <- p5 +
 
-    annotate("text", x = 1, y = 0.1, label = "ASD", vjust = 0,
-        color="#B66353", size=12)
+    annotate(
+        "segment",
+        x = -1.8,
+        xend = -1.8,
+        y = 0.25,
+        yend = 0.1,
+        color = "#B66353",
+        linewidth = 1.1,
+        arrow = arrow(
+            length = unit(0.3, "cm"),
+            type = "closed"
+        )
+    ) +
+
+    annotate(
+        "segment",
+        x = 0.55,
+        xend = 0.55,
+        y = 0.1,
+        yend = 0.25,
+        color = "#B66353",
+        linewidth = 1.1,
+        arrow = arrow(
+            length = unit(0.3, "cm"),
+            type = "closed"
+        )
+    ) +
+
+    annotate(
+        "text",
+        x = -1.24,
+        y = 0.1,
+        label = "ASD",
+        vjust = 0,
+        color = "#B66353",
+        size = 12
+    ) +
+
+    annotate(
+        "text",
+        x = 1,
+        y = 0.1,
+        label = "ASD",
+        vjust = 0,
+        color = "#B66353",
+        size = 12
+    )
 
 plot_file <- file.path(plot_dir, "L5_volcano1.pdf")
-ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
-
+ggsave(filename = plot_file, plot = p5, width = 7, height = 6, dpi = 300)
 
 #############
 ##layer 4
 #############
 deg_model_vmf_4 <- readRDS(file = here(data_dir_vmf,"i_voomLmFit_L4.rds"))
 DEGs_vmf_4 <- read.csv(file = here(data_dir_vmf,"DEG_L4_FDR0.05.csv"), stringsAsFactors = FALSE)
-deg_model_vmf_4 |>
-  filter(-log10(adj.P.Val) > 1.8) |>
-  select(gene_name)
-SFARI_gene <- c("SHANK1", "SHANK3", "CNTNAP2", "KCNB1", "CUX1", "CUX2", "HNRNPK", "CAMK2A",  "SIN3A", "CNOT3", "PTEN") #"FOXG1",  
-volcano_df <- deg_model_vmf_4 |>
-    mutate(
-        neg_log10_p = -log10(adj.P.Val),
-        marker_type = case_when(gene_name %in% DEGs_vmf_4$gene_name ~ "L4 DEGs",
-            TRUE ~ "Other")
-    )
-label_df <- volcano_df |>
-    filter(gene_name %in% SFARI_gene, gene_name %in% DEGs_vmf_4$gene_name)
-p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
 
-    # Plot background genes first
-    geom_point(
-        data = subset(volcano_df, marker_type == "Other"),
-        color = "grey60",
-        alpha = 0.5
-    ) +
-
-    # Plot marker genes on top
-    geom_point(
-        data = subset(volcano_df, marker_type != "Other"),
-        col = "#FE00FA",
-        size = 1
-    ) +
-
-    geom_text_repel(
-        data = label_df, #subset(volcano_df, marker_type != "Other"),
-        aes(x = logFC * 0.01, # x coordinate of the point
-            y = neg_log10_p, # y coordinate of the point
-            label = gene_name),
-        color = "black",
-        #family= "sans", #fontface="bold",
-        size = 8,
-        max.overlaps = Inf, # allow all labels
-        box.padding = 0.5,
-        force = 6,
-        force_pull=0.2,
-        nudge_y = 0.4,
-        nudge_x = 0.5
-    )+
-    geom_vline(xintercept = 0, linetype = "dashed") +
-    theme_bw()+
-    xlab(expression(Delta ~ log[2] * FC ~ "per 1% increase in Mito Ratio")) +
-    ylab(expression(-log[10](FDR)))
-p <-p+ coord_cartesian(
-    xlim = c(min(volcano_df$logFC*0.01), max(volcano_df$logFC*0.01) + 0.5)
-) + theme(
-    axis.text.x = element_text(size = 25, color = "black"),     # tick labels
-    axis.text.y = element_text(size = 25, color = "black"),
-    axis.title.x = element_text(size = 25),
-    axis.title.y = element_text(size = 25),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3),
-    plot.margin = margin(t = 10, b=10, r=10, l=10) #to fix clip off issue on top left
+SFARI_gene_L4 <- c(
+    "SHANK1",
+    "SHANK3",
+    "CNTNAP2",
+    "KCNB1",
+    "CUX1",
+    "CUX2",
+    "HNRNPK",
+    "CAMK2A",
+    "SIN3A",
+    "CNOT3",
+    "PTEN"
 )
 
-p <- p +
-    annotate("segment",
-           x = -1.9, xend = -1.9, y = 0.25, yend = 0.1,
-           color = "#B66353", linewidth = 1.1,
-           arrow = arrow(length = unit(0.3, "cm"), type = "closed")) +
-    annotate("segment",
-           x = 0.7, xend = 0.7, y = 0.1, yend = 0.25,
-           color = "#B66353", linewidth = 1.1,
-           arrow = arrow(length = unit(0.3, "cm"), type = "closed"))+
+p4 <- make_volcano(
+    data = deg_model_vmf_4,
+    deg_genes = DEGs_vmf_4$gene_name,
+    sfari_genes = SFARI_gene_L4,
+    point_color = "#FE00FA",
+    label_only_deg = TRUE
+)
 
-    annotate("text", x = -1.3, y = 0.1, label = "ASD", vjust = 0,
-        color="#B66353", size=12) +
+p4 <- p4 +
 
-    annotate("text", x = 1.3, y = 0.1, label = "ASD", vjust = 0,
-        color="#B66353", size=12)
+    annotate(
+        "segment",
+        x = -1.9,
+        xend = -1.9,
+        y = 0.25,
+        yend = 0.1,
+        color = "#B66353",
+        linewidth = 1.1,
+        arrow = arrow(
+            length = unit(0.3, "cm"),
+            type = "closed"
+        )
+    ) +
+
+    annotate(
+        "segment",
+        x = 0.7,
+        xend = 0.7,
+        y = 0.1,
+        yend = 0.25,
+        color = "#B66353",
+        linewidth = 1.1,
+        arrow = arrow(
+            length = unit(0.3, "cm"),
+            type = "closed"
+        )
+    ) +
+
+    annotate(
+        "text",
+        x = -1.3,
+        y = 0.1,
+        label = "ASD",
+        vjust = 0,
+        color = "#B66353",
+        size = 12
+    ) +
+
+    annotate(
+        "text",
+        x = 1.3,
+        y = 0.1,
+        label = "ASD",
+        vjust = 0,
+        color = "#B66353",
+        size = 12
+    )
+
 plot_file <- file.path(plot_dir, "L4_volcano1.pdf")
-ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
+ggsave(filename = plot_file, plot = p4, width = 7, height = 6, dpi = 300)
 
 #############
 ##layer 3
 #############
 deg_model_vmf_3 <- readRDS(file = here(data_dir_vmf,"i_voomLmFit_L3.rds"))
 DEGs_vmf_3 <- read.csv(file = here(data_dir_vmf,"DEG_L3_FDR0.05.csv"), stringsAsFactors = FALSE)
-deg_model_vmf_3 |>
-  filter(-log10(adj.P.Val) > 1.8) |>
-  select(gene_name)
-SFARI_gene <- c("SHANK3", "SHANK1", "KCNB1", "CUX2", "CUX1", "HNRNPK", "CAMK2A", "CNTNAP2", "FOXG1", "SIN3A", "CNOT3", "PTEN")
-volcano_df <- deg_model_vmf_3 |>
-  mutate(
-    neg_log10_p = -log10(adj.P.Val),
-    marker_type = case_when(
-      gene_name %in% DEGs_vmf_3$gene_name ~ "L3 DEGs",
-      TRUE ~ "Other"
-    )
-  )
 
-label_df <- volcano_df |>
-    filter(gene_name %in% SFARI_gene, gene_name %in% DEGs_vmf_3$gene_name)
-p <- ggplot(volcano_df, aes(x = logFC*0.01, y = neg_log10_p)) +
-
-  # Plot background genes first
-  geom_point(
-    data = subset(volcano_df, marker_type == "Other"),
-    color = "grey60",
-    alpha = 0.5
-  ) +
-
-  # Plot marker genes on top
-  geom_point(
-    data = subset(volcano_df, marker_type != "Other"),
-    color = "#16FF32",
-    size = 1
-  ) +
-
-  geom_text_repel(
-    data = label_df, #subset(volcano_df, marker_type != "Other"),
-       aes(
-      x = logFC*0.01,       # x coordinate of the point
-      y = neg_log10_p,      # y coordinate of the point
-      label = gene_name
-    ),
-    color = "black",
-    #family= "sans", #fontface="bold",
-    size = 8,
-    max.overlaps = Inf,# allow all labels
-    box.padding = 1.5,
-    force = 6,
-      force_pull=0.01,
-      nudge_y = 0.1,
-      nudge_x = 0.2,
-    point.padding = 0.3,
-  ) +
-
-  geom_vline(xintercept = 0, linetype = "dashed") +
-
-  theme_bw() +
-
-  xlab(expression(Delta ~ log[2]*FC ~ "per 1% increase in Mito Ratio")) +
-  ylab(expression(-log[10](FDR)))
-p <-p+ theme(
-    axis.text.x = element_text(size = 25, color = "black"),     # tick labels
-    axis.text.y = element_text(size = 25, color = "black"),
-    axis.title.x = element_text(size = 25),
-    axis.title.y = element_text(size = 25),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3)
+SFARI_gene_L3 <- c(
+    "SHANK3",
+    "SHANK1",
+    "KCNB1",
+    "CUX2",
+    "CUX1",
+    "HNRNPK",
+    "CAMK2A",
+    "CNTNAP2",
+    "FOXG1",
+    "SIN3A",
+    "CNOT3",
+    "PTEN"
 )
 
-p <- p +
-    annotate("segment",
-           x = -1.6, xend = -1.6, y = 0.35, yend = 0.1,
-           color = "#B66353", linewidth = 1.1,
-           arrow = arrow(length = unit(0.3, "cm"), type = "closed")) +
-    annotate("segment",
-           x = 0.8, xend = 0.8, y = 0.1, yend = 0.35,
-           color = "#B66353", linewidth = 1.1,
-           arrow = arrow(length = unit(0.3, "cm"), type = "closed"))+
+p3 <- make_volcano(
+    data = deg_model_vmf_3,
+    deg_genes = DEGs_vmf_3$gene_name,
+    sfari_genes = SFARI_gene_L3,
+    point_color = "#16FF32",
+    label_only_deg = TRUE
+)
 
-    annotate("text", x = -1.19, y = 0.1, label = "ASD", vjust = 0,
-        color="#B66353", size=12) +
+p3 <- p3 +
 
-    annotate("text", x = 1.21, y = 0.1, label = "ASD", vjust = 0,
-        color="#B66353", size=12)
+    annotate(
+        "segment",
+        x = -1.8,
+        xend = -1.8,
+        y = 0.3,
+        yend = 0.1,
+        color = "#B66353",
+        linewidth = 1.1,
+        arrow = arrow(
+            length = unit(0.3, "cm"),
+            type = "closed"
+        )
+    ) +
+
+    annotate(
+        "segment",
+        x = 0.8,
+        xend = 0.8,
+        y = 0.1,
+        yend = 0.3,
+        color = "#B66353",
+        linewidth = 1.1,
+        arrow = arrow(
+            length = unit(0.3, "cm"),
+            type = "closed"
+        )
+    ) +
+
+    annotate(
+        "text",
+        x = -1.19,
+        y = 0.1,
+        label = "ASD",
+        vjust = 0,
+        color = "#B66353",
+        size = 12
+    ) +
+
+    annotate(
+        "text",
+        x = 1.3,
+        y = 0.1,
+        label = "ASD",
+        vjust = 0,
+        color = "#B66353",
+        size = 12
+    )
 
 plot_file <- file.path(plot_dir, "L3_volcano1.pdf")
-ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
-
+ggsave(filename = plot_file, plot = p3, width = 7, height = 6, dpi = 300)
 
 ## Reproducibility information
 print("Reproducibility information:")
