@@ -25,85 +25,133 @@ LA_model<- readRDS(here(data_dir_LA, "tt_diagnosis_only.rds"))
 ## LA DEGs has gene names
 deg_model_LA <- read.csv(file = here(data_dir_LA,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
 LA_DEGs <- deg_model_LA$gene_name
-SFARI_gene <- c("HYDIN", "GSTM1",  "HNRNPK", "PRODH", "ELOVL2", "ZNF559", "SDC2")
-#, "SDC2", "GPC6",
+SFARI_gene <- c("GSTM1", "PRODH", "ELOVL2", "BBOX1", "PLA2G5","GPAM", "CHST7", "PIPOX", "SLC13A5", "SLC7A10", "INHBB", "EDNRB", "PAQR8", "HYDIN", "HNRNPK","ZNF559") ## these are custom heatmap degs, not all are SFARI
+
+#SFARI_gene <- c("HYDIN", "GSTM1",  "HNRNPK", "PRODH", "ELOVL2", "ZNF559", "SDC2")
+#, "SDC2", "GPC6", ### these are present in SFARI
 volcano_df <- LA_model |>
     mutate(
         neg_log10_p = -log10(adj.P.Val),
         marker_type = case_when(
-            gene_name %in% LA_DEGs & logFC > 0  ~ "Upregulated",
-            gene_name %in% LA_DEGs & logFC < 0  ~ "Downregulated",
+            gene_name %in% LA_DEGs & logFC > 0 ~ "Upregulated",
+            gene_name %in% LA_DEGs & logFC < 0 ~ "Downregulated",
             TRUE ~ "Other"
         )
     )
 
-label_df <- volcano_df |> filter(gene_name %in% SFARI_gene)
+label_df <- volcano_df |>
+    filter(gene_name %in% SFARI_gene) |>
+    mutate(
+        label_side = if_else(logFC < 0, "left", "right") #add label sides
+    )
+
 
 p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
 
-    # Plot background genes first
+    # Background genes first
     geom_point(
         data = subset(volcano_df, marker_type == "Other"),
         color = "grey60",
         alpha = 0.5
     ) +
 
-    # Plot marker genes on top
-    geom_point(data = subset(volcano_df, marker_type != "Other"),
-        aes(color = marker_type) #size = 2
-        ) +
-    scale_color_manual(values = c(
-        "Upregulated" = "#B66353",
-        "Downregulated" = "#4F6980"
-    ), guides)+
+    # DEGs
+    geom_point(
+        data = subset(volcano_df, marker_type != "Other"),
+        aes(color = marker_type)
+    ) +
+
+    scale_color_manual(
+        values = c(
+            "Upregulated" = "#B66353",
+            "Downregulated" = "#B66353"
+        )
+    ) +
+
+    # SFARI labels on the LEFT
     geom_text_repel(
-        data = label_df, #subset(volcano_df, marker_type != "Other"),
+        data = subset(label_df, label_side == "left"),
         aes(label = gene_name),
         color = "black",
-        size = 8,
-        max.overlaps = Inf, # allow all labels
-        box.padding = 2,
-        force = 6,
-        force_pull = 0.2,
-        nudge_y = 0.3,
-        nudge_x = 0.3
-        #point.padding = 0.3,
-        #direction = "both"
+        size = 6,
+        max.overlaps = Inf,
+        box.padding = 1.1,
+        point.padding = 0.5,
+        force = 3,
+        force_pull = 0.5,
+        nudge_x = -0.5,
+        direction = "y",
+        hjust = 1,
+        min.segment.length = 0,
+        segment.color = "grey40",
+        segment.size = 0.4,
+        seed = 123
     ) +
-    geom_vline(xintercept = 0, linetype = "dashed") +
+
+    # SFARI labels on the RIGHT
+    geom_text_repel(
+        data = subset(label_df, label_side == "right"),
+        aes(label = gene_name),
+        color = "black",
+        size = 6,
+        max.overlaps = Inf,
+        box.padding = 0.5,
+        point.padding = 0.3,
+        force = 1.5,
+        force_pull = 1,
+        nudge_x = 0.3,
+        direction = "y",
+        hjust = 0,
+        min.segment.length = 0,
+        segment.color = "grey40",
+        segment.size = 0.4,
+        seed = 123
+    ) +
+
+    # Zero line
+    geom_vline(
+        xintercept = 0,
+        linetype = "dashed"
+    ) +
+
     theme_bw() +
+
     xlab("logFC") +
-    ylab(expression(-log[10](FDR)))
+    ylab(expression(-log[10](FDR))) +
 
-p <-p+ coord_cartesian(
-    xlim = c(min(volcano_df$logFC), max(volcano_df$logFC) + 0.7)
-)+ theme(
-    axis.text.x = element_text(size = 25, color = "black"),     # tick labels
-    axis.text.y = element_text(size = 25, color = "black"),
-    axis.title.x = element_text(size = 25),
-    axis.title.y = element_text(size = 25),
-    legend.position = "none",
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.3)
-)
-# y_pos <- 0.1# min(volcano_df$neg_log10_p) + 0.5
-# 
-# p<-p +
-#     annotate("segment", x = -2.6, xend = -3.3, y = y_pos, yend = y_pos,
-#         color = "#4F6980", linewidth = 1.1,
-#         arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
-# 
-#     annotate("segment", x = 2, xend = 2.7, y = y_pos, yend = y_pos,
-#         color="#B66353", linewidth = 1.1,
-#         arrow = arrow(length = unit(0.5, "cm"), type = "closed")) +
-# 
-#     annotate("text", x = -1.9, y = y_pos, label = "NTC", vjust = 0,
-#         color="#4F6980", size=14) +
-# 
-#     annotate("text", x = 1.33, y = y_pos, label = "ASD", vjust = 0,
-#         color="#B66353", size=14)
+    coord_cartesian(
+        xlim = c(
+            min(volcano_df$logFC),
+            max(volcano_df$logFC) + 0.7
+        )
+    ) +
 
-plot_file <- file.path(plot_dir, "LA_volcano2.pdf")
+    theme(
+        axis.text.x = element_text(
+            size = 25,
+            color = "black"
+        ),
+        axis.text.y = element_text(
+            size = 25,
+            color = "black"
+        ),
+        axis.title.x = element_text(
+            size = 25
+        ),
+        axis.title.y = element_text(
+            size = 25
+        ),
+        legend.position = "none",
+        panel.border = element_rect(
+            color = "black",
+            fill = NA,
+            linewidth = 1.3
+        )
+    )
+
+plot_file <- file.path(plot_dir, "LA_volcano_GO_heatmap.pdf")
 ggsave(filename = plot_file, plot = p, width = 7, height = 6, dpi = 300)
+
 
 #############
 # layer 5
@@ -112,7 +160,7 @@ deg_model_vmf_5 <- readRDS(file = here(data_dir_vmf,"i_voomLmFit_L5.rds"))
 DEGs_vmf_5 <- read.csv(file = here(data_dir_vmf,"DEG_L5_FDR0.05.csv"), stringsAsFactors = FALSE)
 
 #SFARI_gene <- c("SHANK1", "SHANK3", "CNOT3", "PTEN", "FOXG1")
-SFARI_gene <- c("CASP1") # derived from CUX1
+SFARI_gene <- c("CASP1", "CHPT1", "SBDS") # derived from CUX1
 volcano_df <- deg_model_vmf_5 |>
     mutate(
         neg_log10_p = -log10(adj.P.Val),
