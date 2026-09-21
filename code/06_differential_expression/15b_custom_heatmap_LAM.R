@@ -26,7 +26,7 @@ gene_query <- LAM_DEGs |> pull(gene_name)
 go_df <- read.csv(here(data_dir_LAM_GO, "GO_sig_terms_genes_LAM_05.csv"))
 go_df$Description
 
-# 1. Filter overall metabolic and mitochondrial GO terms
+# Filter overall metabolic and mitochondrial GO terms
 # metabolic_mito_df <- go_df |>
 #     filter(str_detect(Description, 
 #         regex("metabol|mitochon|respirat|oxidat|energy|respirat|lipid|glycoly|catabol|fatty acid|carnitine|citrate|peroxisom|atp|electron transport", ignore_case = TRUE)))
@@ -326,22 +326,6 @@ annotation_height <- 0.25#0.35
 
 heatmap_df <- heatmap_df |>
     mutate(
-        # #########################
-        # ## unique layer flag
-        # ##########################
-        # 
-        # is_unique = grepl("_unique$", Layer),
-        # 
-        # ########################################
-        # ## same fill for unique/non-unique
-        # ########################################
-        # 
-        # base_layer = case_when(
-        #     str_detect(Layer, "^L3")  ~ "L3",
-        #     str_detect(Layer, "^L4")  ~ "L4",
-        #     str_detect(Layer, "^L5a") ~ "L5a"
-        # ),
-        # 
         ###################
         ## positions
         ##################
@@ -370,34 +354,7 @@ cell_df <- expand_grid(
     mutate(
         x_cell = as.numeric(gene_factor),
         y_cell = (seq_along(rev(go_order)) * row_spacing)[as.numeric(go_factor)])
-# 
-# ##########################
-# ## stripe overlay
-# ############################
-# 
-# stripe_df <- heatmap_df |>
-#     filter(present, is_unique) |>
-#     mutate(
-#         #############################
-#         ## stripe coordinates
-#         ###########################
-#         
-#         x1 = x - 0.38,
-#         x2 = x - 0.08,
-#         x3 = x + 0.22,
-#         
-#         x1end = x - 0.18,
-#         x2end = x + 0.12,
-#         x3end = x + 0.42,
-#         
-#         y1 = y - 0.12,
-#         y2 = y - 0.12,
-#         y3 = y - 0.12,
-#         
-#         y1end = y + 0.12,
-#         y2end = y + 0.12,
-#         y3end = y + 0.12
-#     )
+
 
 #################################
 ## top annotation positions
@@ -537,52 +494,7 @@ p <- ggplot() +
         linewidth = tile_border_lwd
     ) +
 
-# ##############
-# ## stripes
-# ##############
-# 
-# geom_segment(
-#     data = stripe_df,
-#     aes(
-#         x = x1,
-#         xend = x1end,
-#         y = y1,
-#         yend = y1end,
-#         linetype = "Unique"
-#     ),
-#     inherit.aes = FALSE,
-#     linewidth = 0.4,
-#     color = "black"
-# ) +
-# 
-# geom_segment(
-#     data = stripe_df,
-#     aes(
-#         x = x2,
-#         xend = x2end,
-#         y = y2,
-#         yend = y2end,
-#         linetype = "Unique"
-#     ),
-#     inherit.aes = FALSE,
-#     linewidth = 0.4,
-#     color = "black"
-# ) +
-# 
-# geom_segment(
-#     data = stripe_df,
-#     aes(
-#         x = x3,
-#         xend = x3end,
-#         y = y3,
-#         yend = y3end,
-#         linetype = "Unique"
-#     ),
-#     inherit.aes = FALSE,
-#     linewidth = 0.4,
-#     color = "black"
-# ) +
-    
+
     ###################
     ## layer colors
     ###################
@@ -598,13 +510,7 @@ p <- ggplot() +
 
         name = "GO overlap"
     ) +
-# scale_linetype_manual(
-#     values = c(Unique = "solid"),
-#     name = "Tile type",
-#     guide = guide_legend(
-#     override.aes = list(linewidth = 1.2)
-# )
-# ) +
+
     ##############
     ## X axis
     #############
@@ -627,11 +533,7 @@ p <- ggplot() +
         ),
         expand = c(0, 0)
     )+
-    # scale_y_continuous(
-    #     breaks = c(unique(cell_df$y_cell)), 
-    #     labels = c(rev(go_order)), 
-    #     expand = c(0, 0)
-    # ) +
+
 
     #######################
     ## fixed coordinates
