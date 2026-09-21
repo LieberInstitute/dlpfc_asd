@@ -1,6 +1,8 @@
 #Manisha Barse May 2026
 #adapted from https://github.com/LieberInstitute/dlpfc_asd/blob/0bb4629f4079ae4c0394d768986fcc8c312a79fb/code/06_differential_expression/15_figure3.R#L1
 
+##remove the top annotation bar; color the tiles with logFC values if DEG is present for a enriched term
+
 library(SpatialExperiment)
 library(readxl)
 library(dplyr)
@@ -300,24 +302,12 @@ logfc_df <- expand_grid(gene_name = genes_used) |>
 cell_width  <- 1.0
 cell_height <- 1.5#2.0
 
-# ## INNER TILE SIZE
-# tile_width  <- 0.90
-# tile_height <- 0.22
-
 ## spacing between GO rows
 ## must be >= cell_height to avoid overlap
 row_spacing <- 1.5#2#2.3
 
 ## BORDER THICKNESS
 outer_border_lwd <- 0.4
-# tile_border_lwd  <- 0.1
-# 
-# #############################
-# ## top annotation settings
-# #############################
-# 
-# annotation_gap <- 1.0
-# annotation_height <- 0.25#0.35
 
 
 ################################
@@ -372,34 +362,7 @@ cell_df <- expand_grid(
     ) |>
     mutate(fill_value = ifelse(present, logFC, NA_real_))
 
-# #################################
-# ## top annotation positions
-# #################################
-# 
-# n_go <- length(go_order)
-# 
-# top_y <- max(cell_df$y_cell)
-# 
-# annotation_y <- top_y +
-#     cell_height / 2 +
-#     annotation_gap +
-#     annotation_height / 2
 
-# ################################
-# ## logFC positioning
-# ###############################
-# genes_used <- unique(genes_used)
-# logfc_df <- logfc_df |>
-#     mutate(
-#         gene_factor = factor(gene_name, levels = genes_used),
-#         x = as.numeric(gene_factor),
-#         y = annotation_y #annotation_y[Dataset]
-#     )
-# 
-# annotation_border_df <- logfc_df |> distinct(x, y)
-# 
-# min_fc <- min(logfc_df$logFC, na.rm = TRUE)
-# max_fc <- max(logfc_df$logFC, na.rm = TRUE)
 
 ##########################################
 ## HIGHLIGHT GENES FROM SCHEMATICS
@@ -424,7 +387,6 @@ overlap_neuropil_LAM <- intersect(genes_used, neuropil_degs$gene_name)
 ##########################################
              ## PLOT
 ##########################################
-
 
 p <- ggplot() +
 
