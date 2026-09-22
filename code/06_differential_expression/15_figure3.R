@@ -10,7 +10,7 @@ library(here)
 
 set.seed(123)
 
-### #TODO: separate LSIM categories into unique and full-- the DEGs have same statistics from Full- so okay
+### LSIM unique DEGs have same statistics from Full
 
 #data_dir_LA_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","offset")
 data_dir_LSIM_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "offset")
@@ -18,50 +18,42 @@ data_dir_LSIM_DEGs <- here("processed-data", "06_differential_expression", "03d_
 plot_dir <- here("plots", "06_differential_expression", "15_figure3", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
-#LA_DEGs = read.csv(here(data_dir_LA_DEGs, "Dx_only_FDR0.05.csv"))
 LSIM_layer3 <- readRDS(here(data_dir_LSIM_DEGs, "i_voomLmFit_L3.rds"))
 LSIM_layer4 <- readRDS(here(data_dir_LSIM_DEGs, "i_voomLmFit_L4.rds"))
 # LSIM_layer5 <- readRDS(here(data_dir_LSIM_DEGs, "i_voomLmFit_L5.rds"))
+
 LSIM_layer3$Regulation <- ifelse(LSIM_layer3$logFC < 0, "Downregulated", "Upregulated")
 LSIM_layer4$Regulation <- ifelse(LSIM_layer4$logFC < 0, "Downregulated", "Upregulated")
 # LSIM_layer5$Regulation <- ifelse(LSIM_layer5$logFC < 0, "Downregulated", "Upregulated")
+
 LSIM_all_layers <- dplyr::bind_rows(
   LSIM_layer3,
   LSIM_layer4#,
   #LSIM_layer5
-) #3200
+) #2295
 
-LSIM_unique_DEGs = read.csv(here("processed-data", "06_differential_expression","09_GO", "offset", "unique_dataset_DEGs_by_cluster.csv")) #1800
+LSIM_unique_DEGs = read.csv(here("processed-data", "06_differential_expression","09_GO", "offset", "unique_dataset_DEGs_by_cluster.csv")) #1929
 
 cluster_map <- c(
   "L3"   = "L3",
   "L4"   = "L4"#,
  # "L5" = "L5"   # fixed
 )
-# LSIM_unique_DEGs <- LSIM_unique_DEGs |>
-#     mutate(cluster_short = sub("~.*", "", cluster))
-LSIM_unique_DEGs <- LSIM_unique_DEGs |>
-  mutate(
-    cluster_raw = sub("~.*", "", cluster),
-    cluster_short = recode(cluster_raw, !!!cluster_map)
-  )
-# LA_DEGs_std <- LA_DEGs |>
-#     mutate(Dataset = "LA") |>
-#     select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
+
 LSIM_unique_DEGs_std <- LSIM_unique_DEGs |>
-    mutate(Dataset = cluster_short) |>
+    mutate(Dataset = cluster) |>
     dplyr::select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
 LSIM_full_DEGs_std <- LSIM_all_layers |>
     mutate(Dataset = cluster) |>
     dplyr::select(gene_name, Dataset, Regulation, logFC, adj.P.Val)
-#DEG_all <- bind_rows(LA_DEGs_std, LSIM_full_DEGs_std, LSIM_unique_DEGs_std)
+
 DEG_all <- bind_rows(LSIM_full_DEGs_std, LSIM_unique_DEGs_std)
 
 data_dir_GO <- here("processed-data", "06_differential_expression", "09_GO", "offset")
 
+#############################################################################
 # plot main figure modules 2.3 | Transcriptional Regulation and DNA Repair
-#GO_LA <- read.csv(here(data_dir_GO, "filtered_LA_covar_Dx_only_GO_padjust_0.2.csv"))
-######################################################################
+#############################################################################
 #GO_unique_LSIM <- read.csv(here(data_dir_GO, "unique_DEGs_GO_results_by_clusters.csv"))
 unique_genes <- unique(LSIM_unique_DEGs_std$gene_name)
 
@@ -80,10 +72,6 @@ GO_all_LSIM_filtered_df <- imap_dfr(GO_all_LSIM_filtered,
     ~ .x@compareClusterResult |>
         mutate(Ontology = .y))
 
-# GO_LA_filt <- GO_LA |>
-#     filter(Cluster %in% c("up", "down")) |>
-#     mutate(Dataset = "LA", Regulation = Cluster)
-
 GO_all_LSIM_filt <- GO_all_LSIM_filtered_df |>
     mutate(
         Dataset = case_when(
@@ -93,15 +81,7 @@ GO_all_LSIM_filt <- GO_all_LSIM_filtered_df |>
         Regulation = ifelse(grepl("_up", Cluster), "up", "down")
     )
 
-GO_unique_LSIM_filt <- GO_unique_LSIM |>
-    mutate(
-        Dataset = case_when(
-            grepl("L3", Cluster_short) ~ "L3_unique",
-            grepl("L4", Cluster_short) ~ "L4_unique",
-            grepl("L5", Cluster_short) ~ "L5_unique"
-        ),
-        Regulation = ifelse(grepl("_up", Cluster_short), "up", "down")
-    )
+
 
 GO_unique_LSIM <- GO_all_LSIM_filt |>
     rowwise() |>
@@ -117,9 +97,16 @@ GO_unique_LSIM <- GO_all_LSIM_filt |>
     ungroup() |>
     filter(geneID != "")
 
-GO_unique_LSIM <- GO_unique_LSIM |>
-    mutate(Cluster_short = paste0(sub("~.*", "", Cluster),
-        "_", sub(".*_", "", Cluster)))
+GO_unique_LSIM_filt <- GO_unique_LSIM |>
+    mutate(
+        Dataset = case_when(
+            grepl("L3", Cluster) ~ "L3_unique",
+            grepl("L4", Cluster) ~ "L4_unique",
+            grepl("L5", Cluster) ~ "L5_unique"
+        ),
+        Regulation = ifelse(grepl("_up", Cluster), "up", "down")
+    )
+
 # Prepare plotting dataframe
 #GO_all <- bind_rows(GO_LA_filt, GO_all_LSIM_filt, GO_unique_LSIM_filt)
 GO_all <- bind_rows(GO_all_LSIM_filt, GO_unique_LSIM_filt)
@@ -362,12 +349,6 @@ heatmap_df <- expand_grid(
 ####################
 
 gene_order <- heatmap_df |> distinct(gene) |> pull(gene)
-
-# ##story 1 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
-# gene_order <- setdiff(gene_order, c("PRKX"))
-
-##story 3 ## keep genes prsent in all 3 layers, drop layer unique iDEGs
-# gene_order <- setdiff(gene_order, c("TLR2", "FCGR1BP", "KCNK15"))
 
 library(stringr)
 
