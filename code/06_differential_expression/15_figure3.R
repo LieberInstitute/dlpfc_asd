@@ -356,7 +356,7 @@ go_labels <- GO_plot3 |>
     filter(ID %in% unique(GO_genes_plot$ID)) |>
     distinct(ID, Description) |>
     mutate(
-        Description_wrapped = str_wrap(Description, width = 30)
+        Description_wrapped = str_wrap(Description, width = 35)
     )
 heatmap_df <- heatmap_df |>
     dplyr::select(-Description) |>
@@ -387,128 +387,106 @@ logfc_df <- DEG_all |>
     dplyr::select(gene_name, Dataset, logFC, adj.P.Val ) |>
     distinct()
 
-
 #########################################
 ## complete annotation grid
-##########################################
+#########################################
 
 logfc_df <- expand_grid(gene_name = genes_used, Dataset = layers) |>
-    left_join(logfc_df, by = c("gene_name", "Dataset")) |> 
-    mutate( DEG_sig = adj.P.Val < 0.05 )
+    left_join(
+        DEG_all |>
+            filter(Dataset %in% layers, gene_name %in% genes_used) |>
+            mutate(logFC = logFC / 100) |>
+            dplyr::select(gene_name, Dataset, logFC, adj.P.Val) |>
+            distinct(),
+        by = c("gene_name", "Dataset")
+    ) |>
+    mutate(DEG_sig = adj.P.Val < 0.05)
 
-#########################################
-##v2 make stripes for unique LSIM iDEGS
+
 ########################################
-## OUTER BOX SIZE
-## width : height = 1 : 2
+## sizing
+########################################
+
+## OUTER BOX
 cell_width  <- 1.0
 cell_height <- 1.8
 
-## INNER TILE SIZE
+## L3 and L4 each occupy 50% of the cell
 tile_width  <- 0.90
-tile_height <- 0.22
+tile_height <- 0.80
 
 ## spacing between GO rows
-## must be >= cell_height to avoid overlap
-row_spacing <- 1.8#2.3
+row_spacing <- 1.8
 
 ## BORDER THICKNESS
-outer_border_lwd <- 0.2
+outer_border_lwd <- 0.5
 tile_border_lwd  <- 0.1
 
 #############################################
 ## layer offsets
-## fit neatly INSIDE the taller box
-##############################################
+#############################################
+
+## Only two layers now
+## L3 = upper half
+## L4 = lower half
 
 layer_offsets <- c(
-    L3          =  0.75,
-    L3_unique   =  0.45,
-    
-    L4          =  0.15,
-    L4_unique   = -0.15
+    L3 =  0.45,
+    L4 = -0.45
 )
 
-#############################
-## top annotation settings
-#############################
-
-annotation_gap <- 1.0
-annotation_height <- 0.35
 
 ################################
-##  Heatmap positioning
+## Heatmap positioning
 ################################
 
 heatmap_df <- heatmap_df |>
     mutate(
-        #########################
-        ## unique layer flag
-        ##########################
+        ################################
+        ## collapse unique layers
+        ################################
         
-        is_unique = grepl("_unique$", Layer),
-        
-        ########################################
-        ## same fill for unique/non-unique
-        ########################################
-        
-        base_layer = case_when(
-            str_detect(Layer, "^L3")  ~ "L3",
-            str_detect(Layer, "^L4")  ~ "L4"
+        plot_layer = case_when(
+            Layer %in% c("L3", "L3_unique") ~ "L3",
+            Layer %in% c("L4", "L4_unique") ~ "L4",
+            TRUE ~ NA_character_
         ),
         
-        ###################
+        ################################
         ## positions
-        ##################
+        ################################
         
         x = as.numeric(gene_factor),
         
         y_base = (seq_along(rev(go_order)) * row_spacing)[as.numeric(go_factor)],
         
-        y = y_base + layer_offsets[Layer],
+        y = y_base + layer_offsets[plot_layer],
         
-        ##############
+        ################################
         ## fills
-        ##############
+        ################################
         
-        fill_group = ifelse(present, base_layer, "Absent")
-    )
+        fill_group = case_when(
+            present & plot_layer == "L3" ~ "L3",
+            present & plot_layer == "L4" ~ "L4",
+            TRUE ~ "Absent"
+        )
+    ) |>
+    filter(!is.na(plot_layer))
 
-###########################
+
+########################################
+## Complete gene × GO grid
 ## for full outer grid
-###########################
+########################################
 
 cell_df <- expand_grid(
     gene_factor = factor(gene_order, levels = gene_order),
     go_factor = factor(rev(go_order), levels = rev(go_order))
 ) |>
-    mutate(
-        x_cell = as.numeric(gene_factor),
+    mutate(x_cell = as.numeric(gene_factor),
+        
         y_cell = (seq_along(rev(go_order)) * row_spacing)[as.numeric(go_factor)])
-
-##########################
-## stripe overlay
-############################
-
-stripe_df <- heatmap_df |>
-    filter(present, is_unique) |>
-    mutate(
-        #############################
-        ## stripe coordinates
-        ###########################
-        
-        x1 = x - 0.38,
-        x2 = x - 0.08,
-        
-        x1end = x - 0.16,
-        x2end = x + 0.14,
-        
-        y1 = y - 0.12,
-        y2 = y - 0.12,
-        
-        y1end = y + 0.12,
-        y2end = y + 0.12
-    )
 
 #################################
 ## top annotation positions
@@ -519,52 +497,61 @@ n_go <- length(go_order)
 top_y <- max(cell_df$y_cell)
 
 annotation_y <- c(
-    L3          = top_y + annotation_gap + 2,
-    L4          = top_y + annotation_gap + 1.2
+    L3 = top_y + 2.5,#2.2 for tx_tl, 2.5 for synaptic
+    L4 = top_y + 1.5
 )
+
+annotation_gap <- 1.5
+annotation_height <- 0.45#0.35 for tx_tl, 0.45 for synaptic
 
 ################################
 ## logFC positioning
-###############################
+################################
+
 genes_used <- unique(genes_used)
+
 logfc_df <- logfc_df |>
     mutate(
         gene_factor = factor(gene_name, levels = genes_used),
+        
         x = as.numeric(gene_factor),
+        
         y = annotation_y[Dataset]
     )
 
+
 annotation_border_df <- logfc_df |> distinct(x, y)
 
-min_fc <- min(logfc_df$logFC, na.rm = TRUE)
-max_fc <- max(logfc_df$logFC, na.rm = TRUE)
 
-##########################################
-## HIGHLIGHT GENES FROM SHEMATICS
-##########################################
-# library(ggtext)
+#########################################
+## X-axis labels
+#########################################
 
-##story1
-# bold_genes <- c("GTF2H5", "GTF2B","GTF2A2", "GTF2H4", "POLR2J3", "SNAPC1")
+## Unique genes are red.
+## All other genes are black.
+library(ggtext)
 
-# #story2
-# bold_genes <- c("ATG5","DNAJA1", "GCLC", "MT-ND3", "HSPD1", "NDUFA5", "UQCRFS1", "CYCS", "COX20", "COX7B", "PRDX1", "PRDX3", "ALOX5P", "S100A9", "ATP5MK", "ATP5F1C", "IL1B", "ABCD3")
-   
-#story3
-# bold_genes <- c("TTBK1", "BRSK1", "CPLX2", "SLC17A7", "SHANK3", "ARC", "ELFN2", "PTPRS", "CD93", "SLC11A1", "ADORA1", "DVL1")
-#
+# gene_labels <- ifelse(
+#     gene_order %in% unique_genes,
+#     paste0("<span style='color:#FF0000'>", gene_order, "</span>"),
+#     paste0("<span style='color:#000000'>", gene_order, "</span>")
+# )
 
-######### bold genes ###############
-# gene_labels <- lapply(gene_order, function(g) {
-#     if (g %in% bold_genes) {
-#         bquote(bold(.(g)))
-#     } else {
-#         g
-#     }
-# })
-##########################################
-             ## PLOT
-##########################################
+gene_labels <- as.character(gene_labels)
+
+gene_label_df <- data.frame(
+    x = seq_along(gene_order),
+    gene = gene_order,
+    color = ifelse(
+        gene_order %in% unique_genes,
+        "red",
+        "black"
+    )
+)
+
+#########################################
+## PLOT
+#########################################
 
 p <- ggplot() +
 
@@ -574,7 +561,10 @@ p <- ggplot() +
 
     geom_tile(
         data = annotation_border_df,
-        aes(x = x, y = y),
+        aes(
+            x = x,
+            y = y
+        ),
         width = tile_width,
         height = annotation_height,
         fill = NA,
@@ -582,45 +572,65 @@ p <- ggplot() +
         linewidth = outer_border_lwd
     ) +
 
-    ########################################################
-    ## top annotation heatmap
-    ########################################################
+    #####################################
+    ## top logFC annotation
+    #####################################
 
     geom_tile(
         data = logfc_df,
-        aes(x = x, y = y, fill = logFC),
+        aes(
+            x = x,
+            y = y,
+            fill = logFC
+        ),
         width = tile_width,
         height = annotation_height,
         color = "black",
         linewidth = outer_border_lwd
     ) +
+
+    #####################################
+    ## DEG significance
+    #####################################
+
     geom_text(
-        data = subset(logfc_df, DEG_sig),
-        aes(x = x, y = y, label = "*"),
+        data = subset(
+            logfc_df,
+            DEG_sig
+        ),
+        aes(
+            x = x,
+            y = y,
+            label = "*"
+        ),
         color = "black",
-        size = 2,
+        size = 3,#2 for tx_tl, 3 for synaptic
         fontface = "bold",
         show.legend = FALSE
-    )+
+    ) +
 
-    ##########################
+    ################################
     ## logFC scale
-    ##########################
+    ################################
 
     scale_fill_gradient2(
-        low = "#7B3294",#"#7D6AAA",#"#2166AC",
+        low = "#7B3294",
         mid = "white",
-        high = "#005a24",#"#008837",#"#AD6B2D",#"#B2182B",
+        high = "#005A24",
         midpoint = 0,
         na.value = "grey20",
         name = "logFC"
     ) +
 
+    ################################
+    ## new fill scale
+    ################################
+
     ggnewscale::new_scale_fill() +
 
     ##################
     ## outer grid
-    ################
+    ##################
 
     geom_tile(
         data = cell_df,
@@ -635,9 +645,10 @@ p <- ggplot() +
         linewidth = outer_border_lwd
     ) +
 
-    ########################
-    ## inner stacked tiles
-    #######################
+    ########################################
+    ## L3/L4 overlap tiles
+    ########################################
+
     geom_tile(
         data = heatmap_df,
         aes(
@@ -651,114 +662,132 @@ p <- ggplot() +
         linewidth = tile_border_lwd
     ) +
 
-##############
-## stripes
-##############
-
-geom_segment(
-    data = stripe_df,
-    aes(
-        x = x1,
-        xend = x1end,
-        y = y1,
-        yend = y1end,
-        linetype = "Unique"
-    ),
-    inherit.aes = FALSE,
-    linewidth = 0.4,
-    color = "black"
-) +
-
-geom_segment(
-    data = stripe_df,
-    aes(
-        x = x2,
-        xend = x2end,
-        y = y2,
-        yend = y2end,
-        linetype = "Unique"
-    ),
-    inherit.aes = FALSE,
-    linewidth = 0.4,
-    color = "black"
-) +
-
-    
-    ###################
+    ################################
     ## layer colors
-    ###################
+    ################################
 
     scale_fill_manual(
         values = c(
-            L3 = "#16FF32",
-            L4 = "#FE00FA",
-            #L5 = "#FEAF16",
-            Absent = "grey50"
+            L3     = "#16FF32",
+            L4     = "#FE00FA",
+            Absent = "white"
+        ),
+
+        breaks = c(
+            "L3",
+            "L4",
+            "Absent"
         ),
 
         name = "GO overlap"
     ) +
-scale_linetype_manual(
-    values = c(Unique = "solid"),
-    name = "Tile type",
-    guide = guide_legend(
-    override.aes = list(linewidth = 1.2)
-)
-) +
-    ##############
-    ## X axis
-    #############
 
+    ################################
+    ## X axis
+    ################################
+
+    # scale_x_continuous(
+    #     breaks = seq_along(gene_order),
+    #     labels = gene_labels,
+    #     expand = c(0, 0)
+    # ) +
     scale_x_continuous(
         breaks = seq_along(gene_order),
-        labels = gene_order,#gene_labels,#
+        labels = NULL,
         expand = c(0, 0)
-    ) +
+    )+
 
-    #############
+    ################################
     ## Y axis
-    #############
+    ################################
 
     scale_y_continuous(
-        breaks = c(unique(cell_df$y_cell), annotation_y), 
-        labels = c(rev(go_order), names(annotation_y)), 
+        breaks = c(
+            unique(cell_df$y_cell),
+            annotation_y
+        ),
+
+        labels = c(
+            rev(go_order),
+            names(annotation_y)
+        ),
+
         expand = c(0, 0)
     ) +
 
-    #######################
+    ################################
     ## fixed coordinates
-    #######################
+    ################################
 
-    coord_fixed(ratio = 1, clip = "off")+
-
-    ##################
+    coord_fixed(
+        ratio = 1,
+        clip = "off"
+    ) +
+geom_text(
+    data = gene_label_df,
+    aes(
+        x = x,
+        y = min(cell_df$y_cell) - 1.2, #controls how far below the heatmap the gene names sit
+        label = gene,
+        color = color
+    ),
+    angle = 90,
+    hjust = 1,
+    vjust = 0.5,
+    size = 6,
+    inherit.aes = FALSE
+) +
+scale_color_identity()+
+    ################################
     ## theme
-    #################
+    ################################
 
-    theme_minimal(base_size = 14) +
+    theme_minimal(
+        base_size = 16
+    ) +
 
     theme(
         panel.grid = element_blank(),
-        axis.text.x = element_text(
-            angle = 90,
-            hjust = 1,
-            vjust = 0.5,
-            size = 14, color = "black"
-        ), 
-        axis.text.y = element_text(size = 14, colour = "black"),
-        axis.title.x = element_text(size = 18, face = "bold"),
-        axis.title.y = element_text(size = 18, face = "bold"),
-        legend.title = element_text(face = "bold")
+        axis.text.x = element_blank(),
+        # axis.text.x = ggtext::element_markdown(
+        #     angle = 90,
+        #     hjust = 1,
+        #     vjust = 0.5,
+        #     size = 14
+        # ),
+
+        axis.text.y = element_text(
+            size = 16,
+            colour = "black"
+        ),
+
+        axis.title.x = element_text(
+            size = 18,
+            face = "bold",
+            margin = margin(t = 75)
+        ),
+
+        axis.title.y = element_text(
+            size = 18,
+            face = "bold"
+        ),
+
+        legend.title = element_text(
+            face = "bold"
+        )
     ) +
 
-    labs(x = "Genes", y = "Enriched Term")
+    labs(
+        x = "Genes",
+        y = "Enriched Term"
+    )
 
-
-############
+###############
 ## Save
-###########
-plot_file <- file.path(plot_dir, "lsim_tx_tl2.pdf")
-ggsave(filename = plot_file, plot = p, width = 8, height = 6, dpi = 300)
+###############
 
-plot_file <- file.path(plot_dir, "lsim_synaptic2.pdf")
+plot_file <- file.path(plot_dir, "lsim_tx_tl2.pdf")
 ggsave(filename = plot_file, plot = p, width = 10, height = 10, dpi = 300)
+
+plot_file <- file.path(plot_dir, "lsim_synaptic3.pdf")
+ggsave(filename = plot_file, plot = p, width = 12, height = 12, dpi = 300)
