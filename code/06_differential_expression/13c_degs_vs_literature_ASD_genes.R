@@ -291,9 +291,9 @@ set_colors <- c(
 names(set_colors) <- names(deg_sets_clean)
 
 highlight_sets <- list(
-  "LSIM L3", "LSIM L4","LSIM L5",
-  c("LSIM L3", "LSIM L4"),
-  c("LSIM L4","LSIM L5")#,
+  "LSIM L3", "LSIM L4",#"LSIM L5",
+  c("LSIM L3", "LSIM L4")#,
+  #c("LSIM L4","LSIM L5"),
   #c("LSIM L3", "LSIM L5"),
   #c("LSIM L3", "LSIM L4","LSIM L5")
 )
@@ -305,26 +305,84 @@ queries_list <- lapply(highlight_sets, function(x) {
     active = TRUE
   )
 })
-p <- file.path(plot_dir, "fig2_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs.pdf")
-pdf(p, width = 30, height = 12)
+p <- file.path(plot_dir, "fig2_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs2.pdf")
+pdf(p, width = 18, height = 15)
 upset_data <- fromList(deg_sets_clean)
 plot <- UpSetR::upset(
     upset_data,
-    sets = rev(names(deg_sets_clean)), #reverse to get desired order #names(deg_sets)
-    keep.order = T,
+    sets = rev(names(deg_sets_clean)),
+    keep.order = TRUE,
     order.by = "freq",
-    nintersects = 25,
-    sets.bar.color = rev(set_colors), # also reverse the colors
-    text.scale = 5,
-    #number.angles = 20,
-    mb.ratio = c(0.55,0.45),
-    point.size = 7.5,
-    line.size = 2.5,
+    nintersects = 12,
+    sets.bar.color = rev(set_colors),
+    text.scale = 4.9,
+    mb.ratio = c(0.5, 0.5),
+    point.size = 10,
+    line.size = 3,
     queries = queries_list,
-    mainbar.y.label = "Intersection Size\n(Top 25)"
+    mainbar.y.label = "Intersection Size\n(Top 12)"
 )
+
+# Make intersection numbers above bars black
+plot$Main_bar$grobs[[6]]$children[[4]]$gp$col <- "black" #grob =graphical object
+#this means going down the hierarchy: 
+#"go inside the Main_bar graphic, find this particular grob and modify it."
+
+# Make intersection-size y-axis numbers black
+axis_text <- plot$Main_bar$grobs[[3]]$children$axis$grobs[[2]]$children[[1]]
+axis_text$gp$col <- "black"
+plot$Main_bar$grobs[[3]]$children$axis$grobs[[2]]$children[[1]] <- axis_text
+
+# Make all text in Sizes black 
+black_text <- function(g) {
+    if (inherits(g, "text")) {
+        g$gp$col <- "black"
+        return(g)
+    }
+    
+    if (inherits(g, "gtable")) {
+        for (i in seq_along(g$grobs))
+            g$grobs[[i]] <- black_text(g$grobs[[i]])
+        return(g)
+    }
+    
+    if (inherits(g, "gTree")) {
+        for (i in seq_along(g$children))
+            g$children[[i]] <- black_text(g$children[[i]])
+        return(g)
+    }
+    
+    g
+}
+
+plot$Sizes <- black_text(plot$Sizes) #(setsizes)
 print(plot, newpage = FALSE)
 dev.off()
+
+# find_text_grobs <- function(g, path = "") {
+#     out <- list()
+# 
+#     if (inherits(g, "text")) {
+#         out[[path]] <- list(
+#             label = g$label,
+#             col = g$gp$col
+#         )
+#     }
+# 
+#     if (inherits(g, "gTree")) {
+#         for (i in seq_along(g$children)) {
+#             child_path <- paste0(path, "/", i)
+#             out <- c(
+#                 out,
+#                 find_text_grobs(g$children[[i]], child_path)
+#             )
+#         }
+#     }
+# 
+#     out
+# }
+#find_text_grobs(plot$Sizes)
+#plot$Main_bar$grobs[[3]]$children$axis
 
 upset_data <- fromList(deg_sets_clean)
 table(upset_data[, c("LSIM L3", "LSIM L4", "LSIM L5")])
