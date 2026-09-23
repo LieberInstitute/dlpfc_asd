@@ -110,11 +110,11 @@ spe$mito_expr <- spe$expr_chrM
 
 range(spe$mito_expr, na.rm = TRUE)
 summary(spe$mito_expr)
-# expr_limits <- quantile(
-#     spe$gene_expr,
-#     probs = c(0, 0.98),
-#     na.rm = TRUE
-# )
+expr_limits <- quantile(
+    spe$gene_expr,
+    probs = c(0, 0.99),
+    na.rm = TRUE
+)
 #####################
 # Spot plot
 library(scales)
@@ -163,7 +163,7 @@ for (i in seq_len(nrow(pd_ordered))) {
       " | MitoRatio=",
       round(pd_ordered$expr_chrM_ratio[i], 3)
     )) +
-      scale_fill_gradient(low = "lightsalmon", high = "firebrick4", na.value = "transparent", limits = expr_range)+#, oob = scales::squish)+
+      scale_fill_gradient(low = "lightsalmon", high = "firebrick4", na.value = "transparent", limits = expr_limits, oob = scales::squish)+
       scale_color_manual(values = spd_cols_light)+
       coord_fixed() +
       theme(
@@ -206,7 +206,7 @@ library(scales)
 expr_range <- range(spe$expr_chrM_ratio, na.rm = TRUE ) 
 expr_range
 expr_limits <- c(0, #to explicitly show 0 on the scale
-    quantile(spe$expr_chrM_ratio, probs = 0.98, na.rm = TRUE))
+    quantile(spe$expr_chrM_ratio, probs = 0.938, na.rm = TRUE))
 # quantile(spe$expr_chrM_ratio,
 #     probs = c(0, 0.98),
 #     na.rm = TRUE)
