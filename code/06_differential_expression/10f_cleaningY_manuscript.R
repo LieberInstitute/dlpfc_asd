@@ -29,7 +29,7 @@ log2_cpm <- edgeR::cpm(counts, log = TRUE, prior.count = 1)
 
 # Store log2 CPM in the assays list
 assays(pb_data)$log2_cpm <- log2_cpm
-dom = "L3"
+dom = "L4"
 domain_of_interest <- dom #all DEGs from the domain
 keep <- colData(pb_data)$layer == domain_of_interest
 pb_domain <- pb_data[, keep]
@@ -102,29 +102,30 @@ t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"
 
 label_text <- paste0(
     "Delta*log[2]*FC~(per~\"1%\"~increase~label):", round(beta3 / 100, 3),
+    "\n",
     "~~p_value==", signif(p_beta3, 2), "~~t==", signif(t_beta3, 2)
 )
 
 max_x <- max(pd$expr_chrM_ratio, na.rm = TRUE)
 
 plot_path <- file.path(plot_dir, paste0("iDEG_SHANK3_",dom,"_FDR0.05.pdf"))
-pdf(plot_path, width = 6, height = 4)
+pdf(plot_path, width = 8, height = 5)
   # Create plot
 p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
     scale_color_manual(values = c("#4F6980", "#B66353"),
         labels = c("NTC", "ASD")) +
-    geom_point(size = 2, alpha = 0.7)+
+    geom_point(size = 3, alpha = 0.7)+
     geom_smooth(method = "lm",  se = TRUE, fullrange = TRUE) +  # extend lines across plot
     scale_x_continuous(limits = c(0, max_x)) +
     geom_vline(xintercept = 0,
         linetype = "dashed", color = "gray30")+
         annotate(
             "text",
-            x = 0.01,
-            y = min(pd$gene_expr, na.rm = TRUE) - 2,
+            x = 0.02,
+            y = min(pd$gene_expr, na.rm = TRUE) -0.6,
             label = label_text,
             hjust = 0,
-            size = 3, parse = TRUE
+            size = 6, parse = TRUE
         )+
  # coord_cartesian(clip = "off") +
     labs(
@@ -133,8 +134,17 @@ p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
         x = "MitoRatio"
     )+
     theme_bw() +
-    theme(legend.position = c(0.9, 0.2),  ## legend position inside the box
-        plot.margin = margin(10, 15, 15, 10)
+    theme(
+        legend.position = c(0.7, 0.87),  ## legend position inside the box
+        plot.margin = margin(10, 10, 10, 10),
+        axis.title.x = element_text(size = 16),
+        axis.title.y = element_text(size = 16),
+        axis.text.x = element_text(size = 16, color = "black"),
+        axis.text.y = element_text(size = 16, colour = "black"),
+        panel.border = element_rect(
+            color = "black",
+            fill = NA,
+            linewidth = 1.2)
  )
 # Print to PDF
 print(p)
