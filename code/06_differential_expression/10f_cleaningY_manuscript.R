@@ -108,7 +108,7 @@ label_text <- paste0(
 
 max_x <- max(pd$expr_chrM_ratio, na.rm = TRUE)
 
-plot_path <- file.path(plot_dir, paste0("iDEG_SHANK3_",dom,"_FDR0.05.pdf"))
+plot_path <- file.path(plot_dir, paste0("iDEG_SHANK3_",dom,"_FDR0.05-2.pdf"))
 pdf(plot_path, width = 8, height = 5)
   # Create plot
 p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
@@ -134,9 +134,10 @@ p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
         x = "MitoRatio"
     )+
     theme_bw() +
-    theme(
-        legend.position = c(0.7, 0.87),  ## legend position inside the box
-        plot.margin = margin(10, 10, 10, 10),
+    theme(legend.position = "right", #for version 2
+        plot.margin = margin(10, 20, 10, 10), #for version 2
+        #legend.position = c(0.7, 0.87),  ## legend position inside the box
+        #plot.margin = margin(10, 10, 10, 10),
         axis.title.x = element_text(size = 16),
         axis.title.y = element_text(size = 16),
         axis.text.x = element_text(size = 16, color = "black"),
