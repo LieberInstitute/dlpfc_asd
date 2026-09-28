@@ -64,8 +64,8 @@ n_terms_protect = 4 #preserve the first 4 columns, cleanout the sample_procesing
 deg_model <- read.csv(file = here(data_dir_DEGs, paste0("DEG_",dom,"_FDR0.05.csv")), stringsAsFactors = FALSE)
 deg_model$Regulation <- ifelse(deg_model$logFC < 0, "Negative", "Positive")
 
-plot_path <- file.path(plot_dir, paste0("iDEG_SHANK3_",dom,"_FDR0.05.pdf"))
-pdf(plot_path, width = 6, height = 4)
+# plot_path <- file.path(plot_dir, paste0("iDEG_SHANK3_",dom,"_FDR0.05.pdf"))
+# pdf(plot_path, width = 6, height = 4)
 
 # Clean expression matrix only once
 y_clean <- cleaningY(gexprs, mod, P = n_terms_protect)
@@ -101,9 +101,13 @@ p_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "Pr(>|t|)
 t_beta3 <- summary_fit$coefficients["diagnosisAutism:expr_chrM_ratio", "t value"]
 
 label_text <- paste0(
-    "Delta*log[2]*FC~(per~\"1%\"~increase~label):", round(beta3 / 100, 3),
-    "\n",
-    "~~p_value==", signif(p_beta3, 2), "~~t==", signif(t_beta3, 2)
+    "atop(",
+    "Delta*log[2]*FC~(per~\"1%\"~increase~label):~",
+    round(beta3 / 100, 3),
+    ",",
+    "p_value==", signif(p_beta3, 2),
+    "~~t==", signif(t_beta3, 2),
+    ")"
 )
 
 max_x <- max(pd$expr_chrM_ratio, na.rm = TRUE)
@@ -114,7 +118,7 @@ pdf(plot_path, width = 8, height = 5)
 p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
     scale_color_manual(values = c("#4F6980", "#B66353"),
         labels = c("NTC", "ASD")) +
-    geom_point(size = 3, alpha = 0.7)+
+    geom_point(size = 3)+#, alpha = 0.7)+
     geom_smooth(method = "lm",  se = TRUE, fullrange = TRUE) +  # extend lines across plot
     scale_x_continuous(limits = c(0, max_x)) +
     geom_vline(xintercept = 0,
@@ -138,10 +142,10 @@ p <- ggplot(pd, aes(x = expr_chrM_ratio, y = gene_expr, color = diagnosis)) +
         plot.margin = margin(10, 20, 10, 10), #for version 2
         #legend.position = c(0.7, 0.87),  ## legend position inside the box
         #plot.margin = margin(10, 10, 10, 10),
-        axis.title.x = element_text(size = 16),
-        axis.title.y = element_text(size = 16),
-        axis.text.x = element_text(size = 16, color = "black"),
-        axis.text.y = element_text(size = 16, colour = "black"),
+        axis.title.x = element_text(size = 18),
+        axis.title.y = element_text(size = 18),
+        axis.text.x = element_text(size = 18, color = "black"),
+        axis.text.y = element_text(size = 18, colour = "black"),
         panel.border = element_rect(
             color = "black",
             fill = NA,
