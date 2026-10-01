@@ -4,8 +4,8 @@
 #SBATCH --job-name=01_prep_data
 #SBATCH -c 1
 #SBATCH -t 1-00:00:00
-#SBATCH -o logs/01_prep_data_final.txt
-#SBATCH -e logs/01_prep_data_final.txt
+#SBATCH -o logs/01_prep_data_offset.txt
+#SBATCH -e logs/01_prep_data_offset.txt
 #SBATCH --mail-type=ALL
 
 set -e
