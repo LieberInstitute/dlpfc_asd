@@ -19,7 +19,7 @@ rsconnect::deployApp(
     appDir = here("code", "03_spatialLIBD_app"),
     appFiles = c(
         "app.R",
-        "QC_probe_test_spe_raw_app.rds",
+        "QC_final_spe_raw_app.rds",
         withr::with_dir(here("code", "03_spatialLIBD_app"), dir("www", full.names = TRUE))
     ),
     appName = "DLPFC_asd_raw-1",
