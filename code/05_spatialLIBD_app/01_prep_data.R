@@ -9,20 +9,14 @@ library("sessioninfo")
 ## local data
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe_original <- HDF5Array::loadHDF5SummarizedExperiment(here(
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "spe_ASD"
+    "spe_ASD_offset"
 ))
 message("Column names in spe:")
-colnames(colData(spe_original))
+colnames(colData(spe))
 
-
-#make a cope of original spe.
-spe <- spe_original
-spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
-ncol(spe_original)
 ncol(spe)
 dim(spe) # 18019 65631
 
@@ -59,27 +53,27 @@ colData(spe)$RIN <- asd_demo_info$RIN[match(spe$sample_id, asd_demo_info$sample_
 
 ## add layer names
 domain_to_layer <- c(
-  "Sp11D04" = "Vasc",
-  "Sp11D08" = "L1",
-  "Sp11D09" = "L2",
-  "Sp11D11" = "L3",
-  "Sp11D02" = "L4",
-  "Sp11D07" = "L5a",
-  "Sp11D06" = "L5b",
-  "Sp11D10" = "L6",
-  "Sp11D05" = "SWM",
-  "Sp11D03" = "DWM"
+    "Sp09D09" = "Vasc",
+    "Sp09D04" = "L1",
+    "Sp09D03" = "L2",
+    "Sp09D08" = "L3",
+    "Sp09D07" = "L4",
+    "Sp09D05" = "L5",
+    "Sp09D02" = "L6",
+    "Sp09D01" = "SWM",
+    "Sp09D06" = "DWM"
 )
 
-spe$SpD <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k11)]
+
+spe$SpD <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k09)]
 
 spe$SpD <- factor(spe$SpD,
-    levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+    levels = c("Vasc", "L1", "L2", "L3", "L4", "L5", "L6", "SWM", "DWM"))
 levels(spe$SpD)
-domain_levels <- c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM","DWM")
+domain_levels <- c("Vasc", "L1", "L2", "L3", "L4", "L5", "L6", "SWM","DWM")
 
 ## add domain colors colum for the spatialLIBD app
-SpD_colors <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
+SpD_colors <- c("#B00068", "#3283FE", "#5A5156", "#16FF32", "#FE00FA", "#FEAF16", "#E4E1E3", "#F6222E", "#1CFFCE")
 names(SpD_colors) <- domain_levels
 
 spe$SpD_colors <- SpD_colors[as.character(spe$SpD)]
@@ -166,7 +160,7 @@ modeling_results <- registration_wrapper(
 saveRDS(modeling_results, file = here("processed-data", "05_spatialLIBD_app","modeling_results-SpD.rds"))
 
 message("reading modeling results post-drop")
-modeling_results_k11 <- readRDS(
+modeling_results_k09 <- readRDS(
     here(
         "processed-data",
         "05_spatialLIBD_app",
@@ -174,7 +168,7 @@ modeling_results_k11 <- readRDS(
     )
 )
 
-spe_pb_k11 <- readRDS(
+spe_pb_k09 <- readRDS(
     here(
         "processed-data",
         "05_spatialLIBD_app",
@@ -182,33 +176,33 @@ spe_pb_k11 <- readRDS(
     )
 )
 
-#spe_pb_k11$BayesSpace_color <- BayesSpace_colors[as.character(spe_pb_k11$SpD)]
-table(spe_pb_k11$SpD, spe_pb_k11$SpD_colors)
-names(spe_pb_k11$SpD_colors) <- spe_pb_k11$SpD
+#spe_pb_k09$BayesSpace_color <- BayesSpace_colors[as.character(spe_pb_k09$SpD)]
+table(spe_pb_k09$SpD, spe_pb_k09$SpD_colors)
+names(spe_pb_k09$SpD_colors) <- spe_pb_k09$SpD
 
 ##define cluster col - needs better documentation in spatialLIBD::sig_genes_extract_all
-spe_pb_k11$spatialLIBD <- spe_pb_k11$SpD
+spe_pb_k09$spatialLIBD <- spe_pb_k09$SpD
 
-tests <- lapply(modeling_results_k11, function(x) {
+tests <- lapply(modeling_results_k09, function(x) {
     colnames(x)[grep("stat", colnames(x))]
 })
 
-k=10
+k=9
 stopifnot(length(tests$anova) == 1) ## assuming only "all"
 stopifnot(length(tests$enrichment) == k)
 stopifnot(length(tests$pairwise) == choose(k, 2))
 
-sig_genes_k11 <- sig_genes_extract_all(
-    modeling_results = modeling_results_k11,
-    sce_layer = spe_pb_k11,
-    n = nrow(spe_pb_k11)
+sig_genes_k09 <- sig_genes_extract_all(
+    modeling_results = modeling_results_k09,
+    sce_layer = spe_pb_k09,
+    n = nrow(spe_pb_k09)
 )
 
 message("nrow significant genes:")
-nrow(sig_genes_k11)
+nrow(sig_genes_k09)
 
-message("save significant genes object at k=11 post-drop")
-saveRDS(sig_genes_k11, file = here("processed-data",
+message("save significant genes object at k=09 post-drop")
+saveRDS(sig_genes_k09, file = here("processed-data",
         "05_spatialLIBD_app", "sig_genes_SpD.rds"))
 
 # slurmjobs::job_single('01_prep_data', create_shell = TRUE, memory = '50G', command = "Rscript 01_prep_data.R")
