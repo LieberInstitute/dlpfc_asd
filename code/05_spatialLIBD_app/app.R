@@ -17,14 +17,14 @@ options(repos = BiocManager::repositories())
 spe <- readRDS("spe_shiny.rds")
 message("Finished loading spe data")
 
-## k11 pseudobulk +modeling data
-spe_pb_k11 <- readRDS("spe_pseudobulk-SpD.rds")
+## k09 pseudobulk +modeling data
+spe_pb_k09 <- readRDS("spe_pseudobulk-SpD.rds")
 
 ## define spatialLIBD column
-spe_pb_k11$spatialLIBD <- spe_pb_k11$SpD
+spe_pb_k09$spatialLIBD <- spe_pb_k09$SpD
 
-modeling_results_k11 <- readRDS("modeling_results-SpD.rds")
-sig_genes_k11 <- readRDS("sig_genes_SpD.rds")
+modeling_results_k09 <- readRDS("modeling_results-SpD.rds")
+sig_genes_k09 <- readRDS("sig_genes_SpD.rds")
 
 ## Quickly explore the data
 vars <- colnames(colData(spe))
@@ -34,8 +34,8 @@ colnames(colData(spe)) <- vars <- gsub("X10x", "10x", vars)
 #getwd()
 
 # spe$SpD_colors <- spe$BayesSpace_colors
-# spe_pb_k11$SpD_colors <- spe_pb_k11$BayesSpace_colors
-names(spe_pb_k11$SpD_colors) <- spe_pb_k11$SpD
+# spe_pb_k09$SpD_colors <- spe_pb_k09$BayesSpace_colors
+names(spe_pb_k09$SpD_colors) <- spe_pb_k09$SpD
 
 # model_colors <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
 # names(model_colors) <- levels(spe$SpD)
@@ -60,11 +60,11 @@ spe_discrete_vars = c(
 
 spatialLIBD::run_app(
     spe = spe,
-    sce_layer = spe_pb_k11,
-    modeling_results = modeling_results_k11,
-    sig_genes = sig_genes_k11,
+    sce_layer = spe_pb_k09,
+    modeling_results = modeling_results_k09,
+    sig_genes = sig_genes_k09,
     spe_discrete_vars = spe_discrete_vars,
-    title = "DLPFC ASD, Visium CytAssist, Sp11",
+    title = "DLPFC ASD, Visium CytAssist, Sp09",
     #model_colors = model_colors,
     spe_continuous_vars = c(
         "sum_umi",
