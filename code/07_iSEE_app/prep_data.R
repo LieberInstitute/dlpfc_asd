@@ -5,8 +5,8 @@ library("tidyverse")
 library("here")
 library("sessioninfo")
 
-data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "final_dataset")
-spe_pseudo <- readRDS(here(file.path(data_dir, "postdrop_dataset_summed_k11.rds"))) #already dropped spatial coords and images
+data_dir <- here("processed-data", "06_differential_expression", "01_pseudobulk_data", "offset")
+spe_pseudo <- readRDS(here(file.path(data_dir, "offset_summed_k09.rds"))) #already dropped spatial coords and images
 dim(spe_pseudo)##18019   160
 
 #colnames(colData(spe_pseudo))
@@ -30,10 +30,10 @@ spe_pseudo$MitoRatio <- spe_pseudo$expr_chrM_ratio
 levels(spe_pseudo$diagnosis) <- c("NTC", "ASD")
 spe_pseudo$SpD <- spe_pseudo$layer
 spe_pseudo$SpD <- factor(spe_pseudo$SpD,
-    levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM"))
+    levels = c("Vasc", "L1", "L2", "L3", "L4", "L5", "L6", "SWM", "DWM"))
 
 #add domain colors
-SpD_colors <- c("#FE00FA", "#1CFFCE", "#B00068", "#2ED9FF", "#E4E1E3", "#FEAF16", "#3283FE", "#90AD1C", "#F6222E", "#16FF32")
+SpD_colors <- c("#B00068", "#3283FE", "#5A5156", "#16FF32", "#FE00FA", "#FEAF16", "#E4E1E3", "#F6222E", "#1CFFCE")
 names(SpD_colors) <- levels(spe_pseudo$SpD)
 spe_pseudo$SpD_colors <- SpD_colors[as.character(spe_pseudo$SpD)]
 
@@ -48,7 +48,7 @@ keep_cols <- c(
     "sex",
     "age",
     "pmi",
-    "BayesSpace_PCA_Harmony_k11",
+    "BayesSpace_PCA_Harmony_k09",
     "SpD",
     "RIN",
     "nspots",
