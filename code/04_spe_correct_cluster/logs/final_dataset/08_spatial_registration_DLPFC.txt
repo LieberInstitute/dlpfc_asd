@@ -1,10 +1,10 @@
 **** Job starts ****
-Wed Oct  1 03:29:12 PM EDT 2025
+Wed Aug 12 08:55:26 AM EDT 2026
 **** JHPCE info ****
 User: mbarse
-Job id: 23011191
+Job id: 34832755
 Job name: 08_spatial_registration_DLPFC
-Node name: compute-161
+Node name: compute-176
 Task id: 
 Unloading conda_R/4.5
 Loading conda_R/4.5
@@ -117,7 +117,7 @@ The following object is masked from ‘package:IRanges’:
 ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
 ✔ dplyr     1.1.4     ✔ readr     2.1.5
 ✔ forcats   1.0.0     ✔ stringr   1.5.1
-✔ ggplot2   3.5.2     ✔ tibble    3.2.1
+✔ ggplot2   4.0.3     ✔ tibble    3.2.1
 ✔ lubridate 1.9.4     ✔ tidyr     1.3.1
 ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
 ✖ lubridate::%within%() masks IRanges::%within%()
@@ -157,62 +157,62 @@ This message can be suppressed by:
 ========================================
 
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
-2025-10-01 15:29:36.047399 loading file /users/mbarse/.cache/R/BiocFileCache/329e28bdf95ae_Human_DLPFC_Visium_modeling_results.Rdata%3Fdl%3D1
-2025-10-01 15:29:37.325876 loading file /users/mbarse/.cache/R/BiocFileCache/329e282955bbb_modeling_results_BayesSpace_k09.Rdata%3Fdl%3D1
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k02 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k02.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k03 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k03.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k04 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k04.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k05 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k05.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k06 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k06.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k07 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k07.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k08 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k08.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k09 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k09.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k10 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k10.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k11 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k11.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k12 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k12.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k13 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k13.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k14 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k14.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k15 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k15.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k16 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k16.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k17 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k17.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k18 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k18.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k19 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k19.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k20 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k20.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k21 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k21.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k22 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k22.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k23 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k23.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k24 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k24.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k25 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k25.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k26 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k26.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k27 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k27.rds" 
-                                                                                                                                                                             BayesSpace_PCA_Harmony_k28 
-"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k28.rds" 
+2026-08-12 08:55:41.810685 loading file /users/mbarse/.cache/R/BiocFileCache/329e28bdf95ae_Human_DLPFC_Visium_modeling_results.Rdata%3Fdl%3D1
+2026-08-12 08:55:42.760414 loading file /users/mbarse/.cache/R/BiocFileCache/329e282955bbb_modeling_results_BayesSpace_k09.Rdata%3Fdl%3D1
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k02 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k02.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k03 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k03.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k04 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k04.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k05 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k05.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k06 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k06.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k07 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k07.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k08 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k08.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k09 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k09.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k10 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k10.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k11 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k11.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k12 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k12.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k13 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k13.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k14 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k14.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k15 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k15.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k16 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k16.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k17 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k17.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k18 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k18.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k19 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k19.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k20 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k20.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k21 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k21.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k22 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k22.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k23 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k23.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k24 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k24.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k25 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k25.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k26 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k26.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k27 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k27.rds" 
+                                                                                                                                                                                    BayesSpace_PCA_Harmony_k28 
+"/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/modeling_results-BayesSpace_PCA_Harmony_k28.rds" 
   layer_annotation  layer_combo layer_combo2 bayesSpace cluster
 1               L1 Sp09D01 ~ L1   L1~Sp09D01        k09 Sp09D01
 2               L1 Sp09D02 ~ L1   L1~Sp09D02        k09 Sp09D02
@@ -296,110 +296,110 @@ ENSG00000188976      0.9525352 ENSG00000188976     NOC2L
 ENSG00000187961      0.8629717 ENSG00000187961    KLHL17
 ENSG00000188290      0.2219002 ENSG00000188290      HES4
 ENSG00000187608      0.5897717 ENSG00000187608     ISG15
-2025-10-01 15:29:37.960515 - BayesSpace_PCA_Harmony_k02
-2025-10-01 15:29:40.434354 - BayesSpace_PCA_Harmony_k03
-2025-10-01 15:29:40.639027 - BayesSpace_PCA_Harmony_k04
-2025-10-01 15:29:40.885341 - BayesSpace_PCA_Harmony_k05
-2025-10-01 15:29:41.106341 - BayesSpace_PCA_Harmony_k06
-2025-10-01 15:29:41.393489 - BayesSpace_PCA_Harmony_k07
-2025-10-01 15:29:41.73016 - BayesSpace_PCA_Harmony_k08
-2025-10-01 15:29:42.047083 - BayesSpace_PCA_Harmony_k09
-2025-10-01 15:29:42.388361 - BayesSpace_PCA_Harmony_k10
-2025-10-01 15:29:44.926504 - BayesSpace_PCA_Harmony_k11
-2025-10-01 15:29:45.330997 - BayesSpace_PCA_Harmony_k12
-2025-10-01 15:29:45.82317 - BayesSpace_PCA_Harmony_k13
-2025-10-01 15:29:46.386231 - BayesSpace_PCA_Harmony_k14
-2025-10-01 15:29:46.894243 - BayesSpace_PCA_Harmony_k15
-2025-10-01 15:29:47.497126 - BayesSpace_PCA_Harmony_k16
-2025-10-01 15:29:50.461589 - BayesSpace_PCA_Harmony_k17
-2025-10-01 15:29:51.205206 - BayesSpace_PCA_Harmony_k18
-2025-10-01 15:29:52.003786 - BayesSpace_PCA_Harmony_k19
-2025-10-01 15:29:52.889971 - BayesSpace_PCA_Harmony_k20
-2025-10-01 15:29:55.856218 - BayesSpace_PCA_Harmony_k21
-2025-10-01 15:29:59.096841 - BayesSpace_PCA_Harmony_k22
-2025-10-01 15:30:00.281132 - BayesSpace_PCA_Harmony_k23
-2025-10-01 15:30:01.420036 - BayesSpace_PCA_Harmony_k24
-2025-10-01 15:30:02.843508 - BayesSpace_PCA_Harmony_k25
-2025-10-01 15:30:06.565247 - BayesSpace_PCA_Harmony_k26
-2025-10-01 15:30:10.299404 - BayesSpace_PCA_Harmony_k27
-2025-10-01 15:30:11.945016 - BayesSpace_PCA_Harmony_k28
-        L1~Sp09D01   L1~Sp09D02  L2~Sp09D03  L3~Sp09D05 L4~Sp09D08   L5~Sp09D04
-Sp09D06 -0.5237412 -0.507180357 -0.08133514  0.06807533  0.2085184  0.512774960
-Sp09D07 -0.4879885 -0.579334940 -0.06957001  0.31806706  0.5921243  0.943746492
-Sp09D02 -0.4605143 -0.515307605  0.32238368  0.80862005  0.9320566  0.597660044
-Sp09D01 -0.3737397 -0.322132994  0.74818490  0.93657050  0.7116652  0.276664321
-Sp09D09 -0.2314947 -0.080747245  0.93935678  0.72406303  0.3267516  0.002562843
-Sp09D03  0.1580142  0.177643153 -0.67700742 -0.80079509 -0.6072098 -0.409079105
-Sp09D05 -0.1052965 -0.008939484 -0.63570091 -0.75258542 -0.5615599 -0.182020436
-Sp09D04  0.9235339  0.327281559 -0.17549727 -0.31641194 -0.3768298 -0.431407679
-Sp09D08  0.4117861  0.896020483  0.09181724 -0.26371324 -0.4924257 -0.597388168
+2026-08-12 08:55:44.509427 - BayesSpace_PCA_Harmony_k02
+2026-08-12 08:55:44.619893 - BayesSpace_PCA_Harmony_k03
+2026-08-12 08:55:44.843996 - BayesSpace_PCA_Harmony_k04
+2026-08-12 08:55:44.999742 - BayesSpace_PCA_Harmony_k05
+2026-08-12 08:55:45.282716 - BayesSpace_PCA_Harmony_k06
+2026-08-12 08:55:45.526059 - BayesSpace_PCA_Harmony_k07
+2026-08-12 08:55:45.74424 - BayesSpace_PCA_Harmony_k08
+2026-08-12 08:55:46.000193 - BayesSpace_PCA_Harmony_k09
+2026-08-12 08:55:46.364467 - BayesSpace_PCA_Harmony_k10
+2026-08-12 08:55:46.789546 - BayesSpace_PCA_Harmony_k11
+2026-08-12 08:55:47.334942 - BayesSpace_PCA_Harmony_k12
+2026-08-12 08:55:48.909894 - BayesSpace_PCA_Harmony_k13
+2026-08-12 08:55:49.498387 - BayesSpace_PCA_Harmony_k14
+2026-08-12 08:55:50.144155 - BayesSpace_PCA_Harmony_k15
+2026-08-12 08:55:51.876459 - BayesSpace_PCA_Harmony_k16
+2026-08-12 08:55:52.527442 - BayesSpace_PCA_Harmony_k17
+2026-08-12 08:55:53.256307 - BayesSpace_PCA_Harmony_k18
+2026-08-12 08:55:54.06454 - BayesSpace_PCA_Harmony_k19
+2026-08-12 08:55:55.925265 - BayesSpace_PCA_Harmony_k20
+2026-08-12 08:55:56.98214 - BayesSpace_PCA_Harmony_k21
+2026-08-12 08:55:58.106744 - BayesSpace_PCA_Harmony_k22
+2026-08-12 08:56:00.354339 - BayesSpace_PCA_Harmony_k23
+2026-08-12 08:56:02.67416 - BayesSpace_PCA_Harmony_k24
+2026-08-12 08:56:03.99801 - BayesSpace_PCA_Harmony_k25
+2026-08-12 08:56:05.301879 - BayesSpace_PCA_Harmony_k26
+2026-08-12 08:56:07.727571 - BayesSpace_PCA_Harmony_k27
+2026-08-12 08:56:10.355543 - BayesSpace_PCA_Harmony_k28
+        L1~Sp09D01  L1~Sp09D02  L2~Sp09D03  L3~Sp09D05 L4~Sp09D08 L5~Sp09D04
+Sp09D02 -0.5488397 -0.51677315 -0.06310335  0.09746423  0.2388485  0.5295380
+Sp09D05 -0.4987041 -0.57636650 -0.05484007  0.33447754  0.6042838  0.9440531
+Sp09D07 -0.4712687 -0.50857167  0.34391403  0.81879953  0.9315978  0.5952891
+Sp09D03 -0.2507339 -0.09149265  0.94118447  0.74282576  0.3505605  0.0329807
+Sp09D08 -0.3884252 -0.31483197  0.74906012  0.93965924  0.7198385  0.2958825
+Sp09D01 -0.1438731 -0.02804601 -0.62903671 -0.73125226 -0.5370925 -0.1725904
+Sp09D06  0.1386758  0.14837763 -0.68114620 -0.79421247 -0.5933430 -0.3869453
+Sp09D04  0.4131507  0.89560056  0.09403161 -0.25903484 -0.4875982 -0.5939208
+Sp09D09  0.9156094  0.32815018 -0.19261971 -0.34286376 -0.3997615 -0.4422996
          L6~Sp09D07  WM~Sp09D06 WM~Sp09D09
-Sp09D06  0.92187865 -0.12464914  0.3034483
-Sp09D07  0.56688754 -0.33455029 -0.1296515
-Sp09D02  0.28885892 -0.58468508 -0.5325155
-Sp09D01  0.19014696 -0.72025484 -0.6535633
-Sp09D09  0.07208909 -0.63042428 -0.5785914
-Sp09D03 -0.29551808  0.94146750  0.7683146
-Sp09D05  0.14664458  0.82419942  0.9335750
-Sp09D04 -0.53264344 -0.01111805 -0.2375615
-Sp09D08 -0.62952670  0.04238093 -0.1586183
+Sp09D02  0.92552915 -0.13970676  0.2827620
+Sp09D05  0.56282027 -0.34267204 -0.1423977
+Sp09D07  0.29873971 -0.59710765 -0.5388224
+Sp09D03  0.09433902 -0.65261306 -0.5892424
+Sp09D08  0.20459734 -0.73375769 -0.6581867
+Sp09D01  0.15444144  0.83272526  0.9399462
+Sp09D06 -0.27716383  0.94550670  0.7781479
+Sp09D04 -0.63036305  0.03616959 -0.1662775
+Sp09D09 -0.52267508  0.01741264 -0.1993540
   cluster layer_confidence layer_label
-1 Sp09D06             good  L6~Sp09D07
-2 Sp09D07             good  L5~Sp09D04
-3 Sp09D02             good  L4~Sp09D08
-4 Sp09D01             good  L3~Sp09D05
-5 Sp09D09             good  L2~Sp09D03
-6 Sp09D03             good  WM~Sp09D06
-7 Sp09D05             good  WM~Sp09D09
-8 Sp09D04             good  L1~Sp09D01
-9 Sp09D08             good  L1~Sp09D02
+1 Sp09D02             good  L6~Sp09D07
+2 Sp09D05             good  L5~Sp09D04
+3 Sp09D07             good  L4~Sp09D08
+4 Sp09D03             good  L2~Sp09D03
+5 Sp09D08             good  L3~Sp09D05
+6 Sp09D01             good  WM~Sp09D09
+7 Sp09D06             good  WM~Sp09D06
+8 Sp09D04             good  L1~Sp09D02
+9 Sp09D09             good  L1~Sp09D01
 # A tibble: 9 × 3
   cluster HumanPilot spatialDLPFC
   <chr>   <chr>      <chr>       
-1 Sp09D01 Layer3     L3~Sp09D05  
-2 Sp09D02 Layer4     L4~Sp09D08  
-3 Sp09D03 WM         WM~Sp09D06  
-4 Sp09D04 Layer1     L1~Sp09D01  
-5 Sp09D05 WM         WM~Sp09D09  
-6 Sp09D06 Layer6     L6~Sp09D07  
-7 Sp09D07 Layer5     L5~Sp09D04  
-8 Sp09D08 Layer1     L1~Sp09D02  
-9 Sp09D09 Layer2     L2~Sp09D03  
-2025-10-01 15:30:13.938597 - k02
-2025-10-01 15:30:17.04256 - k03
-2025-10-01 15:30:17.368339 - k04
-2025-10-01 15:30:17.67056 - k05
-2025-10-01 15:30:17.97076 - k06
-2025-10-01 15:30:18.309248 - k07
-2025-10-01 15:30:18.605317 - k08
-2025-10-01 15:30:18.975473 - k09
-2025-10-01 15:30:19.310574 - k10
-2025-10-01 15:30:19.683073 - k11
-2025-10-01 15:30:20.034125 - k12
-2025-10-01 15:30:20.400107 - k13
-2025-10-01 15:30:20.779887 - k14
-2025-10-01 15:30:21.191308 - k15
-2025-10-01 15:30:21.555379 - k16
-2025-10-01 15:30:21.953552 - k17
-2025-10-01 15:30:22.358883 - k18
-2025-10-01 15:30:22.769023 - k19
-2025-10-01 15:30:23.189738 - k20
-2025-10-01 15:30:23.662922 - k21
-2025-10-01 15:30:24.123147 - k22
-2025-10-01 15:30:24.538438 - k23
-2025-10-01 15:30:24.962246 - k24
-2025-10-01 15:30:25.424529 - k25
-2025-10-01 15:30:25.869624 - k26
-2025-10-01 15:30:26.33227 - k27
-2025-10-01 15:30:26.818105 - k28
+1 Sp09D01 WM         WM~Sp09D09  
+2 Sp09D02 Layer6     L6~Sp09D07  
+3 Sp09D03 Layer2     L2~Sp09D03  
+4 Sp09D04 Layer1     L1~Sp09D02  
+5 Sp09D05 Layer5     L5~Sp09D04  
+6 Sp09D06 WM         WM~Sp09D06  
+7 Sp09D07 Layer4     L4~Sp09D08  
+8 Sp09D08 Layer3     L3~Sp09D05  
+9 Sp09D09 Layer1     L1~Sp09D01  
+2026-08-12 08:56:12.347902 - k02
+2026-08-12 08:56:14.677114 - k03
+2026-08-12 08:56:14.886531 - k04
+2026-08-12 08:56:15.117496 - k05
+2026-08-12 08:56:15.321622 - k06
+2026-08-12 08:56:15.53522 - k07
+2026-08-12 08:56:15.742289 - k08
+2026-08-12 08:56:15.958436 - k09
+2026-08-12 08:56:16.206145 - k10
+2026-08-12 08:56:16.469267 - k11
+2026-08-12 08:56:16.734574 - k12
+2026-08-12 08:56:17.000329 - k13
+2026-08-12 08:56:17.250598 - k14
+2026-08-12 08:56:17.495355 - k15
+2026-08-12 08:56:17.762883 - k16
+2026-08-12 08:56:18.046025 - k17
+2026-08-12 08:56:18.295018 - k18
+2026-08-12 08:56:18.581654 - k19
+2026-08-12 08:56:18.859438 - k20
+2026-08-12 08:56:19.14008 - k21
+2026-08-12 08:56:19.449716 - k22
+2026-08-12 08:56:19.771046 - k23
+2026-08-12 08:56:20.099931 - k24
+2026-08-12 08:56:20.411361 - k25
+2026-08-12 08:56:20.720655 - k26
+2026-08-12 08:56:21.034185 - k27
+2026-08-12 08:56:21.334789 - k28
 Warning message:
 In makePalette(n, palette36) :
   minimal value for n is 3, returning requested palette with 3 levels
 
 [1] "Reproducibility information:"
-[1] "2025-10-01 15:30:27 EDT"
+[1] "2026-08-12 08:56:21 EDT"
    user  system elapsed 
- 67.100   3.278  73.822 
+ 46.121   2.523  54.432 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -410,7 +410,7 @@ In makePalette(n, palette36) :
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2025-10-01
+ date     2026-08-12
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -452,7 +452,7 @@ In makePalette(n, palette36) :
  config                 0.3.2     2023-08-30 [2] CRAN (R 4.5.0)
  cowplot                1.1.3     2024-01-22 [2] CRAN (R 4.5.0)
  crayon                 1.5.3     2024-06-20 [2] CRAN (R 4.5.0)
- curl                   6.2.2     2025-03-24 [2] CRAN (R 4.5.0)
+ curl                   7.1.0     2026-04-22 [1] CRAN (R 4.5.0)
  data.table             1.17.2    2025-05-12 [2] CRAN (R 4.5.0)
  DBI                    1.2.3     2024-06-02 [2] CRAN (R 4.5.0)
  dbplyr                 2.5.0     2024-03-19 [2] CRAN (R 4.5.0)
@@ -476,7 +476,7 @@ In makePalette(n, palette36) :
  GenomicRanges        * 1.60.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  GetoptLong             1.0.5     2020-12-15 [2] CRAN (R 4.5.0)
  ggbeeswarm             0.7.2     2023-04-29 [2] CRAN (R 4.5.0)
- ggplot2              * 3.5.2     2025-04-09 [2] CRAN (R 4.5.0)
+ ggplot2              * 4.0.3     2026-04-22 [1] CRAN (R 4.5.0)
  ggrepel                0.9.6     2024-09-07 [2] CRAN (R 4.5.0)
  GlobalOptions          0.1.2     2020-06-10 [2] CRAN (R 4.5.0)
  glue                   1.8.0     2024-09-30 [2] CRAN (R 4.5.0)
@@ -534,6 +534,7 @@ In makePalette(n, palette36) :
  rtracklayer            1.68.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  S4Arrays               1.8.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  S4Vectors            * 0.46.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ S7                     0.2.1     2025-11-14 [1] CRAN (R 4.5.0)
  sass                   0.4.10    2025-04-11 [2] CRAN (R 4.5.0)
  ScaledMatrix           1.16.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  scales                 1.4.0     2025-04-24 [2] CRAN (R 4.5.0)
@@ -547,7 +548,7 @@ In makePalette(n, palette36) :
  SingleCellExperiment * 1.30.1    2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
  SparseArray            1.8.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  SpatialExperiment    * 1.18.1    2025-05-11 [2] Bioconductor 3.21 (R 4.5.0)
- spatialLIBD          * 1.20.1    2025-05-01 [2] Bioconductor 3.21 (R 4.5.0)
+ spatialLIBD          * 1.25.2    2026-07-29 [1] Github (LieberInstitute/spatialLIBD@94b68c6)
  statmod                1.5.0     2023-01-06 [2] CRAN (R 4.5.0)
  stringi                1.8.7     2025-03-27 [2] CRAN (R 4.5.0)
  stringr              * 1.5.1     2023-11-14 [2] CRAN (R 4.5.0)
@@ -578,4 +579,4 @@ In makePalette(n, palette36) :
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Wed Oct  1 03:30:27 PM EDT 2025
+Wed Aug 12 08:56:22 AM EDT 2026

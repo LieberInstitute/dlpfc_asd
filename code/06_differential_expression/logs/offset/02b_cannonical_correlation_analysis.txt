@@ -1,10 +1,10 @@
 **** Job starts ****
-Thu Aug 13 01:44:45 PM EDT 2026
+Tue Sep  8 01:51:50 PM EDT 2026
 **** JHPCE info ****
 User: mbarse
-Job id: 34849663
+Job id: 35576013
 Job name: 02b_cannonical_correlation_analysis
-Node name: compute-129
+Node name: compute-110
 Task id: 
 Unloading conda_R/4.5
 Loading conda_R/4.5
@@ -173,6 +173,47 @@ The following objects are masked from ‘package:stats’:
 The following objects are masked from ‘package:base’:
 
     intersect, setdiff, setequal, union
+
+── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ forcats   1.0.0     ✔ stringr   1.5.1
+✔ lubridate 1.9.4     ✔ tibble    3.2.1
+✔ purrr     1.0.4     ✔ tidyr     1.3.1
+✔ readr     2.1.5     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ lubridate::%within%()    masks IRanges::%within%()
+✖ dplyr::collapse()        masks IRanges::collapse()
+✖ dplyr::combine()         masks Biobase::combine(), BiocGenerics::combine()
+✖ dplyr::count()           masks matrixStats::count()
+✖ dplyr::desc()            masks IRanges::desc()
+✖ tidyr::expand()          masks S4Vectors::expand()
+✖ dplyr::filter()          masks stats::filter()
+✖ dplyr::first()           masks S4Vectors::first()
+✖ dplyr::lag()             masks stats::lag()
+✖ BiocGenerics::Position() masks ggplot2::Position(), base::Position()
+✖ purrr::reduce()          masks GenomicRanges::reduce(), IRanges::reduce()
+✖ dplyr::rename()          masks S4Vectors::rename()
+✖ lubridate::second()      masks S4Vectors::second()
+✖ lubridate::second<-()    masks S4Vectors::second<-()
+✖ dplyr::slice()           masks IRanges::slice()
+ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+Loading required package: Matrix
+
+Attaching package: ‘Matrix’
+
+The following objects are masked from ‘package:tidyr’:
+
+    expand, pack, unpack
+
+The following object is masked from ‘package:S4Vectors’:
+
+    expand
+
+
+Attaching package: ‘lme4’
+
+The following object is masked from ‘package:generics’:
+
+    refit
 
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
 Loading required namespace: SpatialExperiment
@@ -519,47 +560,80 @@ Warning message:
 In canCorPairs(formula, colData(pb_data)) :
   Regression model may be problematic.
 High colinearity between variables:
+  diagnosis and sample_id
   sample_processing and round
   sample_processing and slide
-                             diagnosis sample_processing      round
-diagnosis                 1.000000e+00        0.00000000 0.15811388
-sample_processing         0.000000e+00        1.00000000 1.00000000
-round                     1.581139e-01        1.00000000 1.00000000
-slide                     3.225525e-16        1.00000000 0.96609178
-nspots                    1.642183e-02        0.05376140 0.06077227
-expr_chrM_ratio           2.929650e-01        0.53617807 0.54478677
-age                       2.940297e-01        0.03354343 0.45116348
-RIN                       1.369247e-01        0.42982789 0.44235624
-sum_umi                   2.191789e-01        0.09482800 0.15196837
-diagnosis:expr_chrM_ratio 2.710659e-01        0.40047200 0.42661280
-                                 slide     nspots expr_chrM_ratio         age
-diagnosis                 3.225525e-16 0.01642183       0.2929650 0.294029747
-sample_processing         1.000000e+00 0.05376140       0.5361781 0.033543429
-round                     9.660918e-01 0.06077227       0.5447868 0.451163476
-slide                     1.000000e+00 0.09891059       0.6219149 0.597379874
-nspots                    9.891059e-02 1.00000000       0.1890030 0.016520448
-expr_chrM_ratio           6.219149e-01 0.18900304       1.0000000 0.268620573
-age                       5.973799e-01 0.01652045       0.2686206 1.000000000
-RIN                       9.000707e-01 0.01460335       0.4253407 0.160254881
-sum_umi                   4.096134e-01 0.62805524       0.2794865 0.001820089
-diagnosis:expr_chrM_ratio 4.508419e-01 0.18160000       0.5801007 0.173972537
-                                 RIN     sum_umi diagnosis:expr_chrM_ratio
-diagnosis                 0.13692471 0.219178912                 0.2710659
-sample_processing         0.42982789 0.094827998                 0.4004720
-round                     0.44235624 0.151968366                 0.4266128
-slide                     0.90007069 0.409613431                 0.4508419
-nspots                    0.01460335 0.628055245                 0.1816000
-expr_chrM_ratio           0.42534069 0.279486453                 0.5801007
-age                       0.16025488 0.001820089                 0.1739725
-RIN                       1.00000000 0.110654776                 0.1218330
-sum_umi                   0.11065478 1.000000000                 0.3076274
-diagnosis:expr_chrM_ratio 0.12183299 0.307627416                 1.0000000
+  sample_processing and sample_id
+  round and sample_id
+  slide and sample_id
+  age and sample_id
+  RIN and sample_id
+                     diagnosis sample_processing        round        slide
+diagnosis         1.000000e+00      0.000000e+00 1.581139e-01 3.225525e-16
+sample_processing 0.000000e+00      1.000000e+00 1.000000e+00 1.000000e+00
+round             1.581139e-01      1.000000e+00 1.000000e+00 9.660918e-01
+slide             3.225525e-16      1.000000e+00 9.660918e-01 1.000000e+00
+nspots            1.642183e-02      5.376140e-02 6.077227e-02 9.891059e-02
+age               2.940297e-01      3.354343e-02 4.511635e-01 5.973799e-01
+RIN               1.369247e-01      4.298279e-01 4.423562e-01 9.000707e-01
+sum_umi           2.191789e-01      9.482800e-02 1.519684e-01 4.096134e-01
+layer             2.438752e-16      4.141886e-16 8.130482e-16 8.338425e-16
+sample_id         1.000000e+00      1.000000e+00 1.000000e+00 1.000000e+00
+                      nspots          age          RIN     sum_umi        layer
+diagnosis         0.01642183 2.940297e-01 1.369247e-01 0.219178912 2.438752e-16
+sample_processing 0.05376140 3.354343e-02 4.298279e-01 0.094827998 4.141886e-16
+round             0.06077227 4.511635e-01 4.423562e-01 0.151968366 8.130482e-16
+slide             0.09891059 5.973799e-01 9.000707e-01 0.409613431 8.338425e-16
+nspots            1.00000000 1.652045e-02 1.460335e-02 0.628055245 7.237794e-01
+age               0.01652045 1.000000e+00 1.602549e-01 0.001820089 2.378786e-16
+RIN               0.01460335 1.602549e-01 1.000000e+00 0.110654776 2.580485e-16
+sum_umi           0.62805524 1.820089e-03 1.106548e-01 1.000000000 7.045014e-01
+layer             0.72377939 2.378786e-16 2.580485e-16 0.704501373 1.000000e+00
+sample_id         0.14265125 1.000000e+00 1.000000e+00 0.519535080 1.142377e-15
+                     sample_id
+diagnosis         1.000000e+00
+sample_processing 1.000000e+00
+round             1.000000e+00
+slide             1.000000e+00
+nspots            1.426513e-01
+age               1.000000e+00
+RIN               1.000000e+00
+sum_umi           5.195351e-01
+layer             1.142377e-15
+sample_id         1.000000e+00
 null device 
           1 
+Variance Partiton LAM
+List of length 1
+names(1): counts
+add logcounts to prepare data for variance partition
+[1] TRUE
+function (exprObj, formula, data, REML = FALSE, useWeights = TRUE, 
+    control = vpcontrol, hideErrorsInBackend = FALSE, showWarnings = TRUE, 
+    BPPARAM = SerialParam(), ...) 
+NULL
+2026-09-08 13:52:10.655785 - VarPart: covars
+Saving 7 x 7 in image
+2026-09-08 14:11:17.571115 - VarPart: covars_noSID
+Saving 7 x 7 in image
+2026-09-08 14:25:54.447346 - VarPart: covars_mito
+Saving 7 x 7 in image
+Warning messages:
+1: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
+  Model failed for 43 responses.
+  See errors with attr(., 'errors')
+2: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
+  Model failed for 43 responses.
+  See errors with attr(., 'errors')
+3: In .fitExtractVarPartModel(exprObj, formula, data, REML = REML,  :
+  Model failed for 43 responses.
+  See errors with attr(., 'errors')
+[1] 0
+NULL
 [1] "Reproducibility information:"
-[1] "2026-08-13 13:44:57 EDT"
-   user  system elapsed 
-  9.912   0.622  11.189 
+[1] "2026-09-08 14:44:41 EDT"
+    user   system  elapsed 
+3142.123    9.657 3170.189 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -570,7 +644,7 @@ null device
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2026-08-13
+ date     2026-09-08
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -586,6 +660,8 @@ null device
  BiocNeighbors          2.2.0      2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  BiocParallel         * 1.42.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  BiocSingular           1.24.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
+ bit                    4.6.0      2025-03-06 [2] CRAN (R 4.5.0)
+ bit64                  4.6.0-1    2025-01-16 [2] CRAN (R 4.5.0)
  bitops                 1.0-9      2024-10-03 [2] CRAN (R 4.5.0)
  boot                   1.3-31     2024-08-28 [3] CRAN (R 4.5.0)
  broom                  1.0.8      2025-03-28 [2] CRAN (R 4.5.0)
@@ -604,6 +680,7 @@ null device
  EnvStats               3.1.0      2025-04-24 [1] CRAN (R 4.5.0)
  fANCOVA                0.6-1      2020-11-13 [1] CRAN (R 4.5.0)
  farver                 2.1.2      2024-05-13 [2] CRAN (R 4.5.0)
+ forcats              * 1.0.0      2023-01-29 [2] CRAN (R 4.5.0)
  Formula                1.2-5      2023-02-24 [2] CRAN (R 4.5.0)
  generics             * 0.1.4      2025-05-09 [2] CRAN (R 4.5.0)
  GenomeInfoDb         * 1.44.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
@@ -620,22 +697,25 @@ null device
  gtable                 0.3.6      2024-10-25 [2] CRAN (R 4.5.0)
  gtools                 3.9.5      2023-11-20 [2] CRAN (R 4.5.0)
  here                 * 1.0.1      2020-12-13 [2] CRAN (R 4.5.0)
+ hms                    1.1.3      2023-03-21 [2] CRAN (R 4.5.0)
  httr                   1.4.7      2023-08-15 [2] CRAN (R 4.5.0)
  IRanges              * 2.42.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  irlba                  2.3.5.1    2022-10-03 [2] CRAN (R 4.5.0)
  iterators              1.0.14     2022-02-05 [2] CRAN (R 4.5.0)
  jsonlite               2.0.0      2025-03-27 [2] CRAN (R 4.5.0)
  KernSmooth             2.23-26    2025-01-01 [3] CRAN (R 4.5.0)
+ labeling               0.4.3      2023-08-29 [2] CRAN (R 4.5.0)
  lattice                0.22-7     2025-04-02 [3] CRAN (R 4.5.0)
  lifecycle              1.0.4      2023-11-07 [2] CRAN (R 4.5.0)
  limma                * 3.64.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
- lme4                   1.1-37     2025-03-26 [2] CRAN (R 4.5.0)
+ lme4                 * 1.1-37     2025-03-26 [2] CRAN (R 4.5.0)
  lmerTest               3.1-3      2020-10-23 [1] CRAN (R 4.5.0)
  locfit                 1.5-9.12   2025-03-05 [2] CRAN (R 4.5.0)
+ lubridate            * 1.9.4      2024-12-08 [2] CRAN (R 4.5.0)
  magick                 2.8.6      2025-03-23 [2] CRAN (R 4.5.0)
  magrittr               2.0.3      2022-03-30 [2] CRAN (R 4.5.0)
  MASS                   7.3-65     2025-02-28 [3] CRAN (R 4.5.0)
- Matrix                 1.7-3      2025-03-11 [3] CRAN (R 4.5.0)
+ Matrix               * 1.7-3      2025-03-11 [3] CRAN (R 4.5.0)
  MatrixGenerics       * 1.20.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  matrixStats          * 1.5.0      2025-01-07 [2] CRAN (R 4.5.0)
  minqa                  1.2.8      2024-08-17 [2] CRAN (R 4.5.0)
@@ -648,12 +728,14 @@ null device
  pillar                 1.10.2     2025-04-05 [2] CRAN (R 4.5.0)
  pkgconfig              2.0.3      2019-09-22 [2] CRAN (R 4.5.0)
  plyr                   1.8.9      2023-10-02 [2] CRAN (R 4.5.0)
- purrr                  1.0.4      2025-02-05 [2] CRAN (R 4.5.0)
+ purrr                * 1.0.4      2025-02-05 [2] CRAN (R 4.5.0)
  R6                     2.6.1      2025-02-15 [2] CRAN (R 4.5.0)
+ ragg                   1.4.0      2025-04-10 [2] CRAN (R 4.5.0)
  rbibutils              2.3        2024-10-04 [2] CRAN (R 4.5.0)
  RColorBrewer           1.1-3      2022-04-03 [2] CRAN (R 4.5.0)
  Rcpp                   1.0.14     2025-01-12 [2] CRAN (R 4.5.0)
  Rdpack                 2.6.4      2025-04-09 [2] CRAN (R 4.5.0)
+ readr                * 2.1.5      2024-01-10 [2] CRAN (R 4.5.0)
  reformulas             0.4.1      2025-04-30 [2] CRAN (R 4.5.0)
  remaCor                0.0.20     2025-08-20 [1] CRAN (R 4.5.0)
  reshape2               1.4.4      2020-04-09 [2] CRAN (R 4.5.0)
@@ -676,17 +758,23 @@ null device
  SpatialExperiment      1.18.1     2025-05-11 [2] Bioconductor 3.21 (R 4.5.0)
  statmod                1.5.0      2023-01-06 [2] CRAN (R 4.5.0)
  stringi                1.8.7      2025-03-27 [2] CRAN (R 4.5.0)
- stringr                1.5.1      2023-11-14 [2] CRAN (R 4.5.0)
+ stringr              * 1.5.1      2023-11-14 [2] CRAN (R 4.5.0)
  SummarizedExperiment * 1.38.1     2025-04-30 [2] Bioconductor 3.21 (R 4.5.0)
- tibble                 3.2.1      2023-03-20 [2] CRAN (R 4.5.0)
- tidyr                  1.3.1      2024-01-24 [2] CRAN (R 4.5.0)
+ systemfonts            1.2.3      2025-04-30 [2] CRAN (R 4.5.0)
+ textshaping            1.0.1      2025-05-01 [2] CRAN (R 4.5.0)
+ tibble               * 3.2.1      2023-03-20 [2] CRAN (R 4.5.0)
+ tidyr                * 1.3.1      2024-01-24 [2] CRAN (R 4.5.0)
  tidyselect             1.2.1      2024-03-11 [2] CRAN (R 4.5.0)
+ tidyverse            * 2.0.0      2023-02-22 [2] CRAN (R 4.5.0)
+ timechange             0.3.0      2024-01-18 [2] CRAN (R 4.5.0)
+ tzdb                   0.5.0      2025-03-15 [2] CRAN (R 4.5.0)
  UCSC.utils             1.4.0      2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  variancePartition    * 1.38.1     2025-08-17 [1] Bioconductor 3.21 (R 4.5.0)
  vctrs                  0.6.5      2023-12-01 [2] CRAN (R 4.5.0)
  vipor                  0.4.7      2023-12-18 [2] CRAN (R 4.5.0)
  viridis                0.6.5      2024-01-29 [2] CRAN (R 4.5.0)
  viridisLite            0.4.2      2023-05-02 [2] CRAN (R 4.5.0)
+ vroom                  1.6.5      2023-12-05 [2] CRAN (R 4.5.0)
  withr                  3.0.2      2024-10-28 [2] CRAN (R 4.5.0)
  XVector                0.48.0     2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
 
@@ -697,4 +785,4 @@ null device
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Thu Aug 13 01:44:58 PM EDT 2026
+Tue Sep  8 02:44:42 PM EDT 2026
