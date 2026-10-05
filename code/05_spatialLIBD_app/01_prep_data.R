@@ -26,7 +26,7 @@ library(janitor)
 spe$age <- round_half_up(spe$age, 1)
 
 
-## add Ancestry 
+## add Ancestry
 spe$Ancestry <- "EUA"
 
 ## Drop images we don't really use in the app
@@ -93,7 +93,7 @@ table(spe$SpD, spe$SpD_colors)
 #   "SWM~SpD05",
 #   "DWM~SpD03"
 # )
-# 
+#
 # spe$SpD_anno <-
 #     factor(spe$SpD, #levels = domain_order,
 #         labels = domain_labels)
@@ -204,6 +204,48 @@ nrow(sig_genes_k09)
 message("save significant genes object at k=09 post-drop")
 saveRDS(sig_genes_k09, file = here("processed-data",
         "05_spatialLIBD_app", "sig_genes_SpD.rds"))
+
+## drop columns not rquired for the spatialLIBD postQC app
+vars <- colnames(colData(spe_pb_k09))
+drop_vars <- c(
+    vars[grep("^10x_", vars)],
+    "ManualAnnotation",
+    "drop", "pmi", "brain_id",
+    vars[grep("^scran_", vars)],
+    vars[grep("^ss_", vars)],
+    vars[grep("^edge_", vars)],
+    vars[grep("^qc_", vars)],
+    "local_outliers",
+    "sizeFactor", "sum_gene",
+    vars[grep("^key", vars)],
+    vars[grep("^X10x_", vars)],
+    vars[grep("^registration_", vars)],
+    vars[grep("^array_", vars)],
+    vars[grep("^num_nuclei_", vars)],
+    paste0("BayesSpace_PCA_Harmony_k", sprintf("%02d", 2:28)[
+        sprintf("%02d", 2:28) != "09"
+    ])
+)
+
+colData(spe_pb_k09) <- colData(spe_pb_k09)[, !colnames(colData(spe_pb_k09)) %in% drop_vars]
+
+# Rename ncells to nspots
+colData(spe_pb_k09)$nspots <- colData(spe_pb_k09)$ncells
+colData(spe_pb_k09)$ncells <- NULL  # Remove the old column
+
+# Rename BayesSpace_PCA_Harmony_k09 to BayesSpace
+colData(spe_pb_k09)$BayesSpace <- colData(spe_pb_k09)$BayesSpace_PCA_Harmony_k09
+colData(spe_pb_k09)$BayesSpace_PCA_Harmony_k09 <- NULL  # Remove the old column
+
+# Compute mitochondrial expression ratio
+is_mito <- which(seqnames(spe_pb_k09) == "chrM")
+spe_pb_k09$expr_chrM <- colSums(counts(spe_pb_k09)[is_mito, , drop = FALSE])
+spe_pb_k09$sum_umi <- colSums(counts(spe_pb_k09)) ## there is also a column
+## pseudo_sum_umi from spatialLIBD::regiatrartion_pseudobulk()
+spe_pb_k09$expr_chrM_ratio <- spe_pb_k09$expr_chrM / spe_pb_k09$sum_umi
+
+## save update pseudobulked object
+saveRDS(spe_pb_k09, file = here("processed-data", "05_spatialLIBD_app","spe_pseudobulk-SpD.rds"))
 
 # slurmjobs::job_single('01_prep_data', create_shell = TRUE, memory = '50G', command = "Rscript 01_prep_data.R")
 
