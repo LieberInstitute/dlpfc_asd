@@ -12,25 +12,20 @@ library("here")
 library("sessioninfo")
 
 
-spe_original <- HDF5Array::loadHDF5SummarizedExperiment(here(
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here(
     "processed-data",
     "04_spe_correct_cluster",
-    "final_dataset",
-    "spe_ASD"
+    "spe_ASD_offset"
 ))
 message("Column names in spe:")
-colnames(colData(spe_original))
+colnames(colData(spe))
 
 ## drop image data for pseudobulked objects
-spatialCoords(spe_original) <- NULL
-imgData(spe_original) <- NULL
+spatialCoords(spe) <- NULL
+imgData(spe) <- NULL
 
-#make a cope of original spe.
-spe <- spe_original
-#spe <- spe[, spe$BayesSpace_PCA_Harmony_k11 != "Sp11D01"]
-ncol(spe_original)
 ncol(spe)
-dim(spe) # 18019 65631
+dim(spe) # 18019 66097
 
 ## add RIN information
 asd_demo_info <- read_xlsx(here("raw-data", "sample_info", "ASD_demos.xlsx"))
@@ -40,23 +35,21 @@ colData(spe)$RIN <- asd_demo_info$RIN[match(spe$sample_id, asd_demo_info$sample_
 
 ## add layer names
 domain_to_layer <- c(
-  "Sp11D04" = "Vasc",
-  "Sp11D08" = "L1",
-  "Sp11D09" = "L2",
-  "Sp11D11" = "L3",
-  "Sp11D02" = "L4",
-  "Sp11D07" = "L5a",
-  "Sp11D06" = "L5b",
-  "Sp11D10" = "L6",
-  "Sp11D05" = "SWM",
-  "Sp11D03" = "DWM",
-  "Sp11D01" = "Dropped" 
+    "Sp09D09" = "Vasc",
+    "Sp09D04" = "L1",
+    "Sp09D03" = "L2",
+    "Sp09D08" = "L3",
+    "Sp09D07" = "L4",
+    "Sp09D05" = "L5",
+    "Sp09D02" = "L6",
+    "Sp09D01" = "SWM",
+    "Sp09D06" = "DWM"
 )
 
-spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k11)]
+spe$layer <- domain_to_layer[as.character(spe$BayesSpace_PCA_Harmony_k09)]
 
 spe$layer <- factor(spe$layer,
-levels = c("Vasc", "L1", "L2", "L3", "L4", "L5a", "L5b", "L6", "SWM", "DWM", "Dropped"))
+levels = c("Vasc", "L1", "L2", "L3", "L4", "L5", "L6", "SWM", "DWM"))
 levels(spe$layer)
 
 nuc_count_fn <- list.files(here("processed-data","08_nuclear_counts"), pattern = ".csv.gz", full.names = TRUE)
@@ -80,9 +73,7 @@ table(spe$key2 %in% rownames(nuc_count))
 spe$num_nuclei_within <- nuc_count[spe$key2, "num_nuclei_within"]
 spe$num_nuclei_intersect <- nuc_count[spe$key2, "num_nuclei_intersect"]
 spe$num_nuclei_centroid_within <- nuc_count[spe$key2, "num_nuclei_centroid_within"]
-# spe$num_nuclei_within[which(spe$BayesSpace_PCA_Harmony_k11 == "Sp11D01")] <- "NA"
-# spe$num_nuclei_intersect[spe$BayesSpace_PCA_Harmony_k11 == "Sp11D01"] <-  "NA"
-# spe$num_nuclei_centroid_within[spe$BayesSpace_PCA_Harmony_k11 == "Sp11D01"] <-  "NA"
+
 is.numeric(spe$num_nuclei_within)
 
 spot_table <- data.frame(
@@ -120,8 +111,8 @@ data_dir <- here("processed-data", "02_build_spe", "04_QC_spe", "final_dataset")
 raw_spe <- readRDS(here(data_dir, "QC_final_spe_raw_app.rds"))
 colnames(colData(raw_spe))
 colnames(colData(spe))
-dim(spe)
-dim(raw_spe)
+dim(spe) #[1] 18019 66097
+dim(raw_spe) #[1] 18019 79871
 
 # Columns  to add from post-QC spe
 cols_to_add <- c(
@@ -139,10 +130,10 @@ idx <- match(raw_spe$key, spe$key)
 for (col in cols_to_add) {
     # Convert to character so "Not_Applicable" can be added
     values <- as.character(spe[[col]][idx])
-    
+
     # Assign Not_Applicable to raw_spe spots not present in spe
     values[is.na(idx)] <- "Not_Applicable"
-    
+
     # Add to raw_spe
     raw_spe[[col]] <- values
 }
@@ -186,3 +177,4 @@ if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 library(writexl)
 file_path <- file.path(here(data_dir, "meta_data_nuclei_counts.xlsx"))
 write_xlsx(spot_table, path = file_path)
+
