@@ -13,10 +13,10 @@ library("here")
 library("sessioninfo")
 
 # set up directories
-input_dir <- here("processed-data", "10_neuropil_analysis", "postdrop")
+input_dir <- here("processed-data", "10_neuropil_analysis", "02_voomLmFit")
 data_dir <- here("processed-data", "10_neuropil_analysis", "04_GO_LSIM")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
-plot_dir <- here("plots", "10_neuropil_analysis", "04_GO_LSIM")
+plot_dir <- here("plots", "10_neuropil_analysis", "04_GO_LSIM", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 
@@ -131,8 +131,8 @@ DE_entrez |>
 # # A tibble: 2 × 2
 #   DE_class_cluster     n
 #   <chr>            <int>
-# 1 L2_down              9
-# 2 L2_up               28
+# 1 L2_down              11
+# 2 L2_up               20
 
 ont_list <- c("CC","BP","MF")
 names(ont_list) <- ont_list
@@ -171,6 +171,7 @@ go_result_filtered <- map(go_result, function(x) {
 # ---------------------------------------
 # extract DEG list per GO term
 # ---------------------------------------
+library(tidyr)
 extract_go_genes <- function(res, ontology) {
 
     res <- res |>
@@ -194,7 +195,7 @@ extract_go_genes <- function(res, ontology) {
         group_by(ID, Description) |>
         summarise(
             genes = paste(unique(geneID), collapse = ","),
-            clusters = paste(unique(DE_class), collapse = ","),
+            clusters = paste(unique(DE_class_cluster), collapse = ","),
             n_genes = n_distinct(geneID),
             .groups = "drop"
         ) |>
@@ -215,7 +216,7 @@ go_genes_all <- map_dfr(
     )
 )
 
-write_csv(
+write.csv(
     go_genes_all,
     here(data_dir, "neu_LAM_GO_sig_terms_genes_all.csv")
 )

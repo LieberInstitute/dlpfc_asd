@@ -13,10 +13,10 @@ library("here")
 library("sessioninfo")
 
 # set up directories
-input_dir <- here("processed-data", "10_neuropil_analysis", "postdrop")
+input_dir <- here("processed-data", "10_neuropil_analysis", "03_LA_with_covars")
 data_dir <- here("processed-data", "10_neuropil_analysis", "05_GO_LAM")
 if (!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
-plot_dir <- here("plots", "10_neuropil_analysis", "05_GO_LAM")
+plot_dir <- here("plots", "10_neuropil_analysis", "05_GO_LAM", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 LAM_DE_results <- readRDS(here(input_dir, "tt_diagnosis_only.rds"))
