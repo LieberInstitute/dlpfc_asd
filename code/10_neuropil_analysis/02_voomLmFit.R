@@ -9,7 +9,7 @@ library("SingleCellExperiment")
 library("here")
 
 #### Set up dirs ####
-input_dir  <- here("processed-data", "10_neuropil_analysis", "01_pseudobulk_neu_postdrop")
+input_dir  <- here("processed-data", "10_neuropil_analysis", "01_pseudobulk")
 data_dir <-  here("processed-data", "10_neuropil_analysis", "02_voomLmFit")
 
 #### load pseudobulk objects ####
@@ -37,7 +37,7 @@ save_deg_csv <- function(df, fdr, clus) {
     
     return(df_filt)
 }
-clusters <- c("L1","L2", "L3", "L4", "L5a", "L5b", "L6")
+clusters <- c("L1","L2", "L3", "L4", "L5", "L6")
 lmf_summary_i <- map_dfr(clusters, function(clus) {
     dge <- sce_pb[, sce_pb$layer == clus]
     des <- model.matrix( ~ diagnosis * expr_chrM_ratio + nspots+ age + RIN, data = colData(dge))
@@ -91,14 +91,15 @@ lmf_summary_i <- map_dfr(clusters, function(clus) {
 
 })
 lmf_summary_i
-#   cluster n_sig_0.05 n_sig_0.1 n_sig_0.2
-#   <chr>        <int>     <int>     <int>
-# 1 L2              37       111       432
-# 2 L3               0         0         0
-# 3 L4               0         0         0
-# 4 L5a              0         0         1
-# 5 L5b              0         0         0
-# 6 L6               0         0         0
+# # A tibble: 6 × 6
+#   cluster n_sig_0.05 n_sig_0.1 n_sig_0.2 n_up_0.05 n_down_0.05
+#   <chr>        <int>     <int>     <int>     <int>       <int>
+# 1 L1               0         0         0         0           0
+# 2 L2              31       110       351        20          11
+# 3 L3               0         0       286         0           0
+# 4 L4               0         0         0         0           0
+# 5 L5               0         0         0         0           0
+# 6 L6               0         0         0         0           0
 
 #############################
 ##check overlap with iDEGs
@@ -107,72 +108,72 @@ neu_idegs <- read.csv(here(data_dir,"DEG_L2_FDR0.05.csv"))
 
 neu_idegs |> count(cluster, Regulation)
 #   cluster    Regulation  n
-# 1      L2 Downregulated  9
-# 2      L2   Upregulated 28
+# 1      L2 Downregulated 11
+# 2      L2   Upregulated 20
 
-data_dir_LSIM_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "post_drop")
+data_dir_LSIM_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "offset")
 LSIM_layer3 <- read.csv(file = here(data_dir_LSIM_DEGs, "DEG_L3_FDR0.05.csv"), stringsAsFactors = FALSE)
 LSIM_layer4 <- read.csv(file = here(data_dir_LSIM_DEGs, "DEG_L4_FDR0.05.csv"), stringsAsFactors = FALSE)
-LSIM_layer5a <- read.csv(file = here(data_dir_LSIM_DEGs, "DEG_L5a_FDR0.05.csv"), stringsAsFactors = FALSE)
+LSIM_layer5 <- read.csv(file = here(data_dir_LSIM_DEGs, "DEG_L5_FDR0.05.csv"), stringsAsFactors = FALSE)
 LSIM_layer3$Regulation <- ifelse(LSIM_layer3$logFC < 0, "Downregulated", "Upregulated")
 LSIM_layer4$Regulation <- ifelse(LSIM_layer4$logFC < 0, "Downregulated", "Upregulated")
-LSIM_layer5a$Regulation <- ifelse(LSIM_layer5a$logFC < 0, "Downregulated", "Upregulated")
+LSIM_layer5$Regulation <- ifelse(LSIM_layer5$logFC < 0, "Downregulated", "Upregulated")
 LSIM_all_layers <- dplyr::bind_rows(
   LSIM_layer3,
   LSIM_layer4,
-  LSIM_layer5a
+  LSIM_layer5
 )
 
 colnames(LSIM_all_layers)
 
 
-length(intersect(neu_idegs$gene_id, LSIM_all_layers$gene_id))
+length(intersect(neu_idegs$gene_id, LSIM_all_layers$gene_id)) #26
 
 overlap_df <- neu_idegs |>
     inner_join(LSIM_all_layers,
         by = "gene_id",
-        suffix = c(".neu", ".lsim"))
+        suffix = c(".neuropil", ".lsim"))
 
 overlap_df |>
-    distinct(gene_id, gene_name.neu, cluster.neu, cluster.lsim) |>
-    arrange(gene_name.neu)
+    distinct(gene_id, gene_name.neuropil, cluster.neuropil, cluster.lsim) |>
+    arrange(gene_name.neuropil)
 
 overlap_summary <- overlap_df |>
     select(
         gene_id,
-        gene_name = gene_name.neu,
-        cluster_neu = cluster.neu,
+        gene_name = gene_name.neuropil,
+        cluster_neuropil = cluster.neuropil,
         cluster_lsim = cluster.lsim,
-        Regulation_neu = Regulation.neu,
+        Regulation_neuropil = Regulation.neuropil,
         Regulation_lsim = Regulation.lsim,
-        logFC_neu = logFC.neu,
+        logFC_neuropil = logFC.neuropil,
         logFC_lsim = logFC.lsim,
-        adj.P.Val_neu = adj.P.Val.neu,
+        adj.P.Val_neuropil = adj.P.Val.neuropil,
         adj.P.Val_lsim = adj.P.Val.lsim
-    ) ##82 total:
+    ) ##45 total:
 
-# sum(overlap_summary$Regulation_neu == overlap_summary$Regulation_lsim, na.rm = TRUE) ## all 82
+# sum(overlap_summary$Regulation_neuropil == overlap_summary$Regulation_lsim, na.rm = TRUE) ## all 45
 overlap_summary |>
     mutate(match_status = case_when(
-        is.na(Regulation_neu) | is.na(Regulation_lsim) ~ "NA",
-        Regulation_neu == Regulation_lsim ~ "Match", 
+        is.na(Regulation_neuropil) | is.na(Regulation_lsim) ~ "NA",
+        Regulation_neuropil == Regulation_lsim ~ "Match", 
         TRUE ~ "Mismatch"
   )) |>
   count(match_status)
 
 overlap_df |>
-    distinct(gene_id, cluster.neu, Regulation.neu) |>
-    count(cluster.neu, Regulation.neu)
+    distinct(gene_id, cluster.neuropil, Regulation.neuropil) |>
+    count(cluster.neuropil, Regulation.neuropil)
 
-#   cluster.neu Regulation.neu  n
+#   cluster.neuropil Regulation.neuropil  n
 # 1          L2  Downregulated  7
-# 2          L2    Upregulated 27
+# 2          L2    Upregulated 19
 
 
 ##save
 write.csv(
     overlap_summary,
-    file = file.path(data_dir, "overlap_neu_LSIM.csv"),
+    file = file.path(data_dir, "overlap_neuropil_LSIM.csv"),
     row.names = FALSE
 )
 
@@ -181,11 +182,11 @@ write.csv(
 full_df <- neu_idegs |>
     select(
         gene_id,
-        gene_name.neu = gene_name,
-        cluster_neu = cluster,
-        Regulation_neu = Regulation,
-        logFC_neu = logFC,
-        adj.P.Val_neu = adj.P.Val
+        gene_name.neuropil = gene_name,
+        cluster_neuropil = cluster,
+        Regulation_neuropil = Regulation,
+        logFC_neuropil = logFC,
+        adj.P.Val_neuropil = adj.P.Val
     ) |>
     full_join(
         LSIM_all_layers |>
@@ -202,32 +203,32 @@ full_df <- neu_idegs |>
 
 full_df <- full_df |>
     mutate(
-        Regulation_neu = trimws(as.character(Regulation_neu)),
+        Regulation_neuropil = trimws(as.character(Regulation_neuropil)),
         Regulation_lsim = trimws(as.character(Regulation_lsim)),
         
         match_status = case_when(
-            is.na(Regulation_neu) & is.na(Regulation_lsim) ~ "NA_both_missing",
-            is.na(Regulation_neu) ~ "Only_LSIM",
-            is.na(Regulation_lsim) ~ "Only_NEU",
-            Regulation_neu == Regulation_lsim ~ "Match",
+            is.na(Regulation_neuropil) & is.na(Regulation_lsim) ~ "NA_both_missing",
+            is.na(Regulation_neuropil) ~ "Only_LSIM",
+            is.na(Regulation_lsim) ~ "Only_NEUROPIL",
+            Regulation_neuropil == Regulation_lsim ~ "Match",
             TRUE ~ "Mismatch"
         )
     )
 full_df |> count(match_status)
-#   match_status    n
-# 1        Match   82
-# 2    Only_LSIM 3118
-# 3     Only_NEU    3
+# match_status    n
+# 1         Match   45
+# 2     Only_LSIM 2250
+# 3 Only_NEUROPIL    5
 
 write.csv(
     overlap_summary,
-    file = file.path(data_dir, "overlap_neu_LSIM.csv"),
+    file = file.path(data_dir, "overlap_neuropil_LSIM.csv"),
     row.names = FALSE
 )
 
 write.csv(
     full_df,
-    file = file.path(data_dir, "neu_LSIM_degs_comparison_full.csv"),
+    file = file.path(data_dir, "neuropil_LSIM_degs_comparison_full.csv"),
     row.names = FALSE
 )
 
