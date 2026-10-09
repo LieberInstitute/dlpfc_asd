@@ -26,7 +26,7 @@ module load conda_R/4.5
 module list
 
 ## Edit with your job command
-Rscript 02b_cannonical_correlation_analysis.R
+Rscript 02b_CCA_variancePartition_LAM.R
 
 echo "**** Job ends ****"
 date
