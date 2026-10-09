@@ -1,0 +1,1 @@
+#### This version of `SpaceRanger` folder is using 2024-A GTF and after 6 `Visisum_Reagent` lot2 samples re-done.
