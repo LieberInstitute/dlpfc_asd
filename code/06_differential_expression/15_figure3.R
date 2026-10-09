@@ -81,7 +81,66 @@ GO_all_LSIM_filt <- GO_all_LSIM_filtered_df |>
         Regulation = ifelse(grepl("_up", Cluster), "up", "down")
     )
 
+################################################################################
+## save results for the supplemental table
+GO_all_LSIM_supp_table <- GO_all_LSIM_filtered_df |>
+    filter(p.adjust < 0.05) |>
+    mutate(
+        Dataset = case_when(
+            Cluster %in% c("L3_up", "L4_up", "L5_up") ~ paste0(gsub("_up|_down", "", Cluster), ""),
+            TRUE ~ gsub("_up|_down", "", Cluster)
+        ),
+        Regulation = ifelse(grepl("_up", Cluster), "up", "down"),
+        Functional_Category = case_when(
+            str_detect(
+                Description,
+                regex(
+                    "transcript|translat|polymerase|TFIID|ribonucleoprotein|ribosome|tRNA|rRNA|initiation factor",
+                    ignore_case = TRUE
+                )
+            ) ~ "Translation/Transcription",
 
+            str_detect(
+                Description,
+                regex(
+                    "synap|postsynap|presynap|spine|dendrit|vesicle|calyx of Held|trans-synaptic|plasticity|axon",
+                    ignore_case = TRUE
+                )
+            ) ~ "Synaptic",
+
+            TRUE ~ "Other"
+        )
+    ) |>
+    group_by(ID, Description) |>
+    summarise(
+        #ID = paste(unique(ID), collapse = ", "),
+        Ontology = paste(unique(Ontology), collapse = ", "),
+        Cluster = paste(unique(Cluster), collapse = ", "),
+        pvalue = min(pvalue),
+        p.adjust = min(p.adjust),
+        qvalue = min(qvalue),
+        Count = max(Count),
+        genes = paste(unique(geneID), collapse = ", "),
+        GeneRatio = paste(unique(GeneRatio), collapse = ";"),
+        BgRatio = paste(unique(BgRatio), collapse = ";"),
+        RichFactor = paste(unique(RichFactor), collapse = ";"),
+        FoldEnrichment = paste(unique(FoldEnrichment), collapse = ";"),
+        zScore = paste(unique(zScore), collapse = ";"),
+        Functional_Category = first(Functional_Category),
+        .groups = "drop"
+    ) |>
+    mutate(
+        Ontology = factor(Ontology, levels = c("CC", "BP", "MF"))
+    ) |>
+    arrange(Ontology)
+
+library(writexl)
+
+write_xlsx(
+    GO_all_LSIM_supp_table,
+    here(data_dir_GO, "GO_all_LSIM_filt_categorized.xlsx")
+)
+################################################################################
 
 GO_unique_LSIM <- GO_all_LSIM_filt |>
     rowwise() |>
@@ -117,7 +176,7 @@ GO_all <- bind_rows(GO_all_LSIM_filt, GO_unique_LSIM_filt)
 
 tx_tl_terms <- GO_all |>
     filter(str_detect(
-        Description, 
+        Description,
         regex("transcript|translat|polymerase|TFIID|ribonucleoprotein|ribosome|tRNA|rRNA|initiation factor", ignore_case = TRUE)))#
 
 drop_terms <- c("DNA-directed RNA polymerase complex", "translation factor activity","translation initiation factor activity", "RNA polymerase II general transcription initiation factor activity")
@@ -126,7 +185,7 @@ tx_tl_terms_filtered <- tx_tl_terms |> filter(!Description %in% drop_terms)
 
 selected_GO <-  tx_tl_terms_filtered$ID
 
-GO_plot <- GO_all |> filter(ID %in% selected_GO) 
+GO_plot <- GO_all |> filter(ID %in% selected_GO)
 
 table(GO_plot$Dataset, GO_plot$ID)
 
@@ -161,7 +220,7 @@ get_rrvgo_representatives <- function(go_data, ontology, threshold = 0.1) {
         filter(Ontology == ontology) |>
         distinct(ID) |>
         pull(ID)
-    
+
     if (length(go_terms) < 2) {
         return(tibble(
             go = go_terms,
@@ -169,13 +228,13 @@ get_rrvgo_representatives <- function(go_data, ontology, threshold = 0.1) {
             term = NA_character_
         ))
     }
-    
+
     # Semantic similarity
     sim_matrix <- calculateSimMatrix(go_terms,
         orgdb = "org.Hs.eg.db",
         ont = ontology,
         method = "Rel")
-    
+
     # Score used by rrvgo to choose representative
     scores <- go_data |>
         filter(Ontology == ontology) |>
@@ -183,7 +242,7 @@ get_rrvgo_representatives <- function(go_data, ontology, threshold = 0.1) {
         summarise(score = max(-log10(p.adjust), na.rm = TRUE),
             .groups = "drop") |>
         tibble::deframe()
-    
+
     # Reduce redundant terms
     reduced_terms <- reduceSimMatrix(
         sim_matrix,
@@ -191,7 +250,7 @@ get_rrvgo_representatives <- function(go_data, ontology, threshold = 0.1) {
         threshold = threshold,
         orgdb = "org.Hs.eg.db"
     )
-    
+
     reduced_terms
 }
 
@@ -291,7 +350,7 @@ top_genes <- GO_genes2 |>
     group_by(ID, Description, gene) |>
     summarise(
         ##using max abs value- +, -
-        max_abs_logFC = ifelse( 
+        max_abs_logFC = ifelse(
             all(is.na(logFC)),
             NA,
             max(abs(logFC), na.rm = TRUE)
@@ -445,27 +504,27 @@ heatmap_df <- heatmap_df |>
         ################################
         ## collapse unique layers
         ################################
-        
+
         plot_layer = case_when(
             Layer %in% c("L3", "L3_unique") ~ "L3",
             Layer %in% c("L4", "L4_unique") ~ "L4",
             TRUE ~ NA_character_
         ),
-        
+
         ################################
         ## positions
         ################################
-        
+
         x = as.numeric(gene_factor),
-        
+
         y_base = (seq_along(rev(go_order)) * row_spacing)[as.numeric(go_factor)],
-        
+
         y = y_base + layer_offsets[plot_layer],
-        
+
         ################################
         ## fills
         ################################
-        
+
         fill_group = case_when(
             present & plot_layer == "L3" ~ "L3",
             present & plot_layer == "L4" ~ "L4",
@@ -485,7 +544,7 @@ cell_df <- expand_grid(
     go_factor = factor(rev(go_order), levels = rev(go_order))
 ) |>
     mutate(x_cell = as.numeric(gene_factor),
-        
+
         y_cell = (seq_along(rev(go_order)) * row_spacing)[as.numeric(go_factor)])
 
 #################################
@@ -513,9 +572,9 @@ genes_used <- unique(genes_used)
 logfc_df <- logfc_df |>
     mutate(
         gene_factor = factor(gene_name, levels = genes_used),
-        
+
         x = as.numeric(gene_factor),
-        
+
         y = annotation_y[Dataset]
     )
 

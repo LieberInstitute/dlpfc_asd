@@ -30,9 +30,9 @@ go_df$Description
 
 # Filter overall metabolic and mitochondrial GO terms
 # metabolic_mito_df <- go_df |>
-#     filter(str_detect(Description, 
+#     filter(str_detect(Description,
 #         regex("metabol|mitochon|respirat|oxidat|energy|respirat|lipid|glycoly|catabol|fatty acid|carnitine|citrate|peroxisom|atp|electron transport", ignore_case = TRUE)))
-# # this gives 15 terms out of the 82 terms 
+# # this gives 15 terms out of the 82 terms
 
 
 mito_keywords <- c(
@@ -49,6 +49,28 @@ mito_keywords <- c(
 )
 
 pattern <- paste(mito_keywords, collapse = "|")
+
+
+################################################################################
+## save results for the supplemental table
+go_df_categorized <- go_df |>
+    mutate(
+        Functional_Category = if_else(
+            str_detect(
+                Description,
+                regex(pattern, ignore_case = TRUE)
+            ),
+            "Metabolic/Mitochondrial",
+            "Other"
+        )
+    )
+library(writexl)
+
+write_xlsx(
+    go_df_categorized,
+    here(data_dir_LAM_GO, "GO_all_LAM_filt_categorized.xlsx")
+)
+################################################################################
 
 metabolic_mito_df <- go_df |>
   filter(str_detect(Description, regex(pattern, ignore_case = TRUE)))
@@ -77,14 +99,14 @@ go_plot_df <- go_df |>
 p <- ggplot(go_plot_df, aes(x = Category, fill = Category)) +
   geom_bar(width = 0.5, show.legend = FALSE) +
   geom_text(
-    stat = "count", 
-    aes(label = after_stat(count)), 
-    vjust = -0.6, 
-    size = 5, 
+    stat = "count",
+    aes(label = after_stat(count)),
+    vjust = -0.6,
+    size = 5,
     fontface = "bold"
   ) +
   scale_fill_manual(values = c(
-    "Metabolic / Mitochondrial\n(26 Terms)" = "#2b5c8f", 
+    "Metabolic / Mitochondrial\n(26 Terms)" = "#2b5c8f",
     "Other GO Terms\n(56 Terms)" = "#b0bec5"
   )) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
@@ -107,9 +129,9 @@ ggsave(filename = plot_file, plot = p, width = 5, height = 5, dpi = 300)
 
 # Exclude broad parent terms and generic transporters
 drop_terms <- c(
-  "small molecule", 
-  "xenobiotic", 
-  "tripeptide", 
+  "small molecule",
+  "xenobiotic",
+  "tripeptide",
   "organic anion transport"
 )
 
@@ -123,7 +145,7 @@ metabolic_mito_gene_subset <- focused_mito_df |>
     filter(any(unlist(str_split(genes, ",")) %in% gene_query)) |>
     ungroup()
 
-###filter LAM terms 
+###filter LAM terms
 library(rrvgo)
 library(GOSemSim)
 library(org.Hs.eg.db)
@@ -193,7 +215,7 @@ top_genes <- GO_genes2 |>
     group_by(ID, Description, gene) |>
     summarise(
         ##using max abs value- +, -
-        max_abs_logFC = ifelse( 
+        max_abs_logFC = ifelse(
             all(is.na(logFC)),
             NA,
             max(abs(logFC), na.rm = TRUE)
@@ -290,7 +312,7 @@ logfc_df <- LAM_DEGs |>
 ##########################################
 
 logfc_df <- expand_grid(gene_name = genes_used) |>
-    left_join(logfc_df, by = c("gene_name")) |> 
+    left_join(logfc_df, by = c("gene_name")) |>
     mutate( DEG_sig = adj.P.Val < 0.05 )
 
 #########################################
@@ -348,7 +370,7 @@ heatmap_df <- heatmap_df |>
 
 cell_df <- expand_grid(
     gene_factor = factor(gene_order, levels = gene_order),
-    
+
     go_factor = factor(rev(go_order), levels = rev(go_order))
 ) |>
     mutate(
@@ -370,12 +392,12 @@ cell_df <- expand_grid(
 library(ggtext)
 ##read the genes from neuropil if any overlap with genes_used
 neuropil_degs <- read.csv(here("processed-data", "10_neuropil_analysis", "03_LA_with_covars", "Dx_only_FDR0.05.csv"))
- 
+
 overlap_neuropil_LAM <- intersect(genes_used, neuropil_degs$gene_name)
 
 # mito/metabolic story
 # bold_genes <- c( "EDNRB", "PAQR8")
-# 
+#
 # gene_labels <- lapply(gene_order, function(g) {
 #     if (g %in% bold_genes) {
 #         bquote(bold(.(g)))
@@ -458,7 +480,7 @@ p <- ggplot() +
 
     theme(
         panel.grid = element_blank(),
-        
+
         axis.text.x = element_text(
             angle = 90,
             hjust = 1,
@@ -466,16 +488,16 @@ p <- ggplot() +
             size = 16,
             colour = "black"
         ),
-        
+
         axis.text.y = element_text(size = 16, colour = "black"),
-        
+
         axis.title.x = element_text(size = 18, face = "bold"),
-        
+
         axis.title.y = element_text(size = 18, face = "bold"),
-        
+
         legend.title = element_text(face = "bold")
     ) +
-    
+
     labs(x = "Genes", y = "Enriched Term")
 
 
