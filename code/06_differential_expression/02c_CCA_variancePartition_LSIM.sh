@@ -37,7 +37,7 @@ module load conda_R/4.5
 module list
 
 ## Edit with your job command
-Rscript 02c_variance_partition.R --spd ${spd}
+Rscript 02c_CCA_variancePartition_LSIM.R --spd ${spd}
 
 echo "**** Job ends ****"
 date
