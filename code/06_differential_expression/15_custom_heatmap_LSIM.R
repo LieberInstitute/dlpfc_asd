@@ -15,7 +15,7 @@ set.seed(123)
 #data_dir_LA_DEGs <- here("processed-data", "06_differential_expression", "03i_layer_adjusted_vmf_covars","offset")
 data_dir_LSIM_DEGs <- here("processed-data", "06_differential_expression", "03d_voomLmFit", "offset")
 
-plot_dir <- here("plots", "06_differential_expression", "15_figure3", "offset")
+plot_dir <- here("plots", "06_differential_expression", "15_custom_heatmap_LSIM", "offset")
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 LSIM_layer3 <- readRDS(here(data_dir_LSIM_DEGs, "i_voomLmFit_L3.rds"))
