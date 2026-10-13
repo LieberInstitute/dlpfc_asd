@@ -132,13 +132,13 @@ spe$num_nuclei_centroid_within <- nuc_count[spe$key2, "num_nuclei_centroid_withi
 
 spe
 
-saveRDS(spe, here("processed-data", "05_spatialLIBD_app", "spe_ASD_postQC_app_final.rds"))
+saveRDS(spe, here("processed-data", "05_postQC_spatialLIBD_app", "spe_ASD_postQC_app_final.rds"))
 lobstr::obj_size(spe) #7.54 GB
 
 spe_shiny <- spe
 assays(spe_shiny) <- assays(spe_shiny)["logcounts"]
 lobstr::obj_size(spe_shiny) #3.84GB
-saveRDS(spe_shiny, here("processed-data", "05_spatialLIBD_app","spe_shiny.rds"))
+saveRDS(spe_shiny, here("processed-data", "05_postQC_spatialLIBD_app","spe_shiny.rds"))
 
 #### Extract sig genes #####
 ## use the below code for k=16 also
@@ -154,16 +154,16 @@ modeling_results <- registration_wrapper(
     gene_name = "gene_name",
     # suffix = k_nice,
     min_ncells = 10,
-    pseudobulk_rds_file = here("processed-data", "05_spatialLIBD_app", "spe_pseudobulk-SpD.rds")
+    pseudobulk_rds_file = here("processed-data", "05_postQC_spatialLIBD_app", "spe_pseudobulk-SpD.rds")
 )
 
-saveRDS(modeling_results, file = here("processed-data", "05_spatialLIBD_app","modeling_results-SpD.rds"))
+saveRDS(modeling_results, file = here("processed-data", "05_postQC_spatialLIBD_app","modeling_results-SpD.rds"))
 
 message("reading modeling results post-drop")
 modeling_results_k09 <- readRDS(
     here(
         "processed-data",
-        "05_spatialLIBD_app",
+        "05_postQC_spatialLIBD_app",
         "modeling_results-SpD.rds"
     )
 )
@@ -171,7 +171,7 @@ modeling_results_k09 <- readRDS(
 spe_pb_k09 <- readRDS(
     here(
         "processed-data",
-        "05_spatialLIBD_app",
+        "05_postQC_spatialLIBD_app",
         "spe_pseudobulk-SpD.rds"
     )
 )
@@ -203,7 +203,7 @@ nrow(sig_genes_k09)
 
 message("save significant genes object at k=09 post-drop")
 saveRDS(sig_genes_k09, file = here("processed-data",
-        "05_spatialLIBD_app", "sig_genes_SpD.rds"))
+        "05_postQC_spatialLIBD_app", "sig_genes_SpD.rds"))
 
 ## drop columns not rquired for the spatialLIBD postQC app
 vars <- colnames(colData(spe_pb_k09))
@@ -245,7 +245,54 @@ spe_pb_k09$sum_umi <- colSums(counts(spe_pb_k09)) ## there is also a column
 spe_pb_k09$expr_chrM_ratio <- spe_pb_k09$expr_chrM / spe_pb_k09$sum_umi
 
 ## save update pseudobulked object
-saveRDS(spe_pb_k09, file = here("processed-data", "05_spatialLIBD_app","spe_pseudobulk-SpD.rds"))
+saveRDS(spe_pb_k09, file = here("processed-data", "05_postQC_spatialLIBD_app","spe_pseudobulk-SpD.rds"))
+
+#########################################
+######## prep-data for fetch_data #######
+#########################################
+
+## pseudobulked object from scran::aggregateAcrossCells() used for DE analysis
+## LSIM 
+spe_pseudo_LSIM <- readRDS(here("processed-data", "06_differential_expression", "01_pseudobulk_data", "offset", "offset_summed_k09.rds"))
+vars <- colnames(colData(spe_pseudo_LSIM))
+colData(spe_pseudo_LSIM) <- colData(spe_pseudo_LSIM)[, !colnames(colData(spe_pseudo_LSIM)) %in% drop_vars]
+
+## add Ancestry
+colnames(colData(spe_pseudo_LSIM))[colnames(colData(spe_pseudo_LSIM)) == "race"] <- "Ancestry"
+spe_pseudo_LSIM$Ancestry <- "EUA"
+
+saveRDS(spe_pseudo_LSIM, file = here("processed-data", "06_differential_expression", "03d_voomLmFit", "offset","spe_pseudobulk_LSIM.rds"))
+
+## Layer-adjusted model (LAM)
+## saved at "/dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/06_differential_expression/03i_layer_adjusted_vmf_covars/offset/spe_pseudobulk_LAM.rds"
+
+#### postQC object
+spe_final_app <- readRDS(here("processed-data", "05_postQC_spatialLIBD_app", "spe_ASD_postQC_app_final.rds"))
+
+assays(spe_final_app)
+vars <- colnames(colData(spe_final_app))
+drop_vars <- c(
+    vars[grep("^10x_", vars)],
+    "ManualAnnotation",
+    "drop", "pmi", "brain_id",
+    vars[grep("^scran_", vars)],
+    vars[grep("^ss_", vars)],
+    vars[grep("^edge_", vars)],
+    vars[grep("^qc_", vars)],
+    "local_outliers",
+    "sizeFactor", "sum_gene",
+    vars[grep("^key", vars)],
+    vars[grep("^X10x_", vars)],
+    #vars[grep("^array_", vars)],# keep the array_row and array_col
+    paste0("BayesSpace_PCA_Harmony_k", sprintf("%02d", 2:28)[
+        sprintf("%02d", 2:28) != "09"
+    ])
+)
+
+colData(spe_final_app) <- colData(spe_final_app)[, !colnames(colData(spe_final_app)) %in% drop_vars]
+
+saveRDS(spe_final_app, file = here("processed-data", "05_postQC_spatialLIBD_app","spe_postQC.rds"))
+lobstr::obj_size(spe_final_app) ## 7.36 GB
 
 # slurmjobs::job_single('01_prep_data', create_shell = TRUE, memory = '50G', command = "Rscript 01_prep_data.R")
 
