@@ -10,7 +10,7 @@ library("here")
 library("sessioninfo")
 library("getopt")
 
-data_dir <- here("processed-data", "04_spe_correct_cluster", "final_dataset", "10_fasthplus")
+data_dir <- here("processed-data", "04_spe_correct_cluster", "final_dataset", "10_fasthplus_offset")
 if(!dir.exists(data_dir)) dir.create(data_dir, recursive = TRUE)
 
 # Import command-line parameters
@@ -35,7 +35,7 @@ message("Runnign fast h+ on: ", cluster_k)
 
 #### Load the data ####
 message(Sys.time(), " - Load HDF5 SPE")
-spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "final_dataset", "spe_ASD"))
+spe <- HDF5Array::loadHDF5SummarizedExperiment(here("processed-data", "04_spe_correct_cluster", "final_dataset", "spe_ASD_offset"))
 stopifnot(cluster_k %in% colnames(colData(spe)))
 
 # hpb estimate. t = pre-bootstrap sample size, D = reduced dimensions matrix, L = cluster labels, r = number of bootstrap iterations
@@ -84,13 +84,26 @@ if (length(bad_clusters) > 0) {
 
 #### Run fasthplus ####
 set.seed(20250210)
+L <- as.integer(factor(colData(spe)[[cluster_k]]))
+str(L)
+length(L)
+dim(reducedDims(spe)$HARMONY)
+table(L)
 
+t <- as.integer(find_t(L = L, proportion = 0.01))
+
+message("t = ", t)
 message(Sys.time(), " - Run fasthplus")
-fasthplus <- hpb(D = reducedDims(spe)$HARMONY,
-                 L = colData(spe)[[cluster_k]],
-                 t = t,
-                 r = 30)
-
+# fasthplus <- hpb(D = reducedDims(spe)$HARMONY,
+#                  L = colData(spe)[[cluster_k]],
+#                  t = t,
+#                  r = 30)
+fasthplus <- hpb(
+    D = reducedDims(spe)$HARMONY,
+    L = L, # as.character(colData(spe)[[cluster_k]]),
+    t = t,
+    r = 30
+)
 message(Sys.time(), " - Done")
 message("Results: ", cluster_k,  "H+ :", fasthplus)
 
