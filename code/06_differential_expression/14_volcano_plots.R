@@ -27,7 +27,9 @@ LA_model<- readRDS(here(data_dir_LA, "tt_diagnosis_only.rds"))
 ## LA DEGs has gene names
 deg_model_LA <- read.csv(file = here(data_dir_LA,"Dx_only_FDR0.05.csv"), stringsAsFactors = FALSE)
 LA_DEGs <- deg_model_LA$gene_name
-SFARI_gene <- c("GSTM1", "PRODH", "ELOVL2", "BBOX1", "PLA2G5","GPAM", "CHST7", "PIPOX", "SLC13A5", "SLC7A10", "INHBB", "EDNRB", "PAQR8", "HYDIN", "HNRNPK","ZNF559") ## these are custom heatmap degs, not all are SFARI
+SFARI_gene <- c("GSTM1", "PRODH", "ELOVL2", "BBOX1", "PLA2G5","GPAM", "PIPOX", "SLC13A5", "SLC7A10", "EDNRB", "PAQR8", "HYDIN", "HNRNPK","ZNF559", "ERCC5", "MGMT", "MERTK", "GLI3", "BOC", "ADAMTS16",  "MAPK15", "VEGFA", "GJB6", "CLDN10", "GRIN2C", "GPC6") 
+## these are custom heatmap degs, not all are SFARI 
+## these also include the list of DEGs mentioned in the manuscript
 
 #SFARI_gene <- c("HYDIN", "GSTM1",  "HNRNPK", "PRODH", "ELOVL2", "ZNF559", "SDC2")
 #, "SDC2", "GPC6", ### these are present in SFARI
@@ -75,13 +77,13 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
         data = subset(label_df, label_side == "left"),
         aes(label = gene_name),
         color = "black",
-        size = 6,
+        size = 5,
         max.overlaps = Inf,
         box.padding = 1.1,
         point.padding = 0.5,
         force = 3,
         force_pull = 0.5,
-        nudge_x = -0.5,
+        nudge_x = -0.99,#0.5,
         direction = "y",
         hjust = 1,
         min.segment.length = 0,
@@ -95,13 +97,13 @@ p <- ggplot(volcano_df, aes(x = logFC, y = neg_log10_p)) +
         data = subset(label_df, label_side == "right"),
         aes(label = gene_name),
         color = "black",
-        size = 6,
+        size = 5,
         max.overlaps = Inf,
         box.padding = 0.5,
         point.padding = 0.3,
         force = 1.5,
         force_pull = 1,
-        nudge_x = 0.3,
+        nudge_x = 0.6,
         direction = "y",
         hjust = 0,
         min.segment.length = 0,
