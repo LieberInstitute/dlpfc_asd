@@ -99,6 +99,7 @@ image_ids  = sample_df.iloc[:, 0].tolist() #for high res images
 
 #   Fill in paths for this particular sample
 #sample_id = sample_ids[int(os.getenv('SLURM_ARRAY_TASK_ID')) - 1]
+#task_id = 10
 task_id = int(os.getenv('SLURM_ARRAY_TASK_ID')) - 1
 sample_id = sample_ids[task_id]
 image_id  = image_ids[task_id]
@@ -220,6 +221,41 @@ overlay_plot(
     ),
     box_len = int(np.ceil(scale_factors['spot_diameter_fullres'])),
     plot_path = os.path.join(plot_dir, 'many_nuclei_spot', f'{sample_id}.png')
+)
+
+###### many spots with less number of nuclei ######
+num_nuclei = int(spot_gdf['num_nuclei_within'].quantile(0))
+# Pick one spot with many nuclei
+
+center_spot = (
+    spot_gdf
+    .loc[spot_gdf['num_nuclei_within'] == num_nuclei]
+    .iloc[[0]]
+)
+
+xmin, ymin, xmax, ymax = center_spot.total_bounds
+center_x = (xmin + xmax) / 2
+center_y = (ymin + ymax) / 2
+
+# Make a larger crop (about 5 spot diameters)
+box_len = int(5 * scale_factors['spot_diameter_fullres'])
+
+start = (
+    int(center_x - box_len / 2),
+    int(center_y - box_len / 2)
+)
+
+overlay_plot(
+    img=img,
+    spot_gdf=spot_gdf,
+    nuc_gdf=nuc_gdf,
+    start=(start[0] - 1000, start[1] + 1000),   # right and up,
+    box_len=box_len,
+    plot_path=os.path.join(
+        plot_dir,
+        "many_nuclei_region",
+        f"{sample_id}.png"
+    )
 )
 
 #   Clean up and export nuclei counts
