@@ -303,7 +303,7 @@ structure.
 **Modeling Pseudobulk data**
 
 -   modeling_results:
-    `processed-data/04_spe_correct_cluster/final_dataset/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/`
+    `processed-data/04_spe_correct_cluster/07_model_pseudobulk_offset/BayesSpace_PCA_Harmony/`
 
 -   pseudobulk_data:
     `processed-data/06_differential_expression/01_pseudobulk_data/offset/offset_summed_k09.rds`
