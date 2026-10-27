@@ -89,7 +89,7 @@ if (nrow(go) < 2) {
 
 # Calculate semantic similarity between GO terms
 sim_mat <- rrvgo::calculateSimMatrix(
-    go$GO_ID, orgdb = "org.Hs.eg.db", ont = "BP", method = "Rel")
+    go$GO_ID, orgdb = "org.Hs.eg.db", ont = "BP", method = "Rel") ##default:0.7
 
 # Cluster terms using semantic distance
 dist_mat <- as.dist(1 - sim_mat)
@@ -180,7 +180,7 @@ cluster_boundaries <- go |>
 # GO-term labels
 p_terms <- ggplot(go, aes(
     y = y,
-    x = 0,
+    x = 0.015,
     label = Description_short,
     color = cluster
 )) +
@@ -190,7 +190,7 @@ p_terms <- ggplot(go, aes(
         linewidth = 0.5
     ) +
     geom_text(hjust = 0,
-        size = 2.8,
+        size = 3,
         lineheight = 0.95) +
     scale_color_manual(values = cluster_cols) +
     scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
@@ -221,7 +221,7 @@ p_dot <- ggplot(go, aes(x = GeneRatio_num, y = y)) +
     ) +
     scale_size_continuous(name = "Genes in term", range = c(2, 5)) +
     labs(title = "Enrichment", x = "Gene ratio", y = NULL) +
-    theme_classic(base_size = 9) +
+    theme_classic(base_size = 10) +
     theme(
         plot.title = element_text(size = 12, face = "bold", hjust = 0.5),
         axis.text.y = element_blank(),
@@ -242,5 +242,5 @@ left_panel <- p_dend + p_cluster + p_terms + p_dot +
 ##########
 plot_file <- file.path(plot_dir, "dendogram_dotplot.pdf")
 ggsave(
-    filename = plot_file, plot = left_panel, width = 8, height = 10, dpi = 300
+    filename = plot_file, plot = left_panel, width = 9, height = 11, dpi = 300
 )
