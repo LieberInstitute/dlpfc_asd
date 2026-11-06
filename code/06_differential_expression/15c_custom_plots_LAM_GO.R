@@ -92,15 +92,13 @@ go$GeneRatio_num <- vapply(ratio_parts, function(x) {
 # ------------------------------------------------------------
 # 2. Calculate Wang semantic similarity
 # ------------------------------------------------------------
-sim_mat_wang <- sim_mat
 sim_mat <- rrvgo::calculateSimMatrix(go$GO_ID,
     orgdb = "org.Hs.eg.db",
     ont = "BP",
     method = "Rel")
-sim_mat <- sim_mat_wang
+
 # Keep terms represented in the matrix
-go <- go |>
-    filter(GO_ID %in% rownames(sim_mat))
+go <- go |> filter(GO_ID %in% rownames(sim_mat))
 
 sim_mat <- sim_mat[go$GO_ID, go$GO_ID, drop = FALSE]
 
@@ -128,16 +126,15 @@ hc_average <- stats::hclust(dist_mat, method = "average")
 # GW changes branch orientation, not tree topology.
 
 hc_olo <- seriation::seriate(dist_mat,
-    method = "OLO",
-    #"GW",
+    method = "OLO", #"GW",
     control = list(hclust = hc_average))
 
-# Extract GW ordering
+# Extract OLO ordering
 olo_order <- seriation::get_order(hc_olo)
 
 term_order <- hc_average$labels[olo_order]
 
-# Rotate the original dendrogram to match GW order
+# Rotate the original dendrogram to match OLO order
 dend <- as.dendrogram(hc_average)
 
 dend_olo <- stats::reorder(dend,
@@ -297,7 +294,7 @@ left_panel <-
     p_dend +
     p_cluster +
     p_terms +
-    p_dot +
+    p_dot+
     patchwork::plot_layout(widths = c(1.5, 0.2, 2, 2)) +
     patchwork::plot_annotation(
         title = "GO Biological Process enrichment",
@@ -322,5 +319,4 @@ ggsave(
 # 13. Inspect final ordering
 # ------------------------------------------------------------
 
-go |>
-    dplyr::select(position = order_index, Description, cluster)
+go |> dplyr::select(position = order_index, Description, cluster)
