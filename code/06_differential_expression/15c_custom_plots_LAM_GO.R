@@ -320,3 +320,313 @@ ggsave(
 # ------------------------------------------------------------
 
 go |> dplyr::select(position = order_index, Description, cluster)
+
+
+########################################
+## heatmap
+########################################
+library(purrr)
+library(tibble)
+library(ComplexHeatmap)
+library(circlize)
+library(grid)
+
+# ------------------------------------------------------------
+# 1. Select GO terms for the five biological themes
+# ------------------------------------------------------------
+
+theme_terms <- list(
+    "Glutamate handling" = c(
+        "modified amino acid metabolic process",
+        "alpha-amino acid metabolic process",
+        "organic acid transport",
+        "carboxylic acid transport",
+        "organic anion transport"
+    ),
+    
+    "Antioxidant defense" = c(
+        "glutathione metabolic process",
+        "sulfur compound metabolic process",
+        "sulfur compound biosynthetic process",
+        "response to toxic substance",
+        "xenobiotic catabolic process"
+    ),
+    
+    "Glial and neurovascular support" = c(
+        "glial cell differentiation",
+        "gliogenesis",
+        "tissue homeostasis",
+        "blood vessel diameter maintenance",
+        "vascular process in circulatory system"
+    ),
+    
+    "Immune regulation" = c(
+        "negative regulation of leukocyte activation",
+        "negative regulation of lymphocyte activation",
+        "regulation of leukocyte proliferation",
+        "myeloid leukocyte differentiation",
+        "regulation of myeloid leukocyte differentiation"
+    ),
+    
+    "Developmental processes" = c(
+        "ossification",
+        "osteoblast differentiation",
+        "sensory organ development",
+        "eye development",
+        "regulation of neural precursor cell proliferation"
+    )
+)
+
+theme_order <- names(theme_terms)
+
+# Convert the term list to a data frame
+theme_lookup <- tibble(
+    theme = rep(names(theme_terms), lengths(theme_terms)),
+    Description = unlist(theme_terms, use.names = FALSE)
+)
+
+# ------------------------------------------------------------
+# 2. Match selected GO terms to the Wang results
+# ------------------------------------------------------------
+
+go_plot_df <- theme_lookup |>
+    left_join(go |>
+            dplyr::select(GO_ID, Description, padj, genes, cluster),
+        by = "Description") |>
+    filter(!is.na(GO_ID)) |>
+    mutate(theme = factor(theme, levels = theme_order),
+        cluster = as.character(cluster)) |>
+    arrange(theme, padj)
+
+# Report terms not found
+missing_terms <- setdiff(theme_lookup$Description, go_plot_df$Description)
+
+if (length(missing_terms) > 0) {
+    message("GO terms not found:\n",
+        paste(missing_terms, collapse = "\n"))
+}
+
+# Check selection
+go_plot_df |>
+    dplyr::select(theme, Description, cluster, padj) |>
+    print(n = Inf)
+
+# ------------------------------------------------------------
+# 3. Match GO-associated genes to selected genes
+# ------------------------------------------------------------
+##read LAM DEGs
+LAM_DEGs <- read.csv(here(data_dir_LA_DEGs, "Dx_only_FDR0.2.csv"))
+selected_genes <- c(
+    "GRIN2C", "PRODH", "SLC13A5", "SLC1A2", "SLC7A11", "SLC7A10",
+    "GSTM1", "GSTM3", "GSTM4", "GPAM", "ELOVL2", "CLDN10", "NQO1",
+    "VEGFA", "GJB6", "EDNRB", "GJA1", "ATP1A2", "SLC4A4", "GLI3",
+    "MERTK", "AXL", "BMPR1B", "FGF2", "EGFR", "CD74", "MAFB",
+    "PLA2G5", "BBOX", "HYDIN"
+)
+selected_genes <- unique(selected_genes)
+
+go_membership <- go_plot_df |>
+    dplyr::select(GO_ID, genes) |>
+    mutate(gene_name = strsplit(as.character(genes), ",", fixed = TRUE)) |>
+    dplyr::select(-genes) |>
+    unnest(gene_name) |>
+    mutate(gene_name = str_trim(gene_name)) |>
+    filter(!is.na(gene_name),
+        gene_name != "",
+        gene_name %in% selected_genes) |>
+    distinct(GO_ID, gene_name)
+
+# ------------------------------------------------------------
+# 4. Get gene logFC values
+# ------------------------------------------------------------
+
+gene_logfc <- LAM_DEGs |>
+    filter(gene_name %in% selected_genes) |>
+    distinct(gene_name, .keep_all = TRUE) |>
+    dplyr::select(gene_name, logFC) |>
+    filter(!is.na(logFC))
+
+# Genes that occur in selected GO terms and have logFC
+heatmap_genes <- selected_genes[selected_genes %in% go_membership$gene_name &
+        selected_genes %in% gene_logfc$gene_name]
+
+missing_genes <- setdiff(selected_genes, heatmap_genes)
+
+cat("Selected genes:", length(selected_genes), "\n")
+cat("Heatmap genes:", length(heatmap_genes), "\n")
+cat("Excluded genes:", paste(missing_genes, collapse = ", "), "\n")
+
+if (length(heatmap_genes) == 0) {
+    stop("No selected genes overlap the chosen GO terms.")
+}
+
+# ------------------------------------------------------------
+# 5. Construct GO term x gene logFC matrix
+# ------------------------------------------------------------
+
+# Start with NA for every term-gene combination
+heatmap_mat <- matrix(
+    NA_real_,
+    nrow = nrow(go_plot_df),
+    ncol = length(heatmap_genes),
+    dimnames = list(go_plot_df$GO_ID, heatmap_genes)
+)
+
+logfc_values <- setNames(gene_logfc$logFC, gene_logfc$gene_name)
+
+# Fill cells only where GO-gene membership exists
+row_idx <- match(go_membership$GO_ID, rownames(heatmap_mat))
+
+col_idx <- match(go_membership$gene_name, colnames(heatmap_mat))
+
+valid <- !is.na(row_idx) & !is.na(col_idx)
+
+heatmap_mat[cbind(row_idx[valid], col_idx[valid])] <- logfc_values[go_membership$gene_name[valid]]
+
+# Replace GO IDs with descriptions
+rownames(heatmap_mat) <- str_wrap(go_plot_df$Description, width = 42)
+
+# ------------------------------------------------------------
+# 6. Biological theme colors
+# ------------------------------------------------------------
+
+theme_cols <- c(
+    "Glutamate handling" = "#8064A2",
+    "Antioxidant defense" = "#D9A441",
+    "Glial and neurovascular support" = "#4F8B9D",
+    "Immune regulation" = "#B66A72",
+    "Developmental processes" = "#6E9B65"
+)
+
+# Use the same Wang cluster colors from the dendrogram above
+# cluster_cols from teh dendrogram_dotplot.
+
+used_clusters <- unique(go_plot_df$cluster)
+
+stopifnot(all(used_clusters %in% names(cluster_cols)))
+
+# ------------------------------------------------------------
+# 7. Two annotation strips on the left
+# ------------------------------------------------------------
+
+row_ha <- rowAnnotation(
+    Theme = go_plot_df$theme,
+    Wang_cluster = factor(go_plot_df$cluster, levels = names(cluster_cols)),
+    
+    col = list(Theme = theme_cols, Wang_cluster = cluster_cols),
+    
+    annotation_name_side = "top",
+    
+    # Annotation names above the colored strips
+    annotation_name_gp = gpar(fontsize = 14, fontface = "bold"),
+    
+    simple_anno_size = unit(5, "mm"),
+    
+    # Annotation legends
+    annotation_legend_param = list(
+        Theme = list(
+            title = "Biological theme",
+            title_gp = gpar(fontsize = 15, fontface = "bold"),
+            labels_gp = gpar(fontsize = 13)
+        ),
+        Wang_cluster = list(
+            title = "Wang cluster",
+            title_gp = gpar(fontsize = 15, fontface = "bold"),
+            labels_gp = gpar(fontsize = 13)
+        )
+    )
+)
+# ------------------------------------------------------------
+# 8. logFC color scale
+# ------------------------------------------------------------
+
+max_abs <- max(abs(heatmap_mat), na.rm = TRUE)
+
+if (!is.finite(max_abs) || max_abs == 0) {
+    stop("No nonzero logFC values available.")
+}
+
+logfc_col <- circlize::colorRamp2(c(-max_abs, 0, max_abs), c("#4575B4", "white", "#D73027"))
+
+# ------------------------------------------------------------
+# 9. Draw heatmap
+# ------------------------------------------------------------
+
+# Match adjusted p-values to heatmap gene order
+gene_padj <- LAM_DEGs$adj.P.Val[match(colnames(heatmap_mat), LAM_DEGs$gene_name)]
+
+# Significant genes = red; others = black
+gene_label_cols <- ifelse(!is.na(gene_padj) & gene_padj < 0.05, "red", "black")
+
+ht <- Heatmap(
+    heatmap_mat,
+    
+    name = "logFC",
+    col = logfc_col,
+    
+    # GO term labels
+    row_names_side = "left",
+    row_names_gp = gpar(fontsize = 14),
+    row_names_max_width = unit(12, "cm"),
+    
+    # Gene labels
+    column_names_side = "bottom",
+    column_names_rot = 90,
+    column_names_gp = gpar(fontsize = 14, col = gene_label_cols),
+    
+    left_annotation = row_ha,
+    
+    row_split = go_plot_df$theme,
+    row_gap = unit(2.5, "mm"),
+    
+    # Biological theme titles between row groups
+    row_title_gp = gpar(fontsize = 14, fontface = "bold"),
+    
+    cluster_rows = FALSE,
+    cluster_columns = FALSE,
+    cluster_row_slices = FALSE,
+    
+    na_col = "white",
+    
+    rect_gp = gpar(col = "grey85", lwd = 0.5),
+    
+    # # Main title
+    # column_title = "Selected genes",
+    # column_title_gp = gpar(
+    #   fontsize = 18,
+    #   fontface = "bold"
+    # ),
+    
+    # logFC legend
+    heatmap_legend_param = list(
+        title = "logFC",
+        title_gp = gpar(fontsize = 15, fontface = "bold"),
+        labels_gp = gpar(fontsize = 13)
+    ),
+    
+    border = TRUE
+)
+draw(
+    ht,
+    heatmap_legend_side = "right",
+    annotation_legend_side = "right",
+    merge_legends = TRUE
+)
+
+# ------------------------------------------------------------
+# 10. Save PDF
+# ------------------------------------------------------------
+
+pdf(
+    file.path(plot_dir, "GO_five_themes_gene_logFC_heatmap.pdf"),
+    width = 14, height = 16
+)
+
+draw(
+    ht,
+    heatmap_legend_side = "right",
+    annotation_legend_side = "right",
+    merge_legends = TRUE
+)
+
+dev.off()
