@@ -227,9 +227,17 @@ write_xlsx(combined_vmf, path = file_path)
 #     twas_asd_geneList
 # )
 
+##############
+## neuropil ##
+##############
+neu_degs <- read.csv(here("processed-data", "10_neuropil_analysis", "03_LA_with_covars","Dx_only_FDR0.05.csv"))
+neu_deg_List <- list(neuropil_LAM = neu_degs |> pull(gene_id))
+
+
 deg_sets <- c(
     asd_deg_List_all,#asd_deg_List_all asd_deg_List_alt_reg asd_deg_List_same_reg, asd_deg_List_down_reg, asd_deg_List_down_reg,asd_deg_List_upreg
     LA_deg_List_all,
+    neu_deg_List,
     lapply(SFARI_all_genes, na.omit),
    # satterstrom_all_genes,
     lapply(DE_psychENCODE_all_genes, na.omit)#,
@@ -280,11 +288,11 @@ deg_sets_clean <- lapply(deg_sets, function(x) {
 #check if any NA still exists
 any(sapply(deg_sets_clean, function(x) any(is.na(x)))) #FALSE
 
-names(deg_sets_clean) <- c("LSIM L3", "LSIM L4","LSIM L5","LAM", "SFARI", "DE_PE")
+names(deg_sets_clean) <- c("LSIM L3", "LSIM L4","LSIM L5","LAM", "Neuropil_LAM", "SFARI", "DE_PE")
 #### UpSet plot ####
 
 set_colors <- c(
-  "#009E73","#009E73", "#009E73", "#D62728", "grey50", "grey50" #"#D62728"#,
+  "#009E73","#009E73", "#009E73", "#D62728", "blue", "grey50", "grey50" #"#D62728"#,
   # "#8C564B", "#E377C2",  ,"#F5C718"
 )
 # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
@@ -305,22 +313,23 @@ queries_list <- lapply(highlight_sets, function(x) {
     active = TRUE
   )
 })
-p <- file.path(plot_dir, "fig2_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs2.pdf")
-pdf(p, width = 18, height = 15)
+#p <- file.path(plot_dir, "fig2_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs2.pdf")
+p <- file.path(plot_dir, "UpSet_vmf_lam_neuropil_DEGs_vs_lit_genes.pdf")
+pdf(p, width = 30, height = 18)
 upset_data <- fromList(deg_sets_clean)
 plot <- UpSetR::upset(
     upset_data,
     sets = rev(names(deg_sets_clean)),
     keep.order = TRUE,
     order.by = "freq",
-    nintersects = 12,
+    nintersects = 200,
     sets.bar.color = rev(set_colors),
-    text.scale = 4.9,
+    text.scale = 4.8,
     mb.ratio = c(0.5, 0.5),
     point.size = 10,
     line.size = 3,
     queries = queries_list,
-    mainbar.y.label = "Intersection Size\n(Top 12)"
+    mainbar.y.label = "Intersection Size\n(All)"
 )
 
 # Make intersection numbers above bars black
@@ -358,6 +367,21 @@ black_text <- function(g) {
 plot$Sizes <- black_text(plot$Sizes) #(setsizes)
 print(plot, newpage = FALSE)
 dev.off()
+
+pairwise_overlaps <- list(
+    Neuropil_LAM_SFARI = intersect(
+        deg_sets_clean$Neuropil_LAM,
+        deg_sets_clean$SFARI
+    ),
+    Neuropil_LAM_DE_PE = intersect(
+        deg_sets_clean$Neuropil_LAM,
+        deg_sets_clean$DE_PE
+    ),
+    Neuropil_SFARI_DE_PE = intersect(
+        deg_sets_clean$SFARI,
+        deg_sets_clean$DE_PE
+    )
+)
 
 # find_text_grobs <- function(g, path = "") {
 #     out <- list()
