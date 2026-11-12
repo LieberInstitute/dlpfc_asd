@@ -1,10 +1,10 @@
 **** Job starts ****
-Thu Oct  1 04:27:59 PM EDT 2026
+Fri Oct 30 09:39:42 AM EDT 2026
 **** JHPCE info ****
 User: mbarse
-Job id: 36117304
+Job id: 36783609
 Job name: 01_prep_data
-Node name: compute-124
+Node name: compute-169
 Task id: 
 Unloading conda_R/4.5
 Loading conda_R/4.5
@@ -169,7 +169,7 @@ The following object is masked from ‘package:rhdf5’:
 ✖ tidyr::unpack()       masks Matrix::unpack()
 ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
 here() starts at /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd
-2026-10-01 16:28:18.020482 - Load HDF5 SPE
+2026-10-30 09:39:56.152994 - Load HDF5 SPE
 Column names in spe:
  [1] "sample_id"                       "in_tissue"                      
  [3] "array_row"                       "array_col"                      
@@ -220,7 +220,7 @@ The following objects are masked from ‘package:stats’:
 
 183.52 MB
 [1] "counts"    "logcounts"
-2026-10-01 16:30:17.212943 - Convert Assays
+2026-10-30 09:41:18.685696 - Convert Assays
 [1] "Vasc" "L1"   "L2"   "L3"   "L4"   "L5"   "L6"   "SWM"  "DWM" 
       
        #16FF32 #1CFFCE #3283FE #5A5156 #B00068 #E4E1E3 #F6222E #FE00FA #FEAF16
@@ -277,19 +277,19 @@ imgData names(4): sample_id image_id data scaleFactor
 7.38 GB
 3.79 GB
 Make modeling and pseudobulked results from registartion_wrapper() post drop
-2026-10-01 16:43:49.83674 make pseudobulk object
-2026-10-01 16:43:56.685158 dropping 0 pseudo-bulked samples that are below 'min_ncells'.
-2026-10-01 16:43:56.859267 drop lowly expressed genes
-2026-10-01 16:43:57.185467 normalize expression
-2026-10-01 16:43:59.981079 saving sce_pseudo to /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/05_spatialLIBD_app/spe_pseudobulk-SpD.rds
-2026-10-01 16:44:02.206885 create model matrix
-2026-10-01 16:44:02.354557 run duplicateCorrelation()
-2026-10-01 16:44:25.673331 The estimated correlation is: 0.305566140596973
-2026-10-01 16:44:25.679686 computing enrichment statistics
-2026-10-01 16:44:29.684793 extract and reformat enrichment results
-2026-10-01 16:44:29.749529 running the baseline pairwise model
-2026-10-01 16:44:30.110874 computing pairwise statistics
-2026-10-01 16:44:30.976452 computing F-statistics
+2026-10-30 09:52:18.290865 make pseudobulk object
+2026-10-30 09:52:22.486308 dropping 0 pseudo-bulked samples that are below 'min_ncells'.
+2026-10-30 09:52:22.570064 drop lowly expressed genes
+2026-10-30 09:52:22.761306 normalize expression
+2026-10-30 09:52:24.830866 saving sce_pseudo to /dcs05/lieber/lcolladotor/DLPFC_ASD_LIBD4100/dlpfc_asd/processed-data/05_postQC_spatialLIBD_app/spe_pseudobulk-SpD.rds
+2026-10-30 09:52:26.507505 create model matrix
+2026-10-30 09:52:26.60576 run duplicateCorrelation()
+2026-10-30 09:52:40.9001 The estimated correlation is: 0.305566140596973
+2026-10-30 09:52:40.904027 computing enrichment statistics
+2026-10-30 09:52:43.286049 extract and reformat enrichment results
+2026-10-30 09:52:43.319904 running the baseline pairwise model
+2026-10-30 09:52:43.544478 computing pairwise statistics
+2026-10-30 09:52:44.037011 computing F-statistics
 reading modeling results post-drop
       
        #16FF32 #1CFFCE #3283FE #5A5156 #B00068 #E4E1E3 #F6222E #FE00FA #FEAF16
@@ -305,10 +305,13 @@ reading modeling results post-drop
 nrow significant genes:
 [1] 1163088
 save significant genes object at k=09 post-drop
+List of length 2
+names(2): counts logcounts
+7.36 GB
 [1] "Reproducibility information:"
-[1] "2026-10-01 16:45:24 EDT"
+[1] "2026-10-30 09:59:23 EDT"
     user   system  elapsed 
- 997.788   24.322 1043.408 
+1133.349   20.341 1180.802 
 ─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────
  setting  value
  version  R version 4.5.0 Patched (2025-05-21 r88220)
@@ -319,7 +322,7 @@ save significant genes object at k=09 post-drop
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       US/Eastern
- date     2026-10-01
+ date     2026-10-30
  pandoc   3.7.0.1 @ /jhpce/shared/community/core/conda_R/4.5/bin/pandoc
  quarto   NA
 
@@ -422,13 +425,14 @@ save significant genes object at k=09 post-drop
  matrixStats          * 1.5.0     2025-01-07 [2] CRAN (R 4.5.0)
  memoise                2.0.1     2021-11-26 [2] CRAN (R 4.5.0)
  mime                   0.13      2025-03-17 [2] CRAN (R 4.5.0)
+ otel                   0.2.0     2025-08-29 [1] CRAN (R 4.5.0)
  paletteer              1.6.0     2024-01-21 [2] CRAN (R 4.5.0)
  pillar                 1.10.2    2025-04-05 [2] CRAN (R 4.5.0)
  pkgconfig              2.0.3     2019-09-22 [2] CRAN (R 4.5.0)
  plotly                 4.10.4    2024-01-13 [2] CRAN (R 4.5.0)
  png                    0.1-8     2022-11-29 [2] CRAN (R 4.5.0)
  prettyunits            1.2.0     2023-09-24 [2] CRAN (R 4.5.0)
- promises               1.3.2     2024-11-28 [2] CRAN (R 4.5.0)
+ promises               1.5.0     2025-11-01 [1] CRAN (R 4.5.0)
  purrr                * 1.0.4     2025-02-05 [2] CRAN (R 4.5.0)
  R6                     2.6.1     2025-02-15 [2] CRAN (R 4.5.0)
  rappdirs               0.3.3     2021-01-31 [2] CRAN (R 4.5.0)
@@ -459,7 +463,7 @@ save significant genes object at k=09 post-drop
  scuttle                1.18.0    2025-04-15 [2] Bioconductor 3.21 (R 4.5.0)
  sessioninfo          * 1.2.3     2025-02-05 [2] CRAN (R 4.5.0)
  shape                  1.4.6.1   2024-02-23 [2] CRAN (R 4.5.0)
- shiny                  1.10.0    2024-12-14 [2] CRAN (R 4.5.0)
+ shiny                  1.14.0    2026-06-21 [1] CRAN (R 4.5.0)
  shinyWidgets           0.9.0     2025-02-21 [2] CRAN (R 4.5.0)
  SingleCellExperiment * 1.30.1    2025-05-07 [2] Bioconductor 3.21 (R 4.5.0)
  snakecase              0.11.1    2023-08-27 [1] CRAN (R 4.5.0)
@@ -494,4 +498,4 @@ save significant genes object at k=09 post-drop
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 **** Job ends ****
-Thu Oct  1 04:45:26 PM EDT 2026
+Fri Oct 30 09:59:24 AM EDT 2026
