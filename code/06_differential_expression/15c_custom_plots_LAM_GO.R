@@ -339,9 +339,11 @@ theme_terms <- list(
     "Glutamate handling" = c(
         "modified amino acid metabolic process",
         "alpha-amino acid metabolic process",
-        "organic acid transport",
+        "carnitine metabolic process",
+        #"organic acid transport",
         "carboxylic acid transport",
-        "organic anion transport"
+        "fatty acid metabolic process"#,
+        #"organic anion transport"
     ),
     
     "Antioxidant defense" = c(
@@ -417,11 +419,11 @@ go_plot_df |>
 ##read LAM DEGs
 LAM_DEGs <- read.csv(here(data_dir_LA_DEGs, "Dx_only_FDR0.2.csv"))
 selected_genes <- c(
-    "GRIN2C", "PRODH", "SLC13A5", "SLC1A2", "SLC7A11", "SLC7A10",
-    "GSTM1", "GSTM3", "GSTM4", "GPAM", "ELOVL2", "CLDN10", "NQO1",
-    "VEGFA", "GJB6", "EDNRB", "GJA1", "ATP1A2", "SLC4A4", "GLI3",
-    "MERTK", "AXL", "BMPR1B", "FGF2", "EGFR", "CD74", "MAFB",
-    "PLA2G5", "BBOX", "HYDIN"
+    "GRIN2C", "PRODH", "SLC13A5", "SLC1A2", "SLC7A11", "SLC7A10", 
+    "BBOX1", "HYDIN", "ALDH9A1", "EYA1", "PIPOX","PLA2G5",
+    "GSTM1", "GSTM3", "GSTM4", "ATP1A2", "EDNRB", "GPAM", "ELOVL2", 
+    "CLDN10", "NQO1", "CD74", "VEGFA", "EGFR", "GJB6", "GJA1", 
+    "SLC4A4", "GLI3", "MERTK", "AXL", "BMPR1B", "FGF2", "GLI3", "MAFB"
 )
 selected_genes <- unique(selected_genes)
 
