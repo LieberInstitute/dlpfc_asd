@@ -26,37 +26,9 @@ plot_dir <- here("plots", "06_differential_expression", "13_lit_ASD_genes", "off
 if (!dir.exists(plot_dir)) dir.create(plot_dir, recursive = TRUE)
 
 ## DLPFC ASD ##
-# load asd data at k =11
-# modeling_results_asd <- readRDS(
-#     here(
-#         "processed-data",
-#         "04_spe_correct_cluster",
-#         "final_dataset",
-#         "07_model_pseudobulk",
-#         "BayesSpace_PCA_Harmony",
-#         "modeling_results-BayesSpace_PCA_Harmony_k11.rds"
-#     ))
-# # modeling_results_asd
-# names(modeling_results_asd)
-# # HumanPilot
-# modeling_results <- fetch_data(type = "modeling_results")
-# names(modeling_results)
-# sig_genes_asd_k11 <- sig_genes_extract(
-#     n = 100,
-#     modeling_results = modeling_results_asd,
-#     model_type = names(modeling_results)[2], ### use results from ASD dataset
-#     reverse = FALSE,
-#     sce_layer = fetch_data(type = "sce_layer")
-# )
-# head(sig_genes_asd_k11$gene)
-# head(sig_genes_asd_k11$ensembl)
-# write.csv(sig_genes_asd_k11,
-#     here(data_dir_DEGs, "sig_genes_asd_k11.csv"),
-#     row.names = FALSE)
-# sig_DLPFC_ASD_k11<- list(sig_DLPFC_ASD_k11=sig_genes_asd_k11 |> pull(ensembl))
-# sig_genes_asd_k11 |>dplyr::filter(test == "Sp11D07")|> dplyr::filter(gene == "SHANK3")
+
 ####################################
-### DEGs from ASD k=11, FDR =0.0.05
+### DEGs from ASD k=9, FDR =0.0.05
 ####################################
 
 vmf_layer3 <- read.csv(file = here(data_dir_DEGs, "DEG_L3_FDR0.05.csv"), stringsAsFactors = FALSE)
@@ -383,33 +355,47 @@ pairwise_overlaps <- list(
     )
 )
 
-# find_text_grobs <- function(g, path = "") {
-#     out <- list()
-# 
-#     if (inherits(g, "text")) {
-#         out[[path]] <- list(
-#             label = g$label,
-#             col = g$gp$col
-#         )
-#     }
-# 
-#     if (inherits(g, "gTree")) {
-#         for (i in seq_along(g$children)) {
-#             child_path <- paste0(path, "/", i)
-#             out <- c(
-#                 out,
-#                 find_text_grobs(g$children[[i]], child_path)
-#             )
-#         }
-#     }
-# 
-#     out
-# }
-#find_text_grobs(plot$Sizes)
-#plot$Main_bar$grobs[[3]]$children$axis
-
 upset_data <- fromList(deg_sets_clean)
 table(upset_data[, c("LSIM L3", "LSIM L4", "LSIM L5")])
+
+reference_sets <- c("LSIM L3", "LSIM L4", "LSIM L5", "LAM", "Neuropil_LAM")
+
+all_genes <- sort(unique(unlist(deg_sets_clean[reference_sets])))
+
+overlap_table <- data.frame(gene_id = all_genes)
+
+# Add gene names
+overlap_table <- overlap_table |>
+    left_join(gene_map, by = "gene_id") |>
+    relocate(gene_id, gene_name)
+
+# Add membership columns
+for (set in reference_sets) {
+    overlap_table[[set]] <- overlap_table$gene_id %in% deg_sets_clean[[set]]
+}
+
+# Add SFARI and DE_PE overlap
+overlap_table$SFARI <- overlap_table$gene_id %in% deg_sets_clean$SFARI
+
+overlap_table$DE_PE <- overlap_table$gene_id %in% deg_sets_clean$DE_PE
+
+head(overlap_table)
+
+# Check missing gene names
+sum(is.na(overlap_table$gene_name))
+
+# Check duplicated gene IDs
+anyDuplicated(overlap_table$gene_id)
+
+# Number of genes in each category
+colSums(overlap_table[, reference_sets], na.rm = TRUE)
+
+# Number overlapping with SFARI and DE_PE
+colSums(overlap_table[, c("SFARI", "DE_PE")])
+
+write.csv(overlap_table,
+    file.path(plot_dir, "gene_level_overlap_table.csv"), row.names = FALSE
+)
 
 ######################################################
 ### combined DEG and Literature genes table #########
