@@ -393,8 +393,10 @@ colSums(overlap_table[, reference_sets], na.rm = TRUE)
 # Number overlapping with SFARI and DE_PE
 colSums(overlap_table[, c("SFARI", "DE_PE")])
 
+data_dir <- here("processed-data", "06_differential_expression", "13_degs_literature_ASD_genes", "offset")
+
 write.csv(overlap_table,
-    file.path(plot_dir, "gene_level_overlap_table.csv"), row.names = FALSE
+    file.path(data_dir, "gene_level_overlap_table.csv"), row.names = FALSE
 )
 
 ######################################################
