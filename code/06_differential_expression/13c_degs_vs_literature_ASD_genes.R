@@ -271,9 +271,9 @@ set_colors <- c(
 names(set_colors) <- names(deg_sets_clean)
 
 highlight_sets <- list(
-  "LSIM L3", "LSIM L4",#"LSIM L5",
-  c("LSIM L3", "LSIM L4")#,
-  #c("LSIM L4","LSIM L5"),
+  "LSIM L3", "LSIM L4","LSIM L5",
+  c("LSIM L3", "LSIM L4"),
+  c("LSIM L4","LSIM L5")#,
   #c("LSIM L3", "LSIM L5"),
   #c("LSIM L3", "LSIM L4","LSIM L5")
 )
@@ -337,6 +337,12 @@ black_text <- function(g) {
 }
 
 plot$Sizes <- black_text(plot$Sizes) #(setsizes)
+# Add space above the main intersection-size plot
+plot$Main_bar$vp <- grid::viewport(
+    y = 0.5,
+    height = 0.90,
+    just = "center"
+)
 print(plot, newpage = FALSE)
 dev.off()
 
