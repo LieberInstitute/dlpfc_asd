@@ -273,20 +273,27 @@ names(set_colors) <- names(deg_sets_clean)
 highlight_sets <- list(
   "LSIM L3", "LSIM L4","LSIM L5",
   c("LSIM L3", "LSIM L4"),
-  c("LSIM L4","LSIM L5")#,
+  c("LSIM L4","LSIM L5"),
+  "LAM",
+  "Neuropil_LAM"
   #c("LSIM L3", "LSIM L5"),
   #c("LSIM L3", "LSIM L4","LSIM L5")
 )
-queries_list <- lapply(highlight_sets, function(x) {
+highlight_colors <- c(
+    rep("#009E73", 5),  #  LSIM
+    rep("#D62728", 1),  #  LAM
+    rep("blue", 1)      #  Neuropil LAM
+)
+queries_list <- lapply(seq_along(highlight_sets), function(i) {
   list(
     query = intersects,
-    params = as.list(x),
-    color = "#009E73",#"#56B4E9",
+    params = as.list(highlight_sets[[i]]), #as.list(x),
+    color = highlight_colors[i],#"#009E73",#"#56B4E9",
     active = TRUE
   )
 })
 #p <- file.path(plot_dir, "fig2_simplified_UpSet_vmf_ASD_DEGs_vs_lit_DEGs2.pdf")
-p <- file.path(plot_dir, "UpSet_vmf_lam_neuropil_DEGs_vs_lit_genes.pdf")
+p <- file.path(plot_dir, "UpSet_vmf_lam_neuropil_DEGs_vs_lit_genes2.pdf")
 pdf(p, width = 30, height = 18)
 upset_data <- fromList(deg_sets_clean)
 plot <- UpSetR::upset(
