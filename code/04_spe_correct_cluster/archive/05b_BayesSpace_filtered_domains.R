@@ -99,3 +99,17 @@ walk(sample_ids, function(samp){
     )
     ggsave(spot_plot, filename = here(plot_dir, paste0("BayesSpace_PCA_Harmony_k09-", samp, ".pdf")))
 })
+
+
+walk(sample_ids, function(samp){
+    spot_plot <- vis_clus(
+        spe = spe_postQC,
+        sampleid = samp,
+        clustervar = "BayesSpace_PCA_Harmony_k09",
+        colors = cols_opt2,
+        spatial = FALSE,
+        point_size = 2
+    )
+    ggsave(spot_plot, filename = here(plot_dir, "BayesSpace_cluster_only", paste0("BayesSpace_PCA_Harmony_k09-", samp, ".pdf")))
+})
+
