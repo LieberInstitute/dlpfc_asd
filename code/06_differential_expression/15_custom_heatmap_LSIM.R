@@ -282,6 +282,8 @@ write_xlsx(synaptic_terms, "Layer_Synaptic_Plasticity_Terms.xlsx")
 ###################################
 ### #TODO: make it a function; currently usung the code interactively
 ## Define plotting layers
+# GO_plot <- GO_all |> filter(ID %in% selected_GO3) #synaptic
+# GO_plot <- GO_all |> filter(ID %in% selected_GO) ##tx_tl
 GO_plot3 <- GO_plot |>
     mutate(
         Layer = case_when(
@@ -308,7 +310,7 @@ GO_genes <- GO_plot3 |>
     dplyr::select(ID, Description, Layer, geneID) |>
     distinct() |>
     separate_rows(geneID, sep = "/") |>
-    rename(gene = geneID)
+    dplyr::rename(gene = geneID)
 
 #############################
 ## add DEG logFC information
@@ -596,14 +598,14 @@ library(ggtext)
 #     paste0("<span style='color:#000000'>", gene_order, "</span>")
 # )
 
-gene_labels <- as.character(gene_labels)
+gene_labels <- as.character(gene_used)
 
 gene_label_df <- data.frame(
     x = seq_along(gene_order),
     gene = gene_order,
     color = ifelse(
         gene_order %in% unique_genes,
-        "red",
+        "black",#"red",
         "black"
     )
 )
