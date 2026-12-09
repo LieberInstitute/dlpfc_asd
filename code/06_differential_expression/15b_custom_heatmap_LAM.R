@@ -127,6 +127,8 @@ p <- ggplot(go_plot_df, aes(x = Category, fill = Category)) +
 plot_file <- file.path(plot_dir, "metabolic_mito_bargraph.pdf")
 ggsave(filename = plot_file, plot = p, width = 5, height = 5, dpi = 300)
 
+
+### custom heatmap
 # Exclude broad parent terms and generic transporters
 drop_terms <- c(
   "small molecule",
@@ -145,46 +147,67 @@ metabolic_mito_gene_subset <- focused_mito_df |>
     filter(any(unlist(str_split(genes, ",")) %in% gene_query)) |>
     ungroup()
 
+metabolic_mito_gene_subset |> dplyr::select(ID, Description)
 ###filter LAM terms
-library(rrvgo)
-library(GOSemSim)
-library(org.Hs.eg.db)
+# library(rrvgo)
+# library(GOSemSim)
+# library(org.Hs.eg.db)
 
 # Unique GO terms
 go_terms <- unique(metabolic_mito_gene_subset$ID)
 
+# previous version: metabolic terms based of the semantic similarity
 # Calculate semantic similarity
-sim_matrix <- calculateSimMatrix(
-    go_terms,
-    orgdb = "org.Hs.eg.db",
-    ont = "BP",
-    method = "Rel"
+# sim_matrix <- calculateSimMatrix(
+#     go_terms,
+#     orgdb = "org.Hs.eg.db",
+#     ont = "BP",
+#     method = "Rel"
+# )
+# 
+# # Use a score for selecting representative terms
+# scores <- setNames(
+#     metabolic_mito_gene_subset$Count,
+#     metabolic_mito_gene_subset$ID
+# )
+# 
+# # Keep one score per GO ID
+# scores <- scores[!duplicated(names(scores))]
+# 
+# reduced_terms <- reduceSimMatrix(
+#     sim_matrix,
+#     scores = scores,
+#     threshold = 0.1,
+#     orgdb = "org.Hs.eg.db"
+# )
+# representative_terms <- reduced_terms |> filter(termDispensability == 0)
+
+## manuscript version: based on the previous version
+metabolic_mito_gene_subset |> dplyr::select(ID, Description)
+
+preferred_GO <- c(
+    "GO:0006631", # fatty acid metabolic process
+    "GO:0009437", # carnitine metabolic process
+    "GO:1901605", # alpha-amino acid metabolic process
+    "GO:0046942", # carboxylic acid transport 
+    "GO:0006575", # modified amino acid metabolic process
+    "GO:0032787", # monocarboxylic acid metabolic process
+    "GO:0016053", # organic acid biosynthetic process
+    "GO:0006749", # glutathione metabolic process
+    "GO:0071396", # cellular response to lipid
+    "GO:0006790"  # sulfur compound metabolic process
 )
 
-# Use a score for selecting representative terms
-scores <- setNames(
-    metabolic_mito_gene_subset$Count,
-    metabolic_mito_gene_subset$ID
-)
 
-# Keep one score per GO ID
-scores <- scores[!duplicated(names(scores))]
-
-reduced_terms <- reduceSimMatrix(
-    sim_matrix,
-    scores = scores,
-    threshold = 0.1,
-    orgdb = "org.Hs.eg.db"
-)
-representative_terms <- reduced_terms |> filter(termDispensability == 0)
-
+representative_terms <- metabolic_mito_gene_subset |>
+    dplyr::filter(ID %in% preferred_GO)
 
 ####################################
 ## extract GO -> gene relationships
 ###################################
 # Filter original GO data to representative terms
 GO_genes <- metabolic_mito_gene_subset |>
-    filter(ID %in% representative_terms$go) |>
+    filter(ID %in% representative_terms$ID) |>
     dplyr::select(ID, Description, genes) |>
     distinct() |>
     separate_rows(genes, sep = ",") |>
@@ -275,9 +298,11 @@ library("stringr")
 go_labels <- metabolic_mito_gene_subset |>
     filter(ID %in% unique(GO_genes_plot$ID)) |>
     distinct(ID, Description) |>
+    arrange(match(ID, preferred_GO)) |> ## match the order
     mutate(
         Description_wrapped = str_wrap(Description, width = 25)
     )
+
 heatmap_df <- heatmap_df |>
     dplyr::select(-Description) |>
     left_join(
@@ -384,17 +409,51 @@ cell_df <- expand_grid(
     ) |>
     mutate(fill_value = ifelse(present, logFC, NA_real_))
 
-
-
 ##########################################
-## HIGHLIGHT GENES FROM SCHEMATICS
+## Add color bar for two GO categories
 ##########################################
-library(ggtext)
-##read the genes from neuropil if any overlap with genes_used
-neuropil_degs <- read.csv(here("processed-data", "10_neuropil_analysis", "03_LA_with_covars", "Dx_only_FDR0.05.csv"))
+library(ggnewscale)
 
-overlap_neuropil_LAM <- intersect(genes_used, neuropil_degs$gene_name)
+antioxidant_GO <- c(
+    "GO:0071396", # cellular response to lipid
+    "GO:0006749", # glutathione metabolic process
+    "GO:0006790"  # sulfur compound metabolic process
+)
 
+theme_colors <- c(
+    "Glutamate handling"  = "#003A79", # "#8064A2", 
+    "Antioxidant defense" = "#D9A441"
+)
+
+row_annotation <- go_labels |>
+    mutate(
+        biological_theme = if_else(
+            ID %in% antioxidant_GO,
+            "Antioxidant defense",
+            "Glutamate handling"
+        ),
+        biological_theme = factor(
+            biological_theme,
+            levels = names(theme_colors)
+        ),
+        go_factor = factor(
+            Description_wrapped,
+            levels = rev(go_order)
+        ),
+        y_cell = as.numeric(go_factor) * row_spacing,
+        x_cell = 0.1
+    )
+
+
+# ##########################################
+# ## HIGHLIGHT GENES FROM SCHEMATICS
+# ##########################################
+# library(ggtext)
+# ##read the genes from neuropil if any overlap with genes_used
+# neuropil_degs <- read.csv(here("processed-data", "10_neuropil_analysis", "03_LA_with_covars", "Dx_only_FDR0.05.csv"))
+# 
+# overlap_neuropil_LAM <- intersect(genes_used, neuropil_degs$gene_name)
+# 
 # mito/metabolic story
 # bold_genes <- c( "EDNRB", "PAQR8")
 #
@@ -409,8 +468,33 @@ overlap_neuropil_LAM <- intersect(genes_used, neuropil_degs$gene_name)
 ##########################################
              ## PLOT
 ##########################################
-
+gene_labels <- gene_order
 p <- ggplot() +
+    
+    ################################
+    ## Biological theme annotation
+    ################################
+
+    geom_tile(
+        data = row_annotation,
+        aes(
+            x = x_cell,
+            y = y_cell,
+            fill = biological_theme
+        ),
+        width = 0.5,
+        height = cell_height,
+        color = "white",
+        linewidth = 0.3
+    ) +
+
+    scale_fill_manual(
+        values = theme_colors,
+        name = "Biological theme",
+        guide = guide_legend(order = 1)
+    ) +
+
+    ggnewscale::new_scale_fill() +
 
     #####################################
     ## entire cells colored by logFC
@@ -439,7 +523,8 @@ p <- ggplot() +
         high = "#005A24",
         midpoint = 0,
         na.value = "white",
-        name = "logFC"
+        name = "logFC",
+        guide = guide_colorbar(order = 2)
     ) +
 
     ##############
@@ -476,7 +561,7 @@ p <- ggplot() +
     ## theme
     #################
 
-    theme_minimal(base_size = 16) +
+    theme_minimal(base_size = 18) +
 
     theme(
         panel.grid = element_blank(),
@@ -485,11 +570,11 @@ p <- ggplot() +
             angle = 90,
             hjust = 1,
             vjust = 0.5,
-            size = 16,
+            size = 18,
             colour = "black"
         ),
 
-        axis.text.y = element_text(size = 16, colour = "black"),
+        axis.text.y = element_text(size = 18, colour = "black"),
 
         axis.title.x = element_text(size = 18, face = "bold"),
 
@@ -504,5 +589,11 @@ p <- ggplot() +
 ############
 ## Save
 ##########
+#manuscript version
+plot_file <- file.path(plot_dir, "metabolic_story_category.pdf")
+ggsave(filename = plot_file, plot = p, width = 10, height = 8, dpi = 300)
+
+
+## previous version
 plot_file <- file.path(plot_dir, "metabolic_story_short.pdf")
 ggsave(filename = plot_file, plot = p, width = 10, height = 8, dpi = 300)
