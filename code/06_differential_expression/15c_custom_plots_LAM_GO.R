@@ -493,7 +493,7 @@ rownames(heatmap_mat) <- str_wrap(go_plot_df$Description, width = 42)
 # ------------------------------------------------------------
 
 theme_cols <- c(
-    "Glutamate handling" = "#8064A2",
+    "Glutamate handling" =  "#003A79",
     "Antioxidant defense" = "#D9A441",
     "Glial and neurovascular support" = "#4F8B9D",
     "Immune regulation" = "#B66A72",
@@ -568,13 +568,13 @@ ht <- Heatmap(
     
     # GO term labels
     row_names_side = "left",
-    row_names_gp = gpar(fontsize = 14),
+    row_names_gp = gpar(fontsize = 15),
     row_names_max_width = unit(12, "cm"),
     
     # Gene labels
     column_names_side = "bottom",
     column_names_rot = 90,
-    column_names_gp = gpar(fontsize = 14, col = gene_label_cols),
+    column_names_gp = gpar(fontsize = 15, col = gene_label_cols),
     
     left_annotation = row_ha,
     
@@ -582,7 +582,7 @@ ht <- Heatmap(
     row_gap = unit(2.5, "mm"),
     
     # Biological theme titles between row groups
-    row_title_gp = gpar(fontsize = 14, fontface = "bold"),
+    row_title_gp = gpar(fontsize = 15, fontface = "bold"),
     
     cluster_rows = FALSE,
     cluster_columns = FALSE,
@@ -603,7 +603,7 @@ ht <- Heatmap(
     heatmap_legend_param = list(
         title = "logFC",
         title_gp = gpar(fontsize = 15, fontface = "bold"),
-        labels_gp = gpar(fontsize = 13)
+        labels_gp = gpar(fontsize = 14)
     ),
     
     border = TRUE
