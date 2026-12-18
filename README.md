@@ -1,6 +1,6 @@
 # DLPFC ASD
 
-[DOI_zenedo_badge](https://dx.doi.org/10.15154/we0x-qc56)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25099406.svg)](https://doi.org/10.5281/zenodo.25099406)
 
 ## Overview
 
