@@ -232,7 +232,24 @@ BiocManager::install("spatialLIBD")
 **Access data with spatialLIBD**
 
 ```         
-##spatialLIBD::fetch_data() 
+spe_dlpfc_asd_path <- spatialLIBD::fetch_data(type ="DLPFC_ASD_Visium_v2")
+spe_dlpfc_asd_path <- unzip(spe_dlpfc_asd_path, exdir = tempdir())
+spe_dlpfc_asd <- HDF5Array::loadHDF5SummarizedExperiment(
+  file.path(tempdir(), "spe_ASD_offset")
+)
+# dim: 18019 66097 
+# lobstr::obj_size(spe_dlpfc_asd) #194.09MB
+# sum(file.info(spe_dlpfc_asd_path)$size) / 1024^3# 3.015207GB
+
+## layer-adjusted model pseudobulk
+spe_LAM_pb <- spatialLIBD::fetch_data(type ="DLPFC_ASD_Visium_v2_pseudobulk_LAM")
+# dim: 14184 144 
+# lobstr::obj_size(spe_LAM_pb) #20.90 MB
+
+## layer-specific interaction model (LSIM) pseudobulk
+spe_LSIM_pb <- spatialLIBD::fetch_data(type ="DLPFC_ASD_Visium_v2_pseudobulk_LSIM")
+# dim: 14184 144 
+# lobstr::obj_size(spe_LSIM_pb) #26.03 MB
 ```
 
 ### Installation and Requirements
@@ -266,7 +283,7 @@ Brain Development](https://www.libd.org/).
 ## Load HD5F sce
 sce <- HDF5Array::loadHDF5SummarizedExperiment(here::here("processed-data", "04_spe_correct_cluster", "spe_ASD_offset"))
 # class: SpatialExperiment 
-# dim: 
+# dim: 18019 66097 
 ```
 
 ### Files [DLPFC_ASD](https://github.com/LieberInstitute/dlpfc_asd)
